@@ -56,7 +56,8 @@ This is the triangle inequality for the length of a sum of two vectors.
 \draftgap{Lean solution and correspondence review pending}{48}
 For $a,b\in V$, rules 1 and 2 give $|a-b|=\delta(\{a,b\})\le\delta(V)$.
 
-For the upper bound let $V_i=\{v_1,\dots,v_i\}$. We show $\delta(V_i)\le\sum_{j<i}|v_j-v_{j+1}|$ by
+For the upper bound the list is nonempty because it covers nonempty $V$. Let
+$V_i=\{v_1,\dots,v_i\}$. We show $\delta(V_i)\le\sum_{j<i}|v_j-v_{j+1}|$ by
 induction. For $i=1$ both sides are $0$, by rule~2 with $a=b$. If $v_{i+1}\in V_i$ there is nothing to
 add. Otherwise apply rule~3 to $V_i$ and $\{v_i,v_{i+1}\}$, whose common point is $v_i$:
 \[
@@ -242,7 +243,8 @@ $2(2-\sqrt2)\approx1.17$ or $(2-\sqrt2)+(2\sqrt2-2)=\sqrt2$.
 \objectidentity{sol:sum-numbers}{ATG.Exercises.ForcedPrice.sum_numbers}
 \solutionfor{ex:sum-numbers}
 \draftgap{Lean solution and correspondence review pending}{48}
-Here $\log q=n$ and $\log m=\frac n{10}$, so the largest cost is at least $\frac32\cdot\frac{9n}{10}
+The divisibility condition makes $m=2^{n/10}$ an integer. Here $\log q=n$ and $\log m=\frac n{10}$,
+so the largest cost is at least $\frac32\cdot\frac{9n}{10}
 =1.35\,n$. For $m=2^n$ the bound is $0$. It can say no more, because the cable-free sum of
 Object~\ref{prop:cable-free-sum} has $2^n$ summands and largest cost $0$.
 \end{solution}
@@ -331,7 +333,8 @@ $h_V(\theta)+h_V(\theta+\pi)$ in its place the extra term would cancel.
 \objectidentity{sol:square-sums}{ATG.Exercises.ForcedPrice.square_sums}
 \solutionfor{ex:square-sums}
 \draftgap{Lean solution and correspondence review pending}{48}
-Here $W(V)=2$, $\log q=n$ and $\log m=\frac n4$, so some summand costs at least
+The divisibility condition makes $m=2^{n/4}$ an integer. Here $W(V)=2$, $\log q=n$ and
+$\log m=\frac n4$, so some summand costs at least
 $2\cdot\frac{3n}4=\frac32n$.
 \end{solution}
 
@@ -365,7 +368,7 @@ do not help a sum of few networks to beat $\frac32$.
 \objectidentity{sol:far-relay}{ATG.Exercises.ForcedPrice.far_relay}
 \solutionfor{ex:far-relay}
 \draftgap{Lean solution and correspondence review pending}{48}
-The three points form a right triangle with legs $1$ and $h$, so
+The sum realizes $G_V(q)$ at the two people, and all sites lie in $S$. The three points form a right triangle with legs $1$ and $h$, so
 $W(S)=\frac12\bigl(1+h+\sqrt{1+h^2}\bigr)$. For $m=1$ the theorem gives $\log q\le\mathrm{cost}$,
 whatever $h$ is. For $m=2$ it gives $\log q\le\max_r\mathrm{cost}_r+W(S)$, which gets weaker as $h$
 grows. The theorem does not say that a distant relay helps, only that this proof charges for it.

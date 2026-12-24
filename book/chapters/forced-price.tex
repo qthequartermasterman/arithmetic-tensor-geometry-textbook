@@ -355,6 +355,19 @@ $G_A(q)$ from $0$ to $q-1$, and put $L=2r(q-1)+1$. We start from $R=G_A(q)\boxti
 G_{I\cup\{z\}}(L)$ and reach $G_{A\cup\{z\}}(q)\boxtimes G_I(q)$ in three stages: one restriction
 and two uses of Object~\ref{lem:zero-weight}.
 
+Here $h$ is the existing label on $A$, $g$ is the label we want to copy to $z$, and the $v_j$ are
+auxiliary labels at the sites of $I$. Interpolation first selects a linear relation among them.
+Two nonnegative square weights then retain $g=h$ and $v_1=\dots=v_r$. Their common auxiliary label
+remains independent of $h$, supplying the shared factor subtracted in the price inequality.
+For example, with $r=q=2$ the relation is $g=h+v_2-v_1$. The choice
+$(h,v_1,v_2,g)=(0,0,1,1)$ obeys it but is discarded because $g\ne h$. The choices
+$(0,1,1,0)$ and $(0,0,0,0)$ survive, so the common auxiliary label can vary while $h=0$.
+
+The symbols $h,g,v_j$ are integer labels from $0$ to $q-1$. All equations, inequalities and
+squares used to select labels and define weights are evaluated in the integers, not in $K$.
+For instance, in characteristic two the labels $0$ and $2$ are distinct, even though their images
+in $K$ agree. The coefficients extracted by interpolation are the elements $0$ and $1$ of $K$.
+
 \emph{Stage 1: a restriction.} At each site $s_j$ of $I$ the tensor $R$ holds $e_h\otimes e_\ell$,
 where $h$ is the label of $G_A(q)$ and $\ell$ that of $G_{I\cup\{z\}}(L)$. At $z$ it holds $e_\ell$,
 and at the other points of $A$ it holds $e_h$. Choose distinct $t_1,\dots,t_L$ in $K$ and numbers
@@ -477,7 +490,7 @@ whose legs move from $a$ to $c$ and from $b$ to $d$. Check the inequality direct
 \begin{exercise}
 \objectidentity{ex:path-bound}{ATG.Exercises.ForcedPrice.path_bound}
 \draftgap{Lean solution pending}{48}
-(Difficulty 2.) Let $V$ be a finite set of points and $v_1,\dots,v_k$ a list of its points in which
+(Difficulty 2.) Let $V$ be a finite nonempty set of points and $v_1,\dots,v_k$ a list of its points in which
 every point of $V$ occurs. Using rules 1 to 3, show that
 \[
  \max_{a,b\in V}|a-b|\le\delta(V)\le\sum_{i=1}^{k-1}|v_i-v_{i+1}| .
@@ -967,7 +980,7 @@ sets with a common point.
 \begin{exercise}
 \objectidentity{ex:sum-numbers}{ATG.Exercises.ForcedPrice.sum_numbers}
 \draftgap{Lean solution pending}{48}
-(Difficulty 3.) Under Object~\ref{assume:planar-flat}, a sum of $m=2^{n/10}$ networks on the unit
+(Difficulty 3.) Let $n$ be a nonnegative integer divisible by $10$. Under Object~\ref{assume:planar-flat}, a sum of $m=2^{n/10}$ networks on the unit
 triangle realizes $\Delta_3(2^n)$. What does Object~\ref{cor:forced-sums} say about its largest cost?
 What does it say if $m=2^n$, and why can it not say more?
 \end{exercise}
@@ -1036,7 +1049,8 @@ $e$ and $d_e$ its dimension.
 \objectidentity{lem:plane-network-wires}{ATG.Geometry.ForcedPrice.contract_le_wires}
 \draftgap{Lean proof and correspondence review pending}{48}
 The contraction of a network is a restriction of the product of its wires, each placed at its two
-ends. Under Object~\ref{assume:planar-flat}, its price is at most the cost of the network.
+ends. Under Object~\ref{assume:planar-flat}, the price of a nonzero contraction is at most the cost
+of the network.
 \end{bookobject}
 
 \begin{proof}
@@ -1044,8 +1058,9 @@ In the product of the wires, a site $v$ holds the basis vector $e_{x|_v}$ for ea
 the wires values, where $x|_v$ lists the values on the wires at $v$. Apply at $v$ the linear map that
 sends $e_{x|_v}$ to $\sum_{i_v}t^{(v)}_{i_v,x|_v}\,e_{i_v}$. The result has coefficient
 $\sum_x\prod_vt^{(v)}_{i_v,x|_v}$, which is the contraction. This is the proof of
-Object~\ref{lem:network-wires} for any graph. Prices do not increase under restriction and add over
-products, and a wire costs $|e|\log d_e$ by Object~\ref{prop:flat-label-price}.
+Object~\ref{lem:network-wires} for any graph. For a nonzero contraction, prices do not increase under
+restriction and add over products, and a wire costs $|e|\log d_e$ by
+Object~\ref{prop:flat-label-price}.
 \end{proof}
 
 \begin{bookobject}[Sums of networks at many sites: recent]
@@ -1066,7 +1081,9 @@ $G_V(q)$, so by Object~\ref{lem:sum-restriction} their sum is a restriction of t
 \[
  F(G_V(q))\le\sum_rF(T_r)\le m\max_rF(T_r)\le m\max_r2^{\mathrm{cost}_r/c},
 \]
-where the last step is Object~\ref{lem:plane-network-wires}. Take logarithms and multiply by $c$. The
+where the last step follows from Object~\ref{lem:plane-network-wires} for each nonzero $T_r$.
+For a zero contraction, $F(T_r)=0\le 2^{\mathrm{cost}_r/c}$, so the same bound holds without
+assigning it a price. Take logarithms and multiply by $c$. The
 left side becomes $H(G_V(q))=W(V)\log q$. If the relays lie in the hull of $V$, then $W(S)=W(V)$ by
 Object~\ref{claim:mean-width-hull}.
 \end{proof}
@@ -1089,7 +1106,7 @@ without wires realize the label.
 \begin{exercise}
 \objectidentity{ex:square-sums}{ATG.Exercises.ForcedPrice.square_sums}
 \draftgap{Lean solution pending}{48}
-(Difficulty 1.) A sum of $m=2^{n/4}$ networks at the corners of the unit square, without relays,
+(Difficulty 1.) Let $n$ be a nonnegative integer divisible by $4$. A sum of $m=2^{n/4}$ networks at the corners of the unit square, without relays,
 realizes a label with $2^n$ values. Bound its largest cost from below.
 \end{exercise}
 
@@ -1118,8 +1135,9 @@ Object~\ref{thm:sums-many-sites} say about sums of $m$ networks with relays insi
 \begin{exercise}
 \objectidentity{ex:far-relay}{ATG.Exercises.ForcedPrice.far_relay}
 \draftgap{Lean solution pending}{48}
-(Difficulty 2.) Let $V=\{(0,0),(1,0)\}$ and allow one relay at $(0,h)$ with $h>0$. Compute $W(S)$
-for $S=V\cup\{(0,h)\}$. What does Object~\ref{thm:sums-many-sites} give for $m=1$ and for $m=2$?
+(Difficulty 2.) Let $V=\{(0,0),(1,0)\}$ and allow one relay at $(0,h)$ with $h>0$. Suppose a sum of
+$m$ networks realizes $G_V(q)$, where $q\ge1$ is an integer, and all its sites lie in
+$S=V\cup\{(0,h)\}$. Compute $W(S)$. What does Object~\ref{thm:sums-many-sites} give for $m=1$ and for $m=2$?
 \end{exercise}
 
 \begin{exercise}
