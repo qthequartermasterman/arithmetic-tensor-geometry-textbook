@@ -8,12 +8,28 @@
 
 \section{Local maps and contraction}
 
+Chapter 1 treated a tensor as an array. We can build the corresponding tensor product from arrays, before using basis-free notation.
+\begin{bookobject}[Tensor products from coordinates]
+\objectidentity{def:ch2-coordinate-tensor}{ATG.Tensor.LocalMaps.coordinate_tensor}
+\draftgap{Coordinate construction and its Lean correspondence have not yet been checked}{30}
+Let $U$ have basis $(u_i)_{i=1}^m$ and $V$ have basis $(v_j)_{j=1}^n$. Start with the space of $m\times n$ arrays over $K$, with coordinatewise addition and scalar multiplication. Name its array unit at $(i,j)$ by $u_i\otimes v_j$. For $u=\sum_i x_i u_i$ and $v=\sum_j y_jv_j$, define $u\otimes v$ to be the array $(x_i y_j)_{ij}$. It is linear in each argument separately. The array units are simple tensors and form a basis, so simple tensors span. For instance, if both spaces have dimension two, then
+\[
+(2u_1+u_2)\otimes(v_1+3v_2)
+=2u_1\otimes v_1+6u_1\otimes v_2+u_2\otimes v_1+3u_2\otimes v_2.
+\]
+It corresponds to the array $\left(\begin{smallmatrix}2&6\\1&3\end{smallmatrix}\right)$. An arbitrary array is a sum of its entries times the array units; it need not be a single simple tensor.
+
+If $F:U\times V\to W$ is bilinear, assign the unit $u_i\otimes v_j$ the value $F(u_i,v_j)$ and extend linearly. This gives a unique linear map from the array space to $W$, because the units form a basis. Bilinearity shows that its value on $u\otimes v$ is $F(u,v)$, so the assignment respects every equality among sums of simple tensors. This universal property also identifies the constructions made from different bases: the unique maps induced by the same bilinear pairing in opposite directions are inverse, since each fixes every simple tensor. We write the resulting space $U\otimes V$. The same construction with multi-indexed arrays gives products of finitely many spaces. In particular, a three-site coefficient array in Chapter 1 is $\sum_{ijk}T_{ijk}u_i\otimes v_j\otimes w_k$ after bases are chosen.
+
+For local linear maps $A_i$, their values on tuples of vectors give a multilinear function into the target tensor product. The multi-index version of the construction therefore supplies a well-defined linear product map, even when a tensor has several different expressions as a sum of simple tensors.
+\end{bookobject}
+
 The shared label $\Delta_3(q)=\sum_{i=1}^q e_i\otimes e_i\otimes e_i$ correlates three outputs. If each site independently relabels its output by a linear map, the resulting tensor is still assembled from the same $q$ shared choices. This makes local transformations a way to compare resources.
 
 \begin{bookobject}[Local maps and restriction]
 \objectidentity{def:ch2-restriction}{ATG.Tensor.LocalMaps.restriction}
 \draftgap{The general definition and its Lean correspondence have not yet been checked}{30}
-For $d\geq1$, finite-dimensional $K$-spaces $U_i,V_i$ and $s\in U_1\otimes\cdots\otimes U_d$, say that $t\in V_1\otimes\cdots\otimes V_d$ is a \emph{restriction} of $s$ when linear maps $A_i:U_i\to V_i$ satisfy $t=(A_1\otimes\cdots\otimes A_d)s$. On a simple tensor the product map sends $u_1\otimes\cdots\otimes u_d$ to $A_1u_1\otimes\cdots\otimes A_du_d$, and it extends linearly. Maps need not be injective or surjective. This convention agrees with the direction of local maps in \cite[Section 1]{OpenAI2026Arithmetic}.
+For $d\geq1$, finite-dimensional $K$-spaces $U_i,V_i$ and $s\in U_1\otimes\cdots\otimes U_d$, say that $t\in V_1\otimes\cdots\otimes V_d$ is a \emph{restriction} of $s$ when linear maps $A_i:U_i\to V_i$ satisfy $t=(A_1\otimes\cdots\otimes A_d)s$. On a simple tensor the product map sends $u_1\otimes\cdots\otimes u_d$ to $A_1u_1\otimes\cdots\otimes A_du_d$, and it extends linearly. Maps need not be injective or surjective. For at least two sites, this convention agrees with the direction of local maps in \cite[Section 3, ``Restrictions and spectral points'']{OpenAI2026Arithmetic}.
 \end{bookobject}
 
 \begin{bookobject}[Restriction is transitive: classical]
@@ -31,6 +47,12 @@ Choose local maps $A_i$ sending $s$ to $t$ and $B_i$ sending $t$ to $r$. On each
 For maps $A,B,C$ from $K^q$, the image of $\Delta_3(q)$ is $\sum_i Ae_i\otimes Be_i\otimes Ce_i$. For example, if all three maps send $e_1$ and $e_2$ to the same vector $v$, the image for $q=2$ is $2v\otimes v\otimes v$, which is zero in characteristic two. Local maps may therefore cause cancellation.
 \end{bookobject}
 
+\begin{bookobject}[A dual basis in dimension two]
+\objectidentity{ex:ch2-dual-basis}{ATG.Tensor.LocalMaps.dual_basis_example}
+\draftgap{Lean example and correspondence review pending}{30}
+Let $V$ have basis $e_1,e_2$. The dual space $V^*$ consists of linear maps $V\to K$. Its dual basis $e^1,e^2$ is defined by $e^i(e_j)=1$ when $i=j$ and $0$ otherwise. For $v=2e_1+e_2$ and $\varphi=3e^1-e^2$, evaluation gives $\varphi(v)=3\cdot2-1=5$ in $K$. Equivalently, the coordinate sum $\sum_i e^i(v)\varphi(e_i)$ is $2\cdot3+1\cdot(-1)=5$.
+\end{bookobject}
+
 A network wire joins an output space to its dual. Its contraction evaluates a vector against a covector. The following calculation explains why a coordinate sum does not depend on which basis names the wire values.
 \begin{bookobject}[Basis independence of contraction: classical]
 \objectidentity{thm:ch2-contraction-basis}{ATG.Tensor.LocalMaps.contraction_basis_independent}
@@ -38,7 +60,7 @@ A network wire joins an output space to its dual. Its contraction evaluates a ve
 Let $V$ be finite dimensional, $W$ a $K$-space, and $X\in W\otimes V\otimes V^*$. Define contraction on simple tensors by $w\otimes v\otimes\varphi\mapsto\varphi(v)w$ and extend linearly. If $(e_i)$ is any basis with dual basis $(e^i)$, the value is also $\sum_i (1_W\otimes e^i\otimes\operatorname{ev}_{e_i})(X)$, where $\operatorname{ev}_{e_i}(\varphi)=\varphi(e_i)$. Thus this sum is independent of the basis.
 \end{bookobject}
 \begin{proof}
-For a simple tensor the displayed sum is $w\sum_i e^i(v)\varphi(e_i)=w\,\varphi(\sum_i e^i(v)e_i)=\varphi(v)w$. Both expressions are linear in $X$, and simple tensors span. The same calculation works for every basis, so all basis sums agree. For several wires, contract one dual pair at a time; the finite sums can be reordered. The triangle formula in Chapter 1 is the coordinate expression of these pairings after the incident spaces are grouped at each site.
+For a simple tensor the displayed sum is $w\sum_i e^i(v)\varphi(e_i)=w\,\varphi(\sum_i e^i(v)e_i)=\varphi(v)w$. Both expressions are linear in $X$, and simple tensors span. The same calculation works for every basis, so all basis sums agree. For several wires, contract one dual pair at a time; the finite sums can be reordered. For the triangle, orient $AB$ from $A$ to $B$, $AC$ from $A$ to $C$, and $BC$ from $B$ to $C$. Put a wire space $E$ at the tail of each edge and its dual $E^*$ at its head. Site $A$ then has wire factors $E_{AB}\otimes E_{AC}$, $B$ has $E_{AB}^*\otimes E_{BC}$, and $C$ has $E_{AC}^*\otimes E_{BC}^*$. Give each tail space a basis and each head space the matching dual basis. Contracting these three pairs gives exactly the coordinate sum in Chapter 1. A basis change at a tail requires the corresponding dual change at the head, on that same wire.
 \end{proof}
 
 \paragraph{Recap.} Local maps compose site by site, giving transitivity. Contraction uses evaluation, not an identification of a space with its dual: the basis and its dual change together. These facts let us change local descriptions while preserving the network operation. Chapter 3 uses such descriptions to study cuts.
@@ -112,13 +134,45 @@ Then
 \[
 AB=\begin{pmatrix}p_1+p_4-p_5+p_7&p_3+p_5\\p_2+p_4&p_1-p_2+p_3+p_6\end{pmatrix}.
 \]
-Each $p_i$ is a product of one linear form in the entries of $A$ and one in those of $B$. The output entries are linear combinations of the seven products. Thus the matrix multiplication tensor is a restriction of a seven-term shared label, with the two input factors interpreted in dual coordinate spaces. The identity is valid over every field, including characteristic two.
+Let $M=\operatorname{Mat}_{2\times2}(K)$, with matrix units $E_{ij}$ and dual coordinate functionals $E^{ij}$. The \emph{matrix multiplication tensor} is
+\[
+\mu=\sum_{i,j,k=1}^2 E^{ij}\otimes E^{jk}\otimes E_{ik}\in M^*\otimes M^*\otimes M.
+\]
+Evaluating its two dual factors on $A$ and $B$ gives $AB$. The two copies of $M^*$ are dual to their respective input spaces; they are not being identified as dual to each other.
+
+Write $p_r=\alpha_r(A)\beta_r(B)$ using the displayed factors, and let $C_r$ be the matrix of coefficients with which $p_r$ enters the output. Explicitly,
+\[
+\begin{array}{c|c|c|c}
+r&\alpha_r&\beta_r&C_r\\\hline
+1&a+d&e+h&E_{11}+E_{22}\\
+2&c+d&e&E_{21}-E_{22}\\
+3&a&f-h&E_{12}+E_{22}\\
+4&d&g-e&E_{11}+E_{21}\\
+5&a+b&h&-E_{11}+E_{12}\\
+6&c-a&e+f&E_{22}\\
+7&b-d&g+h&E_{11}
+\end{array}
+\]
+Here, for example, $a$ denotes the coordinate functional $A\mapsto a$; similarly for $e$. Define three local maps on the standard basis $z_1,\ldots,z_7$ of $K^7$ by
+\[
+L(z_r)=\alpha_r\in M^*,\qquad R(z_r)=\beta_r\in M^*,\qquad O(z_r)=C_r\in M.
+\]
+They extend linearly. Thus $(L\otimes R\otimes O)\Delta_3(7)=\sum_r\alpha_r\otimes\beta_r\otimes C_r=\mu$. For example, the third summand evaluates to $a(f-h)(E_{12}+E_{22})$, so $p_3$ contributes to the upper-right and lower-right entries. The identity is valid over every field, including characteristic two.
 \end{bookobject}
 \begin{proof}
-Expand the four displayed combinations. Their terms cancel to $ae+bg$, $af+bh$, $ce+dg$, and $cf+dh$, respectively. For example, $p_1+p_4-p_5+p_7=ae+bg$. The same polynomial identity remains valid after mapping the integer coefficients into any field.
+The four combinations expand as follows:
+\begin{align*}
+p_1+p_4-p_5+p_7&=(ae+ah+de+dh)+(dg-de)\\
+&\quad-(ah+bh)+(bg+bh-dg-dh)=ae+bg,\\
+p_3+p_5&=(af-ah)+(ah+bh)=af+bh,\\
+p_2+p_4&=(ce+de)+(dg-de)=ce+dg,\\
+p_1-p_2+p_3+p_6&=(ae+ah+de+dh)-(ce+de)\\
+&\quad+(af-ah)+(ce+cf-ae-af)=cf+dh.
+\end{align*}
+Consequently evaluating the displayed sum of seven simple tensors on arbitrary $A,B$ yields $AB$. Evaluating on pairs of matrix units identifies every coefficient, so this sum equals $\mu$. The same polynomial identity remains valid after mapping the integer coefficients into any field.
 \end{proof}
 
-\paragraph{History and further reading.} Strassen's 1969 paper introduced the seven-product algorithm; recursion and asymptotic cost belong to a later chapter. The coordinate model of local maps in \cite[Section 1]{OpenAI2026Arithmetic} provides the setting for the later network results.
+\paragraph{History and further reading.} Strassen's 1969 paper introduced the seven-product algorithm; recursion and asymptotic cost belong to a later chapter. The coordinate model of local maps in \cite[Section 3, ``Restrictions and spectral points'']{OpenAI2026Arithmetic} provides the setting for the later network results.
 \paragraph{Chapter summary.} Restriction expresses what local maps can produce; composition proves it is transitive. Dual evaluation gives basis-independent contraction. Strassen's calculation illustrates how local linear forms turn a shared label into an algorithm.
 \begin{sectionexercises}
 \begin{exercise}
@@ -149,7 +203,7 @@ Expand the four displayed combinations. Their terms cancel to $ae+bg$, $af+bh$, 
 \begin{exercise}
 \objectidentity{ex:ch2-16}{ATG.Exercises.ChapterTwo.exercise16}
 \draftgap{Lean solution pending}{30}
-(Difficulty 2.) Why are the two input spaces dual in the tensor description?
+(Difficulty 2.) Why does each input space contribute a dual factor to the matrix multiplication tensor?
 \end{exercise}
 \begin{exercise}
 \objectidentity{ex:ch2-17}{ATG.Exercises.ChapterTwo.exercise17}
