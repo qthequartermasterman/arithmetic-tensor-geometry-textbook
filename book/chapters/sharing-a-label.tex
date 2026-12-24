@@ -33,8 +33,8 @@ field.
 A matrix has two indices. A \emph{three-site tensor} has three, one for each
 person. It assigns a coefficient $T_{ijk}\in K$ to each choice of an index $i$
 at site $A$, an index $j$ at site $B$ and an index $k$ at site $C$. Each index
-ranges over a finite set. Up to a choice of bases, this is an element of a
-tensor product of three vector spaces.
+ranges over a finite set. If $u$, $v$ and $w$ are lists of coefficients, one for each site, then
+$u\otimes v\otimes w$ denotes the tensor with coefficients $u_iv_jw_k$.
 
 Label the sides of the triangle $AB$, $AC$ and $BC$. Each side carries an index
 of its own, and the \emph{dimension} of a side is the number of values its index
@@ -72,8 +72,14 @@ and $C$, the \emph{contraction} of the network is the tensor
 where $x$, $y$ and $z$ range over the values on the sides $AB$, $AC$ and $BC$.
 \end{bookobject}
 
-The matrices are the processing each person does. The sum runs over everything
-the cables could be carrying. A side of dimension $1$ carries no information:
+This is a linear version of the cable story. Fix what each cable carries, that
+is, values of $x$, $y$ and $z$. The entry $a_{i,(x,y)}$ is the weight that $A$
+gives to the outcome $i$ after seeing $x$ and $y$, and the other two matrices
+work in the same way. The product of the three weights belongs to this one
+pattern of cable values, and $T_{ijk}$ adds the products over all patterns. If
+every weight is $0$ or $1$, the sum counts the patterns that lead to $(i,j,k)$.
+Weights in a general field can also cancel, so networks can do more than cables.
+A lower bound for networks therefore covers the cable plans too. A side of dimension $1$ carries no information:
 its index has only one value.
 
 Our target is the tensor that detects when all three people hold the same label.
@@ -118,7 +124,7 @@ $x=z=j$. That term is $1$ if $i=j$ and $k=j$, and $0$ otherwise.
 Site $B$ copies its label onto both cables, and the other two sites read it.
 \begin{proseassertion}
 \objectidentity{claim:path-cost}{ATG.Tensor.ExactNetwork.pathNetwork_cost}
-With sides of length one, the network costs
+If $q\ge1$ and the sides have length one, the network costs
 $\log_2q+\log_2q+\log_21=2\log_2q$.
 \end{proseassertion}
 
@@ -139,8 +145,19 @@ rows indexed by $i$, columns indexed by pairs $(j,k)$, and entries
 $(T_A)_{i,(j,k)}=T_{ijk}$.
 \end{bookobject}
 
-The flattenings $T_B$ and $T_C$ are defined in the same way, with $j$ or $k$
-indexing the rows and the other two indices the columns.
+The other two sites have flattenings as well.
+\begin{itemize}\raggedright
+\item \begin{proseassertion}
+\objectidentity{def:flattening-b}{ATG.Tensor.ExactNetwork.flattenB}
+The flattening $T_B$ at $B$ has rows indexed by $j$, columns indexed by pairs
+$(i,k)$, and entries $T_{ijk}$.
+\end{proseassertion}
+\item \begin{proseassertion}
+\objectidentity{def:flattening-c}{ATG.Tensor.ExactNetwork.flattenC}
+The flattening $T_C$ at $C$ has rows indexed by $k$, columns indexed by pairs
+$(i,j)$, and entries $T_{ijk}$.
+\end{proseassertion}
+\end{itemize}
 
 For example, the flattening of $\Delta_3(2)$ at $A$, with columns in the order
 $(1,1),(1,2),(2,1),(2,2)$, is
@@ -214,8 +231,8 @@ which makes $d_{AB}\,d_{AC}$ columns.
 Nothing about the triangle singles out $A$. Redraw the network with $B$ in the
 first position. The formula for the contraction keeps its shape, except that
 $c$ now lists its two sides in the other order and the sums are taken in a
-different order. Neither affects the value. Redrawing with $C$ first works in the
-same way. This gives the other two cut bounds.
+different order. Neither affects the value. If $C$ comes first instead, $a$ and
+$b$ are the matrices whose sides are listed in the other order. This gives the other two cut bounds.
 \begin{itemize}\raggedright
 \item \begin{proseassertion}
 \objectidentity{claim:cut-bound-b}{ATG.Tensor.ExactNetwork.rank_flattenB_contract_le}
@@ -280,10 +297,14 @@ Exercise~\ref{ex:half-perimeter} shows that this is no accident.
 
 \subsection*{What the bound does and does not say}
 
-We now know that the cheapest plan costs between $\frac32\log_2q$ and
+For $q\ge1$, we now know that the cheapest network costs between $\frac32\log_2q$ and
 $2\log_2q$. The proof does not produce a network that attains the lower bound,
-and the cut inequalities alone do not settle whether one exists. Dimensions are
-whole numbers, which can already force a higher cost.
+and the cut inequalities alone do not settle whether one exists or how close
+one can come. So this section shows only that the third side saves at most a
+quarter of the path's cost.
+\draftgap{A checked reference is needed for how close triangle networks come to
+the lower bound when $q$ is large}{14}
+Dimensions are whole numbers, which can already force a higher cost.
 
 \begin{bookobject}[Worked example: two labels]
 \objectidentity{example:two-labels}{ATG.Exercises.ExactNetwork.two_label_product}
@@ -298,24 +319,34 @@ make a product zero. The inequalities at $B$ and $A$ then say $d_{BC}\ge2$ and
 $d_{AC}\ge2$. Either way the product is at least $4$.
 \end{proof}
 
-So for two labels every network costs at least $\log_24=2$, which is exactly
-the cost of the path. The general bound promises only $\frac32$. For $q=3$ the
+\begin{proseassertion}
+\objectidentity{claim:two-label-cost}{ATG.Exercises.ExactNetwork.two_label_cost}
+So for two labels every network costs at least $\log_24=2\log_22$, the cost of
+the path.
+\end{proseassertion}
+
+The general bound promises only $\frac32$. For $q=3$ the
 same reasoning is less decisive, as Exercise~\ref{ex:two-two-two} shows.
 
 Three hypotheses matter here.
 \begin{itemize}
 \item \emph{One network.} A sum of several networks can have larger rank than
 any one of them. Exercise~\ref{ex:sum-of-networks} finds the bound that survives.
-\item \emph{Exact equality.} Rank can jump under a tiny change to a matrix, as
-in Exercise~\ref{ex:small-change}. A network that only approximates
-$\Delta_3(q)$ escapes the argument as it stands. Controlling such errors is
-where arithmetic enters this book.
+\item \emph{Exact equality.} The proof uses the exact rank of $\Delta_3(q)$. Small
+errors do less harm than one might fear. The rank of a matrix can jump when an
+entry changes slightly, as in Exercise~\ref{ex:small-change}, but the entries of
+$\Delta_3(q)$ are $0$ and $1$, so its rank cannot fall until the error is fairly
+large. Exercise~\ref{ex:close-network} proves the same cost bound when every entry
+is within $1/q$ of the right value. An error that is large as a real number but
+divisible by a high power of $2$ is a different matter. Handling both kinds of
+error at once is where arithmetic enters this book.
 \item \emph{Three sites on a triangle.} Other arrangements have other cuts.
 \end{itemize}
 
 \paragraph{Sources.} Shared indices, wires and the use of cuts to bound rank
 appear in the introduction and Section~2 of~\cite{OpenAI2026Arithmetic}. The
-half-perimeter price is stated there in far greater generality. The elementary
+half-perimeter price is stated there in far greater generality, and is credited
+to~\cite{OpenAI2026Euclidean}. The elementary
 argument for one exact network is arranged for this book.
 \draftgap{A classical reference for the cut bound has not been selected}{14}
 
@@ -333,6 +364,19 @@ are in Appendix~\ref{ch:shared-label-solutions}.
 (Difficulty 1.) Suppose all three sides have dimension $1$, with single value
 $1$. Show that the contraction is
 $T_{ijk}=a_{i,(1,1)}\,b_{j,(1,1)}\,c_{k,(1,1)}$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:numerical-contraction}{ATG.Exercises.ExactNetwork.numerical_contraction}
+(Difficulty 1.) Let $K=\mathbb{Q}$. Let $d_{AB}=2$ and $d_{AC}=d_{BC}=1$, and let site
+$C$ have the single index $k=1$. Put $c=1$. Listing only the value $x$ on $AB$ as the
+column, let
+\[
+  a=\begin{pmatrix}1&2\\3&4\end{pmatrix},\qquad
+  b=\begin{pmatrix}0&1\\1&-1\end{pmatrix}.
+\]
+Compute the four coefficients $T_{ij1}$ of the contraction, and find the rank of
+its flattening at $A$.
 \end{exercise}
 
 \begin{exercise}
@@ -384,7 +428,7 @@ for $q=3$.
 (Difficulty 2.) Let $\varepsilon$ be a nonzero real number. Show that
 $\bigl(\begin{smallmatrix}1&0\\0&0\end{smallmatrix}\bigr)$ has rank $1$ and
 $\bigl(\begin{smallmatrix}1&0\\0&\varepsilon\end{smallmatrix}\bigr)$ has rank
-$2$. Why does this matter if a network is allowed a small error?
+$2$, however small $\varepsilon$ is.
 \end{exercise}
 
 \begin{exercise}
@@ -407,6 +451,23 @@ $\operatorname{rank}(M+N)\le\operatorname{rank}M+\operatorname{rank}N$.
 networks, with dimensions $d_{AB},d_{AC},d_{BC}$ and $d'_{AB},d'_{AC},d'_{BC}$.
 Show that $q\le d_{AB}\,d_{AC}+d'_{AB}\,d'_{AC}$. You may use
 Exercise~\ref{ex:rank-of-sum}.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:close-network}{ATG.Exercises.ExactNetwork.close_network}
+(Difficulty 4.) Let $K=\mathbb{R}$ and $q\ge1$. Suppose the contraction $T$ of a network
+satisfies $|T_{ijk}-\Delta_3(q)_{ijk}|<\frac1q$ for all $i$, $j$ and $k$.
+\begin{exercisepart}
+\objectidentity{ex:close-network-rank}{ATG.Exercises.ExactNetwork.close_rank}
+Show that $\operatorname{rank}T_A\ge q$. You may use the fact that a square matrix is
+invertible if, in every row, the absolute value of the diagonal entry is larger
+than the sum of the absolute values of the other entries.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:close-network-cost}{ATG.Exercises.ExactNetwork.close_cost}
+Deduce that the network costs at least $\frac32\log_2q$ when the sides have length
+one.
+\end{exercisepart}
 \end{exercise}
 
 \begin{exercise}

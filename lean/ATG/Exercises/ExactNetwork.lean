@@ -1,4 +1,5 @@
 import ATG.Tensor.ExactNetwork
+import Mathlib.LinearAlgebra.Matrix.Gershgorin
 
 /-!
 # Example and exercise solutions for the section on exact three-site networks
@@ -47,6 +48,24 @@ theorem two_label_product (h : contract a b c = sharedLabel 2) :
       _ ≤ (1 * y) * (1 * z) := Nat.mul_le_mul hB hA
       _ = 1 * y * z := by ring
 
+/-- So every network for two labels costs at least as much as the path. -/
+theorem two_label_cost (h : contract a b c = sharedLabel 2) :
+    2 * Real.logb 2 2 ≤ Real.logb 2 (Fintype.card AB) + Real.logb 2 (Fintype.card BC) +
+      Real.logb 2 (Fintype.card AC) := by
+  have product := two_label_product h
+  have hx : (Fintype.card AB : ℝ) ≠ 0 := by
+    intro zero; rw [Nat.cast_eq_zero] at zero; simp [zero] at product
+  have hy : (Fintype.card BC : ℝ) ≠ 0 := by
+    intro zero; rw [Nat.cast_eq_zero] at zero; simp [zero] at product
+  have hz : (Fintype.card AC : ℝ) ≠ 0 := by
+    intro zero; rw [Nat.cast_eq_zero] at zero; simp [zero] at product
+  rw [← Real.logb_mul hx hy, ← Real.logb_mul (mul_ne_zero hx hy) hz]
+  calc 2 * Real.logb 2 2 = Real.logb 2 ((2 : ℝ) ^ 2) := by rw [Real.logb_pow]; norm_num
+    _ ≤ _ := Real.logb_le_logb_of_le (by norm_num) (by norm_num) (by
+      have : (4 : ℝ) ≤ Fintype.card AB * Fintype.card BC * Fintype.card AC := by
+        exact_mod_cast product
+      linarith)
+
 end WorkedExample
 
 /-! ## Exercises -/
@@ -61,6 +80,33 @@ theorem trivial_edges (a : Matrix A (Fin 1 × Fin 1) K)
     (i : A) (j : B) (k : C) :
     contract a b c i j k = a i (0, 0) * b j (0, 0) * c k (0, 0) := by
   simp [contract]
+
+/-- With `AC` and `BC` of dimension one, contraction is multiplication of
+matrices. Here is a numerical case, with the rank of its flattening at `A`. -/
+theorem numerical_contraction :
+    let a : Matrix (Fin 2) (Fin 2 × Fin 1) ℚ := fun i e => !![1, 2; 3, 4] i e.1
+    let b : Matrix (Fin 2) (Fin 2 × Fin 1) ℚ := fun j e => !![0, 1; 1, -1] j e.1
+    let c : Matrix (Fin 1) (Fin 1 × Fin 1) ℚ := fun _ _ => 1
+    (∀ i j, contract a b c i j 0 = !![2, -1; 4, -1] i j) ∧
+      (flattenA (contract a b c)).rank = 2 := by
+  intro a b c
+  have entries : ∀ i j, contract a b c i j 0 = !![2, -1; 4, -1] i j := by
+    intro i j
+    fin_cases i <;> fin_cases j <;> norm_num [a, b, c, contract, Fin.sum_univ_two]
+  refine ⟨entries, le_antisymm ?_ ?_⟩
+  · simpa using Matrix.rank_le_card_height (flattenA (contract a b c))
+  · have square : (flattenA (contract a b c)).submatrix id (fun j => (j, (0 : Fin 1))) =
+        !![2, -1; 4, -1] := by
+      ext i j
+      exact entries i j
+    have full : (!![2, -1; 4, -1] : Matrix (Fin 2) (Fin 2) ℚ).rank = 2 := by
+      rw [Matrix.rank_of_isUnit]
+      · simp
+      · rw [Matrix.isUnit_iff_isUnit_det]
+        norm_num [Matrix.det_fin_two_of]
+    have bound := Matrix.rank_submatrix_le (flattenA (contract a b c)) id
+      (fun j => (j, (0 : Fin 1)))
+    rwa [square, full] at bound
 
 /-- A column of the shared-label flattening with two different labels is zero. -/
 theorem mixed_column_zero (q : ℕ) (i j k : Fin q) (hjk : j ≠ k) :
@@ -216,6 +262,74 @@ theorem small_change_rank (ε : ℝ) (hε : ε ≠ 0) :
     · simp
     · rw [Matrix.isUnit_iff_isUnit_det]
       simp [Matrix.det_diagonal, hε]
+
+/-! ### Small errors in every entry -/
+
+/-- If every entry of `T` is within `1/q` of the shared-label tensor, then the
+flattening at `A` still has rank at least `q`. The columns with two equal labels
+form a matrix in which each diagonal entry outweighs the rest of its row. -/
+theorem close_rank {q : ℕ} (T : Fin q → Fin q → Fin q → ℝ)
+    (h : ∀ i j k, |T i j k - sharedLabel q i j k| < 1 / q) :
+    q ≤ (flattenA T).rank := by
+  let M : Matrix (Fin q) (Fin q) ℝ := (flattenA T).submatrix id (fun l => (l, l))
+  have dominant : ∀ i, ∑ l ∈ Finset.univ.erase i, ‖M i l‖ < ‖M i i‖ := by
+    intro i
+    have hq : (0 : ℝ) < q := by exact_mod_cast i.pos
+    have off : ∑ l ∈ Finset.univ.erase i, ‖M i l‖ ≤ ((q : ℝ) - 1) * (1 / q) := by
+      calc ∑ l ∈ Finset.univ.erase i, ‖M i l‖
+          ≤ ∑ _l ∈ Finset.univ.erase i, (1 / q : ℝ) := by
+            refine Finset.sum_le_sum fun l hl => ?_
+            have ne : i ≠ l := (Finset.ne_of_mem_erase hl).symm
+            have small := h i l l
+            simp only [sharedLabel, ne, false_and, ite_false, sub_zero] at small
+            exact small.le
+        _ = ((q : ℝ) - 1) * (1 / q) := by
+            rw [Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i),
+              Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_sub i.pos, Nat.cast_one]
+    have diagonal : 1 - 1 / (q : ℝ) < ‖M i i‖ := by
+      have small := h i i i
+      simp only [sharedLabel, and_self, ite_true] at small
+      have lower := (abs_lt.mp small).1
+      calc 1 - 1 / (q : ℝ) < T i i i := by linarith
+        _ ≤ ‖M i i‖ := le_abs_self _
+    have equal : ((q : ℝ) - 1) * (1 / q) = 1 - 1 / q := by field_simp
+    linarith
+  have full : M.rank = q := by
+    rw [Matrix.rank_of_isUnit M ((Matrix.isUnit_iff_isUnit_det M).mpr
+      (det_ne_zero_of_sum_row_lt_diag dominant).isUnit), Fintype.card_fin]
+  have bound := Matrix.rank_submatrix_le (flattenA T) id (fun l => (l, l))
+  exact full.symm.le.trans bound
+
+/-- A network whose tensor is that close costs at least `(3/2) log₂ q` too. -/
+theorem close_cost {q : ℕ} (hq : 1 ≤ q) (a : Matrix (Fin q) (AB × AC) ℝ)
+    (b : Matrix (Fin q) (AB × BC) ℝ) (c : Matrix (Fin q) (AC × BC) ℝ)
+    (h : ∀ i j k, |contract a b c i j k - sharedLabel q i j k| < 1 / q) :
+    (3 / 2 : ℝ) * Real.logb 2 q ≤ Real.logb 2 (Fintype.card AB) +
+      Real.logb 2 (Fintype.card BC) + Real.logb 2 (Fintype.card AC) := by
+  have cutA := (close_rank _ h).trans (rank_flattenA_contract_le a b c)
+  -- The hypothesis treats the three sites alike, so the other cuts follow.
+  have cutB : q ≤ Fintype.card AB * Fintype.card BC := by
+    refine (close_rank (fun j i k => contract a b c i j k) fun j i k => ?_).trans
+      (rank_flattenB_contract_le a b c)
+    have same : sharedLabel (K := ℝ) q j i k = sharedLabel q i j k :=
+      if_congr (by grind) rfl rfl
+    rw [same]; exact h i j k
+  have cutC : q ≤ Fintype.card AC * Fintype.card BC := by
+    refine (close_rank (fun k i j => contract a b c i j k) fun k i j => ?_).trans
+      (rank_flattenC_contract_le a b c)
+    have same : sharedLabel (K := ℝ) q k i j = sharedLabel q i j k :=
+      if_congr (by grind) rfl rfl
+    rw [same]; exact h i j k
+  linarith [logb_le_add hq cutA, logb_le_add hq cutB, logb_le_add hq cutC]
+
+/-- The two parts together. -/
+theorem close_network {q : ℕ} (hq : 1 ≤ q) (a : Matrix (Fin q) (AB × AC) ℝ)
+    (b : Matrix (Fin q) (AB × BC) ℝ) (c : Matrix (Fin q) (AC × BC) ℝ)
+    (h : ∀ i j k, |contract a b c i j k - sharedLabel q i j k| < 1 / q) :
+    q ≤ (flattenA (contract a b c)).rank ∧
+      (3 / 2 : ℝ) * Real.logb 2 q ≤ Real.logb 2 (Fintype.card AB) +
+        Real.logb 2 (Fintype.card BC) + Real.logb 2 (Fintype.card AC) :=
+  ⟨close_rank _ h, close_cost hq a b c h⟩
 
 end Exercises
 

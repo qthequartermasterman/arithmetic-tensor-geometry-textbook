@@ -10,6 +10,18 @@ Each of $x$, $y$ and $z$ has one possible value, so the sum defining the
 contraction has the single term $a_{i,(1,1)}\,b_{j,(1,1)}\,c_{k,(1,1)}$.
 \end{solution}
 
+\begin{solution}[Exercise~\ref{ex:numerical-contraction}]
+\objectidentity{sol:numerical-contraction}{ATG.Exercises.ExactNetwork.numerical_contraction}
+\solutionfor{ex:numerical-contraction}
+Only $x$ varies, so $T_{ij1}=a_{i1}b_{j1}+a_{i2}b_{j2}$. This gives
+\[
+  T_{111}=2,\qquad T_{121}=1-2=-1,\qquad T_{211}=4,\qquad T_{221}=3-4=-1.
+\]
+The flattening at $A$ is
+$\bigl(\begin{smallmatrix}2&-1\\4&-1\end{smallmatrix}\bigr)$. It has two rows, so its rank
+is at most $2$. Its determinant is $-2+4=2\ne0$, so its rank is $2$.
+\end{solution}
+
 \begin{solution}[Exercise~\ref{ex:mixed-column}]
 \objectidentity{sol:mixed-column}{ATG.Exercises.ExactNetwork.mixed_column_zero}
 \solutionfor{ex:mixed-column}
@@ -67,10 +79,7 @@ smaller.
 \solutionfor{ex:small-change}
 A diagonal matrix has rank equal to its number of nonzero diagonal entries. The
 first has one. The second has determinant $\varepsilon\ne0$, so it is invertible
-and has rank $2$. The two matrices differ by a single entry $\varepsilon$, which
-can be as small as we like. So a bound on the rank of a nearby matrix gives no
-bound on the rank of the target, and the proof of Object~\ref{thm:cost-bound} does not
-apply to approximate networks.
+and has rank $2$.
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:local-map}]
@@ -99,6 +108,36 @@ Object~\ref{thm:cut-bound} applied to each network,
   q\le\operatorname{rank}T_A+\operatorname{rank}T'_A
   \le d_{AB}\,d_{AC}+d'_{AB}\,d'_{AC}.
 \]
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:close-network}]
+\objectidentity{sol:close-network}{ATG.Exercises.ExactNetwork.close_network}
+\solutionfor{ex:close-network}
+Combine the solutions of the two parts below.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:close-network-rank}]
+\objectidentity{sol:close-network-rank}{ATG.Exercises.ExactNetwork.close_rank}
+\solutionfor{ex:close-network-rank}
+Keep only the columns $(l,l)$ of $T_A$. In row $i$ of the resulting $q\times q$
+matrix, the diagonal entry is within $\frac1q$ of $1$, so its absolute value is
+greater than $1-\frac1q$. Each of the other $q-1$ entries has absolute value at most
+$\frac1q$, so together they contribute at most $\frac{q-1}q=1-\frac1q$. By the stated
+fact the matrix is invertible, so it has rank $q$. Deleting columns does not increase
+the rank, so $\operatorname{rank}T_A\ge q$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:close-network-cost}]
+\objectidentity{sol:close-network-cost}{ATG.Exercises.ExactNetwork.close_cost}
+\solutionfor{ex:close-network-cost}
+The hypothesis treats the three sites alike, so the first part also gives
+$\operatorname{rank}T_B\ge q$ and $\operatorname{rank}T_C\ge q$. With the cut bounds this
+yields
+\[
+  q\le d_{AB}\,d_{AC},\qquad q\le d_{AB}\,d_{BC},\qquad q\le d_{AC}\,d_{BC}.
+\]
+Since $q\ge1$, no dimension is $0$. Take logarithms of the three inequalities, add
+them and divide by $2$.
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:half-perimeter}]
