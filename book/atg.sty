@@ -5,10 +5,14 @@
 % currfile keeps the file name right across \input and \include, so that each
 % record can say where it was made.
 \RequirePackage{currfile}
+% needspace keeps a heading with the first lines that follow it.
+\RequirePackage{needspace}
 \g@addto@macro\UrlBreaks{\do\.}
 \newtheorem{bookobject}{Object}[section]
 \newtheorem{exercise}{Exercise}[section]
-\newtheorem{solution}{Solution}[section]
+% Solutions appear only in appendices, which have no sections, so number them
+% within the appendix: E.4, not E.0.4. Stable IDs do not depend on numbers.
+\newtheorem{solution}{Solution}[chapter]
 % LaTeX reads the auxiliary file again for references. The build script
 % consumes these records from the final pass. Write to the main auxiliary
 % file so records from \include'd chapters are not left in chapter files.
@@ -70,10 +74,15 @@
   \ifx\atg@id\@empty\else
     \ifhmode\unskip\space\else\noindent\fi
     {\normalfont\small[\textbf{ID:} \expandafter\nolinkurl\expandafter{\atg@id};
-      \textbf{Lean:} \expandafter\nolinkurl\expandafter{\atg@decl}]}%
+      \textbf{Lean:} \atg@leanname{\atg@decl}]}%
   \fi
   \atg@close
 }
+% In running text a Lean name may wrap only after a dot, so that a reader who
+% copies it does not mistake a line break for an underscore.
+\newcommand{\atg@leanname}[1]{\begingroup
+  \def\UrlBreaks{\do\.}\def\UrlBigBreaks{}%
+  \expandafter\nolinkurl\expandafter{#1}\endgroup}
 % IDs and names are displayed in monochrome and may wrap at punctuation.
 \newcommand{\objectidentity}[2]{%
   \ifx\atg@kind\@empty
@@ -149,5 +158,8 @@
   \fi
   \typeout{DRAFT PENDING: #1 (tracking issue: #2)}%
 }
-\newenvironment{review}[1]{\subsection*{Optional review: #1}\noindent\textit{Skip this review if you already know the stated prerequisites.}\par}{\par}
-\newenvironment{sectionexercises}{\subsection*{Exercises}}{\par}
+% Keep the heading of a review or an exercise set with what follows it: the
+% skip line and the first lines of the review, or the preamble and the heading
+% and first lines of the first exercise.
+\newenvironment{review}[1]{\Needspace{8\baselineskip}\subsection*{Optional review: #1}\noindent\textit{Skip this review if you already know the stated prerequisites.}\par}{\par}
+\newenvironment{sectionexercises}{\Needspace{12\baselineskip}\subsection*{Exercises}}{\par}
