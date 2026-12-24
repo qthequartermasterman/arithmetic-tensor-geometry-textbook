@@ -1,0 +1,13 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{atg}[2026/12/24 Book scaffold]
+\RequirePackage{amsthm}
+\RequirePackage[hidelinks]{hyperref}
+\g@addto@macro\UrlBreaks{\do\.}
+\newtheorem{bookobject}{Object}[section]
+\newtheorem{exercise}{Exercise}[section]
+\newtheorem{solution}{Solution}[section]
+% IDs and names are displayed in monochrome and may wrap at punctuation.
+\newcommand{\objectidentity}[2]{\par\begingroup\normalfont\raggedright\noindent\textbf{ID:} \nolinkurl{#1}\quad\textbf{Lean:} \nolinkurl{#2}\par\endgroup}
+\newcommand{\draftgap}[2]{\par\noindent\textbf{DRAFT -- pending:} #1 (tracking issue: #2).\par\typeout{DRAFT PENDING: #1 (tracking issue: #2)}}
+\newenvironment{review}[1]{\subsection*{Optional review: #1}\noindent\textit{Skip this review if you already know the stated prerequisites.}\par}{\par}
+\newenvironment{sectionexercises}{\subsection*{Exercises}}{\par}
