@@ -93,6 +93,20 @@ class ScopeTests(TemporaryProject):
         subprocess.run(["git", "add", "lean/ATG/Skipped"], cwd=self.root, check=True)
         self.assert_fails(self.check(), "lean/ATG/Skipped: symbolic link")
 
+    def test_link_outside_the_library_to_unchecked_files_fails(self):
+        self.write("lean/.lake/hidden/Proof.lean")
+        (self.root / "book").mkdir()
+        for name, target in (("ignored", "../lean/.lake/hidden"), ("dangling", "../missing")):
+            with self.subTest(name=name):
+                (self.root / "book" / name).symlink_to(target, target_is_directory=True)
+                self.assert_fails(self.check(), f"book/{name}: symbolic link")
+
+    def test_link_to_a_checked_directory_passes(self):
+        # The review skills are linked this way. Git lists the target's own files.
+        self.write(".agents/skills/review/SKILL.md")
+        (self.root / "skills").symlink_to(".agents/skills", target_is_directory=True)
+        self.assert_passes(self.check(), "Found 2 companion modules")
+
     def test_linked_library_directory_fails(self):
         (self.root / "lean/ATG").rename(self.root / "lean/.lake/ATG")
         (self.root / "lean/ATG").symlink_to(".lake/ATG", target_is_directory=True)
@@ -130,6 +144,13 @@ class AuditInputTests(TemporaryProject):
         for path in (self.write("empty.txt"), self.root / "missing.txt", directory):
             with self.subTest(path=path.name):
                 self.assert_fails(self.audit(path), "Declaration list must be a nonempty file")
+
+    def test_blank_name_list_fails(self):
+        self.write("lean/ATG/Unimported.lean", "theorem ATG.done : True := trivial\n")
+        for contents in ("\n", "  \n\t\n"):
+            with self.subTest(contents=contents):
+                self.assert_fails(self.audit(self.write("names.txt", contents)),
+                                  "Invalid declaration name:")
 
     def test_pending_draft_entry_and_unimported_module_pass(self):
         self.write("lean/ATG/Unimported.lean", "theorem ATG.done : True := trivial\n")

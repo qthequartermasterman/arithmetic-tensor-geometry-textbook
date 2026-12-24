@@ -18,15 +18,13 @@ EXEMPT = {
 }
 
 
-def candidates():
-    """List Lean files anywhere, and every file or link in the library directory.
+def repository_files():
+    """List tracked and new files and links, but not ignored ones such as .lake/.
 
-    Git reports a linked directory as one entry without a .lean suffix. Tracked
-    and new files are included, but not ignored ones such as .lake/.
+    Git reports a linked directory as one entry and does not look inside it.
     """
     listing = subprocess.run(
-        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--",
-         "*.lean", "lean/ATG"],
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
         cwd=ROOT, check=True, stdout=subprocess.PIPE,
     ).stdout
     names = {name for name in listing.decode().split("\0") if name}
@@ -35,19 +33,28 @@ def candidates():
 
 
 def main():
+    names = repository_files()
+    # Every listed path and its parents: a link to one of these hides nothing.
+    listed = {path for name in names for path in (ROOT / name, *(ROOT / name).parents)
+              if path.is_relative_to(ROOT)}
     errors = []
     modules = 0
-    for name in candidates():
+    for name in names:
+        path = ROOT / name
+        in_library = name in {"lean/ATG", "lean/ATG.lean"} or name.startswith("lean/ATG/")
         # Check links first: an exemption covers a file's place, not a substitute.
-        if (ROOT / name).is_symlink():
-            errors.append(f"{name}: symbolic link, so the build or audit could miss proofs")
+        if path.is_symlink():
+            if in_library or name.endswith(".lean"):
+                errors.append(f"{name}: symbolic link, so the build or audit could miss proofs")
+            elif path.resolve() not in listed:
+                errors.append(f"{name}: symbolic link to files that Git does not list, "
+                              "so Lean files there would go unchecked")
+        elif not name.endswith(".lean") or name in EXEMPT:
             continue
-        if name in EXEMPT:
-            continue
-        if name != "lean/ATG.lean" and not name.startswith("lean/ATG/"):
-            errors.append(f"{name}: outside lean/ATG/, so it is neither built nor audited")
-        elif name.endswith(".lean"):
+        elif in_library:
             modules += 1
+        else:
+            errors.append(f"{name}: outside lean/ATG/, so it is neither built nor audited")
     for error in errors:
         print(error, file=sys.stderr)
     if errors:

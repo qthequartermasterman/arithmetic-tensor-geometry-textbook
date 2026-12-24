@@ -81,14 +81,16 @@ python3 scripts/test-lean-scope.py
 ```
 
 It also rejects symbolic links to files or directories in `ATG/`, because the
-audit does not follow them, and any other Lean file that is a symbolic link. It
-ignores files excluded by Git. The exempt files are listed in the script:
-`Audit.lean`, `lakefile.lean` and the review fixture, which contains planted
-errors. They must still be regular files. Add an exemption only for a file that is not part
-of the companion. The second command tests this check and the audit's handling
-of empty input. The audit fails if it finds no `ATG` declarations, or if the
-name list it is given is missing, empty or not a regular file. Pending
-manuscript entries are left out of the list and do not cause a failure.
+audit does not follow them, and any other Lean file that is a symbolic link.
+Elsewhere, a link must point to files that Git lists in this repository, as the
+links to the review skills do. The check ignores files excluded by Git. The
+exempt files are listed in the script: `Audit.lean`, `lakefile.lean` and the
+review fixture, which contains planted errors. They must still be regular files.
+Add an exemption only for a file that is not part of the companion. The second
+command tests this check and the audit's handling of empty input. The audit
+fails if it finds no `ATG` declarations, or if the name list it is given is
+missing, empty or not a regular file. Pending manuscript entries are left out of
+the list and do not cause a failure.
 
 These checks do not know what the companion ought to contain. When reviewing a
 pull request, check by hand:
