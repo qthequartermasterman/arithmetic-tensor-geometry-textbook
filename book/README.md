@@ -11,7 +11,7 @@ Install Tectonic 0.17.0 and run from the repository root:
 ./scripts/build-book.sh
 ```
 
-Tectonic runs LaTeX, BibTeX and the necessary reference passes. The manuscript uses `\input` for chapters so BibTeX runs on the complete document rather than incomplete chapter auxiliary files. The fixture cites its own `fixtures/references.bib`. The build requires a final bibliography log for each document and fails on BibTeX error summaries or missing-entry warnings, even if Tectonic exits successfully. Run `python3 scripts/test-bibliography.py` to exercise clean and broken bibliographies in temporary copies. Output is
+Tectonic runs LaTeX, BibTeX and the necessary reference passes. The manuscript uses `\input` for chapters so BibTeX runs on the complete document rather than incomplete chapter auxiliary files. The fixture cites its own `fixtures/references.bib`. The build requires a final bibliography log for each document and fails on BibTeX error summaries or missing-entry warnings, even if Tectonic exits successfully. Run `python3 scripts/test-bibliography.py` to exercise clean and broken bibliographies in temporary copies. The logs of those builds are kept in `book/build/regression/`, in numbered folders for each test, and CI uploads them with the other diagnostics. Output is
 `book/build/main.pdf` and `book/build/scaffold.pdf`, with `.log` and `.blg`
 diagnostics in the same ignored directory. The script clears prior outputs first and rejects unresolved
 references and citations and multiply defined labels. Draft builds report gaps in the log. Every gap blocks publication.

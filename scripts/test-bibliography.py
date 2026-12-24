@@ -5,6 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import regression_logs
+
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -15,12 +17,24 @@ class BibliographyBuildTest(unittest.TestCase):
         self.root = Path(self.temp.name)
         shutil.copytree(ROOT / "book", self.root / "book", ignore=shutil.ignore_patterns("build"))
         shutil.copytree(ROOT / "scripts", self.root / "scripts")
+        regression_logs.clear(self.id())
 
     def build(self):
-        return subprocess.run(
+        result = subprocess.run(
             ["bash", "scripts/build-book.sh"], cwd=self.root,
             text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         )
+        self.kept = regression_logs.keep(self.id(), self.root / "book/build", result.stdout)
+        return result
+
+    def test_logs_outlive_the_temporary_copy(self):
+        result = self.build()
+        self.doCleanups()
+        self.assertFalse(self.root.exists())
+        self.assertEqual((self.kept / "output.log").read_text(encoding="utf-8"), result.stdout)
+        for name in ("main", "scaffold"):
+            for extension in ("aux", "blg", "log"):
+                self.assertTrue((self.kept / f"{name}.{extension}").stat().st_size)
 
     def test_clean_build_and_fixture_database(self):
         result = self.build()
