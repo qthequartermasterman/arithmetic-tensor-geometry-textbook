@@ -1,0 +1,441 @@
+\chapter{Solutions: price systems}
+\label{ch:price-systems-solutions}
+
+These solutions are for the exercises of Sections~\ref{sec:adding-networks}, \ref{sec:price-systems}
+and~\ref{sec:cap-sets}.
+
+\begin{solution}[Exercise~\ref{ex:two-cable-free}]
+\objectidentity{sol:two-cable-free}{ATG.Exercises.PriceSystems.two_cable_free}
+\solutionfor{ex:two-cable-free}
+\draftgap{Lean solution and correspondence review pending}{46}
+Give both networks dimension $1$ on all three sides. In the first, the matrix at each site is the
+column $e_1=\binom10$; in the second it is $e_2=\binom01$. By Exercise~\ref{ex:trivial-edges} they
+contract to $e_1\otimes e_1\otimes e_1$ and $e_2\otimes e_2\otimes e_2$, whose sum is $\Delta_3(2)$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:little-cw-largest}]
+\objectidentity{sol:little-cw-largest}{ATG.Exercises.PriceSystems.little_cw_largest}
+\solutionfor{ex:little-cw-largest}
+\draftgap{Lean solution and correspondence review pending}{46}
+The network $V_{AB}=e_2\otimes e_2\otimes e_1+e_3\otimes e_3\otimes e_1$ has two nonzero rows in
+its flattening at $A$ (rows $2$ and $3$, in the columns $(2,1)$ and $(3,1)$), so rank $2$. By the same
+count it has rank $2$ at $B$. At $C$ only row $1$ is nonzero, so the rank is $1$. In the same way $V_{AC}$
+has ranks $2,1,2$ and $V_{BC}$ has ranks $1,2,2$ at $A,B,C$. These equal the crossing products in the
+table, so for these networks the cut bound is attained at every cut.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:little-cw-two}]
+\objectidentity{sol:little-cw-two}{ATG.Exercises.PriceSystems.little_cw_two}
+\solutionfor{ex:little-cw-two}
+\draftgap{Lean solution and correspondence review pending}{46}
+The terms of $U_2$ are those at $(1,2,2)$, $(2,1,2)$ and $(2,2,1)$. Renaming $2$ as $0$ gives
+$(1,0,0)$, $(0,1,0)$ and $(0,0,1)$, the three terms of $W$. The cables of the three networks have
+dimension $d-1=1$, so all three are cable-free: the decomposition writes $W$ as a sum of three simple
+tensors. Since $W$ has tensor rank $3$, Exercise~\ref{ex:cable-free-rank} shows that it is not a sum of two
+cable-free networks, so here the three summands cannot be reduced.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:split-labels}]
+\objectidentity{sol:split-labels}{ATG.Exercises.PriceSystems.split_labels}
+\solutionfor{ex:split-labels}
+\draftgap{Lean solution and correspondence review pending}{46}
+Split the labels $1,\dots,q$ into $m$ nonempty groups $G_1,\dots,G_m$ of at most $p$ labels each, which
+is possible since $m\le q\le mp$. For the group $G_s$, run the path network of
+Object~\ref{prop:path-realizes} with $d_{AB}=d_{BC}=|G_s|$ and $d_{AC}=1$, where the cable value $x$
+stands for the $x$th label of $G_s$, and each site outputs that label. It contracts to
+$\sum_{l\in G_s}e_l\otimes e_l\otimes e_l$ and costs $2\log_2|G_s|\le2\log_2p$. The $m$ contractions add up to
+$\Delta_3(q)$. When $m$ divides $q$ we have $p=q/m$, and the largest cost lies between
+$\log_2q-\log_2m$ (Object~\ref{prop:cut-sum-cost}) and $2(\log_2q-\log_2m)$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:rank-max-error}]
+\objectidentity{sol:rank-max-error}{ATG.Exercises.PriceSystems.rank_max_error}
+\solutionfor{ex:rank-max-error}
+\draftgap{Lean solution and correspondence review pending}{46}
+Take $M=\bigl(\begin{smallmatrix}1&0\\0&0\end{smallmatrix}\bigr)$ and
+$N=\bigl(\begin{smallmatrix}0&0\\0&1\end{smallmatrix}\bigr)$. Each has rank $1$, but $M+N$ is the identity,
+of rank $2$. For the second claim, take $q\ge2$. Each summand in Object~\ref{prop:cable-free-sum} costs $0$,
+yet every single network realizing $\Delta_3(q)$ costs at least $\frac32\log_2q>0$ by
+Object~\ref{thm:cost-bound}. So the sum is better than each of its summands could be on its own.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:cw-rank-general}]
+\objectidentity{sol:cw-rank-general}{ATG.Exercises.PriceSystems.cw_flattening_rank}
+\solutionfor{ex:cw-rank-general}
+\draftgap{Lean solution and correspondence review pending}{46}
+With columns $11,12,\dots,44$ in lexicographic order, row $1$ has entries $1$ in the columns $22$, $33$ and
+$44$; row $2$ in $12$ and $21$; row $3$ in $13$ and $31$; row $4$ in $14$ and $41$. All other entries are
+$0$. The nonzero columns are $12,13,14,21,22,31,33,41,44$, nine in all, and each contains exactly one
+entry $1$. The four rows are nonzero with disjoint supports, so they are independent and the rank is $4$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:cable-free-rank}]
+\objectidentity{sol:cable-free-rank}{ATG.Exercises.PriceSystems.cable_free_iff_rank}
+\solutionfor{ex:cable-free-rank}
+\draftgap{Lean solution and correspondence review pending}{46}
+By Exercise~\ref{ex:trivial-edges} a cable-free network contracts to a simple tensor $a\otimes b\otimes c$,
+and every simple tensor arises this way, by taking the three columns as the site matrices. So a sum of $m$
+cable-free networks is a sum of $m$ simple tensors. Conversely, a tensor of tensor rank $r\le m$ is a sum of
+$r$ simple tensors, and we may add $m-r$ networks whose matrices are zero. For $\Delta_3(q)$: the flattening
+at $A$ of a sum of $r$ simple tensors is a sum of $r$ matrices of rank at most $1$, so has rank at most $r$.
+The flattening of $\Delta_3(q)$ has rank $q$ by Object~\ref{lem:shared-label-rank}, so its tensor rank is at
+least $q$, and $m\ge q$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:same-maximizer}]
+\objectidentity{sol:same-maximizer}{ATG.Exercises.PriceSystems.same_maximizer}
+\solutionfor{ex:same-maximizer}
+\draftgap{Lean solution and correspondence review pending}{46}
+Write $D_S^{(r)}$ for the crossing product of $N^{(r)}$ at the cut $S$. By Object~\ref{thm:cuts-for-sums}
+and Object~\ref{lem:shared-label-rank}, $q\le\sum_rD_S^{(r)}\le mD_S^{(1)}$ for each of the three cuts.
+Multiplying the three inequalities, each dimension of $N^{(1)}$ appears twice:
+$q^3\le m^3\bigl(d^{(1)}_{AB}d^{(1)}_{AC}d^{(1)}_{BC}\bigr)^2$. Taking $\log_2$ gives
+$3(\log_2q-\log_2m)\le2\,\mathrm{cost}(N^{(1)})$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:two-summand-data}]
+\objectidentity{sol:two-summand-data}{ATG.Exercises.PriceSystems.two_summand_data}
+\solutionfor{ex:two-summand-data}
+\draftgap{Lean solution and correspondence review pending}{46}
+Let the first network have $d_{AB}=d_{AC}=d$ and $d_{BC}=1$, and the second $d_{BC}=d^2$ and
+$d_{AB}=d_{AC}=1$. Both cost $2\log_2d$. Their crossing products are $d^2,d,d$ and $1,d^2,d^2$ at $A,B,C$, so
+the sums are $d^2+1$, $d^2+d$ and $d^2+d$, all at least $q=d^2+1$. The largest cost $2\log_2d$ is less than
+$\log_2q$. So even for two summands, the cut inequalities cannot prove a largest cost of $\log_2q$, let alone
+$\frac32\log_2q$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:one-network-from-sum}]
+\objectidentity{sol:one-network-from-sum}{ATG.Exercises.PriceSystems.one_network_from_sum}
+\solutionfor{ex:one-network-from-sum}
+\draftgap{Lean solution and correspondence review pending}{46}
+See the solutions of the two parts. The single network has larger cables, and the bound from it involves
+the largest dimension on each side separately.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:one-network-build}]
+\objectidentity{sol:one-network-build}{ATG.Exercises.PriceSystems.one_network_build}
+\solutionfor{ex:one-network-build}
+\draftgap{Lean solution and correspondence review pending}{46}
+Let the cable on side $e$ carry pairs $(r,x)$ with $1\le r\le m$ and $1\le x\le d^{(r)}_e$; there are
+$\sum_rd^{(r)}_e$ of them. At $A$, with values $(r,x)$ on $AB$ and $(r',y)$ on $AC$, put the entry
+$a^{(r)}_{i,(x,y)}$ if $r=r'$ and $0$ otherwise. At $B$, with $(r,x)$ on $AB$ and $(r'',z)$ on $BC$, put
+$b^{(r)}_{j,(x,z)}$ if $r=r''$ and $0$ otherwise; at $C$ put $c^{(r')}_{k,(y,z)}$ if $r'=r''$ and $0$
+otherwise. A term of the contraction is nonzero only if $r=r'=r''$, and then it is a term of the
+contraction of $N^{(r)}$. So the contraction is $\sum_rT^{(r)}$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:one-network-bound}]
+\objectidentity{sol:one-network-bound}{ATG.Exercises.PriceSystems.one_network_bound}
+\solutionfor{ex:one-network-bound}
+\draftgap{Lean solution and correspondence review pending}{46}
+By Object~\ref{thm:cost-bound} applied to the network of the first part,
+\[
+  \tfrac32\log_2q\le\sum_e\log_2\Bigl(\sum_rd^{(r)}_e\Bigr)\le\sum_e\log_2\Bigl(m\max_rd^{(r)}_e\Bigr)
+  =3\log_2m+\sum_e\max_r\log_2d^{(r)}_e .
+\]
+For the three networks of Object~\ref{prop:cuts-cannot-see} the largest dimension on each side belongs to a
+different network, so $\sum_e\max_r\log_2d^{(r)}_e=3\log_2(d-1)$, three times the largest cost. In general
+$\sum_e\max_r\log_2d^{(r)}_e\le3c$ for largest cost $c$, and the bound only yields
+$c\ge\frac12\log_2q-\log_2m$, which is worse than Object~\ref{prop:cut-sum-cost}.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:little-cw-not-label}]
+\objectidentity{sol:little-cw-not-label}{ATG.Exercises.PriceSystems.little_cw_not_label}
+\solutionfor{ex:little-cw-not-label}
+\draftgap{Lean solution and correspondence review pending}{46}
+The slices of $U_3$ at $A$ are $E_{22}+E_{33}$, $E_{12}+E_{21}$ and $E_{13}+E_{31}$, so their span consists
+of the matrices
+\[
+  X=\begin{pmatrix}0&y&z\\y&x&0\\z&0&x\end{pmatrix}.
+\]
+If $x\ne0$, the lower right $2\times2$ block has determinant $x^2\ne0$, so $X$ has rank at least $2$. If
+$x=0$ and $y\ne0$, the upper left block has determinant $-y^2\ne0$; similarly if $z\ne0$. So the span
+contains no matrix of rank one. The slices of $\Delta_3(3)$ are $E_{11},E_{22},E_{33}$, and their span
+contains $E_{11}$, of rank one. Invertible local maps $P,Q,R$ turn the span of the slices at $A$ into
+$\{QXR^{\mathsf T}\}$, because $P$ only recombines the slices; and $X\mapsto QXR^{\mathsf T}$ preserves
+rank. So no invertible maps turn $U_3$ into $\Delta_3(3)$. The argument works over every field.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:direct-sum-labels}]
+\objectidentity{sol:direct-sum-labels}{ATG.Exercises.PriceSystems.direct_sum_labels}
+\solutionfor{ex:direct-sum-labels}
+\draftgap{Lean solution and correspondence review pending}{46}
+Name the labels of $W_{AB}(2)$ as $3,4$ at $A$ and $B$ and $3$ at $C$. Then $A$ and $B$ have four labels
+and $C$ has three, and the nonzero coefficients, all equal to $1$, are at $(1,1,1)$, $(2,2,2)$,
+$(3,3,3)$ and $(4,4,3)$. By additivity of rank (Object~\ref{thm:rank-spectral}) the flattening ranks are
+$2+2=4$ at $A$, $4$ at $B$ and $2+1=3$ at $C$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:gauge-lengths}]
+\objectidentity{sol:gauge-lengths}{ATG.Exercises.PriceSystems.gauge_lengths}
+\solutionfor{ex:gauge-lengths}
+\draftgap{Lean solution and correspondence review pending}{46}
+At $B$, the wires $W_{AB}(2)$ and $W_{BC}(2)$ have flattening rank $2$ and $W_{AC}(2)$ has rank $1$, since
+$B$ has a single label. So the lengths are $(1,0,1)$. At $C$ they are $(0,1,1)$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:spectral-tensor-rank}]
+\objectidentity{sol:spectral-tensor-rank}{ATG.Exercises.PriceSystems.spectral_le_tensor_rank}
+\solutionfor{ex:spectral-tensor-rank}
+\draftgap{Lean solution and correspondence review pending}{46}
+If $T=\sum_{l=1}^Ru^{(l)}\otimes v^{(l)}\otimes w^{(l)}$, apply the local maps sending $e_l$ to $u^{(l)}$ at
+$A$, to $v^{(l)}$ at $B$ and to $w^{(l)}$ at $C$. They send $\Delta_3(R)$ to $T$, so $T\le\Delta_3(R)$ and
+$F(T)\le F(\Delta_3(R))=R$ by Object~\ref{prop:spectral-basics}. If $T=0$ both sides are $0$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:sum-strict}]
+\objectidentity{sol:sum-strict}{ATG.Exercises.PriceSystems.sum_strict}
+\solutionfor{ex:sum-strict}
+\draftgap{Lean solution and correspondence review pending}{46}
+$\Delta_3(1)+\Delta_3(1)$ is the tensor with one label at each site and coefficient $2$. Multiplying at $A$ by
+$\frac12$ or by $2$ shows that it and $\Delta_3(1)$ are restrictions of each other, so its value is $1<2$.
+(In characteristic two it is zero, with value $0$.) For equality, take $S=e_1\otimes e_1\otimes e_1$ and
+$T=e_2\otimes e_2\otimes e_2$ with two labels at each site: $S+T=\Delta_3(2)$ has value $2=1+1$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:geometric-mean}]
+\objectidentity{sol:geometric-mean}{ATG.Exercises.PriceSystems.geometric_mean_not_additive}
+\solutionfor{ex:geometric-mean}
+\draftgap{Lean solution and correspondence review pending}{46}
+Each flattening rank is normalized, monotone and multiplicative by Object~\ref{thm:rank-spectral}, and these
+properties pass to the cube root of the product. Each wire has ranks $2,2,1$ in some order, so
+$G=4^{1/3}$ on each. The direct sum has rank $2+2+1=5$ at every site, so $G=5$. But
+$3\cdot4^{1/3}\approx4.76\ne5$, so $G$ is not additive.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:arithmetic-mean}]
+\objectidentity{sol:arithmetic-mean}{ATG.Exercises.PriceSystems.arithmetic_mean_not_multiplicative}
+\solutionfor{ex:arithmetic-mean}
+\draftgap{Lean solution and correspondence review pending}{46}
+Averaging keeps normalization, monotonicity and additivity, since each rank has them. On $W_{AB}(2)$ the ranks
+are $2,2,1$ and $M=\frac53$. The product $W_{AB}(2)\boxtimes W_{AB}(2)$ is $W_{AB}(4)$, with ranks $4,4,1$ and
+$M=3$, while $M(W_{AB}(2))^2=\frac{25}9\ne3$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:max-rank}]
+\objectidentity{sol:max-rank}{ATG.Exercises.PriceSystems.max_rank_not_spectral}
+\solutionfor{ex:max-rank}
+\draftgap{Lean solution and correspondence review pending}{46}
+No. Each of the three wires has largest flattening rank $2$, so additivity would give $6$ for their direct
+sum. Its flattening ranks are $5,5,5$, so the largest is $5$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:not-power}]
+\objectidentity{sol:not-power}{ATG.Exercises.PriceSystems.multiplicative_not_power}
+\solutionfor{ex:not-power}
+\draftgap{Lean solution and correspondence review pending}{46}
+Let $f(d)=2^{\Omega(d)}$, where $\Omega(d)$ is the number of prime factors of $d$ counted with multiplicity.
+It is multiplicative with $f(1)=1$. If $f(d)=d^\lambda$, then $f(2)=2$ forces $\lambda=1$, but $f(3)=2\ne3$.
+It is not monotone: $f(4)=4>f(5)=2$. The proof used monotonicity to sandwich $f(d)^k$ between powers of
+$f(2)$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:triangle-of-wires}]
+\objectidentity{sol:triangle-of-wires}{ATG.Exercises.PriceSystems.triangle_of_wires}
+\solutionfor{ex:triangle-of-wires}
+\draftgap{Lean solution and correspondence review pending}{46}
+By multiplicativity and Object~\ref{prop:wire-exponent}, $F(\mu_n)=n^{\lambda_{AB}}n^{\lambda_{AC}}n^{\lambda_{BC}}$,
+so the bound holds with equality. At $A$ the labels are pairs $(x,y)$, and row $(x,y)$ of the flattening is
+nonzero exactly in the columns $\bigl((x,z),(y,z)\bigr)$. Different rows use different columns, so the rank is
+$n^2$. The rank at $A$ has lengths $(1,1,0)$, which give $n^{1+1+0}=n^2$, the same.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:six-label-length}]
+\objectidentity{sol:six-label-length}{ATG.Exercises.PriceSystems.six_label_length}
+\solutionfor{ex:six-label-length}
+\draftgap{Lean solution and correspondence review pending}{46}
+The six-label network realizes $\Delta_3(6)$ with three sides of dimension $3$. By
+Object~\ref{prop:spectral-basics} and Object~\ref{thm:network-price},
+$\log_26\le3\lambda\log_23$. So $\lambda\ge\log_26/(3\log_23)\approx0.5436$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:cw-excluded}]
+\objectidentity{sol:cw-excluded}{ATG.Exercises.PriceSystems.cw_excluded}
+\solutionfor{ex:cw-excluded}
+\draftgap{Lean solution and correspondence review pending}{46}
+If $\Delta_3(d)$ were such a sum, Object~\ref{cor:three-halves-sum} with $m=3$ would give
+$\log_2(d-1)\ge\frac32(\log_2d-\log_23)$, that is $d-1\ge(d/3)^{3/2}$. Let
+$g(d)=(d/3)^{3/2}-(d-1)$. Its derivative $\frac12(d/3)^{1/2}-1$ is positive for $d>12$. At $d=25$,
+$(25/3)^{3/2}\approx24.06>24$, while at $d=24$, $8^{3/2}\approx22.63<23$. So the argument works exactly for
+$d\ge25$, in particular for $d\ge64$. Slice rank does better: Object~\ref{claim:label-one-cable} excludes every
+$d\ge4$, without any assumption.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:lengths-sum-two}]
+\objectidentity{sol:lengths-sum-two}{ATG.Exercises.PriceSystems.lengths_sum_ge_two}
+\solutionfor{ex:lengths-sum-two}
+\draftgap{Lean solution and correspondence review pending}{46}
+Let $B$ be a progression-free subset of a finite abelian group $G$. By \texttt{thm:progression-network} of
+Chapter~4, $\Delta_3(|G||B|)$ is realized with three sides of dimension $|G|$, so
+$\log_2|G|+\log_2|B|\le(\lambda_{AB}+\lambda_{AC}+\lambda_{BC})\log_2|G|$. In the proof of
+\texttt{prop:sphere-block} in Chapter~4, the group has $m=2^{d(d+1)}-1$ elements and
+$\log_2(m|B|)\ge2d^2-d-1-\log_2d$, while $\log_2m<d(d+1)$. Dividing,
+$\lambda_{AB}+\lambda_{AC}+\lambda_{BC}\ge(2d^2-d-1-\log_2d)/(d^2+d)$ for every $d\ge2$. The right side
+tends to $2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:three-gauges}]
+\objectidentity{sol:three-gauges}{ATG.Exercises.PriceSystems.three_gauges_fail}
+\solutionfor{ex:three-gauges}
+\draftgap{Lean solution and correspondence review pending}{46}
+Object~\ref{thm:sum-price} for a gauge point bounds the largest cost through one cut only, and the summand that
+attains the maximum can be different for each gauge point. Averaging the three conclusions bounds the
+average over the cuts of the largest crossing cost, not the cost of one summand. Concretely, take the three
+networks of Object~\ref{prop:cuts-cannot-see} and $q=2d-1$, $m=3$. For the rank at $A$ the conclusion reads
+$\log_2(2d-1)-\log_23\le\log_2(d-1)$, which holds for every $d\ge2$, and the same is true at $B$ and $C$.
+The conclusion of Object~\ref{cor:three-halves-sum}, $\log_2(d-1)\ge\frac32(\log_2(2d-1)-\log_23)$, fails for
+large $d$. So one function whose three lengths are all $\frac23$ is needed.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:set-game}]
+\objectidentity{sol:set-game}{ATG.Exercises.PriceSystems.set_game}
+\solutionfor{ex:set-game}
+\draftgap{Lean solution and correspondence review pending}{46}
+If $a=b=c$ then $a+b+c=3a=0$. If they are all different they are $0,1,2$ in some order, with sum $3=0$.
+If exactly two agree, say $a=b\ne c$, then $a+b+c=0$ would give $c=-2a=a$, a contradiction. Applying this in
+each of the four features shows that three cards form a set exactly when their vectors add to zero.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:slice-examples}]
+\objectidentity{sol:slice-examples}{ATG.Exercises.PriceSystems.slice_examples}
+\solutionfor{ex:slice-examples}
+\draftgap{Lean solution and correspondence review pending}{46}
+$W_{AC}(3)$ has a single label at $B$, so it is a $B$-slice; it is not zero, so its slice rank is $1$.
+$\Delta_3(2)$ has slice rank $2$ by Object~\ref{lem:diagonal-slice-rank}. For $W$, collecting by the first
+factor gives $W=e_1\otimes(e_0\otimes e_0)+e_0\otimes(e_1\otimes e_0+e_0\otimes e_1)$, two $A$-slices. A
+single slice at some site has flattening rank at most $1$ at that site, while all three flattening ranks of $W$
+are $2$. So $W$ has slice rank $2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:slice-le-cut}]
+\objectidentity{sol:slice-le-cut}{ATG.Exercises.PriceSystems.sliceRank_le_cutRank}
+\solutionfor{ex:slice-le-cut}
+\draftgap{Lean solution and correspondence review pending}{46}
+If $T_A$ has rank $r$, write it as a sum of $r$ matrices of rank one, $T_A=\sum_{l=1}^ru^{(l)}(m^{(l)})^{\mathsf T}$.
+Reading the row vector $m^{(l)}$, indexed by pairs $(j,k)$, as a matrix $M^{(l)}$ gives
+$T_{ijk}=\sum_lu^{(l)}_iM^{(l)}_{jk}$, a sum of $r$ slices at $A$. The other sites are the same. A simple
+tensor is a slice at every site, so the slice rank is also at most the tensor rank.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:small-caps}]
+\objectidentity{sol:small-caps}{ATG.Exercises.PriceSystems.small_caps}
+\solutionfor{ex:small-caps}
+\draftgap{Lean solution and correspondence review pending}{46}
+In $\mathbb F_3$, $\{0,1\}$ is a cap set, since $x+y+z$ with entries $0$ or $1$ is a whole number from $0$ to $3$,
+and it is $0$ modulo $3$ only when all are $0$ or all are $1$. In $\mathbb F_3^2$ the set $\{0,1\}^2$ is a cap
+set, coordinate by coordinate. Now suppose $5$ points of $\mathbb F_3^2$ contain no line. Every pair of
+distinct points $x,y$ lies on exactly one line, the one through $x$ with direction $y-x$, so the $5$ points
+determine $10$ pairs, each on one line. There are $4$ directions up to sign, and for each direction the $3$
+parallel lines split the plane. Each line holds at most $2$ of the points, so for each direction the points
+split as $2+2+1$, and the lines of that direction contain exactly $2$ of the pairs. Over all $4$ directions
+that is $8<10$ pairs, a contradiction.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:small-n}]
+\objectidentity{sol:small-n}{ATG.Exercises.PriceSystems.small_n_bound}
+\solutionfor{ex:small-n}
+\draftgap{Lean solution and correspondence review pending}{46}
+$N_1=1$ (only $v=0$), $N_2=3$ ($00,01,10$), $N_3=10$ (sum at most $2$: $1+3+6$) and $N_4=15$ (sum at most
+$2$: $1+4+10$). So $3N_n$ is $3,9,30,45$, against $3^n=3,9,27,81$. Only $n=4$ gives $3N_n<3^n$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:diagonal-zeros}]
+\objectidentity{sol:diagonal-zeros}{ATG.Exercises.PriceSystems.diagonal_zeros}
+\solutionfor{ex:diagonal-zeros}
+\draftgap{Lean solution and correspondence review pending}{46}
+Let $D'$ be $D$ with the labels $i$ having $c_i=0$ removed at every site. Removing labels is a restriction, and
+since all coefficients of $D$ at the removed labels are zero, $D$ is obtained back from $D'$ by inserting zero
+rows, also a restriction. So $D$ and $D'$ have the same slice rank by Object~\ref{lem:slice-monotone}, and
+Object~\ref{lem:diagonal-slice-rank} applies to $D'$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:cap-rate}]
+\objectidentity{sol:cap-rate}{ATG.Exercises.PriceSystems.cap_rate}
+\solutionfor{ex:cap-rate}
+\draftgap{Lean solution and correspondence review pending}{46}
+A cap set $A\subseteq\mathbb F_3^n$ gives a network with three sides of dimension $3^n$ sharing $3^n|A|$ labels,
+so its cost per bit is
+\[
+  \frac{3n\log_23}{n\log_23+\log_2|A|}\ge\frac{3n\log_23}{n(\log_23+\log_22.756)+\log_23}
+\]
+by Object~\ref{thm:cap-set}. As $n\to\infty$ the right side increases to
+$3\log_23/(\log_23+\log_22.756)\approx1.5602$, so it exceeds $1.56$ for all large $n$ (in fact for
+$n>1800$).
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:path-slice}]
+\objectidentity{sol:path-slice}{ATG.Exercises.PriceSystems.path_slice}
+\solutionfor{ex:path-slice}
+\draftgap{Lean solution and correspondence review pending}{46}
+The labels of $P$ are $x$ at $A$, pairs $(x,z)$ at $B$ and $z$ at $C$, and
+$P=\sum_{x,z}e_x\otimes e_{(x,z)}\otimes e_z=\sum_xe_x\otimes\bigl(\sum_ze_{(x,z)}\otimes e_z\bigr)$, a sum of two
+$A$-slices. A sum of two $B$-slices has flattening rank at most $2$ at $B$, but the flattening of $P$ at $B$ has
+four nonzero rows with disjoint supports, so rank $4$. So $P$ is not a sum of two $B$-slices, although its slice
+rank is $2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:optimal-t}]
+\objectidentity{sol:optimal-t}{ATG.Exercises.PriceSystems.optimal_t}
+\solutionfor{ex:optimal-t}
+\draftgap{Lean solution and correspondence review pending}{46}
+Differentiating, $g'(t)=\frac13t^{-5/3}(4t^2+t-2)$. The root of $4t^2+t-2$ in $(0,1]$ is
+$t_0=(\sqrt{33}-1)/8\approx0.5931$; $g'$ is negative before $t_0$ and positive after, so $t_0$ gives the least
+value. Using $4t_0^2=2-t_0$, $1+t_0+t_0^2=\frac34(2+t_0)$, so
+$g(t_0)=\frac34(2+t_0)t_0^{-2/3}\approx2.75510<2.7552$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:fourier-slice}]
+\objectidentity{sol:fourier-slice}{ATG.Exercises.PriceSystems.fourier_slice}
+\solutionfor{ex:fourier-slice}
+\draftgap{Lean solution and correspondence review pending}{46}
+See the solutions of the two parts. Over the complex numbers the sum-zero tensor is, after invertible local maps,
+a diagonal with $3^n$ nonzero entries.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:fourier-slice-one}]
+\objectidentity{sol:fourier-slice-one}{ATG.Exercises.PriceSystems.fourier_slice_one}
+\solutionfor{ex:fourier-slice-one}
+\draftgap{Lean solution and correspondence review pending}{46}
+The sum $\sum_{\xi\in\mathbb F_3}\omega^{\xi s}$ is $3$ if $s\equiv0$ and $1+\omega+\omega^2=0$ otherwise. So
+$\frac13\sum_\xi\omega^{\xi x}\omega^{\xi y}\omega^{\xi z}$ is the coefficient of $Z'_1$ at $(x,y,z)$. The three vectors
+$f_\xi$ form a basis, because the matrix $(\omega^{\xi x})$ is a Vandermonde matrix in the distinct numbers
+$1,\omega,\omega^2$. Apply at every site the invertible map sending $f_\xi$ to $e_\xi$. It turns $Z'_1$ into
+$\frac13\Delta_3(3)$, and the inverse maps turn it back. Slice rank is unchanged by mutual restriction
+(Object~\ref{lem:slice-monotone}), so $Z'_1$ has slice rank $3$ by Object~\ref{lem:diagonal-slice-rank}.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:fourier-slice-n}]
+\objectidentity{sol:fourier-slice-n}{ATG.Exercises.PriceSystems.fourier_slice_n}
+\solutionfor{ex:fourier-slice-n}
+\draftgap{Lean solution and correspondence review pending}{46}
+The coefficient of $Z'_n$ is the product over coordinates of the coefficients of $Z'_1$, so $Z'_n$ is the product
+grouped by site of $n$ copies of $Z'_1$. Applying the Kronecker product of the $n$ invertible maps at each site
+turns it into $3^{-n}\Delta_3(3^n)$, which has slice rank $3^n$. The proof of Object~\ref{lem:clp-slice} used that
+$1-t^2$ is the indicator of $t=0$ for $t\in\mathbb F_3$. Over the complex numbers the coefficient is a function of
+$x_i+y_i+z_i$ modulo $3$, which is not a polynomial of degree $2$ in the coordinates, and the count of monomials
+breaks down.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:cap-p}]
+\objectidentity{sol:cap-p}{ATG.Exercises.PriceSystems.progression_free_mod_p}
+\solutionfor{ex:cap-p}
+\draftgap{Lean solution and correspondence review pending}{46}
+By Fermat's little theorem, $1-t^{p-1}$ is $1$ at $t=0$ and $0$ at every other $t\in\mathbb F_p$. So the tensor with
+coefficient $1$ when $x+y-2z=0$ is $\prod_i\bigl(1-(x_i+y_i-2z_i)^{p-1}\bigr)$. Expanding, every monomial has
+$a_i+b_i+c_i\le p-1$ for each $i$, so every exponent is at most $p-1$ and the total degree is at most $(p-1)n$.
+One of $|a|$, $|b|$, $|c|$ is at most $\frac{(p-1)n}3$, and grouping as in Object~\ref{lem:clp-slice} gives slice
+rank at most $3N_{p,n}$. Restricting to $A$ gives the diagonal: $x+y-2z=0$ forces $x=y=z$, and $x+x-2x=0$. By
+Objects~\ref{lem:slice-monotone} and~\ref{lem:diagonal-slice-rank}, $|A|\le3N_{p,n}$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:slice-subadditive-direct}]
+\objectidentity{sol:slice-subadditive-direct}{ATG.Exercises.PriceSystems.sliceRank_directSum_le}
+\solutionfor{ex:slice-subadditive-direct}
+\draftgap{Lean solution and correspondence review pending}{46}
+Place each slice of $S$ in the first block at every site, padding with zeros; an $A$-slice $u\otimes M$ stays an
+$A$-slice. Do the same for $T$ in the second block. Then $S\oplus T$ is the sum of the padded slices. For
+$D=W_{AB}(2)\oplus W_{AC}(2)\oplus W_{BC}(2)$ this gives at most $3$. Keep at each site only the labels of one
+nonzero term from each of the three wires, for example the first value of each cable. The three kept terms use
+different labels at every site, and no other nonzero term survives, so the result is $\Delta_3(3)$. Hence the slice
+rank of $D$ is at least $3$, and it equals $3$.
+\end{solution}

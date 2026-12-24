@@ -1,0 +1,1217 @@
+\chapter{Price systems}
+\label{ch:price-systems}
+
+\paragraph{Question.} Three people stand at the corners of a triangle with sides of length
+one. Chapter~1 showed that a single exact network sharing one of $q$ labels costs at least
+$\frac32\log_2q$, and Chapter~4 showed that long messages come as close to this as we like.
+Now let the people add the outputs of several networks. Each network may be cheap, and they
+are allowed many of them. Could the \emph{sum} beat $\frac32$ per bit?
+
+\paragraph{Learning objectives.} After this chapter you should be able to write a shared
+label as a sum of networks and count what the sum costs, explain why cuts cannot settle the
+question for sums, state Strassen's axioms for a price system and check them for flattening
+ranks, bound the price of a network by the lengths that a price assigns to its wires, and
+derive the lower bound for a sum of $m$ networks with its loss of $\log_2m$. The optional
+last section uses a different count of summands, slice rank, to bound cap sets.
+
+\paragraph{What we use.} From Chapter~1 we need the contraction of a three-site network,
+the shared label $\Delta_3(q)$, flattenings, the cut bound and the cost bound. From
+Chapter~2 we need restriction by local maps (Object~\ref{def:ch2-restriction}) and the fact that restrictions compose
+(Object~\ref{thm:ch2-restriction-trans}). From Chapter~3 we need cut rank, the general cut bound
+(Object~\ref{thm:ch3-cut-bound}), the fact that local maps do not raise cut rank
+(Object~\ref{thm:ch3-restriction-rank}) and tensor rank (Object~\ref{def:ch3-tensor-rank}). From
+Chapter~4 we need the product grouped by site, $S\boxtimes T$ (\texttt{def:site-product}),
+and the theorem that the rate $\rho(q)$ tends to $\frac32$ (\texttt{thm:triangle-rate}).
+Section~\ref{sec:cap-sets} is optional, and no later chapter depends on it. It uses
+arithmetic modulo~$3$.
+\draftgap{Chapter 4 is still in review as pull request 45, so its objects are named here by
+stable ID without links}{46}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[box/.style={draw,rounded corners,align=center,font=\small,minimum height=9mm},>=stealth]
+\node[box] (sums) at (0,0) {Sums of\\networks};
+\node[box] (cuts) at (0,-1.8) {Cuts for\\sums};
+\node[box] (axioms) at (4,0) {Strassen's\\axioms};
+\node[box] (wires) at (4,-1.8) {Prices of\\wires};
+\node[box] (main) at (8,-0.9) {Price of a sum\\of networks};
+\node[box,dashed] (assume) at (8,-2.9) {Assumed: equal\\weights on wires};
+\node[box,dashed] (cap) at (4,1.8) {Optional:\\cap sets};
+\draw[->] (sums) -- (cuts);
+\draw[->] (sums) -- (axioms);
+\draw[->] (axioms) -- (wires);
+\draw[->] (wires) -- (main);
+\draw[->] (axioms) -- (main);
+\draw[->,dashed] (assume) -- (main);
+\draw[->,dashed] (sums) -- (cap);
+\end{tikzpicture}
+\caption{How the ideas of this chapter depend on each other. The assumption on the lower
+right is not proved in this book; the subsection ``What is assumed'' of
+Section~\ref{sec:price-systems} says where it comes from. Nothing later needs the optional section on cap sets.}
+\label{fig:price-systems-dependencies}
+\end{figure}
+
+\section{Adding networks}
+\label{sec:adding-networks}
+
+So far a single network has produced a tensor. Suppose instead that the three people run
+several networks side by side, and each person adds up the outputs that their own site
+produces. The result is a sum of tensors. We first make this precise, then show that
+enough summands make the cables unnecessary.
+
+\begin{bookobject}[Sum of networks]
+\objectidentity{def:sum-of-networks}{ATG.Tensor.PriceSystems.SumOfNetworks}
+\draftgap{Lean definition and correspondence review pending}{46}
+Let $m\ge1$. A \emph{sum of $m$ networks} consists of three-site networks
+$N^{(1)},\dots,N^{(m)}$ on the triangle whose sites have the same index sets, together with
+the tensor $T=T^{(1)}+\dots+T^{(m)}$, where $T^{(r)}$ is the contraction of $N^{(r)}$. The
+networks may have different wire dimensions $d^{(r)}_{AB}$, $d^{(r)}_{AC}$, $d^{(r)}_{BC}$.
+When the sides have length one, the \emph{largest cost} of the sum is
+\[
+  \max_{1\le r\le m}\bigl(\log_2d^{(r)}_{AB}+\log_2d^{(r)}_{AC}+\log_2d^{(r)}_{BC}\bigr).
+\]
+We say the sum \emph{realizes} a tensor if $T$ equals it.
+\end{bookobject}
+
+We measure a sum by its most expensive summand and count the summands separately. A sum of
+two networks of cost $10$ is not counted as costing $20$. The question is how the number $m$
+and the largest cost trade off against each other.
+
+\subsection*{Enough summands need no cable}
+
+A network in which every side has dimension $1$ has no cable at all. By
+Exercise~\ref{ex:trivial-edges} its contraction is $T_{ijk}=a_ib_jc_k$, a single simple
+tensor. The shared label is a sum of exactly $q$ of these.
+
+\begin{bookobject}[A label from cable-free networks: classical]
+\objectidentity{prop:cable-free-sum}{ATG.Tensor.PriceSystems.sharedLabel_cable_free_sum}
+\draftgap{Lean proof and correspondence review pending}{46}
+For every $q\ge1$, the shared label $\Delta_3(q)$ is realized by a sum of $q$ networks in
+which every side has dimension $1$. Its largest cost is $0$.
+\end{bookobject}
+\begin{proof}
+By Object~\ref{claim:shared-label-sum}, $\Delta_3(q)=\sum_{l=1}^qe_l\otimes e_l\otimes e_l$.
+For the summand with index $l$, give all three sides dimension $1$ and let each site's
+matrix be the column $e_l$. By Exercise~\ref{ex:trivial-edges} that network contracts to
+$e_l\otimes e_l\otimes e_l$.
+\end{proof}
+
+So the question only makes sense when $m$ is limited. A cut shows that $q$ cable-free
+summands are needed, and more generally that few summands must carry a lot.
+
+\begin{bookobject}[Cuts for sums: classical]
+\objectidentity{thm:cuts-for-sums}{ATG.Tensor.PriceSystems.rank_flattenA_sum_le}
+\draftgap{Lean proof and correspondence review pending}{46}
+Let $T=T^{(1)}+\dots+T^{(m)}$ be a sum of $m$ networks. Then
+\[
+  \operatorname{rank}T_A\le\sum_{r=1}^m d^{(r)}_{AB}d^{(r)}_{AC},\qquad
+  \operatorname{rank}T_B\le\sum_{r=1}^m d^{(r)}_{AB}d^{(r)}_{BC},\qquad
+  \operatorname{rank}T_C\le\sum_{r=1}^m d^{(r)}_{AC}d^{(r)}_{BC}.
+\]
+\end{bookobject}
+\begin{proof}
+Flattening is linear, so $T_A=T^{(1)}_A+\dots+T^{(m)}_A$. The rank of a sum of matrices is
+at most the sum of their ranks, by Exercise~\ref{ex:rank-of-sum} and induction on $m$. The cut
+bound, Object~\ref{thm:cut-bound}, gives $\operatorname{rank}T^{(r)}_A\le
+d^{(r)}_{AB}d^{(r)}_{AC}$ for each $r$. The other two sites are the same.
+\end{proof}
+
+For a single network this is the cut bound of Chapter~1. If every summand is cable-free, each
+crossing product is $1$, and the flattening of $\Delta_3(q)$ has rank $q$ by
+Object~\ref{lem:shared-label-rank}.
+\begin{proseassertion}
+\objectidentity{claim:cable-free-needs-q}{ATG.Tensor.PriceSystems.cable_free_sum_card}
+A sum of $m$ cable-free networks realizes $\Delta_3(q)$ only if $m\ge q$.
+\draftgap{Lean proof pending}{46}
+\end{proseassertion}
+So Object~\ref{prop:cable-free-sum} uses as few summands as possible. Between the two
+extremes, one network and $q$ of them, the cuts give the following bound.
+
+\begin{bookobject}[What cuts say about sums: arranged for this book]
+\objectidentity{prop:cut-sum-cost}{ATG.Tensor.PriceSystems.cut_sum_cost_lower}
+\draftgap{Lean proof and correspondence review pending}{46}
+If a sum of $m$ networks realizes $\Delta_3(q)$ with $q\ge1$, its largest cost is at least
+$\log_2q-\log_2m$.
+\end{bookobject}
+\begin{proof}
+Let $c$ be the largest cost. Every dimension is at least $1$, so a crossing product at $A$
+is at most the product of all three dimensions of its network, which is at most $2^c$. By
+Object~\ref{thm:cuts-for-sums} and Object~\ref{lem:shared-label-rank},
+$q\le\sum_rd^{(r)}_{AB}d^{(r)}_{AC}\le m2^c$. Take logarithms.
+\end{proof}
+
+This is only $1$ per bit when $m$ is small, not $\frac32$. For a single network we did better
+by multiplying the three cut inequalities, which treats all three sides at once. Why can't we
+do that here?
+
+\subsection*{Worked example: equal cut ranks, cheap summands}
+
+Here is the example that motivates this chapter. Write $e_1,e_2,e_3$ for the standard basis
+of $K^3$, and let
+\[
+  U_3=e_1\otimes e_2\otimes e_2+e_1\otimes e_3\otimes e_3
+     +e_2\otimes e_1\otimes e_2+e_3\otimes e_1\otimes e_3
+     +e_2\otimes e_2\otimes e_1+e_3\otimes e_3\otimes e_1 .
+\]
+Its coefficient is $1$ exactly when one site holds the label $1$ and the other two hold the
+same label, $2$ or $3$.
+
+\begin{bookobject}[Worked example: the tensor $U_3$]
+\objectidentity{example:little-cw}{ATG.Tensor.PriceSystems.little_cw_three}
+\draftgap{Lean example and correspondence review pending}{46}
+All three flattenings of $U_3$ have rank $3$, like those of $\Delta_3(3)$. Moreover $U_3$ is
+a sum of three networks, each with a single cable of dimension $2$ and cost $1$.
+\end{bookobject}
+\begin{proof}
+Order the columns of the flattening at $A$ as $11,12,13,21,22,23,31,32,33$. Row $i$ records
+the terms whose first factor is $e_i$:
+\[
+  (U_3)_A=\begin{pmatrix}
+  0&0&0&0&1&0&0&0&1\\
+  0&1&0&1&0&0&0&0&0\\
+  0&0&1&0&0&0&1&0&0
+  \end{pmatrix}.
+\]
+The three rows are nonzero and no column has two nonzero entries, so the rows are independent
+and the rank is $3$. Permuting the three sites maps the six terms of $U_3$ to each other, so the
+other two flattenings are the same matrix.
+
+Now collect the terms by the site that holds the label $1$. The two terms with $e_1$ at $C$
+form
+\[
+  V_{AB}=e_2\otimes e_2\otimes e_1+e_3\otimes e_3\otimes e_1 .
+\]
+This is the contraction of a network with $d_{AB}=2$ and $d_{AC}=d_{BC}=1$: the cable $AB$
+carries a value $x\in\{2,3\}$, sites $A$ and $B$ output it, and site $C$ outputs the label $1$
+whatever it sees. In formulas, $a_{i,(x,1)}=1$ if $i=x$, $b_{j,(x,1)}=1$ if $j=x$, $c_{k,(1,1)}=1$
+if $k=1$, and all other entries are $0$. Its cost is $\log_22=1$. In the same way the terms
+with $e_1$ at $B$ form a network $V_{AC}$ with one cable on $AC$, and those with $e_1$ at $A$
+form $V_{BC}$ with one cable on $BC$. Then $U_3=V_{AB}+V_{AC}+V_{BC}$.
+\end{proof}
+
+The crossing products of the three summands are as follows.
+\[
+\begin{array}{c|ccc|c}
+\text{cut}&V_{AB}&V_{AC}&V_{BC}&\text{sum}\\\hline
+A&2&2&1&5\\
+B&2&1&2&5\\
+C&1&2&2&5
+\end{array}
+\]
+Each cut is crossed by two of the three cables. The summand with the largest crossing product
+is a different pair at each cut, and no single summand is largest everywhere. When we multiplied
+the three cut inequalities for one network, each side of that one network was counted twice.
+Here the three maxima belong to different networks, so multiplying them says nothing about any
+one summand.
+
+The same thing happens for every size. For $d\ge2$ let $U_d$ be the tensor on labels
+$1,\dots,d$ whose coefficient is $1$ exactly when one site holds the label $1$ and the other
+two hold the same label $j\ge2$. This is the \emph{small Coppersmith--Winograd tensor}, in the
+form given in \cite[Section~1.2]{OpenAI2026Arithmetic}.
+
+\begin{bookobject}[Cuts cannot see the whole triangle: recent example, arranged for this book]
+\objectidentity{prop:cuts-cannot-see}{ATG.Tensor.PriceSystems.cuts_cannot_see}
+\draftgap{Lean proof and correspondence review pending}{46}
+Let $d\ge2$.
+\begin{enumerate}
+\item All three flattenings of $U_d$ have rank $d$, the same as those of $\Delta_3(d)$.
+\item $U_d$ is a sum of three networks, each with a single cable of dimension $d-1$, so its
+largest cost is $\log_2(d-1)$.
+\item The crossing products of these three networks satisfy the inequalities of
+Object~\ref{thm:cuts-for-sums} for a shared label with $q=2d-1$ values.
+\end{enumerate}
+\end{bookobject}
+\begin{proof}
+The proof for $U_3$ works word for word. In the flattening at $A$, row $1$ has its nonzero
+entries in the columns $(j,j)$ with $j\ge2$, and row $i\ge2$ has them in the columns $(1,i)$
+and $(i,1)$. No column is used twice, so the $d$ nonzero rows are independent. The three
+networks are $V_{AB}$, $V_{AC}$ and $V_{BC}$ as before, with cables carrying a value in
+$\{2,\dots,d\}$. At every cut two of them have crossing product $d-1$ and one has crossing
+product $1$, so each sum is $2(d-1)+1=2d-1$.
+\end{proof}
+
+The third part is the point. An argument that uses only the inequalities of
+Object~\ref{thm:cuts-for-sums} cannot rule out a sum of three networks, each of cost
+$\log_2(d-1)$, realizing $\Delta_3(2d-1)$. As $d$ grows, $\log_2(d-1)/\log_2(2d-1)$ tends to $1$.
+So for sums, cuts give about $1$ per bit and no more. The first two parts say the same thing
+about the ranks themselves: by its cut ranks alone, $U_d$ is indistinguishable from
+$\Delta_3(d)$, but it is a sum of three networks that are cheaper than any single network for
+$\Delta_3(d)$ when $d$ is large.
+
+\begin{proseassertion}
+\objectidentity{claim:cuts-one-per-bit}{ATG.Tensor.PriceSystems.cut_data_one_per_bit}
+For every $d\ge2$ there are three networks of cost $\log_2(d-1)$ each whose crossing products
+satisfy all three inequalities of Object~\ref{thm:cuts-for-sums} for $q=2d-1$, and
+$\log_2(d-1)/\log_2(2d-1)\to1$ as $d\to\infty$.
+\draftgap{Lean proof pending}{46}
+\end{proseassertion}
+
+To beat this we need one number for each summand that looks at all three sides at once, and
+that behaves well under sums. Finding such numbers is the subject of the next section.
+
+\paragraph{Sources.} The tensor $U_d$, and the observation that it has the same cut ranks as a
+shared label while being a sum of three wires, appear in~\cite[Section~1.2]{OpenAI2026Arithmetic}.
+That paper credits the tensor to Coppersmith and Winograd; we have not checked their paper.
+The paragraph ``Why the integral does not suffice for a trace'' in Section~2 of the same paper
+explains, with another example, that the summand with the largest rank can change from cut to
+cut. The cut bound for sums extends Chapter~1 and Exercise~\ref{ex:sum-of-networks}.
+
+\paragraph{Recap.} A shared label with $q$ values is a sum of $q$ cable-free networks, and a
+cut shows that $q$ such networks are needed. For a sum of $m$ networks the cuts give a
+largest cost of at least $\log_2q-\log_2m$, which is $1$ per bit. They cannot give more,
+because the summand that is largest at one cut need not be largest at another. The tensor $U_d$
+shows this happening.
+
+\begin{sectionexercises}
+Difficulty runs from 1 (direct practice) to 5 (extended challenge). Solutions are in
+Appendix~\ref{ch:price-systems-solutions}.
+
+\begin{exercise}
+\objectidentity{ex:two-cable-free}{ATG.Exercises.PriceSystems.two_cable_free}
+\draftgap{Lean solution pending}{46}
+(Difficulty 1.) Write $\Delta_3(2)$ as a sum of two cable-free networks. Give the matrices at
+the three sites of each network.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:little-cw-largest}{ATG.Exercises.PriceSystems.little_cw_largest}
+\draftgap{Lean solution pending}{46}
+(Difficulty 1.) For each of the networks $V_{AB}$, $V_{AC}$ and $V_{BC}$ in
+Object~\ref{example:little-cw}, compute the rank of its flattening at $A$, at $B$ and at $C$.
+Compare the ranks with the crossing products in the table.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:little-cw-two}{ATG.Exercises.PriceSystems.little_cw_two}
+\draftgap{Lean solution pending}{46}
+(Difficulty 1.) Show that $U_2$ becomes the tensor $W$ of Chapter~3
+(Object~\ref{example:ch3-ghz-w}) after the labels $1$ and $2$ are renamed $1$ and $0$. What are the
+three networks of Object~\ref{prop:cuts-cannot-see} in this case? Compare with the tensor rank
+of $W$ (Object~\ref{thm:ch3-ghz-w-rank}).
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:split-labels}{ATG.Exercises.PriceSystems.split_labels}
+\draftgap{Lean solution pending}{46}
+(Difficulty 2.) Let $1\le m\le q$ and $p=\lceil q/m\rceil$. Show that $\Delta_3(q)$ is realized by
+a sum of $m$ networks with largest cost at most $2\log_2p$. Compare with
+Object~\ref{prop:cut-sum-cost} when $m$ divides $q$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:rank-max-error}{ATG.Exercises.PriceSystems.rank_max_error}
+\draftgap{Lean solution pending}{46}
+(Difficulty 2.) A student writes: ``The rank of a sum is at most the larger of the two ranks,
+so a sum of networks is no better than its best summand.'' Give two $2\times2$ matrices that
+refute the first claim. Then use Object~\ref{prop:cable-free-sum} to refute the second.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:cw-rank-general}{ATG.Exercises.PriceSystems.cw_flattening_rank}
+\draftgap{Lean solution pending}{46}
+(Difficulty 2.) Write out the flattening of $U_4$ at $A$, with columns in the order of
+Object~\ref{example:little-cw}. Check that it has rank $4$. Which columns are nonzero?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:cable-free-rank}{ATG.Exercises.PriceSystems.cable_free_iff_rank}
+\draftgap{Lean solution pending}{46}
+(Difficulty 2.) Show that a three-site tensor is realized by a sum of $m$ cable-free networks
+if and only if its tensor rank is at most $m$. Deduce Object~\ref{claim:cable-free-needs-q} again.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:same-maximizer}{ATG.Exercises.PriceSystems.same_maximizer}
+\draftgap{Lean solution pending}{46}
+(Difficulty 2.) Suppose a sum of $m$ networks realizes $\Delta_3(q)$, and that one summand,
+say $N^{(1)}$, has the largest crossing product at all three cuts. Show that $N^{(1)}$ costs at
+least $\frac32(\log_2q-\log_2m)$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:two-summand-data}{ATG.Exercises.PriceSystems.two_summand_data}
+\draftgap{Lean solution pending}{46}
+(Difficulty 3.) Let $d\ge2$. Find wire dimensions for two networks, each of cost $2\log_2d$,
+whose crossing products satisfy the inequalities of Object~\ref{thm:cuts-for-sums} for
+$q=d^2+1$. What does this say about cut arguments for sums of two networks?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:one-network-from-sum}{ATG.Exercises.PriceSystems.one_network_from_sum}
+\draftgap{Lean solution pending}{46}
+(Difficulty 3.) A sum of networks is itself a single network.
+\begin{exercisepart}
+\objectidentity{ex:one-network-build}{ATG.Exercises.PriceSystems.one_network_build}
+\draftgap{Lean solution pending}{46}
+Given a sum of $m$ networks, build one network whose side $e$ has dimension
+$\sum_rd^{(r)}_e$ and whose contraction is the sum. \emph{Hint:} let every cable also carry the
+number $r$ of a summand, and let each site check that the numbers it sees agree.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:one-network-bound}{ATG.Exercises.PriceSystems.one_network_bound}
+\draftgap{Lean solution pending}{46}
+Deduce that if the sum realizes $\Delta_3(q)$ with $q\ge1$, then
+$\frac32\log_2q\le3\log_2m+\sum_e\max_r\log_2d^{(r)}_e$. Using the networks of
+Object~\ref{prop:cuts-cannot-see}, explain why this does not bound the largest cost by about
+$\frac32$ per bit.
+\end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:little-cw-not-label}{ATG.Exercises.PriceSystems.little_cw_not_label}
+\draftgap{Lean solution pending}{46}
+(Difficulty 4.) Show that no invertible local maps turn $U_3$ into $\Delta_3(3)$, although
+their cut ranks agree. \emph{Hint:} as in Object~\ref{ex:ch3-slice-test}, look at the span of the slices at the
+first site, here the three $3\times3$ matrices $\sum_{j,k}(U_3)_{ijk}E_{jk}$, and ask which
+matrices of rank one it contains.
+\end{exercise}
+\end{sectionexercises}
+
+\section{Strassen's price systems}
+\label{sec:price-systems}
+
+We want to attach to every three-site tensor $T$ a number $F(T)$ that does four things. It
+should not grow when the sites process their outputs locally. It should handle sums by
+adding. It should turn many copies into products, so that its logarithm behaves like a cost.
+And it should give the shared label its natural size. Strassen wrote these requirements down
+in 1986 as axioms. Rank across one cut satisfies them, but it sees only two sides of the
+triangle. We first state the axioms, then see what they force, and finally say what we have to
+assume.
+
+\subsection*{Direct sums}
+
+To add two networks with \emph{different} index sets, give each its own block of labels at
+every site.
+
+\begin{bookobject}[Direct sum]
+\objectidentity{def:direct-sum}{ATG.Tensor.PriceSystems.directSum}
+\draftgap{Lean definition and correspondence review pending}{46}
+Let $S$ have index sets $I_A,I_B,I_C$ and $T$ have index sets $J_A,J_B,J_C$. The
+\emph{direct sum} $S\oplus T$ has index set $I_A\sqcup J_A$ at $A$, and similarly at $B$ and
+$C$. Its coefficient at $(i,j,k)$ is $S_{ijk}$ if $i,j,k$ all come from the $I$ sets, is
+$T_{ijk}$ if they all come from the $J$ sets, and is $0$ otherwise.
+\end{bookobject}
+
+For example, $\Delta_3(p)\oplus\Delta_3(q)$ is $\Delta_3(p+q)$ after the labels are renamed,
+because a coefficient is $1$ exactly when the three labels are equal and lie in the same
+block. In particular $\Delta_3(q)$ is the direct sum of $q$ copies of $\Delta_3(1)$. We write
+$S\le T$ when $S$ is a restriction of $T$.
+
+\begin{bookobject}[A sum is a restriction of a direct sum: classical]
+\objectidentity{lem:sum-restriction}{ATG.Tensor.PriceSystems.add_restricts_directSum}
+\draftgap{Lean proof, adapted from the upstream lemma OAI.LinearAlgebra.SpectralBooks.SiteTensor.ordinary_add_restricts, and correspondence review pending}{46}
+If $T^{(1)},\dots,T^{(m)}$ have the same index sets, then
+$T^{(1)}+\dots+T^{(m)}\le T^{(1)}\oplus\dots\oplus T^{(m)}$. Moreover, if $S\le S'$ and $T\le T'$
+then $S\oplus T\le S'\oplus T'$.
+\end{bookobject}
+\begin{proof}
+In the direct sum each site has $m$ copies of its index set, one for each summand. At every
+site use the local map that adds the copies: the matrix with a row for each index $i$, a column
+for each pair $(r,i')$, and entry $1$ when $i'=i$ and $0$ otherwise. Applying it at all three
+sites, the coefficient at $(i,j,k)$ becomes the sum of the coefficients of the direct sum at
+$\bigl((r,i),(r',j),(r'',k)\bigr)$ over all $r,r',r''$. Those with $r,r',r''$ not all equal are
+zero, and those with $r=r'=r''$ are $T^{(r)}_{ijk}$. The result is $\sum_rT^{(r)}$.
+
+For the second statement, put the local maps for $S\le S'$ and for $T\le T'$ side by side in a
+block diagonal matrix at each site.
+\end{proof}
+
+\subsection*{The axioms}
+
+\begin{bookobject}[Spectral point: classical]
+\objectidentity{def:spectral-point}{ATG.Tensor.PriceSystems.IsSpectralPoint}
+\draftgap{Lean definition, adapted from OAI.LinearAlgebra.SpectralBooks.normalizedSpectrum, and correspondence review pending}{46}
+Fix a field $K$. A \emph{spectral point} assigns to every three-site tensor $T$ over $K$ a
+real number $F(T)\ge0$ such that the following hold for all tensors $S$ and $T$.
+\begin{enumerate}
+\item \emph{Normalization.} $F(\Delta_3(1))=1$.
+\item \emph{Monotonicity.} If $S\le T$, then $F(S)\le F(T)$.
+\item \emph{Additivity.} $F(S\oplus T)=F(S)+F(T)$.
+\item \emph{Multiplicativity.} $F(S\boxtimes T)=F(S)\,F(T)$.
+\end{enumerate}
+The \emph{price} of $T$ at $F$ is $\log_2F(T)$, with $\log_20=-\infty$.
+\end{bookobject}
+
+These are Strassen's axioms~\cite[p.~119, (3.6)]{Strassen1988Spectrum}. He states them for
+maps on tensors of order three, with the restriction order of Chapter~2, and the name
+\emph{spectral point} is now standard \cite[Section~1]{ChristandlVranaZuiddam2023}. Monotonicity
+has a useful consequence. Renaming the labels at a site, or adding labels with zero
+coefficients, gives a tensor that is a restriction of the old one and conversely, so $F$ does
+not notice the change. For example $\Delta_3(p)\oplus\Delta_3(q)$ and $\Delta_3(p+q)$ have the
+same value.
+
+\begin{bookobject}[First consequences: classical]
+\objectidentity{prop:spectral-basics}{ATG.Tensor.PriceSystems.spectral_basics}
+\draftgap{Lean proof and correspondence review pending}{46}
+Let $F$ be a spectral point. Then $F(\Delta_3(q))=q$ for every $q\ge1$, $F(0)=0$ for every zero
+tensor, and $F(T)\ge1$ for every nonzero tensor $T$.
+\end{bookobject}
+\begin{proof}
+Additivity and normalization give $F(\Delta_3(q))=q\,F(\Delta_3(1))=q$.
+
+Let $Z$ be the zero tensor with one label at each site. Every zero tensor is a restriction of
+$Z$ and has $Z$ as a restriction, by zero maps. In particular $Z\oplus Z$ and $Z$ are
+restrictions of each other, so $F(Z)=F(Z\oplus Z)=2F(Z)$ and $F(Z)=0$.
+
+If $T_{ijk}=c\ne0$, apply at $A$ the map that keeps only the label $i$ and divides by $c$, and
+at $B$ and $C$ the maps that keep only $j$ and $k$. The result is $\Delta_3(1)$, so
+$1\le F(T)$.
+\end{proof}
+
+The value of a spectral point therefore lies between $1$ and the tensor rank on nonzero
+tensors (Exercise~\ref{ex:spectral-tensor-rank}). Do spectral points exist? The three
+flattening ranks are spectral points. The only step that needs work is a fact about ranks
+of Kronecker products.
+
+\begin{bookobject}[Rank of a Kronecker product: classical]
+\objectidentity{lem:kronecker-rank}{ATG.Tensor.PriceSystems.rank_kronecker}
+\draftgap{Lean proof and correspondence review pending}{46}
+Let $M$ be an $a\times b$ matrix of rank $r$ and $N$ an $a'\times b'$ matrix of rank $r'$. The
+\emph{Kronecker product} $M\otimes N$ is the matrix with rows indexed by pairs $(i,i')$,
+columns by pairs $(k,k')$, and entries $M_{ik}N_{i'k'}$. It has rank $rr'$.
+\end{bookobject}
+\begin{proof}
+Directly from the definition, $(X\otimes Y)(X'\otimes Y')=XX'\otimes YY'$ whenever the products
+are defined. Write $M=PQ$, where $P$ is $a\times r$ with independent columns and $Q$ is $r\times b$
+with independent rows. (Take for $P$ a basis of the column space, and let $Q$ record how each
+column of $M$ is made from it.) Then $P$ has a left inverse $L$ with $LP=I_r$, and $Q$ has a right
+inverse $R$ with $QR=I_r$. Do the same for $N=P'Q'$. Then
+\[
+  M\otimes N=(P\otimes P')(Q\otimes Q'),\qquad
+  (L\otimes L')(M\otimes N)(R\otimes R')=I_r\otimes I_{r'}=I_{rr'} .
+\]
+The first identity shows that the rank is at most $rr'$, since $P\otimes P'$ has $rr'$ columns.
+The second shows that it is at least $rr'$.
+\end{proof}
+
+\begin{bookobject}[Flattening ranks are spectral points: classical]
+\objectidentity{thm:rank-spectral}{ATG.Tensor.PriceSystems.flattenA_rank_isSpectralPoint}
+\draftgap{Lean proof, adapted from OAI.LinearAlgebra.SpectralBooks.SiteTensor.cutSpectrum, and correspondence review pending}{46}
+For each site $v\in\{A,B,C\}$, the function $F_v(T)=\operatorname{rank}T_v$ is a spectral point.
+\end{bookobject}
+\begin{proof}
+Take $v=A$. The flattening of $\Delta_3(1)$ is the $1\times1$ matrix $(1)$. Monotonicity is
+Object~\ref{thm:ch3-restriction-rank} of Chapter~3. For additivity, order the rows of
+$(S\oplus T)_A$ with the labels of $S$ first, and order the columns with the pairs from $S$
+first, then the pairs from $T$, then the mixed pairs. The flattening becomes
+\[
+  \begin{pmatrix}S_A&0&0\\0&T_A&0\end{pmatrix},
+\]
+whose rank is $\operatorname{rank}S_A+\operatorname{rank}T_A$. For multiplicativity, the
+entry of $(S\boxtimes T)_A$ in row $(i,i')$ and column $\bigl((j,j'),(k,k')\bigr)$ is
+$S_{ijk}T_{i'j'k'}$. After the columns are renamed $\bigl((j,k),(j',k')\bigr)$ this is the
+Kronecker product $S_A\otimes T_A$, so Object~\ref{lem:kronecker-rank} applies.
+\end{proof}
+
+Strassen calls these three functions the \emph{gauge points}
+\cite[p.~120, (3.10)]{Strassen1988Spectrum}. They do not combine into a single spectral point that
+treats the three sites alike. Their geometric mean is not additive and their arithmetic mean
+is not multiplicative (Exercises~\ref{ex:geometric-mean} and~\ref{ex:arithmetic-mean}).
+
+\subsection*{Wires have lengths}
+
+A \emph{wire} is a network with one cable. Write $W_{AB}(d)$ for the tensor whose labels at $A$
+and $B$ run from $1$ to $d$, with a single label at $C$, and whose coefficient is $1$ when the
+labels at $A$ and $B$ agree and $0$ otherwise. It is the contraction of the network with
+$d_{AB}=d$, $d_{AC}=d_{BC}=1$ and identity matrices. Define $W_{AC}(d)$ and $W_{BC}(d)$ in the
+same way. A spectral point sees a wire as having a length.
+
+\begin{bookobject}[The length of a wire: arranged for this book]
+\objectidentity{prop:wire-exponent}{ATG.Tensor.PriceSystems.wire_value_eq_rpow}
+\draftgap{Lean proof and correspondence review pending}{46}
+Let $F$ be a spectral point and $e$ a side of the triangle. Put $\lambda_e=\log_2F(W_e(2))$. Then
+$0\le\lambda_e\le1$ and $F(W_e(d))=d^{\lambda_e}$ for every $d\ge1$.
+\end{bookobject}
+\begin{proof}
+Let $f(d)=F(W_e(d))$. We collect three facts.
+\begin{itemize}
+\item $W_e(1)=\Delta_3(1)$, so $f(1)=1$.
+\item $W_e(d)\boxtimes W_e(d')$ is $W_e(dd')$ after the pairs of labels are renamed, so
+$f(dd')=f(d)f(d')$. Hence $f(d^k)=f(d)^k$.
+\item If $d\le d'$, then $W_e(d)$ is a restriction of $W_e(d')$: delete the labels above $d$ at
+the two ends of the wire. So $f(d)\le f(d')$.
+\end{itemize}
+From the last two facts, $1=f(1)\le f(2)$. Also $W_e(2)$ is a restriction of $\Delta_3(2)$: at
+the site off the wire, send both labels to the single label. So $f(2)\le2$ and
+$0\le\lambda_e\le1$.
+
+Now let $d\ge2$ and $k\ge1$, and let $a$ be the whole number with $2^a\le d^k<2^{a+1}$. By the
+facts above, $f(2)^a\le f(d)^k\le f(2)^{a+1}$. Taking $\log_2$ and dividing by $k$ gives
+\[
+  \lambda_e\frac ak\le\log_2f(d)\le\lambda_e\frac{a+1}k .
+\]
+As $k\to\infty$, both $a/k$ and $(a+1)/k$ tend to $\log_2d$. So $\log_2f(d)=\lambda_e\log_2d$.
+\end{proof}
+
+We call $\lambda_e$ the \emph{length} that $F$ gives the side $e$. For the rank at $A$, the
+wires $W_{AB}(2)$ and $W_{AC}(2)$ have flattening rank $2$ at $A$ and $W_{BC}(2)$ has rank $1$, so
+$(\lambda_{AB},\lambda_{AC},\lambda_{BC})=(1,1,0)$. A cut sees only the sides it crosses.
+
+Every network is assembled from its wires. Taking one wire on each side and the product grouped
+by site gives the network in which the sites do nothing but read their cables. Chapter~4 met it
+as the matrix multiplication tensor (\texttt{claim:multiplication-triangle}).
+
+\begin{bookobject}[A network is a restriction of its wires: classical]
+\objectidentity{lem:network-wires}{ATG.Tensor.PriceSystems.contract_le_wires}
+\draftgap{Lean proof and correspondence review pending}{46}
+The contraction of a three-site network with dimensions $d_{AB}$, $d_{AC}$, $d_{BC}$ is a
+restriction of $W_{AB}(d_{AB})\boxtimes W_{AC}(d_{AC})\boxtimes W_{BC}(d_{BC})$.
+\end{bookobject}
+\begin{proof}
+In the product, drop the labels that have only one value. Site $A$ then has a pair $(x,y)$ of
+labels, $B$ a pair $(x',z)$ and $C$ a pair $(y',z')$, and the coefficient is $1$ when $x=x'$,
+$y=y'$ and $z=z'$, and $0$ otherwise. Apply the network's matrix $a$ at $A$, $b$ at $B$ and $c$ at
+$C$. The coefficient at $(i,j,k)$ becomes
+\[
+  \sum_{x,y,z}a_{i,(x,y)}\,b_{j,(x,z)}\,c_{k,(y,z)},
+\]
+which is the contraction of Object~\ref{def:network-contraction}.
+\end{proof}
+
+\begin{bookobject}[Price of a network: arranged for this book]
+\objectidentity{thm:network-price}{ATG.Tensor.PriceSystems.log_value_contract_le}
+\draftgap{Lean proof and correspondence review pending}{46}
+Let $F$ be a spectral point with lengths $\lambda_{AB},\lambda_{AC},\lambda_{BC}$. If $T$ is the
+contraction of a network with dimensions $d_{AB}$, $d_{AC}$, $d_{BC}$, then
+\[
+  \log_2F(T)\le\lambda_{AB}\log_2d_{AB}+\lambda_{AC}\log_2d_{AC}+\lambda_{BC}\log_2d_{BC}.
+\]
+\end{bookobject}
+\begin{proof}
+By Object~\ref{lem:network-wires}, monotonicity and multiplicativity,
+$F(T)\le F(W_{AB}(d_{AB}))F(W_{AC}(d_{AC}))F(W_{BC}(d_{BC}))$. Apply
+Object~\ref{prop:wire-exponent} and take logarithms.
+\end{proof}
+
+For the rank at $A$ this is the cut bound of Chapter~1, $\operatorname{rank}T_A\le
+d_{AB}d_{AC}$. Each spectral point is a weighted way of charging wires, and a cut is the special
+case that charges the two sides it crosses fully and the third side nothing.
+
+\subsection*{The price of a sum}
+
+Now the sum. A spectral point adds over direct sums, and a sum of tensors is a restriction of
+their direct sum. That is all we need.
+
+\begin{bookobject}[Price of a sum of networks: classical idea, arranged for this book]
+\objectidentity{thm:sum-price}{ATG.Tensor.PriceSystems.sum_of_networks_price}
+\draftgap{Lean proof, adapted from OAI.LinearAlgebra.SpectralBooks.SiteTensor.ordinary_sum_logb_le, and correspondence review pending}{46}
+Let $F$ be a spectral point with lengths $\lambda_{AB},\lambda_{AC},\lambda_{BC}$. If a sum of $m$
+networks realizes $\Delta_3(q)$ with $q\ge1$, then
+\[
+  \log_2q-\log_2m\le\max_{1\le r\le m}\Bigl(\lambda_{AB}\log_2d^{(r)}_{AB}
+  +\lambda_{AC}\log_2d^{(r)}_{AC}+\lambda_{BC}\log_2d^{(r)}_{BC}\Bigr).
+\]
+\end{bookobject}
+\begin{proof}
+Let $T^{(r)}$ be the contraction of the $r$th network. By Object~\ref{prop:spectral-basics},
+Object~\ref{lem:sum-restriction}, monotonicity and additivity,
+\[
+  q=F(\Delta_3(q))=F\Bigl(\sum_rT^{(r)}\Bigr)\le F\Bigl(\bigoplus_rT^{(r)}\Bigr)
+  =\sum_rF(T^{(r)})\le m\max_rF(T^{(r)}).
+\]
+So some $F(T^{(r)})$ is at least $q/m>0$. Take logarithms and apply
+Object~\ref{thm:network-price} to that summand.
+\end{proof}
+
+The loss of $\log_2m$ cannot be avoided: with $m=q$ cable-free summands the right side is $0$,
+so the inequality is an equality. For the rank at $A$ the theorem is the cut bound for sums,
+Object~\ref{thm:cuts-for-sums}, in a weaker form. A spectral point that charges all three
+sides would do better. How much better could it possibly do?
+
+\begin{bookobject}[What a price can prove: arranged for this book]
+\objectidentity{prop:price-limits}{ATG.Tensor.PriceSystems.price_lengths_bounds}
+\draftgap{Lean proof and correspondence review pending}{46}
+Let $F$ be a spectral point with lengths $\lambda_{AB},\lambda_{AC},\lambda_{BC}$.
+\begin{enumerate}
+\item The lengths satisfy $\lambda_{AB}+\lambda_{BC}\ge1$, $\lambda_{AB}+\lambda_{AC}\ge1$ and
+$\lambda_{AC}+\lambda_{BC}\ge1$.
+\item If the three lengths are equal to $\lambda$, then $\lambda\ge\frac23$.
+\end{enumerate}
+\end{bookobject}
+\begin{proof}
+For the first part, the path network of Object~\ref{prop:path-realizes} realizes $\Delta_3(q)$
+with $d_{AB}=d_{BC}=q$ and $d_{AC}=1$. Object~\ref{thm:network-price} gives
+$\log_2q\le(\lambda_{AB}+\lambda_{BC})\log_2q$. Take $q=2$. The other two paths give the other
+two inequalities.
+
+For the second part, let $q\ge2$ and take a network of least cost $\kappa(q)$ realizing
+$\Delta_3(q)$ (\texttt{def:least-cost} in Chapter~4), so that $\rho(q)=\kappa(q)/\log_2q$ (\texttt{def:rate}). Object~\ref{thm:network-price} gives
+$\log_2q\le\lambda\kappa(q)$, that is $1/\lambda\le\rho(q)$ for every $q\ge2$. By Chapter~4
+(\texttt{thm:triangle-rate}), $\rho(q)$ tends to $\frac32$. So $1/\lambda\le\frac32$.
+\end{proof}
+
+With equal lengths $\lambda$, Object~\ref{thm:sum-price} gives a largest cost of at least
+$\frac1\lambda(\log_2q-\log_2m)$. The second part says that the best we can hope for is
+$\lambda=\frac23$, and a largest cost of $\frac32(\log_2q-\log_2m)$. This is the cost bound of
+Chapter~1 with the loss of $\log_2m$. The plain cuts, with lengths $(1,1,0)$, are not
+symmetric, and each of them gives only $\log_2q-\log_2m$.
+
+\subsection*{What is assumed}
+
+Is there a spectral point, or something close enough, that gives every side the length
+$\frac23$? Look again at what the proofs used. Object~\ref{thm:network-price} needed
+monotonicity, the inequality $F(S\boxtimes T)\le F(S)F(T)$ and an upper bound on the wires.
+Object~\ref{thm:sum-price} needed in addition the inequality $F(S\oplus T)\le F(S)+F(T)$ and
+$F(\Delta_3(q))\ge q$. Equality was never used.
+
+\begin{proseassertion}
+\objectidentity{claim:inequalities-suffice}{ATG.Tensor.PriceSystems.sum_price_of_inequalities}
+Let $F$ assign a number $F(T)\ge0$ to every three-site tensor, and suppose that $F$ is
+monotone, that $F(S\oplus T)\le F(S)+F(T)$, that $F(S\boxtimes T)\le F(S)F(T)$ and that
+$F(\Delta_3(q))\ge q$ for every $q\ge1$. If $F(W_e(d))\le d^{\mu_e}$ for every side $e$ and every
+$d\ge1$, then Object~\ref{thm:sum-price} holds with $\mu_e$ in place of $\lambda_e$.
+\draftgap{Lean proof pending}{46}
+\end{proseassertion}
+
+Strassen found such a function~\cite[Section~2]{Strassen1991Degeneration}. For weights
+$\theta=(\theta_A,\theta_B,\theta_C)$ that are nonnegative and add to $1$, his \emph{upper support
+functional} $\zeta^\theta$ chooses bases at the three sites, looks at the set of label
+triples where the coefficient is not zero, and takes the largest value of
+$2^{\theta_AH(P_A)+\theta_BH(P_B)+\theta_CH(P_C)}$ over probability distributions $P$ on that set,
+where $H(P_v)$ is the Shannon entropy of the distribution of the label at $v$. Then it
+minimizes over all choices of bases. We will not need the definition.
+
+\begin{bookobject}[Equal weights on the triangle: classical, assumed without proof]
+\objectidentity{assume:support-functional}{ATG.Tensor.PriceSystems.support_functional_equal_weights}
+\draftgap{Assumed from Strassen (1991) without proof in this book. No Lean statement or proof yet}{46}
+Over every field there is a function $F$ on three-site tensors that satisfies the hypotheses of
+Object~\ref{claim:inequalities-suffice} with $\mu_{AB}=\mu_{AC}=\mu_{BC}=\frac23$.
+\end{bookobject}
+
+Strassen's upper support functional with $\theta=(\frac13,\frac13,\frac13)$ is such a function.
+In~\cite{Strassen1991Degeneration} it is defined over an arbitrary field in equations (2.4)
+and~(2.5) on p.~134. It is monotone by Lemma~2.4 (p.~138), additive on direct sums by
+Lemma~2.6 (p.~139) and satisfies $\zeta^\theta(S\boxtimes T)\le\zeta^\theta(S)\zeta^\theta(T)$ by
+Lemma~2.7 (p.~141). On p.~135 it is shown to lie between $1$ and
+$m^{\theta_A}n^{\theta_B}p^{\theta_C}$ for a nonzero tensor with $m$, $n$ and $p$ labels at the
+three sites. With equal weights, this bound gives $W_e(d)$ at most $d^{2/3}$. Additivity and the
+value $1$ on $\Delta_3(1)$ give $\Delta_3(q)$ the value $q$. Christandl, Vrana and Zuiddam
+restate these properties as~\cite[Theorem~2.4]{ChristandlVranaZuiddam2023}. The function is only
+\emph{sub}multiplicative in general. Strassen proves that it is a genuine spectral point on a
+smaller class of tensors called oblique~\cite[p.~131]{Strassen1991Degeneration}. Over the complex
+numbers, a spectral point with lengths $\frac23$ on the unit triangle also follows from the recent
+theorem on Euclidean prices~\cite[Theorem~1.1]{OpenAI2026Euclidean}. Chapter~7 starts from a
+weaker form of that theorem and shows that the geometry of the plane forces the value $\frac32$
+per bit.
+
+\begin{bookobject}[Three halves for sums: classical, given the assumption]
+\objectidentity{cor:three-halves-sum}{ATG.Tensor.PriceSystems.sum_cost_ge_three_halves}
+\draftgap{Depends on the assumption above. Lean proof and correspondence review pending}{46}
+Suppose a sum of $m$ networks on the triangle with sides of length one realizes $\Delta_3(q)$,
+with $q\ge1$. Then its largest cost is at least $\frac32(\log_2q-\log_2m)$. In particular, if
+$m_q$ networks realize $\Delta_3(q)$ for each $q$ and $\log_2m_q/\log_2q\to0$, then the largest
+cost divided by $\log_2q$ has every limit point at least $\frac32$.
+\end{bookobject}
+\begin{proof}
+Apply Object~\ref{claim:inequalities-suffice} with the function of
+Object~\ref{assume:support-functional}. The sum in Object~\ref{thm:sum-price} becomes $\frac23$
+times the cost of the $r$th network. Multiply by $\frac32$. For the second statement divide by
+$\log_2q$.
+\end{proof}
+
+This answers the question of the chapter, given the assumption. A sum of a moderate number of
+networks cannot beat $\frac32$ per bit, while $q$ cable-free summands cost nothing. For a label
+of $n$ bits, the dividing line is a number of summands that grows exponentially in $n$. Chapter~4
+showed that single networks come close to $\frac32$, so the bound cannot be improved for any $m$.
+
+Look back at the example of Section~\ref{sec:adding-networks}. If $\Delta_3(d)$ were a sum of
+three networks with one cable of dimension $d-1$ each, the corollary would give
+$\log_2(d-1)\ge\frac32(\log_2d-\log_23)$, which is false once $d$ is large
+(Exercise~\ref{ex:cw-excluded}). So $U_d$ and $\Delta_3(d)$, which no cut can tell apart, are
+separated by a function that looks at the whole triangle.
+
+\paragraph{Sources.} The axioms and the gauge points are
+from~\cite[pp.~119--120]{Strassen1988Spectrum}. The bound for sums is the argument in the proof
+of~\cite[Corollary~1.2]{OpenAI2026Arithmetic}: ``additivity before taking logarithms bounds the
+value on that sum by the largest value on a summand plus $\Delta(S)\log m$ for $m$ summands''.
+The subsection ``Points and distances'' of Section~2 of that paper states it for compatible systems
+of functionals, and Section~1.1 of~\cite{OpenAI2026Euclidean} gives it for Euclidean prices. The lemma that a sum is a
+restriction of a direct sum is stated in both papers. The lengths of wires, the bounds of
+Object~\ref{prop:price-limits} and the reading of a cut as a price with lengths $(1,1,0)$ are
+arranged for this book.
+
+\paragraph{Recap.} A spectral point is monotone, adds over direct sums, multiplies over products
+and gives $\Delta_3(1)$ the value $1$. It gives $\Delta_3(q)$ the value $q$ and each wire a length
+between $0$ and $1$. A network is a restriction of the product of its wires, so its price is at
+most the weighted length of its wires. A sum of $m$ networks is a restriction of their direct sum,
+which costs at most $\log_2m$ more than the most expensive summand. Flattening ranks are spectral
+points, but they charge only two sides. With equal lengths $\frac23$, which Strassen's support
+functional provides, a sum of $m$ networks has a summand of cost at least
+$\frac32(\log_2q-\log_2m)$.
+
+\begin{sectionexercises}
+Difficulty runs from 1 (direct practice) to 5 (extended challenge). Solutions are in
+Appendix~\ref{ch:price-systems-solutions}. Throughout, $F$ is a spectral point.
+
+\begin{exercise}
+\objectidentity{ex:direct-sum-labels}{ATG.Exercises.PriceSystems.direct_sum_labels}
+\draftgap{Lean solution pending}{46}
+(Difficulty 1.) List the nonzero coefficients of $\Delta_3(2)\oplus W_{AB}(2)$. How many labels
+does each site have? Compute the three flattening ranks.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:gauge-lengths}{ATG.Exercises.PriceSystems.gauge_lengths}
+\draftgap{Lean solution pending}{46}
+(Difficulty 1.) Find the lengths $(\lambda_{AB},\lambda_{AC},\lambda_{BC})$ of the flattening
+ranks at $B$ and at $C$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:spectral-tensor-rank}{ATG.Exercises.PriceSystems.spectral_le_tensor_rank}
+\draftgap{Lean solution pending}{46}
+(Difficulty 1.) Show that $F(T)$ is at most the tensor rank of $T$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:sum-strict}{ATG.Exercises.PriceSystems.sum_strict}
+\draftgap{Lean solution pending}{46}
+(Difficulty 1.) Show that the inequality $F(S+T)\le F(S)+F(T)$ can be strict, by taking
+$S=T=\Delta_3(1)$. Then give a sum where it is an equality.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:geometric-mean}{ATG.Exercises.PriceSystems.geometric_mean_not_additive}
+\draftgap{Lean solution pending}{46}
+(Difficulty 2.) Let $G(T)=(\operatorname{rank}T_A\cdot\operatorname{rank}T_B\cdot
+\operatorname{rank}T_C)^{1/3}$. Show that $G$ is normalized, monotone and multiplicative. Compute
+$G$ on each of $W_{AB}(2)$, $W_{AC}(2)$ and $W_{BC}(2)$, and on their direct sum. Conclude that $G$
+is not a spectral point.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:arithmetic-mean}{ATG.Exercises.PriceSystems.arithmetic_mean_not_multiplicative}
+\draftgap{Lean solution pending}{46}
+(Difficulty 2.) Let $M(T)$ be the average of the three flattening ranks. Show that $M$ is
+normalized, monotone and additive, but not multiplicative. \emph{Hint:} $W_{AB}(2)\boxtimes
+W_{AB}(2)$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:max-rank}{ATG.Exercises.PriceSystems.max_rank_not_spectral}
+\draftgap{Lean solution pending}{46}
+(Difficulty 2.) Is the largest of the three flattening ranks a spectral point? Test it on
+$W_{AB}(2)\oplus W_{AC}(2)\oplus W_{BC}(2)$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:not-power}{ATG.Exercises.PriceSystems.multiplicative_not_power}
+\draftgap{Lean solution pending}{46}
+(Difficulty 2.) Give a function $f$ from the positive integers to $[1,\infty)$ with $f(1)=1$ and
+$f(dd')=f(d)f(d')$ for all $d,d'$ that is not of the form $d^\lambda$. Which hypothesis of the
+proof of Object~\ref{prop:wire-exponent} does it violate?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:triangle-of-wires}{ATG.Exercises.PriceSystems.triangle_of_wires}
+\draftgap{Lean solution pending}{46}
+(Difficulty 2.) Let $\mu_n=W_{AB}(n)\boxtimes W_{AC}(n)\boxtimes W_{BC}(n)$. Show that
+$F(\mu_n)\le n^{\lambda_{AB}+\lambda_{AC}+\lambda_{BC}}$. Compute $\operatorname{rank}(\mu_n)_A$
+and compare with this bound for the rank at $A$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:six-label-length}{ATG.Exercises.PriceSystems.six_label_length}
+\draftgap{Lean solution pending}{46}
+(Difficulty 3.) Suppose all three lengths of $F$ equal $\lambda$. Use the six-label network of
+Chapter~4 (\texttt{example:six-labels}) to show, without the limit theorem, that
+$\lambda\ge\log_26/(3\log_23)>0.54$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:cw-excluded}{ATG.Exercises.PriceSystems.cw_excluded}
+\draftgap{Lean solution pending}{46}
+(Difficulty 3.) Assume Object~\ref{assume:support-functional}. Show that $\Delta_3(d)$ is not a
+sum of three networks, each with a single cable of dimension $d-1$, when $d\ge64$. Can you find
+the smallest $d$ for which the argument works?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:lengths-sum-two}{ATG.Exercises.PriceSystems.lengths_sum_ge_two}
+\draftgap{Lean solution pending}{46}
+(Difficulty 4.) Show that every spectral point satisfies
+$\lambda_{AB}+\lambda_{AC}+\lambda_{BC}\ge2$. \emph{Hint:} use the networks of
+\texttt{thm:progression-network} with the large progression-free sets of
+\texttt{thm:behrend-sets}, both in Chapter~4, whose three sides have the same dimension.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:three-gauges}{ATG.Exercises.PriceSystems.three_gauges_fail}
+\draftgap{Lean solution pending}{46}
+(Difficulty 4.) The average of the length vectors $(1,1,0)$, $(1,0,1)$ and $(0,1,1)$ of the three
+gauge points is $(\frac23,\frac23,\frac23)$. Explain why applying Object~\ref{thm:sum-price} to
+each gauge point separately does not give the conclusion of Object~\ref{cor:three-halves-sum}.
+Use the networks of Object~\ref{prop:cuts-cannot-see}.
+\end{exercise}
+\end{sectionexercises}
+
+\section{Optional application: cap sets}
+\label{sec:cap-sets}
+
+\emph{No later chapter depends on this section.} In the card game SET, each card has four
+features, each of which takes one of three values. Three cards form a \emph{set} when, in every
+feature, they are all the same or all different. How many cards can lie on the table without
+a set among them? Write the values as $0,1,2$ modulo $3$. A card is a vector in
+$\mathbb F_3^4$, and three cards form a set exactly when they add up to zero
+(Exercise~\ref{ex:set-game}).
+
+\begin{bookobject}[Cap set]
+\objectidentity{def:cap-set}{ATG.Tensor.PriceSystems.IsCapSet}
+\draftgap{Lean definition and correspondence review pending}{46}
+A subset $A$ of $\mathbb F_3^n$ is a \emph{cap set} if $x+y+z=0$ with $x,y,z\in A$ happens only
+when $x=y=z$.
+\end{bookobject}
+
+Since $2=-1$ in $\mathbb F_3$, the condition $x+y+z=0$ says $x+y=2z$. So cap sets are the
+progression-free sets of Chapter~4 (\texttt{def:progression-free}) in the group $\mathbb F_3^n$, and
+a cap set $A$ gives a triangle network with three sides of dimension $3^n$ that shares $3^n|A|$
+labels (\texttt{thm:progression-network}). The set of vectors with all entries $0$ or $1$ is a cap
+set with $2^n$ members (\texttt{ex:ternary-digits} in Chapter~4). Could cap sets be nearly as
+large as $\mathbb F_3^n$? Then these networks would approach $\frac32$ per bit. Ellenberg and
+Gijswijt proved that they cannot. The proof counts summands, like Section~\ref{sec:adding-networks},
+but with a different kind of summand.
+
+\subsection*{Slice rank}
+
+\begin{bookobject}[Slices and slice rank]
+\objectidentity{def:slice-rank}{ATG.Tensor.PriceSystems.sliceRank}
+\draftgap{Lean definition and correspondence review pending}{46}
+A three-site tensor $T$ is an \emph{$A$-slice} if $T_{ijk}=u_iM_{jk}$ for a vector $u$ and a
+matrix $M$. Define $B$-slices and $C$-slices in the same way, with the vector at $B$ or at $C$. The
+\emph{slice rank} of $T$ is the least $m$ such that $T$ is a sum of $m$ slices, each at any of the
+three sites. The zero tensor has slice rank $0$.
+\end{bookobject}
+
+Slices have a meaning in our language.
+\begin{bookobject}[Slices are one-cable networks: arranged for this book]
+\objectidentity{prop:slice-one-cable}{ATG.Tensor.PriceSystems.slice_iff_one_cable}
+\draftgap{Lean proof and correspondence review pending}{46}
+A three-site tensor is an $A$-slice exactly when it is the contraction of a network with
+$d_{AB}=d_{AC}=1$, that is, a network whose only cable is $BC$. So the slice rank of $T$ is the least
+number of networks, each with at most one cable, whose sum is $T$.
+\end{bookobject}
+\begin{proof}
+If $d_{AB}=d_{AC}=1$, the matrix at $A$ is a column $u_i=a_{i,(1,1)}$, and the contraction is
+$u_i\sum_zb_{j,(1,z)}c_{k,(1,z)}=u_iM_{jk}$ with $M=bc^{\mathsf T}$, where $b$ and $c$ now have one
+column for each value $z$. Conversely, given $u$ and $M$, give $BC$ one value for each label at $C$,
+and take $b=M$ and $c$ the identity matrix. The cable-free networks are slices too.
+\end{proof}
+
+The cable may be as large as we like. Slice rank therefore counts summands and ignores
+cost entirely, the opposite of the price of a network. Here is the basic fact.
+
+\begin{bookobject}[Slice rank under local maps: classical]
+\objectidentity{lem:slice-monotone}{ATG.Tensor.PriceSystems.sliceRank_restriction_le}
+\draftgap{Lean proof and correspondence review pending}{46}
+If $S\le T$ then the slice rank of $S$ is at most that of $T$. The slice rank of a sum is at most
+the sum of the slice ranks.
+\end{bookobject}
+\begin{proof}
+Local maps $(P,Q,R)$ send an $A$-slice with vector $u$ and matrix $M$ to an $A$-slice with vector
+$Pu$ and matrix $QMR^{\mathsf T}$, and similarly at the other sites. They are linear, so they send a
+sum of $m$ slices to a sum of $m$ slices. The second statement is immediate from the definition.
+\end{proof}
+
+\begin{bookobject}[Slice rank of a diagonal: recent]
+\objectidentity{lem:diagonal-slice-rank}{ATG.Tensor.PriceSystems.sliceRank_diagonal}
+\draftgap{Lean proof and correspondence review pending}{46}
+Let $c_1,\dots,c_q$ be nonzero elements of $K$ and $D_{ijk}=c_i$ if $i=j=k$, and $0$ otherwise. Then
+$D$ has slice rank $q$. In particular $\Delta_3(q)$ has slice rank $q$.
+\end{bookobject}
+\begin{proof}
+The $q$ terms $c_le_l\otimes e_l\otimes e_l$ are slices, so the slice rank is at most $q$. Suppose
+$D$ is a sum of fewer slices: $m_A$ slices at $A$ with vectors $u^{(1)},\dots,u^{(m_A)}$, $m_B$ at $B$
+and $m_C$ at $C$ with vectors $w^{(1)},\dots,w^{(m_C)}$, where $m_A+m_B+m_C<q$. The plan is to remove
+the slices at $C$ by applying a suitable functional at $C$, and then use matrix rank.
+
+The vectors $h\in K^q$ with $\sum_kw^{(s)}_kh_k=0$ for every $s$ form a subspace $V$ of dimension
+at least $q-m_C$. Let $t=\dim V$ and put a basis of $V$ into the rows of a $t\times q$ matrix. It
+has rank $t$, so some $t$ of its columns form an invertible matrix. Solving a linear system, we find
+$h\in V$ that equals $1$ in those $t$ positions. So $h_k\ne0$ for at least $q-m_C$ values of $k$.
+
+Multiply the coefficients of $D$ by $h_k$ and sum over $k$. The left side becomes the $q\times q$
+diagonal matrix with entries $c_ih_i$, which has rank at least $q-m_C$. On the right, each slice at
+$C$ gives $\sum_kw^{(s)}_kh_k=0$ times a matrix. Each slice at $A$ gives $u_i$ times a function of
+$j$, a matrix of rank at most $1$, and each slice at $B$ also gives a matrix of rank at most $1$. So
+$q-m_C\le m_A+m_B$, contradicting $m_A+m_B+m_C<q$.
+\end{proof}
+
+Combining Object~\ref{prop:slice-one-cable} with this lemma settles the question that the cuts left
+open for the tensor $U_d$.
+
+\begin{proseassertion}
+\objectidentity{claim:label-one-cable}{ATG.Tensor.PriceSystems.sharedLabel_one_cable_sum}
+A sum of $m$ networks, each with at most one cable of any dimension, realizes $\Delta_3(q)$ only if
+$m\ge q$. In particular $\Delta_3(d)$ is not a sum of three such networks when $d\ge4$, although
+$U_d$ is.
+\draftgap{Lean proof pending}{46}
+\end{proseassertion}
+
+\subsection*{The bound on cap sets}
+
+The polynomial $1-t^2$ is $1$ at $t=0$ and $0$ at $t=\pm1$, so in $\mathbb F_3$ it is the indicator
+of $t=0$. Let $Z_n$ be the tensor over $\mathbb F_3$ whose labels at each site are the vectors of
+$\mathbb F_3^n$ and whose coefficient at $(x,y,z)$ is $1$ if $x+y+z=0$ and $0$ otherwise. Let $N_n$ be
+the number of vectors $v\in\{0,1,2\}^n$ with $v_1+\dots+v_n\le\frac{2n}3$, where the entries are
+added as whole numbers.
+
+\begin{bookobject}[The sum-zero tensor has small slice rank: recent]
+\objectidentity{lem:clp-slice}{ATG.Tensor.PriceSystems.sliceRank_sumZero_le}
+\draftgap{Lean proof and correspondence review pending}{46}
+The slice rank of $Z_n$ is at most $3N_n$.
+\end{bookobject}
+\begin{proof}
+For $x,y,z\in\mathbb F_3^n$,
+\[
+  (Z_n)_{x,y,z}=\prod_{i=1}^n\bigl(1-(x_i+y_i+z_i)^2\bigr).
+\]
+Expand each factor and multiply out. Every term is a constant times a monomial
+$x_1^{a_1}\cdots x_n^{a_n}\,y_1^{b_1}\cdots y_n^{b_n}\,z_1^{c_1}\cdots z_n^{c_n}$ in which
+$a_i+b_i+c_i\le2$ for each $i$. In particular every exponent is $0$, $1$ or $2$, and
+$\sum_ia_i+\sum_ib_i+\sum_ic_i\le2n$. So one of the three sums $|a|=\sum a_i$, $|b|$ and $|c|$ is at
+most $\frac{2n}3$.
+
+Put each monomial with $|a|\le\frac{2n}3$ into the first group, each remaining monomial with
+$|b|\le\frac{2n}3$ into the second, and the rest into the third. In the first group, collect the
+terms with the same exponent vector $a$. They add up to $x^a$ times a function of $y$ and $z$, which
+is an $A$-slice. There are at most $N_n$ vectors $a$. The other two groups give at most $N_n$ slices
+at $B$ and at most $N_n$ at $C$.
+\end{proof}
+
+\begin{bookobject}[Worked example: one coordinate]
+\objectidentity{example:clp-one}{ATG.Tensor.PriceSystems.sumZero_one_slices}
+\draftgap{Lean example and correspondence review pending}{46}
+For $n=1$, using $-2=1$ in $\mathbb F_3$,
+\[
+  1-(x+y+z)^2=\bigl(1-y^2-z^2+yz\bigr)+\bigl(-x^2+xz\bigr)+xy .
+\]
+The first bracket does not involve $x$, so it is an $A$-slice with $u=1$. The second does not
+involve $y$, so it is a $B$-slice. The last does not involve $z$, so it is a $C$-slice. This gives
+three slices, and $3N_1=3$.
+\end{bookobject}
+
+\begin{bookobject}[Counting small digit sums]
+\objectidentity{lem:count-small-sum}{ATG.Tensor.PriceSystems.card_small_sum_le}
+\draftgap{Lean proof and correspondence review pending}{46}
+For every $0<t\le1$, $N_n\le t^{-2n/3}(1+t+t^2)^n$. With $t=\frac35$,
+\[
+  N_n\le\Bigl(\tfrac{117649}{5625}\Bigr)^{n/3}<2.756^n .
+\]
+\end{bookobject}
+\begin{proof}
+If $v_1+\dots+v_n\le\frac{2n}3$ then $t^{v_1+\dots+v_n-2n/3}\ge1$, because $t\le1$. So
+\[
+  N_n\le\sum_{v\in\{0,1,2\}^n}t^{v_1+\dots+v_n-2n/3}
+  =t^{-2n/3}\prod_{i=1}^n(1+t+t^2)=t^{-2n/3}(1+t+t^2)^n .
+\]
+For $t=\frac35$, the cube of $t^{-2/3}(1+t+t^2)$ is
+$\bigl(\frac53\bigr)^2\bigl(\frac{49}{25}\bigr)^3=\frac{117649}{5625}<20.92$, and $2.756^3>20.93$.
+\end{proof}
+
+\begin{bookobject}[Cap sets are exponentially small: recent]
+\objectidentity{thm:cap-set}{ATG.Tensor.PriceSystems.capSet_card_le}
+\draftgap{Lean proof and correspondence review pending. Compare the Lean 3 formalization of Dahmen, H\"olzl and Lewis}{46}
+Every cap set $A\subseteq\mathbb F_3^n$ has $|A|\le3N_n<3\cdot2.756^n$.
+\end{bookobject}
+\begin{proof}
+Restrict $Z_n$ to $A$: at each site keep only the labels in $A$. This is a restriction, so by
+Object~\ref{lem:slice-monotone} and Object~\ref{lem:clp-slice} the result has slice rank at most
+$3N_n$. For $x,y,z\in A$ the coefficient is $1$ when $x+y+z=0$, which happens exactly when
+$x=y=z$ because $A$ is a cap set. So the restricted tensor is $\Delta_3(|A|)$ with the labels
+named by $A$. By Object~\ref{lem:diagonal-slice-rank} its slice rank is $|A|$. Finally apply
+Object~\ref{lem:count-small-sum}.
+\end{proof}
+
+The bound is better than the trivial $3^n$ from $n=4$ on (Exercise~\ref{ex:small-n}). For the
+networks of Chapter~4 it means that cap sets give a cost per bit of at least
+$3\log_23/(\log_23+\log_22.756)>1.56$ for large $n$. So they cannot reach $\frac32$, while the sets of
+Behrend in the cyclic groups can (\texttt{thm:triangle-rate}).
+
+\subsection*{Slice rank is not a price}
+
+Slice rank behaves in some ways like a spectral point. It cannot grow under local maps, it is at
+most the sum on sums, and it gives $\Delta_3(q)$ the value $q$. But it is not one.
+
+\begin{bookobject}[Slice rank is not multiplicative: arranged for this book]
+\objectidentity{prop:slice-not-spectral}{ATG.Tensor.PriceSystems.sliceRank_not_multiplicative}
+\draftgap{Lean proof and correspondence review pending}{46}
+For $q\ge2$, the wires $W_{AB}(q)$ and $W_{BC}(q)$ have slice rank $1$, while
+$W_{AB}(q)\boxtimes W_{BC}(q)$ has slice rank $q$. So slice rank is not a spectral point.
+\end{bookobject}
+\begin{proof}
+A wire has a single label at the site off the cable, so it is a slice there. It is not zero, so its
+slice rank is $1$. The product $W_{AB}(q)\boxtimes W_{BC}(q)$ is the network of
+Object~\ref{prop:path-realizes} with identity matrices, and the path network realizes
+$\Delta_3(q)$ by applying local maps to it. By Object~\ref{lem:slice-monotone} and
+Object~\ref{lem:diagonal-slice-rank} its slice rank is at least $q$. Its $q$ labels at $A$ make it a sum
+of $q$ slices at $A$, so it is exactly $q$. If slice rank were a spectral point, the product would have
+slice rank $1\cdot1=1$.
+\end{proof}
+
+A spectral point must give the two wires of a path lengths adding up to at least $1$
+(Object~\ref{prop:price-limits}). Slice rank gives every wire length $0$. That is why it can count
+summands with cables of any size, and why it says nothing about cost.
+
+\paragraph{Sources.} Croot, Lev and Pach found the polynomial method for progressions in
+$(\mathbb Z/4\mathbb Z)^n$~\cite[Lemma~1]{CrootLevPach2017}. Ellenberg and Gijswijt adapted it to
+$\mathbb F_q^n$~\cite[Proposition~2 and Theorem~4]{EllenbergGijswijt2017} and deduced the bound
+$o(2.756^n)$ for cap sets~\cite[Corollary~5]{EllenbergGijswijt2017}. Their Theorem~4, for $q=3$, is the
+bound $|A|\le3N_n$ of Object~\ref{thm:cap-set}. We follow the symmetric form of the argument
+by Tao, who introduced slice rank: Object~\ref{lem:diagonal-slice-rank} is the case of three sites of
+his Lemma~1, and Object~\ref{lem:clp-slice} is his Lemma~2~\cite{Tao2016Capset}. Ellenberg and Gijswijt
+estimate $N_n$ with Cram\'er's theorem on large deviations, and Tao with Stirling's formula. The bound
+of Object~\ref{lem:count-small-sum} is a standard exponential-moment estimate, chosen here because it
+needs no limit. The best choice is $t=(\sqrt{33}-1)/8$ (Exercise~\ref{ex:optimal-t}). Dahmen, H\"olzl
+and Lewis formalized the theorem of Ellenberg and Gijswijt in Lean~3, with the constant
+$c<2.755105$ for $q=3$~\cite[Theorem~3]{DahmenHolzlLewis2019}. That formalization predates Lean~4 and is
+not used by this book's companion.
+
+\paragraph{Recap.} Slice rank counts the networks with at most one cable that add up to a tensor. It
+cannot grow under local maps, and a diagonal with $q$ nonzero entries has slice rank $q$. Over
+$\mathbb F_3$ the tensor that tests $x+y+z=0$ has slice rank at most $3N_n$, and restricting it to a cap
+set gives a diagonal. Hence cap sets have fewer than $3\cdot2.756^n$ members. Slice rank is not a
+spectral point, because it charges nothing for a wire.
+
+\begin{sectionexercises}
+Difficulty runs from 1 (direct practice) to 5 (extended challenge). Solutions are in
+Appendix~\ref{ch:price-systems-solutions}.
+
+\begin{exercise}
+\objectidentity{ex:set-game}{ATG.Exercises.PriceSystems.set_game}
+\draftgap{Lean solution pending}{46}
+(Difficulty 1.) Show that three values $a,b,c\in\mathbb F_3$ are all equal or all different exactly
+when $a+b+c=0$. Deduce that three cards of SET form a set exactly when their vectors add to zero.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:slice-examples}{ATG.Exercises.PriceSystems.slice_examples}
+\draftgap{Lean solution pending}{46}
+(Difficulty 1.) Find the slice rank of $W_{AC}(3)$, of $\Delta_3(2)$, and of the tensor $W$ of
+Chapter~3.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:slice-le-cut}{ATG.Exercises.PriceSystems.sliceRank_le_cutRank}
+\draftgap{Lean solution pending}{46}
+(Difficulty 2.) Show that the slice rank of a tensor is at most each of its three flattening ranks,
+and at most its tensor rank.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:small-caps}{ATG.Exercises.PriceSystems.small_caps}
+\draftgap{Lean solution pending}{46}
+(Difficulty 2.) Find a cap set with $2$ members in $\mathbb F_3$ and one with $4$ members in
+$\mathbb F_3^2$. Show that every $5$ points of $\mathbb F_3^2$ contain a line $\{x,x+r,x+2r\}$ with
+$r\ne0$. \emph{Hint:} the lines with a fixed direction $r$ split the plane into three, and each pair
+of points lies on exactly one line.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:small-n}{ATG.Exercises.PriceSystems.small_n_bound}
+\draftgap{Lean solution pending}{46}
+(Difficulty 2.) Compute $N_n$ for $n=1,2,3,4$. For which of these $n$ is $3N_n<3^n$?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:diagonal-zeros}{ATG.Exercises.PriceSystems.diagonal_zeros}
+\draftgap{Lean solution pending}{46}
+(Difficulty 2.) Let $D_{ijk}=c_i$ if $i=j=k$ and $0$ otherwise, where some of the $c_i$ may be zero.
+Show that the slice rank of $D$ is the number of nonzero $c_i$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:cap-rate}{ATG.Exercises.PriceSystems.cap_rate}
+\draftgap{Lean solution pending}{46}
+(Difficulty 2.) Use Object~\ref{thm:cap-set} and \texttt{thm:progression-network} of Chapter~4 to show
+that for all large $n$, the network built from a cap set in
+$\mathbb F_3^n$ costs more than $1.56$ per bit.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:path-slice}{ATG.Exercises.PriceSystems.path_slice}
+\draftgap{Lean solution pending}{46}
+(Difficulty 2.) Let $P=W_{AB}(2)\boxtimes W_{BC}(2)$. Write $P$ as a sum of two $A$-slices. Is $P$ a sum
+of two $B$-slices?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:optimal-t}{ATG.Exercises.PriceSystems.optimal_t}
+\draftgap{Lean solution pending}{46}
+(Difficulty 3.) Show that $g(t)=t^{-2/3}(1+t+t^2)$ has its least value on $(0,1]$ at
+$t=(\sqrt{33}-1)/8$, and that this value is less than $2.7552$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:fourier-slice}{ATG.Exercises.PriceSystems.fourier_slice}
+\draftgap{Lean solution pending}{46}
+(Difficulty 3.) Over the complex numbers, let $Z'_n$ be the tensor with coefficient $1$ at
+$(x,y,z)\in(\mathbb F_3^n)^3$ when $x+y+z=0$, and $0$ otherwise. Let $\omega=e^{2\pi i/3}$.
+\begin{exercisepart}
+\objectidentity{ex:fourier-slice-one}{ATG.Exercises.PriceSystems.fourier_slice_one}
+\draftgap{Lean solution pending}{46}
+For $n=1$, show that $Z'_1=\frac13\sum_{\xi\in\mathbb F_3}f_\xi\otimes f_\xi\otimes f_\xi$, where
+$f_\xi$ is the vector with entries $\omega^{\xi x}$, and deduce that $Z'_1$ has slice rank $3$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:fourier-slice-n}{ATG.Exercises.PriceSystems.fourier_slice_n}
+\draftgap{Lean solution pending}{46}
+Show that $Z'_n$ has slice rank $3^n$. Which step of the proof of Object~\ref{lem:clp-slice} fails over
+the complex numbers?
+\end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:cap-p}{ATG.Exercises.PriceSystems.progression_free_mod_p}
+\draftgap{Lean solution pending}{46}
+(Difficulty 4.) Let $p$ be an odd prime and $A\subseteq\mathbb F_p^n$ a set in which $x+y=2z$ with
+$x,y,z\in A$ forces $x=y=z$. Show that $|A|\le3N_{p,n}$, where $N_{p,n}$ counts the vectors
+$v\in\{0,\dots,p-1\}^n$ with $v_1+\dots+v_n\le\frac{(p-1)n}3$. \emph{Hint:} $1-t^{p-1}$ is the indicator
+of $t=0$ in $\mathbb F_p$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:slice-subadditive-direct}{ATG.Exercises.PriceSystems.sliceRank_directSum_le}
+\draftgap{Lean solution pending}{46}
+(Difficulty 3.) Show that the slice rank of $S\oplus T$ is at most the sum of the slice ranks of $S$ and
+$T$. Compute the slice rank of $W_{AB}(2)\oplus W_{AC}(2)\oplus W_{BC}(2)$.
+\end{exercise}
+\end{sectionexercises}
+
+\section*{Looking back}
+\addcontentsline{toc}{section}{Looking back}
+
+\paragraph{Chapter summary.} A shared label with $q$ values is a sum of $q$ networks with no cable, so a
+sum of networks must be measured by its number of summands and its most expensive summand together.
+Cuts bound sums only by about $1$ per bit, because different summands can be the largest at different
+cuts. Strassen's spectral points are monotone, additive and multiplicative. Each gives the wires lengths,
+bounds the price of a network by the weighted length of its wires, and bounds a sum of $m$ networks
+with a loss of $\log_2m$. With equal lengths $\frac23$, which Strassen's upper support functional
+supplies, a sum of $m$ networks sharing $q$ labels has a summand of cost at least
+$\frac32(\log_2q-\log_2m)$. Slice rank, which counts one-cable summands, bounds cap sets but is not a
+spectral point.
+
+\paragraph{What comes next.} The number $\frac32$ is half the perimeter of the triangle. Chapter~6 studies
+half-perimeters and mean widths, and Chapter~7 shows that any price system with suitable geometric
+properties must charge exactly half the perimeter per bit.
+
+\paragraph{History.} Strassen introduced the asymptotic spectrum in the course of his work on matrix
+multiplication. His 1987 paper describes itself as preparing the ground for it~\cite[Section~1]{Strassen1987},
+and the 1988 paper sets out the axioms and proves that spectral points decide asymptotic
+restriction~\cite{Strassen1988Spectrum}. We have not used that duality theorem. The support functionals
+followed in 1991~\cite{Strassen1991Degeneration}. Table~1 of that paper lists the number $2.76$ for the
+smallest nontrivial case of a family of algebras, and Christandl, Vrana and Zuiddam point out that this
+value already gives the cap set bound~\cite[Section~1.1]{ChristandlVranaZuiddam2023}. The polynomial
+method for progressions arrived in 2016~\cite{CrootLevPach2017,EllenbergGijswijt2017}, and Tao's slice rank
+appeared within weeks~\cite{Tao2016Capset}.
+
+\paragraph{Further reading.} Christandl, Vrana and Zuiddam construct the \emph{quantum functionals}, spectral
+points for all complex tensors, and relate them to slice rank~\cite{ChristandlVranaZuiddam2023}. The
+introduction of~\cite{OpenAI2026Euclidean} explains, with a square of four sites, why averaging cut ranks
+does not give a spectral point. Section~2 of~\cite{Strassen1991Degeneration} proves the properties of the
+upper support functional that Object~\ref{assume:support-functional} assumes. The proof there takes eight
+journal pages, pp.~134--141, and uses Shannon entropy, the conditions for the maximum of a concave function, and filtrations
+of vector spaces in place of bases. A reader who knows these can follow it directly.
+
+\paragraph{Project: small cap sets.} Write a program that finds the largest cap sets in $\mathbb F_3^n$ for
+$n\le3$, and compare the sizes with $3N_n$. How does the six-label network of Chapter~4 relate to the cap set
+$\{0,1\}$ in $\mathbb F_3$?
