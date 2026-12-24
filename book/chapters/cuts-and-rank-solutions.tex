@@ -156,8 +156,8 @@ Remove two different edges $e$ and $f$ from the cycle. The sites fall into two n
 only $e$ and $f$ join them, so $d_ed_f\ge q$ by Object~\ref{cor:ch3-shared-label-cuts}. Apply
 this to each of the $n$ pairs of neighbouring edges and multiply. Every edge lies in two of these pairs, so
 $\bigl(\prod_ed_e\bigr)^2\ge q^n$. Taking logarithms and dividing by $2$ gives the bound. For $n=3$ it is the
-bound $\frac32\log_2q$ of Chapter~1. The path costs $(n-1)\log_2q$, and $n-1<n$. So for $q\ge2$
-it costs less than twice the bound for every $n$.
+bound $\frac32\log_2q$ of Chapter~1. The path costs $(n-1)\log_2q$, and twice the bound is
+$n\log_2q$. Since $q\ge2$ makes $\log_2q$ positive, the path costs less for every $n$.
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:ch3-uncrossing}]
@@ -180,8 +180,8 @@ both are equal to $m$.
 \objectidentity{sol:ch3-complete-graph}{ATG.Exercises.ChapterThree.complete_graph}
 \solutionfor{ex:ch3-complete-graph}
 \draftgap{Lean solution and correspondence review pending}{31}
-Cuts prove the lower bound $\frac n2\log_2q$ and nothing better. The two parts are solved separately
-below.
+The first part proves the bound with $c=\frac n2$. The second shows that no larger $c$ works for every
+$q$. They are solved separately below.
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:ch3-complete-lower}]
@@ -202,7 +202,8 @@ $s(n-s)-(n-1)=(s-1)(n-s-1)\ge0$, so $D_S\ge p^{n-1}=q$. There are $\frac{n(n-1)}
 $\sum_e\log_2d_e=\frac{n(n-1)}2\log_2p=\frac n2\log_2q$.
 
 These dimensions satisfy every cut inequality. An argument that uses only the inequalities applies
-to them too, so it cannot prove a bound above $\frac n2\log_2q$ for such $q$. It does not follow that a network
+to them too, so it cannot prove a bound above $\frac n2\log_2q$ for such $q$. Take $p=2$. Then $q>1$, and
+if $c>\frac n2$ the bound $c\log_2q$ is above $\frac n2\log_2q$, so it cannot be proved for this $q$. It does not follow that a network
 exists. The cut inequalities are necessary, and nothing here shows that they are sufficient.
 \end{solution}
 
@@ -221,7 +222,8 @@ two lines through zero, with zero removed. For $W$ there is only one such line.
 \solutionfor{ex:ch3-15}
 \draftgap{Lean solution and correspondence review pending}{31}
 Multiplying one site by $c$ is a local map that sends $W$ to $cW$, and multiplying it by $c^{-1}$ sends
-$cW$ back to $W$. Tensor rank does not rise under either map, so the two ranks are equal.
+$cW$ back to $W$. Tensor rank does not rise under either map, so the two ranks are equal. The argument uses
+$c\ne0$ to form $c^{-1}$. If $c=0$, then $cW=0$, which has tensor rank $0$ instead of $3$.
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:ch3-product-pair}]

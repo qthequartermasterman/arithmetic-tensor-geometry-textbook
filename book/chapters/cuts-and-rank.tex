@@ -11,11 +11,11 @@ bound to rule out a proposed network, and explain what cut ranks cannot detect.
 
 \paragraph{What we use.} From Chapter~1 we need matrix rank, the contraction of a triangle
 and the shared-label tensor of Object~\ref{def:shared-label}. From Chapter~2 we need tensor
-products and their simple tensors, restriction by local maps, and the fact that contracting a
-wire against its dual does not depend on the basis. A \emph{simple tensor} is a product
-$u_1\otimes\cdots\otimes u_n$ of vectors, one for each site. Simple tensors span, but a
-tensor need not be simple. Section~\ref{sec:ghz-w} is optional, and no later result depends on it.
-\draftgap{Chapter 2 is in review as pull request 32, so its objects are named here without links}{31}
+products and their simple tensors (Object~\ref{def:ch2-coordinate-tensor}), restriction by local
+maps (Object~\ref{def:ch2-restriction}), and the contraction of several wires
+(Object~\ref{thm:ch2-several-wires}). A \emph{simple tensor} is a product
+$u_1\otimes\cdots\otimes u_n$ of vectors, one for each site. A factor may be zero, so the zero
+tensor counts as simple. Simple tensors span, but a tensor need not be simple. Section~\ref{sec:ghz-w} is optional, and no later result depends on it.
 
 \begin{figure}[ht]
 \centering
@@ -94,8 +94,9 @@ it is $1$ if no wire crosses.
 
 For a triangle this is the contraction of Chapter~1. In the language of Chapter~2, orient each
 edge and put $K^{d_e}$ at its tail and the dual space at its head. The sum over the values of
-that wire contracts the dual pair. All the sums are finite, so the wires may be contracted in
-any order, and the result does not depend on the bases used for the wires.
+that wire contracts the dual pair. By Object~\ref{thm:ch2-several-wires}, the wires may be
+contracted in any order, and the result does not depend on the bases used for the wires.
+Object~\ref{prop:ch2-triangle} spells this out for the triangle.
 
 \begin{figure}[ht]
 \centering
@@ -267,7 +268,7 @@ two groups can share at most as many labels as the crossing wires can carry toge
 
 Could the people do better by processing their outputs afterwards? In Chapter~2 we described
 such processing by a linear map at each site, and called the new tensor a restriction of the
-old one. Exercise~\ref{ex:local-map} handled one site of a triangle. The general statement lets
+old one (Object~\ref{def:ch2-restriction}). Exercise~\ref{ex:local-map} handled one site of a triangle. The general statement lets
 us rule out a restriction by comparing cut ranks.
 
 \begin{bookobject}[Local maps do not raise cut rank: classical]
@@ -279,7 +280,7 @@ $S\subseteq V$, the cut rank of $T'$ at $S$ is at most the cut rank of $T$ at $S
 $A_v$ is invertible, the two are equal.
 \end{bookobject}
 \begin{proof}
-Choose bases and write each $A_v$ as a matrix. By the definition of the product map, the
+Choose bases and write each $A_v$ as a matrix. By Object~\ref{claim:ch2-product-map-simple} and linearity, the
 coefficients of $T'$ are
 \[
   T'_{(i'_v)}=\sum_{(i_v)}\Bigl(\prod_{v\in V}(A_v)_{i'_v,i_v}\Bigr)T_{(i_v)}.
@@ -414,8 +415,8 @@ cut rank equals $D_S$ for every $S\subseteq V$ at once.
 \draftgap{Lean solution pending}{31}
 (Difficulty 4.) Let $n\ge3$ sites stand in a circle, each joined to the next by a wire of length one, and let
 $q\ge1$. Show that a network on this cycle that realizes $\Delta_n(q)$ costs at least
-$\frac n2\log_2q$. What does this say for $n=3$? For which $n$ does the best path, which leaves one
-wire unused, cost less than twice this bound?
+$\frac n2\log_2q$. What does this say for $n=3$? Now let $q\ge2$. For which $n$ does the
+best path, which leaves one wire unused, cost less than twice this bound?
 \end{exercise}
 
 \begin{exercise}
@@ -430,12 +431,14 @@ have the smallest crossing product.
 \begin{exercise}
 \objectidentity{ex:ch3-complete-graph}{ATG.Exercises.ChapterThree.complete_graph}
 \draftgap{Lean solution pending}{31}
-(Difficulty 5.) Join every two of $n\ge3$ sites by a wire of length one. This exercise finds the best lower bound on
-the cost of $\Delta_n(q)$ that cuts alone can prove. Let $q\ge1$.
+(Difficulty 5.) Join every two of $n\ge3$ sites by a wire of length one. This exercise shows that, among lower
+bounds of the form $c\log_2q$ on the cost of $\Delta_n(q)$ that hold for every $q\ge1$, the best that cuts
+alone can prove has $c=\frac n2$. For a particular $q$ the cuts may prove more, because dimensions are
+whole numbers. Object~\ref{example:two-labels} is an example.
 \begin{exercisepart}
 \objectidentity{ex:ch3-complete-lower}{ATG.Exercises.ChapterThree.complete_graph_lower}
 \draftgap{Lean solution pending}{31}
-Use the singleton cuts to show that every network realizing $\Delta_n(q)$ costs at least
+Let $q\ge1$. Use the singleton cuts to show that every network realizing $\Delta_n(q)$ costs at least
 $\frac n2\log_2q$.
 \end{exercisepart}
 \begin{exercisepart}
@@ -443,8 +446,8 @@ $\frac n2\log_2q$.
 \draftgap{Lean solution pending}{31}
 Let $q=p^{n-1}$ for an integer $p\ge1$, and give every wire dimension $p$. Show that all the
 inequalities $q\le D_S$ hold, and that $\sum_e\log_2d_e=\frac n2\log_2q$. Explain why no
-argument that uses only these inequalities can prove a better bound for all $q$. Does it follow
-that a network of this cost exists?
+argument that uses only these inequalities can prove the bound $c\log_2q$ for every $q$ if
+$c>\frac n2$. Does it follow that a network of cost $\frac n2\log_2q$ exists?
 \end{exercisepart}
 \end{exercise}
 \end{sectionexercises}
@@ -504,8 +507,8 @@ The \emph{tensor rank} of $T$ is the least number of simple tensors whose sum is
 tensor has tensor rank $0$.
 \end{bookobject}
 
-For two sites, tensor rank is matrix rank. A local map sends a simple tensor to a simple
-tensor or to zero, so tensor rank, like cut rank, cannot rise under restriction.
+For two sites, tensor rank is matrix rank. Local maps send a simple tensor to a simple
+tensor, so tensor rank, like cut rank, cannot rise under restriction.
 
 Could a cleverer formula write $W$ with only two simple tensors? To decide, we cut $W$ into
 \emph{slices}. Identify $e_j\otimes e_k$ with the $2\times2$ matrix that has a $1$ in row $j$
@@ -566,8 +569,9 @@ invertible. This holds at all three sites. The inverse maps then send $G$ to $W$
 just ruled out.
 \end{proof}
 
-\paragraph{Context and further reading.} Both results, and the main steps of the argument, are
-due to Dür, Vidal and Cirac~\cite{DurVidalCirac2000}. Section~III.B of their paper compares the
+\paragraph{Context and further reading.} Both results, and the main steps of the argument,
+appear in the paper of Dür, Vidal and Cirac~\cite{DurVidalCirac2000}, which we follow here. We have not
+traced the tensor rank of $W$ to its first source. Section~III.B of the paper compares the
 numbers of simple tensors, which they call product terms, and shows that the plane belonging to
 $W$ contains only one product vector. Our determinant is a direct way to see this last step.
 Section~III.C treats maps that are not invertible. The paper goes further. Its Section~II explains how local maps describe what separate people
@@ -597,7 +601,8 @@ multiples and combinations of the slices have rank one? Compare with $W$.
 \begin{exercise}
 \objectidentity{ex:ch3-15}{ATG.Exercises.ChapterThree.exercise15}
 \draftgap{Lean solution pending}{31}
-(Difficulty 1.) Show that $W$ and $cW$ have the same tensor rank for every nonzero $c\in\mathbb C$.
+(Difficulty 1.) Show that $W$ and $cW$ have the same tensor rank for every nonzero $c\in\mathbb C$. Where does
+your argument use $c\ne0$, and what happens if $c=0$?
 \end{exercise}
 
 \begin{exercise}
