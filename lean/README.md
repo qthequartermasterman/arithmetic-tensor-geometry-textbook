@@ -329,10 +329,11 @@ are in the namespace `ATG.Tensor.Cuts`.
 | `thm:ch3-ghz-w-rank`: the slices, the determinant, the contradiction | `IsSumOfSimple.cutRank_le`, `sliceW`, `det_slices`, `not_isSumOfSimple_w`, `tensorRank_ghz_w` |
 | `thm:ch3-ghz-w-restriction` | `bijective_of_cutRank`, `ghz_w_incomparable` |
 
-The text obtains the independence of the two matrices `M₁` and `M₂` from the rank of the
-flattening. Lean reads it from two entries of the slices instead. Wires in Lean may have no
+Wires in Lean may have no
 values, a case the text excludes. The manuscript states the last section over `ℂ`.
-The correspondence has not been independently reviewed.
+The definitions and results in the table had an independent correspondence review on
+[#61](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/61#issuecomment-8045004518).
+The proof of `thm:ch3-ghz-w-rank` was then reworded to match Lean.
 
 ## Prices in the plane
 
