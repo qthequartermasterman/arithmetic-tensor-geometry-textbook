@@ -1,0 +1,139 @@
+\chapter{The price in higher dimensions}
+\label{ch:higher-dimensions}
+
+\paragraph{Question.} Four people stand at the vertices of a regular tetrahedron. How much does a shared label cost in a spectral price system? The planar proof used the order around a polygon. In space we replace that step by an approximation using triangles.
+
+\paragraph{Learning objectives.} State the higher-dimensional assumption, explain how the five rules extend, use triangle support functions to determine the price, and calculate the price for a regular tetrahedron. No later chapter needs this chapter.
+
+\paragraph{Dependencies.} We use restrictions and spectral points from Chapters~2 and~5, mean width from Chapter~6 and the five rules from Chapter~7. The density theorem is cited.
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={draw,align=center}]
+\node (a) at (0,0) {Flat prices};
+\node (b) at (3.5,0) {Segments and\\triangles};
+\node (c) at (7.5,0) {Density and\\mean width};
+\node (d) at (7.5,-1.7) {Tetrahedron};
+\draw[->] (a)--(b); \draw[->] (b)--(c); \draw[->] (c)--(d);
+\end{tikzpicture}
+\end{center}
+
+\section{From triangles to all finite sets}
+
+The planar assumption alone does not supply a price for nonplanar placements. We state the corresponding assumption in the dimension we need.
+
+\begin{bookobject}[A convex price in dimension $D$: recent]
+\objectidentity{assume:high-flat}{ATG.Geometry.HigherDimensions.FlatPrice}
+\draftgap{Spectral-flat existence is cited; Lean statement and correspondence pending}{85}
+Let $D\ge1$ and let $K$ be an infinite field. For every nonzero tensor $T$ over $K$ and placement $x$ of its legs in $\mathbb R^D$ there is a real price $H_D(T;x)$. On each finite set $S$ of at least two sites, one spectral point $F_S$ and a constant $c_S>0$ give $H_D(T;x)=c_S\log_2F_S(T_x)$. A binary wire costs its Euclidean length, prices are jointly convex in the leg positions, and they agree when unused sites are added.
+\end{bookobject}
+
+This is the dimension-$D$ version of the spectral-flat existence theorem and homogeneous flat prices lemma in \cite[Theorem~1.2 and Section~5]{OpenAI2026Euclidean}. For a finite nonempty set $V$, write $\delta(V)=H_D(G_V(2))$.
+
+\begin{bookobject}[The five rules in dimension $D$: recent]
+\objectidentity{prop:high-rules}{ATG.Geometry.HigherDimensions.labelPriceRules}
+\draftgap{Lean proof and correspondence review pending}{85}
+The function $\delta$ is monotone, gives Euclidean distance on pairs, is submodular on intersecting sets, is jointly convex when all points move, and is at most half the perimeter on a triangle. A $q$-label on $V$ costs $\delta(V)\log_2q$.
+\end{bookobject}
+\begin{proof}
+The proofs of Objects~\ref{prop:flat-label-price} and~\ref{thm:rules-from-flat} use only the spectral axioms, local maps, wire lengths and joint convexity. Their interpolation and integer-weight arguments use no planar coordinates, so copying holds in $\mathbb R^D$ over the infinite field $K$. The progression networks of Chapter~4 use three sites and wire lengths independently of ambient dimension; their limiting argument gives the triangle rule. Colliding legs are grouped by the same local equivalence as in Chapter~7. The singleton case is unchanged.
+\end{proof}
+
+\begin{review}{Support functions and Minkowski sums}
+For a compact convex set $C\subset\mathbb R^D$, put $h_C(u)=\max_{x\in C}\langle u,x\rangle$. The Minkowski sum $C+E$ consists of all $x+y$ with $x\in C$ and $y\in E$. Then $h_{C+E}=h_C+h_E$ and $h_{tC}=th_C$ for $t\ge0$. A finite set and its hull have the same support function. The uniform distance of support functions on the unit sphere equals the Hausdorff distance of the compact convex sets.
+\end{review}
+
+\begin{bookobject}[Gaussian mean width: recent]
+\objectidentity{def:high-width}{ATG.Geometry.HigherDimensions.gaussianWidth}
+\draftgap{Lean definition and correspondence review pending}{85}
+For finite nonempty $V\subset\mathbb R^D$, let $G$ be a standard Gaussian vector and set
+\[
+ W(V)=\sqrt{2\pi}\,\mathbb E\max_{x\in V}\langle G,x\rangle.
+\]
+Write $W(C)$ for the same expression on its convex hull. A point has width zero and a segment has width its length. In the plane this is the mean width of Chapter~6.
+\end{bookobject}
+\begin{proof}
+Translation adds a centered Gaussian linear functional, with expectation zero. A segment from $0$ to $v$ gives $\sqrt{2\pi}\mathbb E(\langle G,v\rangle)_+=|v|$. Isometric embedding preserves the joint Gaussian scalar products. In the plane, averaging the radial part of $G$ converts the expression to the angular mean of Chapter~6, with the same segment normalization.
+\end{proof}
+
+\begin{bookobject}[Triangle support functions are dense: classical]
+\objectidentity{thm:triangle-density}{ATG.Geometry.HigherDimensions.triangleSupportDense}
+\draftgap{Cited source lemma; Lean statement and correspondence pending}{85}
+For $D\ge1$, finite real linear combinations of support functions of triangles in $\mathbb R^D$, including degenerate triangles, are uniformly dense in the continuous real functions on the unit sphere.
+\end{bookobject}
+We cite the approximation-by-triangle-support-functions lemma in \cite[Section~5]{OpenAI2026Euclidean}. Its proof uses signed measures and duality.
+
+\begin{bookobject}[Mean width of a shared label: recent]
+\objectidentity{thm:higher-forced-price}{ATG.Geometry.HigherDimensions.flatDiagonalLaw}
+\draftgap{Lean proof and correspondence review pending; source endpoint argument cited}{85}
+Under Object~\ref{assume:high-flat}, every finite nonempty $V\subset\mathbb R^D$ satisfies $\delta(V)=W(V)$. A $q$-valued shared label costs $W(V)\log_2q$.
+\end{bookobject}
+\begin{proof}
+First suppose the price is homogeneous: $\delta(tC)=t\delta(C)$ for $t>0$. The hull-free and translation proofs of Chapter~7 use convexity and the five rules in any dimension. We may therefore write $\delta(C)$ for a polytope $C$. Joint convexity applied to pairs of vertices, followed by homogeneity, gives $\delta(C+E)\le\delta(C)+\delta(E)$.
+
+The copying argument of Object~\ref{lem:segment-price} also works in every dimension. It gives $\delta(C)+|v|\le\delta(C+[0,v])$. Subadditivity and the pair rule give the reverse inequality, so adding a segment raises the price by its length.
+
+For a triangle $T$ with oriented edges $e_1,e_2,e_3$, sums of subsets of the edges are zero or pairwise vertex differences. Thus $T+(-T)=[0,e_1]+[0,e_2]+[0,e_3]$. Its Gaussian mean width is half the perimeter: the projection length is half the sum of the absolute edge projections. The triangle rule gives $\delta(T),\delta(-T)\le W(T)$. Adding the three segments and using subadditivity yields
+\[
+ \delta(C)+2W(T)=\delta(C+T-T)
+ \le\delta(C+T)+W(T)\le\delta(C)+2W(T).
+\]
+So $\delta(C+T)=\delta(C)+W(T)$. Degenerate triangles reduce to points or segments.
+
+Approximate $h_C$ uniformly within $\varepsilon$ by $h_{P_+}-h_{P_-}$, grouping positive and negative multiples of triangle support functions into Minkowski sums. Thus $C+P_-$ and $P_+$ are within Hausdorff distance $\varepsilon$. The price is Lipschitz for this distance: each set lies in the other plus an $\varepsilon$-dilate of a fixed cube containing the unit ball. Subadditivity and homogeneity bound the change. Mean width is continuous and additive under Minkowski sums. Both price and width gain $W(P_-)$ when $P_-$ is added, so letting $\varepsilon\to0$ gives $\delta(C)=W(C)$.
+
+For the original price, joint convexity and $\delta(\{0\})=0$ make $\delta(tC)/t$ nondecreasing. The endpoint construction in the homogeneous flat prices lemma of \cite[Section~5]{OpenAI2026Euclidean} gives homogeneous spectral prices at both $t\downarrow0$ and $t\to\infty$, preserving wire normalization. The homogeneous argument identifies both endpoints as $W(C)$, so the quotient at $t=1$ equals $W(C)$. A singleton has price and width zero. Object~\ref{prop:high-rules} gives the factor $\log_2q$.
+\end{proof}
+
+\paragraph{Recap.} Homogeneity turns joint convexity into subadditivity for Minkowski sums. Segment increments and the triangle bound determine triangle increments; the cited density lemma determines every polytope. The endpoint argument returns to the original price.
+\begin{sectionexercises}
+\begin{exercise}
+\objectidentity{ex:high-singleton}{ATG.Exercises.HigherDimensions.singleton}
+\draftgap{Lean solution pending}{85}
+(Difficulty 1.) Find the width and shared-label price of one site.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:high-segment}{ATG.Exercises.HigherDimensions.segment}
+\draftgap{Lean solution pending}{85}
+(Difficulty 1.) Find the price of an eight-valued label shared at points distance $5$ apart.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:high-embedding}{ATG.Exercises.HigherDimensions.embedding}
+\draftgap{Lean solution pending}{85}
+(Difficulty 1.) Why does adding zero coordinates to every site preserve the Gaussian width?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:high-support}{ATG.Exercises.HigherDimensions.support}
+\draftgap{Lean solution pending}{85}
+(Difficulty 1.) Show that $h_{C+E}=h_C+h_E$ for nonempty compact convex sets.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:high-translate}{ATG.Exercises.HigherDimensions.translate}
+\draftgap{Lean solution pending}{85}
+(Difficulty 1.) Show that translating every point of $V$ leaves $W(V)$ unchanged.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:high-triangle}{ATG.Exercises.HigherDimensions.triangle}
+\draftgap{Lean solution pending}{85}
+(Difficulty 2.) Find the width of a triangle with sides $3,4,5$ in $\mathbb R^4$.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:high-segment-add}{ATG.Exercises.HigherDimensions.segment_add}
+\draftgap{Lean solution pending}{85}
+(Difficulty 2.) For a homogeneous price compute $\delta(C+[0,v])$ in terms of $\delta(C)$ and $v$.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:high-density-signs}{ATG.Exercises.HigherDimensions.density_signs}
+\draftgap{Lean solution pending}{85}
+(Difficulty 2.) Explain how a finite signed linear combination of triangle support functions becomes $h_{P_+}-h_{P_-}$.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:high-endpoints}{ATG.Exercises.HigherDimensions.endpoints}
+\draftgap{Lean solution pending}{85}
+(Difficulty 3.) A nondecreasing function on $(0,\infty)$ has equal finite limits at zero and infinity. What follows?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:high-plane-only}{ATG.Exercises.HigherDimensions.plane_only}
+\draftgap{Lean solution pending}{85}
+(Difficulty 3.) Why does the planar price theorem alone not give the price of a nonplanar tetrahedron?
+\end{exercise}
+\end{sectionexercises}
