@@ -315,8 +315,10 @@ code is copied. The module headers name the related proofs there.
 The bound `claim:three-quarter-labels`, the Strassen section and the chapter 4
 exercises are not formalized here. Part 1 had an independent correspondence review
 on [#54](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/54).
-The proof of `thm:never-attained` was shortened after that review, and part 2 has
-not been reviewed.
+Part 2 had one on
+[#50](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/50#issuecomment-8044853285).
+The proof of `thm:never-attained` was shortened after the review of part 1, and the
+new version has not been reviewed.
 
 ## Prices in the plane
 
