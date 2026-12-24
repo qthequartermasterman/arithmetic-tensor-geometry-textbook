@@ -67,7 +67,10 @@ or its build.
 
 Lean computes transitive axiom dependencies. The accepted foundational axioms
 are `propext`, `Classical.choice`, and `Quot.sound`. Any other axiom,
-including `sorryAx`, fails the check. GitHub Actions runs the same audit.
+including `sorryAx`, fails the check. An `example` leaves no declaration to
+audit, so the script also fails if Lean warns that anything in the companion uses
+`sorry`, or if `sorry` or `sorryAx` appears as a whole word in one of its
+`.lean` files, even in a comment. GitHub Actions runs the same audit.
 
 ### Which files are checked
 
@@ -103,12 +106,9 @@ pull request, check by hand:
 - **Expected solutions.** Compare the exercises and parts in the manuscript with
   the chapter plan and with `book/build/lean-names-sources.tsv`. That report
   lists only registered entries, and marks the pending ones.
-- **Anonymous examples.** Look for `example` in `ATG/`. An `example` that uses
-  `sorry` only produces a warning and leaves no declaration to audit. Give a
-  solution a named theorem instead.
 
-Issue [#41](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/41)
-tracks these gaps.
+Issue [#6](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/6)
+tracks an inventory that could automate these checks.
 
 ## Focused upstream import
 
@@ -196,20 +196,38 @@ labels. All names below are in the namespace `ATG.Tensor.ExactNetwork`.
 | --- | --- |
 | Group the sum by the labels crossing the cut at `A` | `flattenA_contract_eq_mul` |
 | The cut bounds the flattening rank | `rank_flattenA_contract_le` |
-| Same argument at `B` and `C`, after redrawing the network | `flattenB_contract_eq`, `flattenC_contract_eq`, `rank_flattenB_contract_le`, `rank_flattenC_contract_le` |
+| Same argument at `B` and `C`, after redrawing the network | `flattenB_contract_eq`, `flattenB_contract_eq_mul`, `flattenC_contract_eq`, `rank_flattenB_contract_le`, `rank_flattenC_contract_le` |
 | The tensor `Σ eᵢ ⊗ eᵢ ⊗ eᵢ` | `sharedLabel`, `sharedLabel_eq_sum` |
 | Each of its flattenings has rank `q` | `rank_flattenA_sharedLabel`, `rank_flattenB_sharedLabel`, `rank_flattenC_sharedLabel` |
+| Example: the flattening at `A` for two labels, `example:flattening-two` | `flattenA_sharedLabel_two` |
 | Three bounds for an exact realization | `sharedLabel_cut_bound_A`, `sharedLabel_cut_bound_B`, `sharedLabel_cut_bound_C` |
 | Multiply them: `q³ ≤ (d_AB d_BC d_AC)²` | `sharedLabel_cube_le_sq` |
 | Unit-triangle cost is at least `(3/2) log₂ q`, for `q ≥ 1` | `sharedLabel_cost_lower_bound` |
 | Path network with dimensions `q`, `q`, `1` | `pathMapA`, `pathMapB`, `pathMapC`, `pathNetwork_realizes` |
 | Its cost is `2 log₂ q` | `pathNetwork_cost` |
+| An exact realization saves at most a quarter of that | `path_saving_le_quarter` |
 
-The module does not show that any network attains `(3/2) log₂ q`. It does not
-cover sums of networks, approximation, or any arithmetic or asymptotic result.
-The pilot section in `book/chapters/sharing-a-label.tex` follows these steps.
-Its worked example and exercise solutions are in `ATG.Exercises.ExactNetwork`.
-The correspondence has not been independently reviewed. Issues
+`ATG.Tensor.ExactNetwork` treats one exact network at a time. It does not show that
+any network attains `(3/2) log₂ q`. The pilot section in
+`book/chapters/sharing-a-label.tex` follows these steps. Its worked example and
+exercise solutions are in `ATG.Exercises.ExactNetwork`, which also goes further in
+these directions:
+
+- **Side lengths:** `half_perimeter` extends the cost bound from the unit triangle
+  to any side lengths that satisfy the triangle inequalities (`ex:half-perimeter`).
+- **Sums of networks:** in `sum_rank_larger`, two networks of flattening rank one
+  add up to a tensor of flattening rank two (`example:sum-of-networks`).
+  `sum_of_two_networks` bounds `q` for a sum of two networks, using the cut at `A`
+  (`ex:sum-of-networks`).
+- **Errors:** `close_network` gives the same cost bound when every real entry is
+  off by less than `1/q` (`ex:close-network`). `two_kinds_of_error` compares a small
+  real error with a large divisible one (`example:two-kinds-of-error`).
+
+Neither module proves a cost bound for sums of networks, a bound that allows large
+divisible errors, or an asymptotic result.
+
+Independent model reviews of the first draft are recorded on issue #14. The
+corrections made in response still need review. Issues
 [#4](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/4)
 and [#14](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/14)
 remain open.

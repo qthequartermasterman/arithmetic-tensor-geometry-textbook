@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Build a local draft preview from one committed Git tree."""
+"""Build release files from one committed Git tree, without publishing them.
+
+By default only draft versions 0.x.y are accepted. With --release, version 1.0.0
+and later are accepted too, but only with no pending item and complete reviews.
+"""
 import argparse
 from contextlib import suppress
 import hashlib
@@ -15,7 +19,13 @@ import tempfile
 
 
 DRAFT_VERSION = re.compile(r'0\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)')
+PUBLISHABLE_VERSION = re.compile(r'[1-9][0-9]*\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)')
 NOTICE = 'DRAFT PENDING:'
+# The first directory is the prefix that the source archive adds.
+SKILL_LINK = re.compile(r'[^/]+/\.claude/skills/[^/]+')
+REVIEWS = 'docs/release-reviews.json'
+REVIEW_PASSES = ('review-exercises', 'review-lean-correspondence', 'review-mathematics',
+                 'review-typesetting', 'review-undergraduate-accessibility')
 
 
 def run(args, cwd, log=None):
@@ -30,9 +40,64 @@ def run(args, cwd, log=None):
         raise
 
 
-def validate_version(version):
-    if not DRAFT_VERSION.fullmatch(version):
-        raise ValueError(f'version must be a draft version 0.x.y without leading zeroes: {version!r}')
+def is_publishable(version):
+    return PUBLISHABLE_VERSION.fullmatch(version) is not None
+
+
+def validate_version(version, release=False):
+    if DRAFT_VERSION.fullmatch(version) or (release and is_publishable(version)):
+        return
+    if release:
+        raise ValueError(f'version must be X.Y.Z without leading zeroes: {version!r}')
+    raise ValueError(f'version must be a draft version 0.x.y without leading zeroes: {version!r}')
+
+
+def review_problems(record, trees):
+    """Return what is missing from the review record, given the reviewed trees.
+
+    Each pass names the Git trees of book/ and lean/ that it covered, so any
+    later change to either directory makes the pass out of date.
+    """
+    if record is None:
+        return [f'{name}: no review recorded in {REVIEWS}' for name in REVIEW_PASSES]
+    try:
+        record = json.loads(record)
+    except ValueError as error:
+        raise ValueError(f'{REVIEWS} is not valid JSON: {error}') from error
+    if not isinstance(record, dict):
+        raise ValueError(f'{REVIEWS} must be an object with one entry for each review pass')
+    problems = []
+    for name in REVIEW_PASSES:
+        entry = record.get(name)
+        if not isinstance(entry, dict):
+            problems.append(f'{name}: no review recorded in {REVIEWS}')
+            continue
+        for field in ('reviewer', 'evidence'):
+            if not isinstance(entry.get(field), str) or not entry[field].strip():
+                problems.append(f'{name}: {field} is missing')
+        findings = entry.get('open_findings')
+        if type(findings) is not int or findings != 0:
+            problems.append(f'{name}: open_findings must be 0, not {findings!r}')
+        for directory, tree in trees.items():
+            if entry.get(directory) != tree:
+                problems.append(f'{name}: {directory}/ has changed since the recorded review')
+    return problems
+
+
+def read_reviews(root, commit):
+    if not run(['git', 'ls-tree', '--name-only', commit, '--', REVIEWS], root):
+        return None
+    return run(['git', 'show', f'{commit}:{REVIEWS}'], root)
+
+
+def refuse(version, problems):
+    if problems:
+        raise ValueError(f'version {version} cannot be published:\n'
+                         + '\n'.join(f'- {problem}' for problem in problems))
+
+
+def bullets(items, empty):
+    return '\n'.join(f'- {item}' for item in items) if items else empty
 
 
 def ensure_new_output(output):
@@ -64,15 +129,22 @@ def create_archive(root, commit, prefix, archive):
 
 
 def extract_archive(archive, stage):
-    """Extract regular files and directories only, all inside stage."""
+    """Extract regular files and directories only, all inside stage.
+
+    The links to the review skills are for coding agents, so they stay in the
+    archive but are not extracted. Any other link is refused: leaving out a linked
+    Lean module, for example, would skip its audit without an error.
+    """
     with tarfile.open(archive) as tar:
-        for member in tar.getmembers():
+        members = [member for member in tar.getmembers()
+                   if not (member.issym() and SKILL_LINK.fullmatch(member.name))]
+        for member in members:
             path = PurePosixPath(member.name)
             if path.is_absolute() or '..' in path.parts or not (member.isfile() or member.isdir()):
                 raise ValueError(f'unsupported archive entry: {member.name}')
         # Older patch releases of Python have no extraction filters.
         options = {'filter': 'data'} if hasattr(tarfile, 'data_filter') else {}
-        tar.extractall(stage, **options)
+        tar.extractall(stage, members=members, **options)
 
 
 def recover_gaps(log):
@@ -95,6 +167,11 @@ def sha256(path):
 
 def build(root, commit, version, requested_ref, tmp):
     """Build all artifacts under tmp and return the directory that holds them."""
+    publishable = is_publishable(version)
+    trees = {name: run(['git', 'rev-parse', f'{commit}:{name}'], root) for name in ('book', 'lean')}
+    reviews = review_problems(read_reviews(root, commit), trees)
+    if publishable:
+        refuse(version, reviews)
     result = tmp / 'result'
     result.mkdir()
     prefix = f'atg-{version}-source'
@@ -111,6 +188,13 @@ def build(root, commit, version, requested_ref, tmp):
     checks = ['book build and correspondence registry']
 
     run(['bash', 'scripts/build-book.sh'], stage, result / 'book-build.log')
+    gaps = recover_gaps((stage / 'book/build/main.log').read_text(errors='replace'))
+    if publishable:
+        refuse(version, gaps)
+        # The fixture keeps its draft notices on purpose, so check only the manuscript.
+        run([sys.executable, 'scripts/check-correspondence.py', 'book/build/main.aux',
+             str(tmp / 'release-names.txt'), '--release'], stage, result / 'correspondence.log')
+        checks.append('correspondence registry with no draft gaps')
     if uses_mathlib(lake_manifest):
         print('Fetching the Mathlib build cache...', flush=True)
         run(['lake', 'exe', 'cache', 'get'], stage / 'lean', result / 'mathlib-cache.log')
@@ -121,13 +205,14 @@ def build(root, commit, version, requested_ref, tmp):
 
     shutil.copyfile(stage / 'book/build/main.pdf', result / f'atg-{version}.pdf')
     shutil.copyfile(stage / 'book/build/main.log', result / 'latex.log')
-    gaps = recover_gaps((stage / 'book/build/main.log').read_text(errors='replace'))
     (result / 'PENDING.txt').write_text(
-        'Draft preview: pending items block publication.\n\n'
-        + ('\n'.join(gaps) if gaps else
-           'No draft notices found in the build log; review remains required.') + '\n')
+        f'Gap report for version {version}, commit {commit}.\n'
+        'Any item below blocks a publishable edition (1.0.0 and later).\n\n'
+        'Draft notices in the manuscript:\n'
+        + bullets(gaps, 'None found in the build log.')
+        + '\n\nIncomplete reviews:\n' + bullets(reviews, 'None.') + '\n')
     metadata = {
-        'status': 'local draft preview; not a publishable release',
+        'status': 'publishable edition' if publishable else 'draft; not a publishable edition',
         'version': version, 'commit': commit, 'requested_ref': requested_ref,
         'lean_toolchain': lean_toolchain,
         'lake_manifest': lake_manifest,
@@ -137,6 +222,9 @@ def build(root, commit, version, requested_ref, tmp):
         'source_archive_sha256': sha256(archive),
         'files_sha256': {path.name: sha256(path) for path in sorted(result.iterdir())},
         'checks': checks,
+        'pending': gaps,
+        'incomplete_reviews': reviews,
+        'reviewed_trees': trees,
     }
     (result / 'manifest.json').write_text(json.dumps(metadata, indent=2) + '\n')
     return result
@@ -144,12 +232,14 @@ def build(root, commit, version, requested_ref, tmp):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('version', help='draft version 0.x.y')
+    parser.add_argument('version', help='version, such as 0.1.0')
     parser.add_argument('output', type=Path, help='new output directory')
     parser.add_argument('--ref', default='HEAD', help='committed Git ref (default: HEAD)')
+    parser.add_argument('--release', action='store_true',
+                        help='also accept 1.0.0 and later, with no pending item and complete reviews')
     args = parser.parse_args()
     try:
-        validate_version(args.version)
+        validate_version(args.version, args.release)
     except ValueError as error:
         parser.error(str(error))
     root = Path(__file__).resolve().parent.parent
@@ -159,7 +249,7 @@ def main():
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='.atg-preview-', dir=output.parent) as tmp:
         publish(build(root, commit, args.version, args.ref, Path(tmp)), output)
-    print(f'Draft preview created: {output}')
+    print(f'Release files created, nothing published: {output}')
 
 
 if __name__ == '__main__':
