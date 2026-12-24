@@ -448,9 +448,9 @@ It says nothing about prices of tensors. All names below are in the namespace
 
 `claim:lines-invariant` is not formalized yet.
 
-`ATG.Exercises.MeanWidth` proves the exercises of the section "Measuring a shadow",
-following the written solutions. The exercises of the other two sections are not
-formalized yet.
+`ATG.Exercises.MeanWidth` proves the exercises of the sections "Measuring a shadow"
+and "Half the perimeter", following the written solutions. The exercises of the
+optional section are not formalized yet.
 
 | Exercise | Remark |
 | --- | --- |
@@ -458,6 +458,11 @@ formalized yet.
 | `ex:mean-width-rotate` | `turned` is the rotation about the origin. |
 | `ex:disc-width` | The shadow of a disc is a set, and its length is its Lebesgue measure, because `width` is defined for finite sets. |
 | `ex:sum-of-sets` | `V + W` is the set of all sums. |
+| `ex:right-triangle` | The bound is stated for any wires whose cuts all have capacity at least `n`. |
+| `ex:hexagon` | The center is the origin and one corner is on the first axis. |
+| `ex:adding-a-corner` | `insertCorner` is the circuit with the new corner. The upper bounds of rules 3 and 5 meet the growth, so both are equalities. |
+| `ex:separating-lines` | `separating` leaves out the lines through a corner, as the measure does not see them. |
+| `ex:three-summands` | `sent` is the capacity of one wire across the cut around one corner. |
 
 ## Rank under a small error
 
