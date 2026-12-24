@@ -52,6 +52,34 @@ needs more time, teach a substantial checked special case, state the remaining
 steps explicitly and keep the full proof open in the source map. [OpenAI's
 Lean scope for the ATG family][scope382].
 
+### Arithmetic checkpoint
+
+The [proof map](core-proof-map.md#theorem-21-as-a-first-semester-destination)
+recommends the paper's Theorem 2.1, a rank bound for one cut with two errors, as
+the arithmetic destination of the first semester. It estimates five class hours.
+Weeks 10–11 provide about six, assuming three hours a week. The author has not
+yet approved this scope.
+
+Before the course commits to it, two conditions should hold:
+
+- The written proof is reviewed and every step has a checked Lean counterpart.
+- By the end of week 9, students can compute a small flattening, separate the
+  crossing labels from the internal ones, find an identity block and use
+  rank–nullity. Introduce the Frobenius norm at the start of week 10, and check
+  that students can use it before starting the divisibility step.
+
+Review determinants and minors just before they are used, and singular values
+only if the paper's version of the size estimate is kept.
+
+If either condition fails, prove the exact cut and the norm-error rank bound
+(steps 1–3 of the map), work one numerical example with a divisible error, and
+present Theorem 2.1 as a guided reading with its missing work visibly pending.
+
+In both cases, state clearly that bounds on individual cuts do not give the
+planar bound for sums. Weeks 12–14 can then present the planar two-error theorem
+as a statement and proof map. Consult the author before attempting its full
+proof, which needs spectral functionals and modular flats.
+
 ## Applications and prerequisites
 
 - **Computational complexity.** Use matrix multiplication as the first
