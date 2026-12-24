@@ -358,8 +358,8 @@ so its cost per bit is
   \frac{3n\log_23}{n\log_23+\log_2|A|}\ge\frac{3n\log_23}{n(\log_23+\log_22.756)+\log_23}
 \]
 by Object~\ref{thm:cap-set}. As $n\to\infty$ the right side increases to
-$3\log_23/(\log_23+\log_22.756)\approx1.5602$, so it exceeds $1.56$ for all large $n$ (in fact for
-$n>1800$).
+$3\log_23/(\log_23+\log_22.756)\approx1.5602$, so it exceeds $1.56$ for all large $n$ (the bound above first exceeds $1.56$ at
+$n=3399$).
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:path-slice}]
@@ -410,9 +410,10 @@ $\frac13\Delta_3(3)$, and the inverse maps turn it back. Slice rank is unchanged
 The coefficient of $Z'_n$ is the product over coordinates of the coefficients of $Z'_1$, so $Z'_n$ is the product
 grouped by site of $n$ copies of $Z'_1$. Applying the Kronecker product of the $n$ invertible maps at each site
 turns it into $3^{-n}\Delta_3(3^n)$, which has slice rank $3^n$. The proof of Object~\ref{lem:clp-slice} used that
-$1-t^2$ is the indicator of $t=0$ for $t\in\mathbb F_3$. Over the complex numbers the coefficient is a function of
-$x_i+y_i+z_i$ modulo $3$, which is not a polynomial of degree $2$ in the coordinates, and the count of monomials
-breaks down.
+$1-t^2$ is the indicator of $t=0$ for $t\in\mathbb F_3$, so that each factor has total degree $2$. Over the complex
+numbers, with coordinates in $\{0,1,2\}$, the indicator that $x_i+y_i+z_i$ is a multiple of $3$ is still a polynomial
+in which each exponent is at most $2$, but its monomials have total degree up to $6$. The step that finds an
+exponent sum of at most $\frac{2n}3$ then fails.
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:cap-p}]
