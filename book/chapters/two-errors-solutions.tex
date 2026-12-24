@@ -143,16 +143,6 @@ The matrix $Z=Y-G$ has whole entries, and $\overline Z=\overline Y$. The matrix 
 contains $I_r$, so its rank is at least $r$. By the first part, $Z$ has rank at least $r$.
 \end{solution}
 
-\begin{solution}[Exercise~\ref{ex:count-odd-errors}]
-\objectidentity{sol:count-odd-errors}{ATG.Exercises.TwoErrors.count_odd_errors}
-\solutionfor{ex:count-odd-errors}
-\draftgap{Lean solution and correspondence review pending}{63}
-Use the notation of Exercise~\ref{ex:rank-mod-two}. We have $\overline{I_r}=\overline
-Z+\overline{I_r-Z}$, and $\overline Z$ has rank at most $R$. So $\overline{I_r-Z}$ has rank at least
-$r-R$, and hence at least $r-R$ nonzero rows. Each nonzero row contains an odd entry of $I_r-Z$. For
-the diagonal matrix $Z$ with $R$ ones and $r-R$ zeros, $I_r-Z$ has exactly $r-R$ odd entries.
-\end{solution}
-
 \begin{solution}[Exercise~\ref{ex:mixed-divisors}]
 \objectidentity{sol:mixed-divisors}{ATG.Exercises.TwoErrors.mixed_divisors}
 \solutionfor{ex:mixed-divisors}
@@ -161,6 +151,16 @@ Let $Z$ be the matrix whose entries are all $3$. Its rank is $1$. The entries of
 $1-3=-2$ on the diagonal, which is a multiple of $2$, and $-3$ elsewhere, which is a multiple of
 $3$. Rank $0$ would need $G=I_r$, but $1$ is a multiple of neither. So it matters that all entries
 of the error share one divisor.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:count-odd-errors}]
+\objectidentity{sol:count-odd-errors}{ATG.Exercises.TwoErrors.count_odd_errors}
+\solutionfor{ex:count-odd-errors}
+\draftgap{Lean solution and correspondence review pending}{63}
+Use the notation of Exercise~\ref{ex:rank-mod-two}. We have $\overline{I_r}=\overline
+Z+\overline{I_r-Z}$, and $\overline Z$ has rank at most $R$. So $\overline{I_r-Z}$ has rank at least
+$r-R$, and hence at least $r-R$ nonzero rows. Each nonzero row contains an odd entry of $I_r-Z$. For
+the diagonal matrix $Z$ with $R$ ones and $r-R$ zeros, $I_r-Z$ has exactly $r-R$ odd entries.
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:compute-norm}]
@@ -375,7 +375,7 @@ For $b=2$ it is $64\cdot9.193/12\approx49.03$, so $R\ge50$.
 \objectidentity{sol:family-three}{ATG.Exercises.TwoErrors.family_three}
 \solutionfor{ex:family-three}
 \draftgap{Lean solution and correspondence review pending}{63}
-\[Z=\begin{pmatrix}1&2&4\\\frac12&1&2\\\frac14&\frac12&1\end{pmatrix},\quad G=\begin{pmatrix}0&-2&-4\\0&0&-2\\0&0&0\end{pmatrix},\quad E=\begin{pmatrix}0&0&0\\-\frac12&0&0\\-\frac14&-\frac12&0\end{pmatrix}.\]
+\[Z=\begin{pmatrix}1&2&4\\[2pt]\frac12&1&2\\[2pt]\frac14&\frac12&1\end{pmatrix},\quad G=\begin{pmatrix}0&-2&-4\\0&0&-2\\0&0&0\end{pmatrix},\quad E=\begin{pmatrix}0&0&0\\[2pt]-\frac12&0&0\\[2pt]-\frac14&-\frac12&0\end{pmatrix}.\]
 Here $b=2$ and $\|E\|_F^2=\frac14+\frac14+\frac1{16}=\frac9{16}$, so $\varepsilon^2=\frac3{16}$.
 \end{solution}
 
@@ -428,19 +428,6 @@ is $k$. So the theorem is asymptotically sharp for this family as well, as $q\to
 $r$ fixed.
 \end{solution}
 
-\begin{solution}[Exercise~\ref{ex:forgotten-digits}]
-\objectidentity{sol:forgotten-digits}{ATG.Exercises.TwoErrors.forgotten_digits}
-\solutionfor{ex:forgotten-digits}
-\draftgap{Lean solution and correspondence review pending}{63}
-A term with $s-R$ rows from $G_0$ is $2^{q(s-R)}$ times a determinant whose other rows come from
-$Z_0$. Those rows need not have whole entries, so this determinant need not be a whole number. In
-Object~\ref{example:two-errors}, $D=1$ is not a multiple of $2$.
-
-For $r=q=b=2$ the smallest value is $\varepsilon^2=\frac1{16}/2=\frac1{32}$. Then
-$\varepsilon/\sqrt{1-\varepsilon^2}=1/\sqrt{31}\approx0.180$ and $\lambda\approx0.238$. The
-student's bound is $\frac{31}{32}\cdot2\cdot\frac{2-0.238}2>1.7$, but the rank is $1$.
-\end{solution}
-
 \begin{solution}[Exercise~\ref{ex:hadamard}]
 \objectidentity{sol:hadamard}{ATG.Exercises.TwoErrors.hadamard}
 \solutionfor{ex:hadamard}
@@ -462,6 +449,19 @@ $(\rho_1^2\cdots\rho_s^2)^{1/s}\le\frac1s\sum\rho_i^2=\|M\|_F^2/s$. Raise to the
 \draftgap{Lean solution and correspondence review pending}{63}
 The rows have lengths $1$ and $3$, and Hadamard's inequality gives $3$, the exact value.
 Object~\ref{lem:det-norm} gives $\|M\|_F^2/2=5$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:forgotten-digits}]
+\objectidentity{sol:forgotten-digits}{ATG.Exercises.TwoErrors.forgotten_digits}
+\solutionfor{ex:forgotten-digits}
+\draftgap{Lean solution and correspondence review pending}{63}
+A term with $s-R$ rows from $G_0$ is $2^{q(s-R)}$ times a determinant whose other rows come from
+$Z_0$. Those rows need not have whole entries, so this determinant need not be a whole number. In
+Object~\ref{example:two-errors}, $D=1$ is not a multiple of $2$.
+
+For $r=q=b=2$ the smallest value is $\varepsilon^2=\frac1{16}/2=\frac1{32}$. Then
+$\varepsilon/\sqrt{1-\varepsilon^2}=1/\sqrt{31}\approx0.180$ and $\lambda\approx0.238$. The
+student's bound is $\frac{31}{32}\cdot2\cdot\frac{2-0.238}2>1.7$, but the rank is $1$.
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:determinant-equality}]
@@ -671,6 +671,16 @@ Not justified. Other $X$ and $W$ might work. Even if none does, the data may sim
 decide.
 \end{solution}
 
+\begin{solution}[Exercise~\ref{ex:change-units}]
+\objectidentity{sol:change-units}{ATG.Exercises.TwoErrors.change_units}
+\solutionfor{ex:change-units}
+\draftgap{Lean solution and correspondence review pending}{63}
+With $\delta=5$ we get $\delta r\|M^{-1}\|_F=10\sqrt{1.0001}>1$. Now divide the first row by $100$.
+This does not change the rank of the true table. The first row is then known to within $0.05$, and
+the rounded table is $I_2$. So $\delta r\|M^{-1}\|_F=0.05\cdot2\cdot\sqrt2<0.15$, and the rank is
+$2$.
+\end{solution}
+
 \begin{solution}[Exercise~\ref{ex:no-upper-certificate}]
 \objectidentity{sol:no-upper-certificate}{ATG.Exercises.TwoErrors.no_upper_certificate}
 \solutionfor{ex:no-upper-certificate}
@@ -681,16 +691,6 @@ is nonzero for some $t$ with $0<t\le\delta$. Add this $t$ to the first $k$ diago
 
 Suppose a table is known only to be within $\delta$ of $\hat A$. Applied to $A=\hat A$, this shows
 that one possible true table has rank $\min(m,n)$. So no smaller upper bound can be proved.
-\end{solution}
-
-\begin{solution}[Exercise~\ref{ex:change-units}]
-\objectidentity{sol:change-units}{ATG.Exercises.TwoErrors.change_units}
-\solutionfor{ex:change-units}
-\draftgap{Lean solution and correspondence review pending}{63}
-With $\delta=5$ we get $\delta r\|M^{-1}\|_F=10\sqrt{1.0001}>1$. Now divide the first row by $100$.
-This does not change the rank of the true table. The first row is then known to within $0.05$, and
-the rounded table is $I_2$. So $\delta r\|M^{-1}\|_F=0.05\cdot2\cdot\sqrt2<0.15$, and the rank is
-$2$.
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:relative-accuracy}]
@@ -761,6 +761,8 @@ $X\hat AW=I_r$.
 Put $F=\hat A-A$. Then $I_r-XAW=XFW$. Its entries are $\sigma_i^{-1}\langle u_i,Fv_j\rangle$, so
 \[\|XFW\|_F^2\le\sigma^{-2}\sum_j\sum_i\langle u_i,Fv_j\rangle^2\le\sigma^{-2}\sum_j|Fv_j|^2\le\sigma^{-2}\|F\|_F^2\le\frac{\tau^2}{\sigma^2},\]
 by Bessel's inequality twice, once for the $u_i$ and once for the $v_j$ applied to the rows of $F$.
+The second use is the proof of Object~\ref{lem:orthonormal-images}, which works for any
+$m\times n$ matrix in place of $E$.
 Now use Object~\ref{prop:rank-certificate}.
 \end{solution}
 

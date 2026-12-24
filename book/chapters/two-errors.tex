@@ -1,13 +1,19 @@
 \chapter{Two kinds of error}
 \label{ch:two-errors}
 
-\paragraph{Question.} A register stores numbers with a few binary digits after the point, and it starts again
-from zero when a number becomes too large. We put in the entries of a shared label and read out
-something else. Each
-entry may be slightly wrong because of rounding, and wildly wrong because the register wrapped
-around. Yet wrapping
-around always changes a number by a multiple of the same power of two. How much of the rank across a
-cut must survive?
+\paragraph{Question.} A machine computes a table of numbers $Z$, each with at most $b$ binary
+digits after the point. Its display has little room. Like a clock that forgets whole days, it drops
+multiples of $2^q$, and then it rounds what is left. On the display we see the $0$s and $1$s of a
+shared label, the identity matrix across a cut. Must the table in the machine have the same rank?
+Not quite. With $q=b=6$, the table with rows $(1,64)$ and $(\frac1{64},1)$ has rank $1$. A display
+that drops multiples of $64$ and shows one decimal place shows $0$ in place of $64$ and $0.0$ in
+place of $\frac1{64}=0.015625$, so it shows the identity matrix of rank $2$. How much rank must
+survive in general?
+
+We write what the display shows as $Y=Z+G+E$. Here $G$ undoes the multiples of $2^q$ that the
+display dropped, so its entries are divisible by $2^q$, but they may be huge. And $E$ is the
+rounding, which is small. Chapter~1 previewed these two kinds of error in
+Object~\ref{example:two-kinds-of-error}.
 
 \paragraph{Learning objectives.} After this chapter you should be able to bound a rank from below
 when the error is
@@ -21,7 +27,8 @@ when the resulting bound is empty.
 (Object~\ref{def:ch3-shared-label}) and the cut bound for networks (Object~\ref{thm:ch3-cut-bound}).
 We also use
 determinants, orthonormal bases and the eigenvalues of a symmetric matrix, and we review what is needed. The
-optional Section~\ref{sec:rounded-data} uses only Section~\ref{sec:small-error}.
+optional Section~\ref{sec:rounded-data} uses only Section~\ref{sec:small-error}, apart from one
+exercise part that uses the review of singular values in Section~\ref{sec:both-errors}.
 
 \paragraph{Notation.} In this chapter a label has $d$ values. The letters $b$ and $q$ count binary digits. The
 matrices are real.
@@ -47,10 +54,10 @@ matrices are real.
 \section{A divisible error}
 \label{sec:divisible-error}
 
-Suppose first that nothing is rounded. A reading is then wrong by a multiple of some power of two.
-Say it is $101$ where the
-true entry is $1$, and $40$ where the true entry is $0$. These errors are large, but they are even.
-Is anything left of the original matrix?
+Suppose first that the display does not round, so $E=0$ and $Y=Z+G$. Say the display drops
+multiples of $4$, and the machine holds $101$ where the display shows $1$, and $40$ where it shows
+$0$. The entries $-100$ and $-40$ of $G$ are large, but they are even. Is anything left of the
+identity?
 
 \subsection*{What a cut sees}
 
@@ -77,7 +84,29 @@ shared value):
 \[
 \begin{pmatrix}1&0\\0&1\\1&0\\0&1\end{pmatrix}.
 \]
-It is a stack of two identity matrices. This is the general picture.
+It is a stack of two identity matrices. In the notation of the next lemma, the value of the
+first site's own label is $g$, the shared value is $x$, and there is only one value of $h$.
+Figure~\ref{fig:identity-blocks} shows the general picture.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.62]
+\foreach \i in {0,1} \foreach \j in {0,1,2} {
+  \draw[thick] (2*\j,-2*\i) rectangle (2*\j+2,-2*\i-2);
+  \draw (2*\j+0.25,-2*\i-0.25) -- (2*\j+1.75,-2*\i-1.75);
+  \node[font=\small] at (2*\j+1.45,-2*\i-0.5) {$I_r$};
+}
+\draw (0,-4) rectangle (7.2,-5);
+\draw (6,0) -- (7.2,0) -- (7.2,-4);
+\node at (3,-4.5) {$0$};
+\node at (6.6,-2) {$0$};
+\node[left] at (0,-1) {$g=1$}; \node[left] at (0,-3) {$g=2$};
+\node[above] at (1,0) {$h=1$}; \node[above] at (3,0) {$h=2$}; \node[above] at (5,0) {$h=3$};
+\end{tikzpicture}
+\caption{The flattening of a product of shared labels, with two values of $g$ and three of $h$, so $N=6$. A diagonal line stands for the ones
+of an identity block.}
+\label{fig:identity-blocks}
+\end{figure}
 
 \begin{bookobject}[Identity blocks: recent]
 \objectidentity{lem:identity-blocks}{ATG.Tensor.TwoErrors.flattening_identity_blocks}
@@ -108,25 +137,6 @@ depend on $g$, so there are only $r$
 different nonzero rows. They are independent because they contain $I_r$.
 \end{proof}
 
-\begin{figure}[ht]
-\centering
-\begin{tikzpicture}[scale=0.62]
-\foreach \i in {0,1} \foreach \j in {0,1,2} {
-  \draw[thick] (2*\j,-2*\i) rectangle (2*\j+2,-2*\i-2);
-  \draw (2*\j+0.25,-2*\i-0.25) -- (2*\j+1.75,-2*\i-1.75);
-  \node[font=\small] at (2*\j+1.45,-2*\i-0.5) {$I_r$};
-}
-\draw (0,-4) rectangle (7.2,-5);
-\draw (6,0) -- (7.2,0) -- (7.2,-4);
-\node at (3,-4.5) {$0$};
-\node at (6.6,-2) {$0$};
-\node[left] at (0,-1) {$g=1$}; \node[left] at (0,-3) {$g=2$};
-\node[above] at (1,0) {$h=1$}; \node[above] at (3,0) {$h=2$}; \node[above] at (5,0) {$h=3$};
-\end{tikzpicture}
-\caption{The flattening of a product of shared labels, with two values of $g$ and three of $h$, so $N=6$. A diagonal line stands for the ones
-of an identity block.}
-\label{fig:identity-blocks}
-\end{figure}
 
 \begin{review}{minors and divisibility}
 A \emph{minor} of order $s$ of a matrix is the determinant of the square matrix formed by $s$ of its
@@ -136,8 +146,8 @@ if the entries are whole numbers,
 the determinant is a whole number, and if we change the entries by even numbers, the determinant
 changes by an even number.
 
-For a whole number $q$, we write $2^q\mathbb Z$ for the set of all whole multiples of $2^q$. If $q$
-is negative these are fractions. For $b\ge0$, the set $2^{-b}\mathbb Z$ consists of the
+For an integer $q$, positive or negative, we write $2^q\mathbb Z$ for the set of all integer
+multiples of $2^q$. If $q$ is negative these are fractions. For $b\ge0$, the set $2^{-b}\mathbb Z$ consists of the
 numbers with at most $b$ binary digits after the point.
 \end{review}
 
@@ -159,18 +169,21 @@ differs from $\det I_r=1$ by an even number. An odd number is not zero,
 so $Z_0$ has rank $r$.
 \end{proof}
 
-The size of $G$ does not appear at all. For instance,
-\begin{proseassertion}
+The size of $G$ does not appear at all.
+\begin{bookobject}[A large even error]
 \objectidentity{example:large-even-error}{ATG.Tensor.TwoErrors.large_even_error}
-the matrix $\left(\begin{smallmatrix}101&-6\\40&7\end{smallmatrix}\right)$ differs from $I_2$ by
-even numbers, and its determinant is $947$.
 \draftgap{Lean proof pending}{63}
-\end{proseassertion}
+The matrix
+\[
+\begin{pmatrix}101&-6\\40&7\end{pmatrix}
+\]
+differs from $I_2$ by even numbers, and its determinant is $947$.
+\end{bookobject}
 The rank can go up, as Exercise~\ref{ex:rank-can-rise} shows, but it cannot go down. The assumption
 $q\ge1$ is needed. If the errors may be odd, then $Z=0$ is allowed.
 
-Notice also that $Z=Y-G$ has whole entries. If a register with digits after the point makes only
-divisible errors, those digits are zero. They matter only when there is a
+Notice also that $Z=Y-G$ has whole entries. If the display does not round, the digits of the
+machine after the point are all zero. They matter only when there is a
 second error that uses them.
 
 \paragraph{Recap.} Across a cut, a product of shared labels looks like copies of one identity matrix
@@ -210,7 +223,10 @@ $13$, $-6$ and $101$? For which $q$ does the error always lie in $2^q\mathbb Z$?
 \begin{exercise}
 \objectidentity{ex:odd-minor}{ATG.Exercises.TwoErrors.odd_minor}
 \draftgap{Lean solution pending}{63}
-(Difficulty 1.) Check that $\left(\begin{smallmatrix}3&8&-2\\4&-5&6\\10&2&1\end{smallmatrix}\right)$
+(Difficulty 1.) Check that
+\[
+\begin{pmatrix}3&8&-2\\4&-5&6\\10&2&1\end{pmatrix}
+\]
 differs from $I_3$ by even numbers. What does the parity argument say about its determinant? Compute
 it to confirm.
 \end{exercise}
@@ -239,7 +255,7 @@ entries of $I_r-Z_0$ lie in $2^q\mathbb Z$. Which numbers occur as $\det Z_0$?
 \begin{exercise}
 \objectidentity{ex:even-networks}{ATG.Exercises.TwoErrors.even_networks}
 \draftgap{Lean solution pending}{63}
-(Difficulty 2.) A network on the path $1-2-3-4$ has wires of dimension $D$, and its contraction
+(Difficulty 2.) A network on the path ${1-2-3-4}$ has wires of dimension $D$, and its contraction
 differs from $\Delta_4(d)$ by even numbers.
 \begin{exercisepart}
 \objectidentity{ex:even-networks-one}{ATG.Exercises.TwoErrors.even_networks_one}
@@ -290,25 +306,25 @@ Use this to prove Object~\ref{thm:divisible-error} again.
 \end{exercise}
 
 \begin{exercise}
+\objectidentity{ex:mixed-divisors}{ATG.Exercises.TwoErrors.mixed_divisors}
+\draftgap{Lean solution pending}{63}
+(Difficulty 3.) Suppose every entry of $G$ is a multiple of $2$ or a multiple of $3$, where the
+choice may differ from entry to entry. Show that $I_r-G$ can have rank $1$ for every $r\ge1$, but
+never rank $0$.
+\end{exercise}
+\begin{exercise}
 \objectidentity{ex:count-odd-errors}{ATG.Exercises.TwoErrors.count_odd_errors}
 \draftgap{Lean solution pending}{63}
 (Difficulty 4.) Let $Z$ be an $r\times r$ matrix with whole entries and rank $R$. Show that $I_r-Z$
 has at least $r-R$ odd entries. Show that this number cannot be improved.
 \end{exercise}
 
-\begin{exercise}
-\objectidentity{ex:mixed-divisors}{ATG.Exercises.TwoErrors.mixed_divisors}
-\draftgap{Lean solution pending}{63}
-(Difficulty 4.) Suppose every entry of $G$ is a multiple of $2$ or a multiple of $3$, where the
-choice may differ from entry to entry. Show that $I_r-G$ can have rank $1$ for every $r\ge1$, but
-never rank $0$.
-\end{exercise}
 \end{sectionexercises}
 
 \section{A small error}
 \label{sec:small-error}
 
-Now suppose that the register never wraps around, but every entry is slightly wrong. Parity is
+Now suppose that the display drops nothing, so $G=0$, but it rounds every entry. Parity is
 useless: a number close to $1$ need not be odd. A small change can lower the rank, but it
 cannot remove much of it. How much depends on the total size of the change.
 
@@ -410,11 +426,13 @@ For $\varepsilon\ge1$ the bound says nothing, and nothing can be said, because $
 
 \paragraph{Other ways to measure.} Exercise~\ref{ex:close-network} treated errors for which
 \emph{every entry} is less than $1/d$. Exercise~\ref{ex:entrywise-error} recovers that threshold.
-Between $1/d$ and
-$1/\sqrt d$ the theorem still gives a rank proportional to $d$ for one identity block. Beyond that,
-it is empty. Alon proved bounds that remain useful for larger entries, of the form
-$c\log d/(\varepsilon^2\log(1/\varepsilon))$ when the off-diagonal entries are at most $\varepsilon$
-and $\frac1{2\sqrt d}\le\varepsilon<\frac14$~\cite[Theorem~1.1]{Alon2009}. We do not use them.
+If every entry of the error in one identity block is at most $c/\sqrt d$ with $c<1$, the theorem
+gives rank at least $(1-c^2)d$. This fraction tends to $0$ as $c$ approaches $1$, and beyond
+$1/\sqrt d$ the bound is empty. Alon proved bounds that remain useful for larger entries. A real
+$d\times d$ matrix whose diagonal entries are at least $\frac12$ in absolute value, and whose other
+entries are at most $\varepsilon$ with $\frac1{2\sqrt d}\le\varepsilon<\frac14$, has rank at least
+$c_0\log d/(\varepsilon^2\log(1/\varepsilon))$ for an absolute constant
+$c_0>0$~\cite[Theorem~1.1]{Alon2009}. We do not use this.
 
 \paragraph{Complex numbers.} The two objects with completed Lean proofs,
 \ref{lem:orthonormal-images} and~\ref{thm:perturbed-identity}, also hold for complex matrices, with
@@ -432,7 +450,10 @@ $(1-\varepsilon^2)r$ for products of shared labels. Deleting labels shows that i
 \begin{exercise}
 \objectidentity{ex:compute-norm}{ATG.Exercises.TwoErrors.compute_norm}
 \draftgap{Lean solution pending}{63}
-(Difficulty 1.) Let $E=\left(\begin{smallmatrix}1/2&0&0\\1/2&0&1/2\\0&0&0\end{smallmatrix}\right)$.
+(Difficulty 1.) Let
+\[
+E=\begin{pmatrix}\frac12&0&0\\[2pt]\frac12&0&\frac12\\[2pt]0&0&0\end{pmatrix}.
+\]
 Compute $\|E\|_F^2$. What does Object~\ref{thm:perturbed-identity} say about the rank of $I_3-E$?
 \end{exercise}
 
@@ -512,7 +533,7 @@ If $\|E\|_F=\sqrt r$, then $I_r-E=0$.
 \begin{exercise}
 \objectidentity{ex:approximate-path}{ATG.Exercises.TwoErrors.approximate_path}
 \draftgap{Lean solution pending}{63}
-(Difficulty 2.) The contraction $T$ of a network on the path $1-2-3-4$ with wires of dimension $D$
+(Difficulty 2.) The contraction $T$ of a network on the path ${1-2-3-4}$ with wires of dimension $D$
 satisfies $\|T-\Delta_4(d)\|_F\le\frac12\sqrt d$. Show that $D\ge\frac34d$. What follows if $T$ is a
 sum of $m$ such contractions?
 \end{exercise}
@@ -558,7 +579,8 @@ equality.
 \section{Both errors together}
 \label{sec:both-errors}
 
-A divisible error cannot lower the rank below $r$. A small error can lower it only by the fraction
+Back to the display of the opening: $Z$ is the table in the machine, $G$ undoes the multiples of
+$2^q$ that the display dropped, and $E$ is its rounding. A divisible error cannot lower the rank below $r$. A small error can lower it only by the fraction
 $\varepsilon^2$. It is tempting to conclude that a sum of the two is harmless as well.
 
 \subsection*{Together they can do more}
@@ -584,7 +606,9 @@ survives. The entry $\frac12$ destroys the parity of the determinant, and the en
 How did this happen? The second row of $Z$ is half the first. The factor $\frac12$ makes an entry
 that is small, and its inverse $2$ makes an entry that is divisible. The trick needs numbers with
 digits after the point: $Z$ has entries in $2^{-1}\mathbb Z$. The more digits
-we allow, the more rows we can treat in this way.
+we allow, the more rows we can treat in this way. The example is the case $r=2$, $q=1$ of the
+next family. There $\varepsilon^2=\frac18$, below the bound $\frac13$ that the family promises.
+Exercise~\ref{ex:family-three} writes out the case $r=3$.
 
 \begin{bookobject}[A family of rank one: arranged for this book]
 \objectidentity{prop:rank-one-family}{ATG.Tensor.TwoErrors.rank_one_family}
@@ -660,6 +684,9 @@ use as many rows from $Z_0$ as its rank allows.
 
 \subsection*{A minor cannot be too large}
 
+Now we bound $|D|$ from above, using that $B$ is close to the identity. The bound uses singular
+values, which we review first.
+
 \begin{review}{singular values}
 Let $M$ be a real $s\times s$ matrix. The matrix $M^{\mathsf T}M$ is symmetric, and $\langle
 M^{\mathsf T}Mu,u\rangle=|Mu|^2\ge0$. So it has eigenvalues $\lambda_1,\dots,\lambda_s\ge0$, listed
@@ -703,6 +730,11 @@ $\|M\|_F\le\sqrt s+\varepsilon\sqrt r$. Divide by $\sqrt s$ and use Object~\ref{
 \end{proof}
 
 \subsection*{The theorem}
+
+Here is the main term before the full statement. Ignore the small error for a moment. Then $s=r$
+and $|D|$ is about $1$, so the lower bound for $|D|$ gives $q(r-R)-bR\le0$, that is,
+$R\ge\frac q{q+b}\,r$. The theorem says that this survives a small error, at the price of a
+factor $1-\varepsilon^2$ and of a correction $\lambda$ to $q$.
 
 \begin{bookobject}[Rank under a small and a divisible error: recent]
 \objectidentity{thm:two-errors}{ATG.Tensor.TwoErrors.rank_ge_of_two_errors}
@@ -759,18 +791,19 @@ Object~\ref{thm:divisible-error}. In that case $Z$ has whole entries, and we may
 \begin{bookobject}[The bound is sharp for one family: arranged for this book]
 \objectidentity{prop:sharp-family}{ATG.Tensor.TwoErrors.bound_tendsto_one}
 \draftgap{Lean proof and correspondence review pending}{63}
-Fix $r\ge2$. For the matrices of Object~\ref{prop:rank-one-family} with $b=(r-1)q$, the lower bound
-of Object~\ref{thm:two-errors} tends to $1$ as $q\to\infty$, and the rank of $Z$ is $1$ for every
-$q$.
+Fix $r\ge2$. For each $q\ge1$ take the matrices of Object~\ref{prop:rank-one-family}, with
+$b=(r-1)q$ and $\varepsilon^2=\frac1{4^q-1}$. Then the lower bound of Object~\ref{thm:two-errors}
+tends to $1$ as $q\to\infty$, and the rank of $Z$ is $1$ for every $q$.
 \end{bookobject}
 \begin{proof}
-Here $q+b=rq$ and we may take $\varepsilon^2=\frac1{4^q-1}\to0$. So the bound is
+Here $q+b=rq$, and $\varepsilon^2=\frac1{4^q-1}$ is allowed by Object~\ref{prop:rank-one-family}
+and tends to $0$. So the bound is
 $(1-\varepsilon^2)\bigl(1-\frac\lambda q\bigr)$ with $\lambda\to0$, and it tends to $1$.
 \end{proof}
 
 So the theorem is asymptotically sharp for this family, in the limit $q\to\infty$ with $r$ fixed and
 $b=(r-1)q$. This does not say that it is sharp for every choice of $b$ and $q$. For $r=2$ and the
-smallest $\varepsilon$ that fits, the bound is as follows, rounded to three digits.
+smallest $\varepsilon$ that fits these matrices, $\varepsilon^2=4^{-q}/2$, the bound is as follows, rounded to three digits.
 \[
 \begin{array}{r|rrrr}
 q=b&1&2&3&6\\\hline
@@ -781,12 +814,12 @@ q=b&1&2&3&6\\\hline
 A rank is a whole number, so already the first bound shows that $R\ge1$, which is the truth.
 
 \paragraph{When the bound is empty.} The bound is positive only if $q>\lambda$.
-\begin{proseassertion}
+\begin{bookobject}[When the bound is empty]
 \objectidentity{claim:empty-bound}{ATG.Tensor.TwoErrors.bound_nonpos_iff}
+\draftgap{Lean proof pending}{63}
 For $0\le\varepsilon<1$, the right side in Object~\ref{thm:two-errors} is at most $0$ exactly when
 $\varepsilon/\sqrt{1-\varepsilon^2}\ge2^q-1$.
-\draftgap{Lean proof pending}{63}
-\end{proseassertion}
+\end{bookobject}
 For $q=1$ this happens when $\varepsilon^2\ge\frac12$. Even then something remains.
 \begin{bookobject}[The rank is never zero: recent]
 \objectidentity{prop:rank-at-least-one}{ATG.Tensor.TwoErrors.rank_ge_one}
@@ -819,14 +852,15 @@ may apply it to every cut and compare the results. For a sum of networks we may 
 serve one cut and another summand another cut, and then no single network has to be
 expensive (Exercise~\ref{ex:one-wire-summands}). No bound that looks at one cut at a time can settle
 what a sum of networks must cost. Chapters~12 to~14 use a different tool, a price that sees the
-whole arrangement and tolerates both kinds of error. Those chapters will assume that such a price
+whole arrangement and tolerates both kinds of error. Prices, which local maps cannot raise and which
+add up over copies, are the subject of Chapter~\ref{ch:price-systems}. This chapter does not need them. Those chapters will assume that such a price
 exists.
 
 \paragraph{Sources.} Object~\ref{thm:two-errors} and its proof are from Section~2
 of~\cite{OpenAI2026Arithmetic}. Object~\ref{prop:rank-at-least-one} is a remark after that proof.
 The other objects marked as recent are steps of the proof. We separated the cases in the last step
 and stated
-the two theorems with one kind of error on their own. The stronger bound for a divisible error
+the two theorems with one kind of error on their own. The direct proof for a divisible error
 alone, the example and the family of rank one are arranged for this book. We do not claim that they
 are new. The paper is a preprint, and we know of no peer-reviewed version.
 
@@ -834,7 +868,10 @@ are new. The paper is a preprint, and we know of no peer-reviewed version.
 after the point matters. A nonzero minor of $Z_0+G_0$ is bounded below by a power of two, because
 most rows must come from the divisible part, and above by its closeness to a minor of the identity.
 Comparing the two bounds gives $R\ge(1-\varepsilon^2)r\,\frac{q-\lambda}{q+b}$. For the family
-$Z_{ij}=2^{q(j-i)}$ with $r$ fixed this is asymptotically sharp as $q\to\infty$.
+$Z_{ij}=2^{q(j-i)}$ with $r$ fixed this is asymptotically sharp as $q\to\infty$. So if the display
+shows the identity $I_r$ with rounding errors of relative size $\varepsilon$, the table in the machine
+has rank at least about $\frac q{q+b}r$, and no more can be promised when $b$ is large compared
+with $q$.
 
 \begin{sectionexercises}
 \begin{exercise}
@@ -896,7 +933,7 @@ What is its limit as $q\to\infty$ with $b$ and $\varepsilon$ fixed?
 \begin{exercise}
 \objectidentity{ex:path-two-errors}{ATG.Exercises.TwoErrors.path_two_errors}
 \draftgap{Lean solution pending}{63}
-(Difficulty 2.) A sum of $m$ contractions of networks on the path $1-2-3-4$, all with wires of
+(Difficulty 2.) A sum of $m$ contractions of networks on the path ${1-2-3-4}$, all with wires of
 dimension $D$, equals $\Delta_4(d)$ up to a small and a divisible error. Its entries lie in
 $2^{-4}\mathbb Z$, $q=20$ and $\varepsilon^2=\frac12$. Show that $mD\ge0.39\,d$.
 \end{exercise}
@@ -907,15 +944,6 @@ $2^{-4}\mathbb Z$, $q=20$ and $\varepsilon^2=\frac12$. Show that $mD\ge0.39\,d$.
 (Difficulty 2.) Let $k\ge1$ and $r\ge2$. Use Object~\ref{prop:rank-one-family} to write
 $I_{kr}=Z+G+E$ with $\operatorname{rank}Z=k$ and the same $b$, $q$ and $\varepsilon$ as for size
 $r$. What is the limit of the bound of Object~\ref{thm:two-errors} as $q\to\infty$?
-\end{exercise}
-
-\begin{exercise}
-\objectidentity{ex:forgotten-digits}{ATG.Exercises.TwoErrors.forgotten_digits}
-\draftgap{Lean solution pending}{63}
-(Difficulty 3.) A student writes: ``Every surviving term of the expansion has at least $s-R$ rows
-from $G_0$, so $D$ is a multiple of $2^{q(s-R)}$. Hence
-$R\ge(1-\varepsilon^2)r\,\frac{q-\lambda}q$.''\ Find the mistake, and show with $r=q=b=2$ in
-Object~\ref{prop:rank-one-family} that the conclusion is false.
 \end{exercise}
 
 \begin{exercise}
@@ -933,6 +961,15 @@ Deduce Object~\ref{lem:det-norm} from Hadamard's inequality.
 \draftgap{Lean solution pending}{63}
 Compare the two bounds for the diagonal matrix with entries $1$ and $3$.
 \end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:forgotten-digits}{ATG.Exercises.TwoErrors.forgotten_digits}
+\draftgap{Lean solution pending}{63}
+(Difficulty 3.) A student writes: ``Every surviving term of the expansion has at least $s-R$ rows
+from $G_0$, so $D$ is a multiple of $2^{q(s-R)}$. Hence
+$R\ge(1-\varepsilon^2)r\,\frac{q-\lambda}q$.''\ Find the mistake, and show with $r=q=b=2$ in
+Object~\ref{prop:rank-one-family} that the conclusion is false.
 \end{exercise}
 
 \begin{exercise}
@@ -1005,8 +1042,9 @@ Show that $\|E\|_F\ge2-\sqrt2$ if $b<q$.
 \draftgap{Lean solution pending}{63}
 (Difficulty 4.) In Object~\ref{lem:minor-below}, suppose that the entries of row $i$ of $Z_0$ lie in
 $2^{-b_i}\mathbb Z$, where $b_i\ge0$ may depend on the row. Let $\beta$ be the sum of the $R$
-largest numbers $b_i$ among the $s$ rows of the minor. Show that $|D|\ge2^{q(s-R)-\beta}$. What does
-this give for the matrices of Object~\ref{prop:rank-one-family}?
+largest numbers $b_i$ among the $s$ rows of the minor. Show that $|D|\ge2^{q(s-R)-\beta}$. As a check,
+what does this give for the matrices of Object~\ref{prop:rank-one-family}? Compare with
+Object~\ref{lem:minor-below}.
 \end{exercise}
 
 \begin{exercise}
@@ -1032,7 +1070,9 @@ with $\varepsilon$ as small as we like.
 \section{Optional application: a rank from rounded data}
 \label{sec:rounded-data}
 
-\emph{No later chapter depends on this section. It uses only Section~\ref{sec:small-error}.} An
+\emph{No later chapter depends on this section. It uses only Section~\ref{sec:small-error}, and
+Exercise~\ref{ex:relative-accuracy-limit} also uses the review of singular values in
+Section~\ref{sec:both-errors}.} An
 experiment records $m$ quantities on $n$ occasions. If all of them are combinations of $k$ hidden
 causes, the table of true values has rank at most $k$. But we only have rounded values. Can we prove
 from them that at least
@@ -1184,14 +1224,6 @@ A colleague tries several $X$ and $W$ for $r=4$, and always finds $\eta\ge1$. So
 \end{exercise}
 
 \begin{exercise}
-\objectidentity{ex:no-upper-certificate}{ATG.Exercises.TwoErrors.no_upper_certificate}
-\draftgap{Lean solution pending}{63}
-(Difficulty 3.) Let $A$ be a real $m\times n$ matrix and $\delta>0$. Show that there is a matrix
-$A'$ of rank $\min(m,n)$ with $|A_{ij}-A'_{ij}|\le\delta$ for all $i$ and $j$. Why does this rule
-out a certificate for an upper bound from rounded data?
-\end{exercise}
-
-\begin{exercise}
 \objectidentity{ex:change-units}{ATG.Exercises.TwoErrors.change_units}
 \draftgap{Lean solution pending}{63}
 (Difficulty 2.) The first row of a table is measured to within $5$ and the second to within $0.05$.
@@ -1201,10 +1233,20 @@ expressed in other units.
 \end{exercise}
 
 \begin{exercise}
+\objectidentity{ex:no-upper-certificate}{ATG.Exercises.TwoErrors.no_upper_certificate}
+\draftgap{Lean solution pending}{63}
+(Difficulty 3.) Let $A$ be a real $m\times n$ matrix and $\delta>0$. Show that there is a matrix
+$A'$ of rank $\min(m,n)$ with $|A_{ij}-A'_{ij}|\le\delta$ for all $i$ and $j$. Why does this rule
+out a certificate for an upper bound from rounded data?
+\end{exercise}
+
+\begin{exercise}
 \objectidentity{ex:relative-accuracy}{ATG.Exercises.TwoErrors.relative_accuracy}
 \draftgap{Lean solution pending}{63}
-(Difficulty 3.) Let $\hat A$ be an invertible $r\times r$ matrix and put $\kappa=\|\hat A\|_F\|\hat
-A^{-1}\|_F$. Suppose each entry is known up to a factor: $|A_{ij}-\hat A_{ij}|\le\rho|\hat A_{ij}|$.
+(Difficulty 3.) Let $\hat A$ be an invertible $r\times r$ matrix and put $\kappa=\|\hat A\|_F\|\hat A^{-1}\|_F$. Suppose each entry is known up to a factor:
+\[
+|A_{ij}-\hat A_{ij}|\le\rho\,|\hat A_{ij}|\quad\text{for all $i$ and $j$.}
+\]
 \begin{exercisepart}
 \objectidentity{ex:relative-accuracy-certificate}{ATG.Exercises.TwoErrors.relative_accuracy_certificate}
 \draftgap{Lean solution pending}{63}
@@ -1213,8 +1255,8 @@ Show that $A$ is invertible if $\rho\kappa<1$.
 \begin{exercisepart}
 \objectidentity{ex:relative-accuracy-limit}{ATG.Exercises.TwoErrors.relative_accuracy_limit}
 \draftgap{Lean solution pending}{63}
-Show that $\kappa\ge r$. (Hint: use the singular values of $\hat A$ and the Cauchy--Schwarz
-inequality.) What accuracy does this method need at least?
+Show that $\kappa\ge r$. (Hint: use the singular values of $\hat A$, reviewed in
+Section~\ref{sec:both-errors}, and the Cauchy--Schwarz inequality.) What accuracy does this method need at least?
 \end{exercisepart}
 \end{exercise}
 
@@ -1264,7 +1306,9 @@ identity matrix $I_r$. An even error leaves its determinant odd, so the rank sta
 small error can remove at most $\|E\|_F^2$ dimensions from a block, which leaves
 $(1-\varepsilon^2)r$.
 Together the two errors can do more, if the approximation has many digits after the point. Then the
-rank is at least about $\frac q{q+b}$ times what the small error alone would leave. The proof bounds
+rank is at least about $\frac q{q+b}$ times what the small error alone would leave. This answers the opening question: the table in the machine keeps at least this much rank across
+every cut, and the display of the opening shows that digits after the point are what can take
+the rest away. The proof bounds
 one minor from below by divisibility and from above by size. The result concerns one cut and does
 not settle sums of
 networks.
