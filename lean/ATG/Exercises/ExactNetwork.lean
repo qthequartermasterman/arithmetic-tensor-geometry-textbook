@@ -24,9 +24,10 @@ variable {AB AC BC : Type} [Fintype AB] [Fintype AC] [Fintype BC]
   {a : Matrix (Fin 2) (AB × AC) K} {b : Matrix (Fin 2) (AB × BC) K}
   {c : Matrix (Fin 2) (AC × BC) K}
 
-/-- For `q = 2`, whole-number dimensions improve the bound. If the product of
-the dimensions were below four, two of them would be one, and the cut crossing
-those two edges would be too small. -/
+/-- For `q = 2`, whole-number dimensions improve the bound. If `AB` has dimension
+at least two, multiply by the cut at `C`, which does not cross `AB`. Otherwise
+`AB` has dimension one, and the cuts at `B` and `A` make the other two dimensions
+at least two. -/
 theorem two_label_product (h : contract a b c = sharedLabel 2) :
     4 ≤ Fintype.card AB * Fintype.card BC * Fintype.card AC := by
   have hA := sharedLabel_cut_bound_A h
@@ -67,6 +68,46 @@ theorem two_label_cost (h : contract a b c = sharedLabel 2) :
       linarith)
 
 end WorkedExample
+
+/-! ## A sum of networks can have larger rank than each term -/
+
+section SumExample
+
+/-- The local map at each site of a network with all edges of dimension one whose
+contraction is `e_l ⊗ e_l ⊗ e_l`, where `l` is one of two labels. -/
+def oneLabelMap (l : Fin 2) : Matrix (Fin 2) (Fin 1 × Fin 1) K :=
+  fun i _ => if i = l then 1 else 0
+
+/-- Each one-label network has flattening rank one: the cut bound gives at most
+one, and the entry at `(l, (l, l))` is a `1 × 1` identity submatrix. -/
+theorem rank_oneLabel (l : Fin 2) :
+    (flattenA (contract (oneLabelMap (K := K) l) (oneLabelMap l) (oneLabelMap l))).rank = 1 := by
+  apply le_antisymm
+  · simpa using rank_flattenA_contract_le
+      (oneLabelMap (K := K) l) (oneLabelMap l) (oneLabelMap l)
+  · have entry : (flattenA (contract (oneLabelMap (K := K) l) (oneLabelMap l)
+        (oneLabelMap l))).submatrix (fun _ : Fin 1 => l) (fun _ : Fin 1 => (l, l)) = 1 := by
+      ext i j
+      simp [flattenA, contract, oneLabelMap, Matrix.one_apply, Subsingleton.elim i j]
+    have bound := Matrix.rank_submatrix_le (flattenA (contract (oneLabelMap (K := K) l)
+      (oneLabelMap l) (oneLabelMap l))) (fun _ : Fin 1 => l) (fun _ : Fin 1 => (l, l))
+    rwa [entry, Matrix.rank_one, Fintype.card_fin] at bound
+
+/-- The shared-label tensor for two labels is a sum of two networks of flattening
+rank one, but its own flattening has rank two. -/
+theorem sum_rank_larger :
+    (fun i j k => contract (oneLabelMap (K := K) 0) (oneLabelMap 0) (oneLabelMap 0) i j k +
+        contract (oneLabelMap (K := K) 1) (oneLabelMap 1) (oneLabelMap 1) i j k) =
+      sharedLabel 2 ∧
+    (∀ l : Fin 2, (flattenA (contract (oneLabelMap (K := K) l) (oneLabelMap l)
+      (oneLabelMap l))).rank = 1) ∧
+    (flattenA (sharedLabel (K := K) 2)).rank = 2 := by
+  refine ⟨?_, rank_oneLabel, rank_flattenA_sharedLabel 2⟩
+  funext i j k
+  fin_cases i <;> fin_cases j <;> fin_cases k <;>
+    simp [contract, oneLabelMap, sharedLabel]
+
+end SumExample
 
 /-! ## Exercises -/
 
@@ -157,11 +198,12 @@ theorem two_two_two :
 
 /-- Dimensions three, one, two cannot share three labels, although their
 product is six: the cut at `C` is too small. The product bound `27 ≤ 36` holds,
-so multiplying the cuts loses this information. -/
+so multiplying the cuts loses this information. The cut at `B` allows
+`3 · 2 = 6`, twice what is needed, which hides the failure at `C`. -/
 theorem three_one_two_fails (a : Matrix (Fin 3) (Fin 3 × Fin 1) K)
     (b : Matrix (Fin 3) (Fin 3 × Fin 2) K) (c : Matrix (Fin 3) (Fin 1 × Fin 2) K) :
-    contract a b c ≠ sharedLabel 3 ∧ 3 ^ 3 ≤ (3 * 2 * 1) ^ 2 := by
-  refine ⟨fun h => ?_, by norm_num⟩
+    contract a b c ≠ sharedLabel 3 ∧ 3 ^ 3 ≤ (3 * 2 * 1) ^ 2 ∧ 3 * 2 = 2 * 3 := by
+  refine ⟨fun h => ?_, by norm_num, by norm_num⟩
   have bound := sharedLabel_cut_bound_C h
   simp at bound
 

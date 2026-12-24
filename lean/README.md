@@ -144,7 +144,7 @@ labels. All names below are in the namespace `ATG.Tensor.ExactNetwork`.
 | --- | --- |
 | Group the sum by the labels crossing the cut at `A` | `flattenA_contract_eq_mul` |
 | The cut bounds the flattening rank | `rank_flattenA_contract_le` |
-| Same argument at `B` and `C`, after redrawing the network | `flattenB_contract_eq`, `flattenC_contract_eq`, `rank_flattenB_contract_le`, `rank_flattenC_contract_le` |
+| Same argument at `B` and `C`, after redrawing the network | `flattenB_contract_eq`, `flattenB_contract_eq_mul`, `flattenC_contract_eq`, `rank_flattenB_contract_le`, `rank_flattenC_contract_le` |
 | The tensor `Σ eᵢ ⊗ eᵢ ⊗ eᵢ` | `sharedLabel`, `sharedLabel_eq_sum` |
 | Each of its flattenings has rank `q` | `rank_flattenA_sharedLabel`, `rank_flattenB_sharedLabel`, `rank_flattenC_sharedLabel` |
 | Three bounds for an exact realization | `sharedLabel_cut_bound_A`, `sharedLabel_cut_bound_B`, `sharedLabel_cut_bound_C` |
@@ -152,12 +152,14 @@ labels. All names below are in the namespace `ATG.Tensor.ExactNetwork`.
 | Unit-triangle cost is at least `(3/2) log₂ q`, for `q ≥ 1` | `sharedLabel_cost_lower_bound` |
 | Path network with dimensions `q`, `q`, `1` | `pathMapA`, `pathMapB`, `pathMapC`, `pathNetwork_realizes` |
 | Its cost is `2 log₂ q` | `pathNetwork_cost` |
+| An exact realization saves at most a quarter of that | `path_saving_le_quarter` |
 
 The module does not show that any network attains `(3/2) log₂ q`. It does not
 cover sums of networks, approximation, or any arithmetic or asymptotic result.
 The pilot section in `book/chapters/sharing-a-label.tex` follows these steps.
 Its worked example and exercise solutions are in `ATG.Exercises.ExactNetwork`.
-The correspondence has not been independently reviewed. Issues
+Independent model reviews of the first draft are recorded on issue #14. The
+corrections made in response still need review. Issues
 [#4](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/4)
 and [#14](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/14)
 remain open.
