@@ -71,6 +71,20 @@ class ScopeTests(TemporaryProject):
         (self.root / "lean/ATG/Linked.lean").symlink_to("Exercises/Unimported.lean")
         self.assert_fails(self.check(), "lean/ATG/Linked.lean: symbolic link")
 
+    def test_linked_exempt_file_fails(self):
+        # An empty stand-in for Audit.lean would remove the command that audits.
+        self.write("empty.txt")
+        for name in ("lean/Audit.lean", "lean/lakefile.lean",
+                     "tests/review-fixture/ReviewFixture.lean"):
+            with self.subTest(name=name):
+                path = self.root / name
+                path.unlink()
+                path.symlink_to(self.root / "empty.txt")
+                self.assert_fails(self.check(), f"{name}: symbolic link")
+                path.unlink()
+                self.write(name)
+                self.assert_passes(self.check(), "no stray Lean files")
+
     def test_linked_directory_fails_before_and_after_staging(self):
         # Git ignores the target, so only the link itself can reveal the proofs.
         self.write("lean/.lake/hidden/Proof.lean")

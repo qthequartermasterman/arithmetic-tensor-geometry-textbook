@@ -38,19 +38,20 @@ def main():
     errors = []
     modules = 0
     for name in candidates():
+        # Check links first: an exemption covers a file's place, not a substitute.
+        if (ROOT / name).is_symlink():
+            errors.append(f"{name}: symbolic link, so the build or audit could miss proofs")
+            continue
         if name in EXEMPT:
             continue
-        in_library = name in {"lean/ATG", "lean/ATG.lean"} or name.startswith("lean/ATG/")
-        if not in_library:
+        if name != "lean/ATG.lean" and not name.startswith("lean/ATG/"):
             errors.append(f"{name}: outside lean/ATG/, so it is neither built nor audited")
-        elif (ROOT / name).is_symlink():
-            errors.append(f"{name}: symbolic link, so the audit could skip its proofs")
         elif name.endswith(".lean"):
             modules += 1
     for error in errors:
         print(error, file=sys.stderr)
     if errors:
-        print("Put solutions and proofs in regular files in lean/ATG/.", file=sys.stderr)
+        print("Use regular files, and put solutions and proofs in lean/ATG/.", file=sys.stderr)
         return 1
     print(f"Found {modules} companion modules and no stray Lean files.")
     return 0
