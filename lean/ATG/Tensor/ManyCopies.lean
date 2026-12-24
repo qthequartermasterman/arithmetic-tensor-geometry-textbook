@@ -24,8 +24,9 @@ Wires are listed in the manuscript's order `AB`, `AC`, `BC`. A dimension is a na
 number, and a network with these dimensions uses the wire values `Fin d`. Chapter 1's
 definitions `contract` and `sharedLabel` are used unchanged.
 
-`ATG.Tensor.ManyCopies.NeverAttained` shows that the rate `3/2` is never attained. Large
-progression-free sets and the limit of the rate are not covered here.
+Three modules continue this one. `ATG.Tensor.ManyCopies.SphereSets` constructs large
+progression-free sets, `ATG.Tensor.ManyCopies.TriangleRate` shows that the rate tends to
+`3/2`, and `ATG.Tensor.ManyCopies.NeverAttained` shows that it never equals `3/2`.
 
 ## Sources
 
@@ -529,7 +530,8 @@ theorem cost_mul {x y z x' y' z' : ℕ} (hx : 0 < x) (hy : 0 < y) (hz : 0 < z) (
   ring
 
 /-- **Costs add.** Two networks laid on top of each other contract to the product grouped
-by site. The wire dimensions are multiplied, so the costs are added. -/
+by site. The wire dimensions are multiplied, so the costs are added. The wires must be nonempty
+for this, because Lean sets `log₂ 0 = 0`. The equation of tensors does not need it. -/
 theorem contract_product [Nonempty AB] [Nonempty AC] [Nonempty BC] [Nonempty AB'] [Nonempty AC']
     [Nonempty BC'] (a : Matrix A (AB × AC) K) (b : Matrix B (AB × BC) K)
     (c : Matrix C (AC × BC) K) (a' : Matrix A' (AB' × AC') K) (b' : Matrix B' (AB' × BC') K)

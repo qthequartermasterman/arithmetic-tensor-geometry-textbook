@@ -260,54 +260,72 @@ and, for the cost bound, `Real.logb_le_logb_of_le`. The audit reports only
 
 ## Local maps and contraction
 
-`ATG.Tensor.LocalMaps` formalizes four objects from the chapter 2 draft
+`ATG.Tensor.LocalMaps` and `ATG.Tensor.SeveralWires` formalize results from the
+first section of chapter 2
 ([#30](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/30)),
-over an arbitrary field, and its dimension-two dual basis example. Tensors live in
+over an arbitrary field. Tensors live in
 Mathlib's `PiTensorProduct` for restriction and `TensorProduct` for contraction.
 All names below are in the namespace `ATG.Tensor.LocalMaps`.
 
 | Stable ID and step | Declarations |
 | --- | --- |
 | `def:ch2-restriction` | `restriction` |
-| The product map on a simple tensor | `product_map_simple` |
+| `claim:ch2-product-map-simple` | `product_map_simple` |
 | `thm:ch2-restriction-trans`: compare on simple tensors, extend because they span, use the composites | `product_map_comp`, `restriction_trans` |
 | The shared label, and its agreement with the chapter 1 coordinates | `sharedLabelTensor`, `coefficient_sharedLabelTensor` |
 | `ex:ch2-shared-local`: the formula, the collapse to `2 v ⊗ v ⊗ v`, and its cancellation in characteristic two | `shared_label_image`, assembled from `shared_label_image_sum`, `shared_label_collapse`, `shared_label_cancel` |
 | `ex:ch2-dual-basis` | `dual_basis_example` |
-| Contraction and the coordinate sum, with their values on simple tensors | `contraction`, `contraction_simple`, `basisContraction`, `basisContraction_simple` |
+| `def:ch2-contraction`, and its value on simple tensors | `contraction`, `contraction_simple` |
+| The coordinate sum for one wire | `basisContraction`, `basisContraction_simple` |
 | `thm:ch2-contraction-basis`: expand `v` in the basis, then extend because simple tensors span | `dual_basis_sum`, `basisContraction_eq`, `contraction_basis_independent` |
+| `claim:ch2-isolate-pair` | `isolatePair`, `isolatePair_simple` |
+| Contract one pair of several, then all of them in a chosen order | `contractPair`, `contractPair_simple`, `ContractionOrder`, `contractInOrder` |
+| `thm:ch2-several-wires`: multiply the scalars, then factor the sum over all labels | `contractInOrder_simple`, `contractInOrder_order`, `pair_label_sum`, `labelTerm`, `contractInOrder_eq_sum`, `several_wires` |
+| `prop:ch2-triangle`: expand, evaluate each term, keep matching labels | `siteA`, `siteB`, `siteC`, `gatherTriangle`, `contract_triangle_term`, `triangle_contraction` |
+| `prop:ch2-tail-head-basis`: `P⁻¹` at the tail, `P` at the head, then cancel | `tail_head_basis_change` |
 
 `restriction t s` reads "`t` is a restriction of `s`". It allows `d = 0` and
 infinite-dimensional spaces, which the manuscript excludes. A `Fintype` index
 makes `V` finite dimensional in the contraction results.
 
-The coordinate construction of tensor products, contraction of several wires,
+The coordinate construction of tensor products (`def:ch2-coordinate-tensor`),
 Strassen's calculation and the chapter 2 exercises are not formalized here. The
-correspondence has not been independently reviewed.
+declarations in `LocalMaps` had an independent correspondence review on
+[#38](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/38#issuecomment-8043934592).
+Those in `SeveralWires` had one on
+[#55](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/55#issuecomment-8044667303).
 
 ## Many copies
 
-`ATG.Tensor.ManyCopies` and `ATG.Tensor.ManyCopies.NeverAttained` formalize the
-blocks of the chapter 4 draft and its proof that no network costs exactly 3/2 per
-bit ([#50](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/50),
-part 1), over an arbitrary field. They use `contract` and `sharedLabel` from
+`ATG.Tensor.ManyCopies` and the three modules below it formalize the first two
+sections of the chapter 4 draft
+([#50](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/50),
+parts 1 and 2), over an arbitrary field. `SphereSets` constructs large
+progression-free sets, `TriangleRate` proves that the rate tends to 3/2, and
+`NeverAttained` proves that no network costs exactly 3/2 per bit. They use `contract` and `sharedLabel` from
 `ATG.Tensor.ExactNetwork`. All names below are in the namespace
 `ATG.Tensor.ManyCopies`.
 
 | Stable ID and step | Declarations |
 | --- | --- |
 | A network with given dimensions, and its cost | `Realizes`, `cost` |
-| `def:least-cost`, and the proof that the minimum exists | `leastCost`, `rate`, `leastCost_isLeast` |
+| `def:least-cost`, `def:rate` | `leastCost`, `rate` |
+| `claim:least-cost-exists` | `leastCost_isLeast` |
 | `claim:rate-range` | `rate_range` |
 | A network read from a table of patterns | `acceptMap`, `contract_accept`, `table_realizes` |
-| `example:six-labels`: each site's list, equal differences, the columns, the costs | `six_list_A`, `six_list_B`, `six_list_C`, `six_differences`, `six_columns`, `six_agree`, `six_labels`, `six_labels_rate` |
+| `example:six-labels`: each site's list, equal differences, the columns, the costs | `six_list_A`, `six_list_B`, `six_list_C`, `six_differences`, `six_columns`, `six_agree`, `six_labels` |
+| `claim:six-label-rate` | `six_labels_rate` |
 | `def:progression-free`, and its agreement with Mathlib | `ProgressionFree`, `progressionFree_iff_threeAPFree` |
 | `thm:progression-network`, `claim:progression-rate` | `progression_agree`, `progression_network`, `progression_rate` |
-| `def:site-product` | `siteProduct`, `sitePower`, `sitePower_succ` |
+| `def:site-product`, `def:site-power` | `siteProduct`, `sitePower`, `sitePower_succ` |
 | `lem:labels-multiply` | `sharedLabel_product` |
 | `lem:network-product` | `layer`, `contract_layer`, `cost_mul`, `contract_product` |
 | `lem:fewer-labels`, and its restatement as a chapter 2 restriction | `Realizes.mono`, `leastCost_mono`, `sharedLabel_restriction` |
 | `thm:repeat-block`, `claim:six-label-blocks` | `leastCost_pow_le`, `rate_le_of_block`, `six_label_blocks` |
+| `thm:behrend-sets`: a large sphere, with no progression | Mathlib's `Behrend.exists_large_sphere`; `sphere_no_progression` |
+| Vectors as digits in base `2M`, then remainders | `digits_add`, `two_mul_digits_lt`, `sphereSet`, `card_sphereSet`, `sphereSet_progressionFree`, `behrend_sets` |
+| `prop:sphere-block`: the bits of a block, its rate, and the limit of the bound | `four_le_sphereBits`, `sphere_block`, `sphere_bound_tendsto` |
+| `thm:triangle-rate`: choose a block for `ε/2`, keep it fixed, then choose `Q` | `exists_good_block`, `rate_within`, `rate_tendsto` |
 | `thm:never-attained`: the wires are equal | `cuts_tight`, `wires_equal` |
 | The site matrices `b` and `c` have rank `q` and are invertible | `rank_siteB`, `rank_siteC`, `isUnit_of_rank_eq_card`, `rank_mul_eq_of_full_rank` |
 | One slice, its rank on both sides, and the contradiction | `sliceA_contract`, `rank_sliceA_sharedLabel`, `rank_diagonalCopies`, `card_eq_one_of_square`, `rate_gt` |
@@ -316,10 +334,20 @@ part 1), over an arbitrary field. They use `contract` and `sharedLabel` from
 minimum for `q ≥ 1`. Lean sets `log₂ 0 = 0`, so the costs in `contract_product`
 add only for nonempty wires. The labels 1 to 6 of the text are 0 to 5 in Lean.
 
-No upstream code is copied. The module headers name the related proofs in
-openai/math and explain how they differ. Behrend's construction, the limit of the
-rate, the Strassen section and the chapter 4 exercises are not formalized here.
-The correspondence has not been independently reviewed.
+Mathlib has a version of Behrend's theorem. `SphereSets` reuses the steps that agree
+with the chapter and proves the others as written: Mathlib shows that a sphere has
+no progression by strict convexity, reads digits in base `2M - 1`, and does not pass
+to remainders. The module header lists the reused names. One short lemma,
+`eq_of_natCast_eq`, is adapted from openai/math (Apache-2.0); otherwise no upstream
+code is copied. The module headers name the related proofs there.
+
+The bound `claim:three-quarter-labels`, the Strassen section and the chapter 4
+exercises are not formalized here. Part 1 had an independent correspondence review
+on [#54](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/54).
+Part 2 had one on
+[#50](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/50#issuecomment-8044853285).
+The proof of `thm:never-attained` was shortened after the review of part 1, and the
+new version has not been reviewed.
 
 ## Prices in the plane
 
