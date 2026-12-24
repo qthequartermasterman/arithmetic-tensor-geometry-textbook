@@ -2,10 +2,18 @@ import ATG.Tensor.ExactNetwork
 import Mathlib.LinearAlgebra.Matrix.Gershgorin
 
 /-!
-# Example and exercise solutions for the section on exact three-site networks
+# Examples and exercise solutions for the section on exact three-site networks
 
-Each theorem states one exercise. Its proof is the checked solution and follows
-the written solution. No exercise requires a reader to use Lean.
+The file has two kinds of results, along with helper definitions and lemmas.
+
+* **Checked examples** from the text come first: `two_label_product` and its
+  consequence `two_label_cost`, then `sum_rank_larger` and `two_kinds_of_error`.
+  These are not exercises.
+* **Exercises** are in the section `Exercises`. A theorem that states an exercise,
+  or one of its parts, has the checked solution as its proof, which follows the
+  written solution.
+
+No exercise requires a reader to use Lean.
 -/
 
 open scoped BigOperators

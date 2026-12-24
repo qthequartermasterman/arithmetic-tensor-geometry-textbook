@@ -166,14 +166,23 @@ labels. All names below are in the namespace `ATG.Tensor.ExactNetwork`.
 | Its cost is `2 log₂ q` | `pathNetwork_cost` |
 | An exact realization saves at most a quarter of that | `path_saving_le_quarter` |
 
-The module does not show that any network attains `(3/2) log₂ q`. It does not
-cover sums of networks, approximation, or any arithmetic or asymptotic result.
-The pilot section in `book/chapters/sharing-a-label.tex` follows these steps.
-Its worked example and exercise solutions are in `ATG.Exercises.ExactNetwork`.
-That module also has `sum_rank_larger`, where two networks of flattening rank one
-add up to a tensor of rank two (`example:sum-of-networks`), and
-`two_kinds_of_error`, which compares a small real error with a large divisible one
-(`example:two-kinds-of-error`).
+`ATG.Tensor.ExactNetwork` treats one exact network at a time. It does not show that
+any network attains `(3/2) log₂ q`. The pilot section in
+`book/chapters/sharing-a-label.tex` follows these steps. Its worked example and
+exercise solutions are in `ATG.Exercises.ExactNetwork`, which goes further only in
+these cases:
+
+- **Sums of networks:** in `sum_rank_larger`, two networks of flattening rank one
+  add up to a tensor of flattening rank two (`example:sum-of-networks`).
+  `sum_of_two_networks` bounds `q` for a sum of two networks, using the cut at `A`
+  (`ex:sum-of-networks`).
+- **Errors:** `close_network` gives the same cost bound when every real entry is
+  off by less than `1/q` (`ex:close-network`). `two_kinds_of_error` compares a small
+  real error with a large divisible one (`example:two-kinds-of-error`).
+
+Neither module proves a cost bound for sums of networks, a bound that allows large
+divisible errors, or an asymptotic result.
+
 Independent model reviews of the first draft are recorded on issue #14. The
 corrections made in response still need review. Issues
 [#4](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/4)
