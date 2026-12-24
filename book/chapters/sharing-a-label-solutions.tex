@@ -1,0 +1,119 @@
+\chapter{Solutions: sharing a label}
+\label{ch:shared-label-solutions}
+
+These solutions are for the exercises of Section~\ref{sec:shared-label}.
+
+\begin{solution}[Exercise~\ref{ex:trivial-edges}]
+\objectidentity{sol:trivial-edges}{ATG.Exercises.ExactNetwork.trivial_edges}
+\solutionfor{ex:trivial-edges}
+Each of $x$, $y$ and $z$ has one possible value, so the sum defining the
+contraction has the single term $a_{i,(1,1)}\,b_{j,(1,1)}\,c_{k,(1,1)}$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:mixed-column}]
+\objectidentity{sol:mixed-column}{ATG.Exercises.ExactNetwork.mixed_column_zero}
+\solutionfor{ex:mixed-column}
+The entry in row $i$ is $1$ only if $i=j=k$. That is impossible when $j\ne k$,
+so every entry of the column is $0$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:three-one-two}]
+\objectidentity{sol:three-one-two}{ATG.Exercises.ExactNetwork.three_one_two_fails}
+\solutionfor{ex:three-one-two}
+The cut at $C$ requires $3\le d_{AC}\,d_{BC}=2$, which is false. The product
+bound holds, since $27\le36$. Multiplying lets the slack in one cut hide the
+failure of another: here the cut at $B$ allows $6$, twice what is needed.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:all-ones}]
+\objectidentity{sol:all-ones}{ATG.Exercises.ExactNetwork.all_ones_rank}
+\solutionfor{ex:all-ones}
+The flattening is a column of $q$ ones times a row of $q^2$ ones. The first
+factor has one column, so the rank is at most $1$. Since $q\ge1$, the flattening
+has an entry equal to $1$, which is a $1\times1$ identity submatrix. The rank is
+therefore at least $1$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:path-through-a}]
+\objectidentity{sol:path-through-a}{ATG.Exercises.ExactNetwork.path_through_A}
+\solutionfor{ex:path-through-a}
+The factor $a_{i,(x,y)}$ removes every term except the one with $x=y=i$. That
+term is $1$ if $j=i$ and $k=i$, and $0$ otherwise.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:two-two-two}]
+\objectidentity{sol:two-two-two}{ATG.Exercises.ExactNetwork.two_two_two}
+\solutionfor{ex:two-two-two}
+Combine the solutions of the two parts below. The cut inequalities are necessary
+conditions, so passing them does not provide the three matrices.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:two-two-two-cuts}]
+\objectidentity{sol:two-two-two-cuts}{ATG.Exercises.ExactNetwork.two_two_two_cuts}
+\solutionfor{ex:two-two-two-cuts}
+Each inequality reads $3\le2\cdot2$, which is true.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:two-two-two-cheaper}]
+\objectidentity{sol:two-two-two-cheaper}{ATG.Exercises.ExactNetwork.two_two_two_cheaper}
+\solutionfor{ex:two-two-two-cheaper}
+The cost would be $3\log_22=\log_2 2^3$, and the path costs
+$2\log_23=\log_2 3^2$. Since $8<9$ and $\log_2$ is increasing, the first is
+smaller.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:small-change}]
+\objectidentity{sol:small-change}{ATG.Exercises.ExactNetwork.small_change_rank}
+\solutionfor{ex:small-change}
+A diagonal matrix has rank equal to its number of nonzero diagonal entries. The
+first has one. The second has determinant $\varepsilon\ne0$, so it is invertible
+and has rank $2$. The two matrices differ by a single entry $\varepsilon$, which
+can be as small as we like. So a bound on the rank of a nearby matrix gives no
+bound on the rank of the target, and the proof of Object~\ref{thm:cost-bound} does not
+apply to approximate networks.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:local-map}]
+\objectidentity{sol:local-map}{ATG.Exercises.ExactNetwork.local_map_rank}
+\solutionfor{ex:local-map}
+The $(i,(j,k))$ entry of $T'_A$ is $\sum_l M_{il}(T_A)_{l,(j,k)}$, so
+$T'_A=M\,T_A$. The rank of a product is at most the rank of its second factor.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:rank-of-sum}]
+\objectidentity{sol:rank-of-sum}{ATG.Exercises.ExactNetwork.rank_add_le}
+\solutionfor{ex:rank-of-sum}
+For every vector $v$ we have $(M+N)v=Mv+Nv$, so the column space of $M+N$ lies in
+the sum of the column spaces of $M$ and $N$. The dimension of a sum of two
+subspaces is at most the sum of their dimensions.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:sum-of-networks}]
+\objectidentity{sol:sum-of-networks}{ATG.Exercises.ExactNetwork.sum_of_two_networks}
+\solutionfor{ex:sum-of-networks}
+Let $T$ and $T'$ be the two contractions. Flattening is entrywise, so the
+flattening of $\Delta_3(q)$ at $A$ is $T_A+T'_A$. Its rank is $q$ by
+Object~\ref{lem:shared-label-rank}. By Exercise~\ref{ex:rank-of-sum} and the cut bound
+Object~\ref{thm:cut-bound} applied to each network,
+\[
+  q\le\operatorname{rank}T_A+\operatorname{rank}T'_A
+  \le d_{AB}\,d_{AC}+d'_{AB}\,d'_{AC}.
+\]
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:half-perimeter}]
+\objectidentity{sol:half-perimeter}{ATG.Exercises.ExactNetwork.half_perimeter}
+\solutionfor{ex:half-perimeter}
+Since $q\ge1$, all the dimensions are positive. Write $L=\log_2q$, and let $u$,
+$v$ and $w$ be the logarithms of $d_{AB}$, $d_{AC}$ and $d_{BC}$. The cuts at
+$A$, $B$ and $C$ give
+\[
+  L\le u+v,\qquad L\le u+w,\qquad L\le v+w.
+\]
+Multiply them by $\frac{r+s-t}2$, $\frac{r+t-s}2$ and $\frac{s+t-r}2$. These
+weights are nonnegative by the triangle inequalities. Their sum is
+$\frac{r+s+t}2$, which is the coefficient of $L$. On the right, $u$ appears in
+the first two inequalities, whose weights add to $r$. In the same way $v$ gets
+the coefficient $s$ and $w$ the coefficient $t$. Adding the three inequalities
+gives the claim.
+\end{solution}

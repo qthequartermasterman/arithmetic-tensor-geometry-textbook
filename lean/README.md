@@ -155,8 +155,9 @@ labels. All names below are in the namespace `ATG.Tensor.ExactNetwork`.
 
 The module does not show that any network attains `(3/2) log₂ q`. It does not
 cover sums of networks, approximation, or any arithmetic or asymptotic result.
-No manuscript text yet corresponds to these declarations, so no correspondence
-has been reviewed. Issues
+The pilot section in `book/chapters/sharing-a-label.tex` follows these steps.
+Its worked example and exercise solutions are in `ATG.Exercises.ExactNetwork`.
+The correspondence has not been independently reviewed. Issues
 [#4](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/4)
 and [#14](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/14)
 remain open.

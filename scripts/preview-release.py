@@ -119,9 +119,9 @@ def build(root, commit, version, requested_ref, tmp):
     if manifest_path.read_bytes() != manifest_bytes:
         raise ValueError('the build changed lean/lake-manifest.json; commit an up-to-date manifest')
 
-    shutil.copyfile(stage / 'book/build/scaffold.pdf', result / f'atg-{version}.pdf')
-    shutil.copyfile(stage / 'book/build/scaffold.log', result / 'latex.log')
-    gaps = recover_gaps((stage / 'book/build/scaffold.log').read_text(errors='replace'))
+    shutil.copyfile(stage / 'book/build/main.pdf', result / f'atg-{version}.pdf')
+    shutil.copyfile(stage / 'book/build/main.log', result / 'latex.log')
+    gaps = recover_gaps((stage / 'book/build/main.log').read_text(errors='replace'))
     (result / 'PENDING.txt').write_text(
         'Draft preview: pending items block publication.\n\n'
         + ('\n'.join(gaps) if gaps else

@@ -17,7 +17,7 @@ If `lean/lake-manifest.json` lists a package named `mathlib`, the command runs `
 ## Output
 
 - `atg-VERSION-source.tar`: every file tracked at the commit, under `atg-VERSION-source/`.
-- `atg-VERSION.pdf`: the fixture PDF.
+- `atg-VERSION.pdf`: the manuscript PDF.
 - `PENDING.txt`: the draft notices recovered from the LaTeX log.
 - `book-build.log`, `latex.log`, `lean-audit.log`, and `mathlib-cache.log` when Mathlib is used. Logs can contain local paths, so read them before sharing.
 - `manifest.json`: commit, version, Lean toolchain, Lake dependency manifest, tool versions, checksums and the checks that ran.
