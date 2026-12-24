@@ -135,10 +135,12 @@ tracks an inventory that could automate these checks.
 The [openai/math repository](https://github.com/openai/math) was inspected at
 commit [`25d68c071b4859f800ddbe07a3d51f37830104d2`](https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2).
 Its [license](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/LICENSE)
-is Apache 2.0, with a copy in `lean/licenses/openai-math-LICENSE`. The companion does
-not import the package. Where it adapts upstream code, as in `ATG.Tensor.Cuts`, the
-module header names the source files, the revision and the changes. The upstream NOTICE
-at this revision covers only the `HodgeConjectureCMAbelianVarieties` subtree.
+is Apache 2.0, with a copy in [`licenses/openai-math-LICENSE`](licenses/openai-math-LICENSE).
+The companion does not import the package. Where it adapts upstream code, as in
+`ATG.Tensor.Cuts`, `ATG.Geometry.GaussianWidth` and one lemma of
+`ATG.Tensor.ManyCopies.SphereSets`, the module header names the source files, the revision
+and the changes. The upstream NOTICE at this revision covers only the
+`HodgeConjectureCMAbelianVarieties` subtree.
 
 The upstream [Lake configuration](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/lakefile.lean)
 sets a fixed Lean 4.34.1 toolchain and declares dependencies for its whole
@@ -452,6 +454,40 @@ The paper uses the mirror image for triangles and reaches other shapes by
 approximation. Here it is applied to the polygon itself, which avoids the
 approximation lemma in the plane. `IsConvexPolygon` takes at least three corners
 in counterclockwise order, with no three on a line.
+
+## Mean width
+
+`ATG.Geometry.MeanWidth` supports the chapter on perimeter and mean width
+([#47](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/47)).
+`meanWidth_eq_half_perimeter` covers every convex polygon. It includes a segment,
+whose perimeter counts it twice, and a point. `meanWidth_isLabelPrice` shows that
+the five rules in `IsLabelPrice` are consistent, because mean width satisfies them.
+It says nothing about prices of tensors. All names below are in the namespace
+`ATG.Geometry.MeanWidth` unless another is given.
+
+| Stable ID and step | Declarations |
+| --- | --- |
+| `def:shadow-length`, `claim:shadow-of-hull` | `width`, `coord_image_hull` |
+| `lem:segment-shadows` | `integral_abs_coord` |
+| `def:mean-width`, for two points, one point and a smaller set | `meanWidth`, `meanWidth_pair`, `meanWidth_singleton`, `meanWidth_le_of_subset_hull` |
+| `lem:tour-shadows`, `claim:tour-bound` | `two_extent_le_steps`, `meanWidth_le_half_tour` |
+| `def:convex-circuit`, `lem:no-alternation` | `IsConvexCircuit`, `PlanarPrice.no_alternation` |
+| `lem:up-and-down`: add one corner at a time | `PlanarPrice.variation_le`, `steps_eq_two_extent` |
+| `thm:half-perimeter`: integrate over directions | `integral_steps`, `meanWidth_eq_half_perimeter` |
+| `example:unit-triangle-width`, `example:rectangle-width` | `meanWidth_unit_triangle`, `meanWidth_rectangle` |
+| `claim:perimeter-shortest`, `claim:perimeter-monotone` | `perimeter_le_tour`, `perimeter_mono` |
+| `thm:averaging-cuts`: one direction, then all | `width_mul_le`, `meanWidth_mul_le_cost` |
+| `claim:relay-cut-bound`: an identity matrix in the flattening, also with relays | `Output`, `sharedAmong`, `flattening_sharedAmong_submatrix`, `shared_le_crossing_product` |
+| `claim:exact-network-cost`: the averaged cuts with these capacities | `exact_network_cost`; this row and the one above are in `ATG/Geometry/NetworkCost.lean` |
+| `prop:mean-width-rules` | `width_submod`, `width_convex`, `meanWidth_isLabelPrice` |
+| `claim:gaussian-width` | `GaussianWidth.gaussianWidth_eq_meanWidth` |
+| `def:lines-meeting`, `thm:lines-meeting-hull`, `claim:lines-meeting-segment`, `claim:crossings-path` | `linesMeeting`, `linesMeeting_hull`, `linesMeeting_segment`, `crossings_path` |
+| `claim:lines-through-point` | `linesMeeting_singleton` |
+| `claim:share-of-lines`: lines that meet both polygons | `linesMeetingBoth`, `linesMeetingBoth_of_subset`, `share_of_lines` |
+| `def:bounding-box`, `prop:box-above`, `prop:box-below` | `boxHalfPerimeter`, `meanWidth_le_box`, `box_le_mirrored`, `box_le_sqrt_two_mul` |
+| `claim:box-rectangle`, `claim:box-diagonal` | `box_rectangle`, `box_diagonal` |
+
+`claim:lines-invariant` and the exercises are not formalized yet.
 
 ## Rank under a small error
 
