@@ -118,6 +118,7 @@ Its [license](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f
 is Apache 2.0. Check its terms and any third-party dependency licenses before
 redistribution. The companion does not import the package. Where it adapts upstream
 code, as in `ATG.Tensor.Cuts`, the module header names the source files and the changes.
+The upstream license text is in `lean/licenses/openai-math-LICENSE`.
 
 The upstream [Lake configuration](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/lakefile.lean)
 sets a fixed Lean 4.34.1 toolchain and declares dependencies for its whole

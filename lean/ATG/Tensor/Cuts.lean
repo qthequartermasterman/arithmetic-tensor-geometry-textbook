@@ -25,7 +25,8 @@ number of its values.
 ## Sources
 
 Some definitions and proofs are adapted from openai/math (Apache-2.0) at revision
-`25d68c071b4859f800ddbe07a3d51f37830104d2`, in `lean/OAI/LinearAlgebra/SpectralBooks/`:
+`25d68c071b4859f800ddbe07a3d51f37830104d2`, in `lean/OAI/LinearAlgebra/SpectralBooks/`. The
+license text is in `lean/licenses/openai-math-LICENSE`.
 
 * `SiteFlattening.lean`: `flattening` is `Crossing.cutMatrix`, with the cut given by a
   `Finset`. `flattening_localMatrices` is `cutMatrix_factor_of_restriction`, with the two
