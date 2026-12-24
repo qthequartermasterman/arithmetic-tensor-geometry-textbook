@@ -18,10 +18,15 @@ EXEMPT = {
 }
 
 
-def lean_files():
-    """List tracked and new files, leaving out ignored ones such as .lake/."""
+def candidates():
+    """List Lean files anywhere, and every file or link in the library directory.
+
+    Git reports a linked directory as one entry without a .lean suffix. Tracked
+    and new files are included, but not ignored ones such as .lake/.
+    """
     listing = subprocess.run(
-        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "*.lean"],
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--",
+         "*.lean", "lean/ATG"],
         cwd=ROOT, check=True, stdout=subprocess.PIPE,
     ).stdout
     names = {name for name in listing.decode().split("\0") if name}
@@ -32,19 +37,20 @@ def lean_files():
 def main():
     errors = []
     modules = 0
-    for name in lean_files():
+    for name in candidates():
         if name in EXEMPT:
             continue
-        if name != "lean/ATG.lean" and not name.startswith("lean/ATG/"):
+        in_library = name in {"lean/ATG", "lean/ATG.lean"} or name.startswith("lean/ATG/")
+        if not in_library:
             errors.append(f"{name}: outside lean/ATG/, so it is neither built nor audited")
         elif (ROOT / name).is_symlink():
-            errors.append(f"{name}: symbolic link, which the audit skips")
-        else:
+            errors.append(f"{name}: symbolic link, so the audit could skip its proofs")
+        elif name.endswith(".lean"):
             modules += 1
     for error in errors:
         print(error, file=sys.stderr)
     if errors:
-        print("Move solutions and proofs into lean/ATG/.", file=sys.stderr)
+        print("Put solutions and proofs in regular files in lean/ATG/.", file=sys.stderr)
         return 1
     print(f"Found {modules} companion modules and no stray Lean files.")
     return 0

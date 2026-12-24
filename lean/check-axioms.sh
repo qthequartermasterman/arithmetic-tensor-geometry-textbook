@@ -9,8 +9,8 @@ names_file=${1:-}
 if [ -n "$names_file" ]; then
   names_file=$(cd "$(dirname "$names_file")" && pwd)/$(basename "$names_file")
   # The scaffold fixture always supplies names, even if every chapter is pending.
-  if [ ! -s "$names_file" ]; then
-    echo "Declaration list is missing or empty: $names_file" >&2
+  if [ ! -f "$names_file" ] || [ ! -s "$names_file" ]; then
+    echo "Declaration list must be a nonempty file: $names_file" >&2
     exit 2
   fi
 fi

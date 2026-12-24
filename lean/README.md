@@ -69,13 +69,14 @@ python3 scripts/check-lean-scope.py
 python3 scripts/test-lean-scope.py
 ```
 
-It ignores files excluded by Git. The exempt files are listed in the script:
-`Audit.lean`, `lakefile.lean` and the review fixture, which contains planted
-errors. Add an exemption only for a file that is not part of the companion.
-The second command tests this check and the audit's handling of empty input.
-The audit fails if it finds no `ATG` declarations, or if it is given a missing
-or empty name list. Pending manuscript entries are left out of the list and do
-not cause a failure.
+It also rejects symbolic links to files or directories in `ATG/`, because the
+audit does not follow them. It ignores files excluded by Git. The exempt files
+are listed in the script: `Audit.lean`, `lakefile.lean` and the review fixture,
+which contains planted errors. Add an exemption only for a file that is not part
+of the companion. The second command tests this check and the audit's handling
+of empty input. The audit fails if it finds no `ATG` declarations, or if the
+name list it is given is missing, empty or not a regular file. Pending
+manuscript entries are left out of the list and do not cause a failure.
 
 These checks do not know what the companion ought to contain. When reviewing a
 pull request, check by hand:

@@ -71,6 +71,23 @@ class ScopeTests(TemporaryProject):
         (self.root / "lean/ATG/Linked.lean").symlink_to("Exercises/Unimported.lean")
         self.assert_fails(self.check(), "lean/ATG/Linked.lean: symbolic link")
 
+    def test_linked_directory_fails_before_and_after_staging(self):
+        # Git ignores the target, so only the link itself can reveal the proofs.
+        self.write("lean/.lake/hidden/Proof.lean")
+        (self.root / "lean/ATG/Skipped").symlink_to("../.lake/hidden", target_is_directory=True)
+        self.assert_fails(self.check(), "lean/ATG/Skipped: symbolic link")
+        subprocess.run(["git", "add", "lean/ATG/Skipped"], cwd=self.root, check=True)
+        self.assert_fails(self.check(), "lean/ATG/Skipped: symbolic link")
+
+    def test_linked_library_directory_fails(self):
+        (self.root / "lean/ATG").rename(self.root / "lean/.lake/ATG")
+        (self.root / "lean/ATG").symlink_to(".lake/ATG", target_is_directory=True)
+        self.assert_fails(self.check(), "lean/ATG: symbolic link")
+
+    def test_other_files_in_the_library_are_ignored(self):
+        self.write("lean/ATG/notes.md")
+        self.assert_passes(self.check(), "Found 2 companion modules")
+
 
 class AuditInputTests(TemporaryProject):
     def setUp(self):
@@ -92,10 +109,13 @@ class AuditInputTests(TemporaryProject):
     def test_library_without_declarations_fails(self):
         self.assert_fails(self.audit(), "No ATG declarations to audit")
 
-    def test_empty_or_missing_name_list_fails(self):
-        for path in (self.write("empty.txt"), self.root / "missing.txt"):
+    def test_unusable_name_list_fails(self):
+        # Without the check on the list, this valid module would let the audit pass.
+        self.write("lean/ATG/Unimported.lean", "theorem ATG.done : True := trivial\n")
+        directory = self.write("directory/names.txt", "ATG.done\n").parent
+        for path in (self.write("empty.txt"), self.root / "missing.txt", directory):
             with self.subTest(path=path.name):
-                self.assert_fails(self.audit(path), "Declaration list is missing or empty")
+                self.assert_fails(self.audit(path), "Declaration list must be a nonempty file")
 
     def test_pending_draft_entry_and_unimported_module_pass(self):
         self.write("lean/ATG/Unimported.lean", "theorem ATG.done : True := trivial\n")
