@@ -69,6 +69,47 @@ Lean computes transitive axiom dependencies. The accepted foundational axioms
 are `propext`, `Classical.choice`, and `Quot.sound`. Any other axiom,
 including `sorryAx`, fails the check. GitHub Actions runs the same audit.
 
+### Which files are checked
+
+The audit only sees modules in `ATG.lean` and `ATG/`. A separate check looks for
+Lean files anywhere else in the repository, which would be neither built nor
+audited:
+
+```sh
+python3 scripts/check-lean-scope.py
+python3 scripts/test-lean-scope.py
+```
+
+It also rejects symbolic links to files or directories in `ATG/`, because the
+audit does not follow them, and any other Lean file that is a symbolic link.
+Elsewhere, a link must point to files that Git lists in this repository, as the
+links to the review skills do. The check ignores files excluded by Git. The
+exempt files are listed in the script: `Audit.lean`, `lakefile.lean` and the
+review fixture, which contains planted errors. They must still be regular files.
+Add an exemption only for a file that is not part of the companion. The second
+command tests this check and the audit's handling of empty input. The audit
+fails if it finds no `ATG` declarations, or if the name list it is given is
+missing, empty or not a regular file. Pending manuscript entries are left out of
+the list and do not cause a failure.
+
+These checks do not know what the companion ought to contain. When reviewing a
+pull request, check by hand:
+
+- **Removed work.** List deleted and renamed files with
+  `git diff --name-status --find-renames origin/main...HEAD -- lean book`, and
+  look for declarations removed from files that remain. Deleting a module
+  passes if no manuscript entry names its declarations. Deleting an exercise
+  together with its solution and Lean proof also passes.
+- **Expected solutions.** Compare the exercises and parts in the manuscript with
+  the chapter plan and with `book/build/lean-names-sources.tsv`. That report
+  lists only registered entries, and marks the pending ones.
+- **Anonymous examples.** Look for `example` in `ATG/`. An `example` that uses
+  `sorry` only produces a warning and leaves no declaration to audit. Give a
+  solution a named theorem instead.
+
+Issue [#41](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/41)
+tracks these gaps.
+
 ## Focused upstream import
 
 The [openai/math repository](https://github.com/openai/math) was inspected at
