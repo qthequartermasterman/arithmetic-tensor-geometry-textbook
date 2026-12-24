@@ -1,0 +1,413 @@
+\chapter{The price in higher dimensions}
+\label{ch:higher-dimensions}
+
+\paragraph{Question.} Four people stand at the vertices of a regular tetrahedron. How much does a shared label cost in a spectral price system? The planar proof used the order around a polygon. In space we replace that step by an approximation using triangles.
+
+\paragraph{Learning objectives.} State the higher-dimensional assumption, explain how the five rules extend, use triangle support functions to determine the price, and calculate the price for a regular tetrahedron. No later chapter needs this chapter.
+
+\paragraph{Dependencies.} We use restrictions and spectral points from Chapters~2 and~5, mean width from Chapter~6 and the five rules from Chapter~7. The density theorem is cited.
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={draw,align=center}]
+\node (a) at (0,0) {Flat prices};
+\node (b) at (3.5,0) {Segments and\\triangles};
+\node (c) at (7.5,0) {Density and\\mean width};
+\node (d) at (7.5,-1.7) {Tetrahedron};
+\draw[->] (a)--(b); \draw[->] (b)--(c); \draw[->] (c)--(d);
+\end{tikzpicture}
+\end{center}
+
+\section{From triangles to all finite sets}
+
+The planar assumption alone does not supply a price for nonplanar placements. We state the corresponding assumption in the dimension we need.
+
+\begin{bookobject}[A convex price in dimension $D$: recent]
+\objectidentity{assume:high-flat}{ATG.Geometry.HigherDimensions.FlatPrice}
+\draftgap{Spectral-flat existence is cited; Lean statement and correspondence pending}{85}
+Let $D\ge1$ and let $K$ be an infinite field. For every nonzero tensor $T$ over $K$ and placement $x$ of its legs in $\mathbb R^D$ there is a real price $H_D(T;x)$. On each finite set $S$ of at least two sites, one spectral point $F_S$ and a constant $c_S>0$ give $H_D(T;x)=c_S\log_2F_S(T_x)$. A binary wire costs its Euclidean length, prices are jointly convex in the leg positions, and they agree when unused sites are added.
+\end{bookobject}
+
+This is the dimension-$D$ version of the spectral-flat existence theorem and homogeneous flat prices lemma in \cite[Theorem~1.2 and Section~5]{OpenAI2026Euclidean}. For a finite nonempty set $V$, write $\delta(V)=H_D(G_V(2))$.
+
+\begin{bookobject}[The five rules in dimension $D$: recent]
+\objectidentity{prop:high-rules}{ATG.Geometry.HigherDimensions.labelPriceRules}
+\draftgap{Lean proof and correspondence review pending}{85}
+The function $\delta$ is monotone, gives Euclidean distance on pairs, is submodular on intersecting sets, is jointly convex when all points move, and is at most half the perimeter on a triangle. A $q$-label on $V$ costs $\delta(V)\log_2q$.
+\end{bookobject}
+\begin{proof}
+The proofs of Objects~\ref{prop:flat-label-price} and~\ref{thm:rules-from-flat} use only the spectral axioms, local maps, wire lengths and joint convexity. Their interpolation and integer-weight arguments use no planar coordinates, so copying holds in $\mathbb R^D$ over the infinite field $K$. The progression networks of Chapter~4 use three sites and wire lengths independently of ambient dimension; their limiting argument gives the triangle rule. Colliding legs are grouped by the same local equivalence as in Chapter~7. The singleton case is unchanged.
+
+More explicitly, monotonicity comes from deleting labels with local maps, and the pair rule is the
+wire normalization. Submodularity follows by copying the common label one site at a time; the
+interpolation and two integer square weights work without reference to the dimension. Joint
+convexity follows by moving the legs of one diagonal, combining coincident legs by local equivalence.
+Finally, the three-wire progression network of Chapter~4 gives the triangle upper bound in any
+ambient dimension, because only its three side lengths enter the calculation.
+\end{proof}
+
+\begin{review}{Support functions and Minkowski sums}
+For a compact convex set $C\subset\mathbb R^D$, put $h_C(u)=\max_{x\in C}\langle u,x\rangle$. The Minkowski sum $C+E$ consists of all $x+y$ with $x\in C$ and $y\in E$. Then $h_{C+E}=h_C+h_E$ and $h_{tC}=th_C$ for $t\ge0$. A finite set and its hull have the same support function.
+
+The Hausdorff distance $d_H(C,E)$ is the least $\varepsilon\ge0$ for which every point of either
+set lies within $\varepsilon$ of the other. Thus $d_H(C,E)\le\varepsilon$ precisely when
+$C\subseteq E+\varepsilon B$ and $E\subseteq C+\varepsilon B$, where $B$ is the unit ball.
+For nonempty compact convex sets the support-function distance theorem states that
+\[
+ d_H(C,E)=\sup_{|u|=1}|h_C(u)-h_E(u)|.
+\]
+It follows from separation of a point from a closed convex set, as in
+\cite[Section~1.8]{Schneider2013}. We use it with polytopes.
+\end{review}
+
+\begin{review}{A standard Gaussian vector}
+Let $G=(G_1,\ldots,G_D)$, where the coordinates are independent and each has density
+$(2\pi)^{-1/2}e^{-t^2/2}$. Its joint density depends only on $|G|$, so an orthogonal change of
+coordinates preserves its distribution. Consequently $\langle G,v\rangle$ has the same
+distribution as $|v|G_1$. An isometric embedding preserves all the scalar products with the
+embedded sites.
+
+For $Z\sim N(0,1)$,
+\[
+ \mathbb E Z_+=\frac1{\sqrt{2\pi}}\int_0^\infty t e^{-t^2/2}\,dt
+ =\frac1{\sqrt{2\pi}}.
+\]
+In two dimensions write $G=R(\cos\Theta,\sin\Theta)$. Polar coordinates show that
+$\Theta$ is uniform, independent of $R$, and
+$\mathbb ER=\int_0^\infty r^2e^{-r^2/2}\,dr=\sqrt{\pi/2}$. Therefore
+$\sqrt{2\pi}\,\mathbb ER/2=\pi/2$, which is exactly the factor multiplying the angular average
+of projection widths in Chapter~6.
+\end{review}
+
+\begin{bookobject}[Gaussian mean width: recent]
+\objectidentity{def:high-width}{ATG.Geometry.HigherDimensions.gaussianWidth}
+\draftgap{Lean definition and correspondence review pending}{85}
+For finite nonempty $V\subset\mathbb R^D$, let $G$ be a standard Gaussian vector and set
+\[
+ W(V)=\sqrt{2\pi}\,\mathbb E\max_{x\in V}\langle G,x\rangle.
+\]
+Write $W(C)$ for the same expression on its convex hull. A point has width zero and a segment has width its length. In the plane this is the mean width of Chapter~6.
+\end{bookobject}
+\begin{proof}
+Translation adds a centered Gaussian linear functional, with expectation zero. A segment from $0$ to $v$ gives $\sqrt{2\pi}\mathbb E(\langle G,v\rangle)_+=|v|$. Isometric embedding preserves the joint Gaussian scalar products. In the plane, averaging the radial part of $G$ converts the expression to the angular mean of Chapter~6, with the same segment normalization.
+\end{proof}
+
+\begin{bookobject}[Triangle support functions are dense: classical]
+\objectidentity{thm:triangle-density}{ATG.Geometry.HigherDimensions.triangleSupportDense}
+\draftgap{Cited source lemma; Lean statement and correspondence pending}{85}
+For $D\ge1$, finite real linear combinations of support functions of triangles in $\mathbb R^D$, including degenerate triangles, are uniformly dense in the continuous real functions on the unit sphere.
+\end{bookobject}
+We cite the approximation-by-triangle-support-functions lemma in \cite[Section~5]{OpenAI2026Euclidean}. Its proof uses signed measures and duality.
+
+The planar proof orders the edges of a polygon around its boundary. A tetrahedron has six edges
+and four vertices, so no simple cycle through the vertices uses all six edges. Choosing an arbitrary
+tour introduces repeated edges and does not provide the subset-sum argument of Chapter~7.
+Instead, we first assume homogeneity. This lets convexity control Minkowski sums. We add segments,
+then triangles, and use the cited density lemma. Finally a separate cited endpoint result removes
+homogeneity.
+
+\begin{bookobject}[Step 1: Minkowski subadditivity: recent]
+\objectidentity{lem:high-minkowski}{ATG.Geometry.HigherDimensions.minkowskiSubadditive}
+\draftgap{Lean proof and correspondence review pending}{85}
+Suppose $\delta(tC)=t\delta(C)$ for $t>0$. For nonempty polytopes $C,E$,
+$\delta(C+E)\le\delta(C)+\delta(E)$.
+\end{bookobject}
+\begin{proof}
+The hull-free and translation arguments of Chapter~7 use the five rules in any dimension. Thus
+$\delta(C)$ is well defined for a polytope. List the vertices of $C$ as $x_i$ and those of $E$
+as $y_j$. Move a point indexed by $(i,j)$ from $x_i$ to $y_j$. At the midpoint these points have
+hull $(C+E)/2$. Joint convexity and homogeneity yield
+$\frac12\delta(C+E)\le\frac12\delta(C)+\frac12\delta(E)$.
+\end{proof}
+
+\begin{bookobject}[Step 2: adding a segment: recent]
+\objectidentity{lem:high-segment}{ATG.Geometry.HigherDimensions.addSegment}
+\draftgap{Lean proof and correspondence review pending}{85}
+For a homogeneous price, a nonempty polytope $C$ and a vector $v$,
+$\delta(C+[0,v])=\delta(C)+|v|$.
+\end{bookobject}
+\begin{proof}
+The copying and translation argument of Object~\ref{lem:segment-price} works in every dimension
+and gives the lower bound. Step 1 and the pair rule give
+$\delta(C+[0,v])\le\delta(C)+\delta(\{0,v\})=\delta(C)+|v|$.
+\end{proof}
+
+\begin{bookobject}[Step 3: adding a triangle: recent]
+\objectidentity{lem:high-triangle-increment}{ATG.Geometry.HigherDimensions.addTriangle}
+\draftgap{Lean proof and correspondence review pending}{85}
+For a homogeneous price and a triangle $T$, possibly degenerate,
+$\delta(C+T)=\delta(C)+W(T)$.
+\end{bookobject}
+\begin{proof}
+Let the oriented edges be $e_1,e_2,e_3$. Their subset sums are zero or pairwise vertex
+differences. Taking hulls shows $T+(-T)=[0,e_1]+[0,e_2]+[0,e_3]$. A projected triangle has
+width half the sum of the absolute projected edge lengths, so $W(T)$ is half its perimeter.
+The triangle rule gives $\delta(T),\delta(-T)\le W(T)$. Adding segments and applying Step 1,
+\[
+ \delta(C)+2W(T)=\delta(C+T-T)
+ \le\delta(C+T)+W(T)\le\delta(C)+2W(T).
+\]
+Both inequalities are equalities. Degenerate triangles reduce to a point or a segment.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.3]
+\draw[thick] (0,0)--(1,0)--(0,1)--cycle;
+\node at (.25,.25) {$T$};
+\draw[thick] (3,0)--(4,0)--(4,1)--(3,2)--(2,2)--(2,1)--cycle;
+\node at (3,1) {$T-T$};
+\end{tikzpicture}
+\caption{The triangle with vertices $(0,0),(1,0),(0,1)$ and the hexagon of its pairwise differences, translated for display.}
+\end{figure}
+For this triangle the edges are $(1,0)$, $(-1,1)$ and $(0,-1)$. Their eight subset sums give
+zero twice and the six differences $(\pm1,0)$, $(0,\pm1)$ and $\pm(1,-1)$.
+
+\begin{bookobject}[Step 4: continuity of price and width: recent]
+\objectidentity{lem:high-continuity}{ATG.Geometry.HigherDimensions.hausdorffContinuity}
+\draftgap{Lean proof and correspondence review pending}{85}
+For a homogeneous price, both $\delta$ and $W$ are Lipschitz on nonempty polytopes in Hausdorff
+distance. More precisely, choose a cube $Q$ containing the unit ball. If $d_H(C,E)\le\varepsilon$,
+then
+\[
+ |\delta(C)-\delta(E)|\le\varepsilon\delta(Q),\qquad
+ |W(C)-W(E)|\le\varepsilon W(Q).
+\]
+\end{bookobject}
+\begin{proof}
+The Hausdorff containments give $C\subseteq E+\varepsilon Q$ and
+$E\subseteq C+\varepsilon Q$. Monotonicity, Step 1 and homogeneity imply
+$\delta(C)\le\delta(E)+\varepsilon\delta(Q)$ and the same inequality with $C,E$ exchanged.
+For $W$, use monotonicity, Minkowski additivity of support functions and homogeneity in the
+Gaussian expectation.
+\end{proof}
+
+\begin{bookobject}[Step 5: homogeneous prices are mean widths: recent]
+\objectidentity{lem:high-homogeneous-law}{ATG.Geometry.HigherDimensions.homogeneousLaw}
+\draftgap{Lean proof and correspondence review pending}{85}
+For a homogeneous price and a nonempty polytope $C$, $\delta(C)=W(C)$.
+\end{bookobject}
+\begin{proof}
+A square is a sum of two segments, so Step 2 gives its price directly. A tetrahedron is not
+handled by the planar polygon-edge argument; we approximate its support function instead.
+The density lemma gives, for each $\varepsilon>0$, a finite linear combination within
+$\varepsilon$ of $h_C$. Group positive and negative coefficients as $h_{P_+}-h_{P_-}$, where
+$P_+$ and $P_-$ are Minkowski sums of scaled triangles; use $\{0\}$ for an empty group.
+For example, $2h_T-h_E=h_{2T}-h_E$. The support-function distance theorem gives
+$d_H(C+P_-,P_+)\le\varepsilon$. Step 4 and repeated Step 3 give
+\[
+ |\delta(C)+W(P_-)-W(P_+)|\le\varepsilon\delta(Q).
+\]
+The corresponding width inequality is
+$|W(C)+W(P_-)-W(P_+)|\le\varepsilon W(Q)$. Subtracting, we find
+$|\delta(C)-W(C)|\le\varepsilon(\delta(Q)+W(Q))$. Let $\varepsilon\downarrow0$.
+\end{proof}
+
+\begin{bookobject}[Step 6: the endpoint prices: recent]
+\objectidentity{lem:high-endpoints}{ATG.Geometry.HigherDimensions.endpointPrices}
+\draftgap{Cited endpoint construction; Lean statement and correspondence pending}{85}
+Under Object~\ref{assume:high-flat}, the quotients $\delta(tC)/t$ have limits as
+$t\downarrow0$ and $t\to\infty$. Each limit is the price of $C$ in a compatible homogeneous
+spectral price system with the same wire lengths.
+\end{bookobject}
+We cite the endpoint paragraph in the proof of \cite[Theorem~5.3, Section~5]{OpenAI2026Euclidean}.
+Its construction uses compactness of spectral points; the positive diameter of a non-singleton
+set supplies the positive normalization at both endpoints.
+
+\begin{bookobject}[Mean width of a shared label: recent]
+\objectidentity{thm:higher-forced-price}{ATG.Geometry.HigherDimensions.flatDiagonalLaw}
+\draftgap{Lean proof and correspondence review pending; source endpoint argument cited}{85}
+Under Object~\ref{assume:high-flat}, every finite nonempty $V\subset\mathbb R^D$ satisfies
+$\delta(V)=W(V)$. A $q$-valued shared label costs $W(V)\log_2q$.
+\end{bookobject}
+\begin{proof}
+For $0<s<t$, jointly interpolate between the placement collapsed to $0$ and the placement
+$tV$, at time $s/t$. Since the singleton price is zero,
+$\delta(sV)\le(s/t)\delta(tV)$. Thus $\delta(tV)/t$ is nondecreasing. By Step 6 both endpoint
+limits are homogeneous prices, hence both equal $W(V)$ by Step 5. The quotient at $t=1$ is
+between these limits and equals $W(V)$. A singleton has price and width zero. The price of a
+$q$-label follows from Object~\ref{prop:high-rules}.
+\end{proof}
+
+\paragraph{Recap.} Homogeneity turns joint convexity into subadditivity for Minkowski sums. Segment increments and the triangle bound determine triangle increments; the cited density lemma determines every polytope. The endpoint argument returns to the original price.
+
+The upstream declarations \texttt{OAI.LinearAlgebra.\allowbreak SpectralBooks.\allowbreak meanWidth\_triangle} and
+\texttt{OAI.LinearAlgebra.\allowbreak SpectralBooks.\allowbreak SpectralPlacementPrices.\allowbreak flatDiagonalLaw\_chart} are recorded in
+the source survey. The latter uses a convex chart, an isometric map into a CAT(0) space and jointly
+convex diagonal prices. Comparing its assumptions and proof with the homogeneous and endpoint
+steps above remains pending under issue~85.
+\begin{sectionexercises}
+\begin{exercise}
+\objectidentity{ex:high-singleton}{ATG.Exercises.HigherDimensions.singleton}
+\draftgap{Lean solution pending}{85}
+(Difficulty 1.) Find the width and shared-label price of one site.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:high-segment}{ATG.Exercises.HigherDimensions.segment}
+\draftgap{Lean solution pending}{85}
+(Difficulty 1.) Find the price of an eight-valued label shared at points distance $5$ apart.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:high-embedding}{ATG.Exercises.HigherDimensions.embedding}
+\draftgap{Lean solution pending}{85}
+(Difficulty 1.) Why does adding zero coordinates to every site preserve the Gaussian width?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:high-support}{ATG.Exercises.HigherDimensions.support}
+\draftgap{Lean solution pending}{85}
+(Difficulty 1.) Show that $h_{C+E}=h_C+h_E$ for nonempty compact convex sets.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:high-translate}{ATG.Exercises.HigherDimensions.translate}
+\draftgap{Lean solution pending}{85}
+(Difficulty 1.) Show that translating every point of $V$ leaves $W(V)$ unchanged.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:high-triangle}{ATG.Exercises.HigherDimensions.triangle}
+\draftgap{Lean solution pending}{85}
+(Difficulty 2.) Find the width of a triangle with sides $3,4,5$ in $\mathbb R^4$.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:high-segment-add}{ATG.Exercises.HigherDimensions.segment_add}
+\draftgap{Lean solution pending}{85}
+(Difficulty 2.) For a homogeneous price compute $\delta(C+[0,v])$ in terms of $\delta(C)$ and $v$.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:high-density-signs}{ATG.Exercises.HigherDimensions.density_signs}
+\draftgap{Lean solution pending}{85}
+(Difficulty 2.) Explain how a finite signed linear combination of triangle support functions becomes $h_{P_+}-h_{P_-}$.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:high-endpoints}{ATG.Exercises.HigherDimensions.endpoints}
+\draftgap{Lean solution pending}{85}
+(Difficulty 3.) A nondecreasing function on $(0,\infty)$ has equal finite limits at zero and infinity. What follows?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:high-plane-only}{ATG.Exercises.HigherDimensions.plane_only}
+\draftgap{Lean solution pending}{85}
+(Difficulty 3.) Why does the planar price theorem alone not give the price of a nonplanar tetrahedron?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:high-square-zonotope}{ATG.Exercises.HigherDimensions.square_zonotope}
+\draftgap{Lean solution pending}{85}
+(Difficulty 3.) Show that the unit square is the sum of two unit segments in perpendicular directions, and find its price from the segment rule.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:high-cube-zonotope}{ATG.Exercises.HigherDimensions.cube_zonotope}
+\draftgap{Lean solution pending}{85}
+(Difficulty 3.) Show that the unit cube in $\mathbb R^3$ is the sum of three unit segments, and find its price without using the edge formula.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:high-triangle-hexagon}{ATG.Exercises.HigherDimensions.triangle_hexagon}
+\draftgap{Lean solution pending}{85}
+(Difficulty 3.) For the triangle with vertices $(0,0),(1,0),(0,1)$, list all subset sums of its oriented edges and explain why their hull is $T-T$.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:high-hausdorff-sandwich}{ATG.Exercises.HigherDimensions.hausdorff_sandwich}
+\draftgap{Lean solution pending}{85}
+(Difficulty 3.) Suppose $d_H(C,E)\le\varepsilon$ and $Q$ contains the unit ball. Derive both inequalities needed for the price bound in Step 4.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:high-nonhomogeneous}{ATG.Exercises.HigherDimensions.nonhomogeneous}
+\draftgap{Lean solution pending}{85}
+(Difficulty 3.) Consider the function $f(t)=t+t^2$ on $[0,\infty)$. Show that it is convex and vanishes at zero but is not homogeneous. Which extra wire normalization from this chapter does it fail if $f(t)$ is assigned to a segment of length $t$?
+\end{exercise}
+\end{sectionexercises}
+
+\section{Four people at a tetrahedron}
+
+We can now return to four people. A formula in three-dimensional convex geometry turns the mean width into a calculation with edges and face normals.
+
+\begin{bookobject}[Mean width from edges: classical]
+\objectidentity{thm:polyhedron-edge-width}{ATG.Geometry.HigherDimensions.polyhedronEdgeWidth}
+\draftgap{Exact locator and Lean statement pending; verify this cited formula}{85}
+Let $C$ be a full-dimensional convex polytope in $\mathbb R^3$. For each edge $e$, let $\alpha_e$ be the angle between the outward unit normals of its two adjacent faces. Then
+\[
+ W(C)=\frac1{2\pi}\sum_e |e|\,\alpha_e .
+\]
+\end{bookobject}
+
+The ordinary average of the projected width over directions on the unit sphere is $\frac1{4\pi}\sum_e |e|\alpha_e$. Our normalization is twice that average. Indeed, a spherical band between heights $t$ and $t+dt$ has area $2\pi\,dt$, so the first coordinate of a uniform direction is uniform on $[-1,1]$. A unit segment therefore has average projected width
+$\mathbb E|U_1|=\frac12\int_{-1}^1|t|\,dt=1/2$, whereas $W$ assigns it width $1$. The formula and the exact locator in \cite{Schneider2013} remain to be checked.
+
+\begin{bookobject}[A unit regular tetrahedron]
+\objectidentity{ex:high-tetrahedron}{ATG.Geometry.HigherDimensions.regularTetrahedron}
+\draftgap{Depends on the pending edge formula; Lean proof and correspondence pending}{85}
+At the four vertices of a regular tetrahedron of side $1$, a shared $q$-valued label has spectral price
+\[
+ \frac{3\arccos(-1/3)}{\pi}\log_2 q
+ \approx 1.8245\log_2q .
+\]
+\end{bookobject}
+\begin{proof}
+Take the four points $(1,1,1)$, $(1,-1,-1)$, $(-1,1,-1)$ and $(-1,-1,1)$, scaled by $1/(2\sqrt2)$. Every pair is distance $1$. The origin lies inside their hull. The outward normal to the face opposite a vertex points in the opposite direction from that vertex: the three vertices on that face have the same negative scalar product with it. Any two distinct unscaled vertices have dot product $-1$ and squared length $3$. Thus the angle between the outward normals of any two faces is $\alpha=\arccos(-1/3)$.
+
+There are six unit edges. The edge formula gives $W=6\alpha/(2\pi)=3\alpha/\pi$. Object~\ref{thm:higher-forced-price} gives the price of the label.
+\end{proof}
+
+\paragraph{Networks and prices.} A tree of three unit wires realizes the label for cost $3\log_2q$. The spectral price supplies a lower bound; it does not construct a network of that cost. For one exact network on these four sites with no relays, the four singleton cuts each carry at least $\log_2q$. Adding the four cut bounds counts every wire twice, so its cost is at least $2\log_2q$. The cut bound applies to one exact network; the spectral price also applies in the price comparison for sums.
+
+\paragraph{Recap.} The tetrahedron has six edges and exterior normal angle $\arccos(-1/3)$. The resulting spectral price is about $1.8245$ per bit. The tree and singleton cuts bound the cost of a single exact network from above and below, respectively.
+\begin{sectionexercises}
+\begin{exercise}
+\objectidentity{ex:tetra-edges}{ATG.Exercises.HigherDimensions.tetra_edges}
+\draftgap{Lean solution pending}{85}
+(Difficulty 1.) How many edges does a tetrahedron have? How many faces meet at each edge?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:tetra-dot}{ATG.Exercises.HigherDimensions.tetra_dot}
+\draftgap{Lean solution pending}{85}
+(Difficulty 1.) For $v=(1,1,1)$ and $w=(1,-1,-1)$, compute $v\cdot w$ and the angle between them.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:tetra-scale}{ATG.Exercises.HigherDimensions.tetra_scale}
+\draftgap{Lean solution pending}{85}
+(Difficulty 1.) Show that the four points in the example become unit distance apart after scaling by $1/(2\sqrt2)$.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:tetra-bits}{ATG.Exercises.HigherDimensions.tetra_bits}
+\draftgap{Lean solution pending}{85}
+(Difficulty 1.) Using the stated edge formula, find the spectral price of a $2^{10}$-valued label at the unit tetrahedron.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:tetra-tree}{ATG.Exercises.HigherDimensions.tetra_tree}
+\draftgap{Lean solution pending}{85}
+(Difficulty 2.) Explain why a three-edge tree of $q$-dimensional unit wires realizes a shared label at the four vertices.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:tetra-cuts}{ATG.Exercises.HigherDimensions.tetra_cuts}
+\draftgap{Lean solution pending}{85}
+(Difficulty 2.) Suppose every wire has both endpoints among the four tetrahedron vertices. Why does adding the four singleton cut bounds count each wire twice?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:tetra-rescale}{ATG.Exercises.HigherDimensions.tetra_rescale}
+\draftgap{Lean solution pending}{85}
+(Difficulty 2.) A regular tetrahedron has side length $s$. Find its spectral price per bit.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:tetra-width-average}{ATG.Exercises.HigherDimensions.tetra_width_average}
+\draftgap{Lean solution pending}{85}
+(Difficulty 2.) Show that a uniform point $U$ on the unit sphere in $\mathbb R^3$ satisfies $\mathbb E|U_1|=1/2$.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:tetra-hull}{ATG.Exercises.HigherDimensions.tetra_hull}
+\draftgap{Lean solution pending}{85}
+(Difficulty 3.) What happens to the shared-label price if the tetrahedron's centroid is added as a fifth site?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:tetra-scope}{ATG.Exercises.HigherDimensions.tetra_scope}
+\draftgap{Lean solution pending}{85}
+(Difficulty 3.) Why do the lower bounds $1.8245$ and $2$ per bit not contradict each other?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:high-octahedron}{ATG.Exercises.HigherDimensions.octahedron}
+\draftgap{Lean solution pending}{85}
+(Difficulty 4.) The regular octahedron has vertices $\pm e_1,\pm e_2,\pm e_3$ in
+$\mathbb R^3$. Use the stated edge formula to compute its mean width. Find the angle between
+the outward normals to two adjacent faces.
+\end{exercise}
+\end{sectionexercises}
+\section*{Looking back}
+\addcontentsline{toc}{section}{Looking back}
+The higher-dimensional price follows from the same spectral rules, a triangle-density lemma and an endpoint argument. The tetrahedron illustrates the difference between a spectral price and the cost of one exact network.
+
+\paragraph{History and further reading.} The spectral-flat theorem, the triangle-density argument and the endpoint construction appear in \cite[Sections~2 and~5]{OpenAI2026Euclidean}. The cited edge formula belongs to classical convex geometry; its precise source locator remains pending.
