@@ -107,37 +107,57 @@ course can begin with a recap of whichever main results the first one reached.
 Slower classes end here, so this chapter was checked against the source first.
 
 **Assumed without proof.** The plane carries a compatible system of prices in
-which a wire costs its length. For each nonzero tensor, the price does not change
-when all sites move together, scales with distance and is a convex function of
-the positions.
-This follows from `OpenAI2026Euclidean`, [Theorem 1.1](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/intro.tex#L39-L58)
-and the [seminorm property noted after it](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/intro.tex#L94-L98). Its proof is far too long for this course. That theorem also states the price of
+which a wire costs its length, and each price is a convex function when all sites
+move at once. This follows from `OpenAI2026Euclidean`,
+[Theorem 1.1](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/intro.tex#L39-L58)
+and the [seminorm property noted after it](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/intro.tex#L94-L98).
+Its proof is far too long for this course. That theorem also states the price of
 a shared label. The chapter must not assume that part, because it is what we
-prove.
+prove. Nothing needs to be assumed about scaling, and translation is a step of
+the proof.
 
-**Proof in the plane.** Write δ(K) for the price per bit of a label shared at the
-corners of a convex polygon K.
+**Proof in the plane.** Write δ(V) for the price per bit of a label shared at a
+finite set V, and let K be a convex polygon with corners V.
 
-1. By convexity, extra copies inside K are free, so δ depends only on K.
-   Convexity and scaling also give δ(K + L) ≤ δ(K) + δ(L).
-2. Three wires around a triangle give δ ≤ half the perimeter. This is the
-   construction from chapter 4.
-3. Adding a corner z between neighbors a and b costs at most
-   ½(|az| + |zb| − |ab|). Building K one corner at a time gives
+1. By convexity, extra copies inside K are free, so δ depends only on the hull.
+2. Three wires around a triangle give δ ≤ half its perimeter. This is the
+   construction from chapter 4. Adding a corner z between neighbors a and b then
+   costs at most ½(|az| + |zb| − |ab|). Building K one corner at a time gives
    δ(K) ≤ ½ per(K).
-4. Adding a segment to K raises δ by exactly the segment's length.
-5. The polygon K + (−K) is a sum of segments of total length per(K). So
-   per(K) = δ(K + (−K)) ≤ δ(K) + δ(−K) ≤ per(K), and equality holds throughout.
+3. Moving all sites together does not change δ, because a convex function on the
+   line that is bounded above is constant.
+4. Adding a segment raises δ by at least the segment's length.
+5. Every sum of edges of K is a difference of two points of K. This is the only
+   step that uses the convexity of the polygon. With step 4, applied to half
+   edges, it gives δ(½(K − K)) ≥ ½ per(K).
+6. The set ½(K − K) is halfway between K and its mirror image −K. By convexity
+   δ(½(K − K)) ≤ ½(δ(K) + δ(−K)) ≤ ½ per(K). Equality holds throughout.
 
-Steps 1, 2 and 4, and the inequality in step 3, come from the [paper's proof](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/ew.tex#L38-L245).
-The paper applies step 5 to triangles, then reaches other shapes by approximating
-with triangles. That approximation uses signed measures and the Hahn–Banach
-theorem. Applying steps 3 and 5 directly to polygons avoids it in the plane.
-**This shortcut was found while preparing the plan.** It passed a numerical check
-of both geometric identities on random polygons, but it needs an independent
-review and a Lean proof.
+Steps 1–4 come from the [paper's proof](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/ew.tex#L38-L245).
+The paper uses the mirror image for triangles, then reaches other shapes by
+approximating with triangles. That approximation uses signed measures and the
+Hahn–Banach theorem. Applying steps 5 and 6 to the polygon itself avoids it in
+the plane.
 
-Step 3 also uses the paper's copying inequality, whose proof passes to a limit of
+**Checked.** The six steps are proved in Lean as
+`ATG.Geometry.PlanarPrice.price_eq_half_perimeter`, in a separate pull request. A
+second Claude reviewer, given only the claim and the argument, also found it
+correct. No person has reviewed it. The Lean theorem starts from five rules for
+prices of point sets. The book must still derive the monotonicity, copying and
+triangle rules from the tensor axioms.
+
+**For the exercises.** The reviewer also found examples showing that two of the
+rules cannot be dropped.
+
+- The diameter satisfies every rule except copying, and fails for two
+  equilateral triangles sharing a side.
+- Weighting directions by 1 + cos 3θ in the mean width satisfies every rule
+  except the triangle bound. It gives a triangle and its mirror image different
+  prices.
+- Visiting the corners of a square in crossing order shows why the order matters
+  in step 5.
+
+Step 2 also uses the paper's copying inequality, whose proof passes to a limit of
 tensors. Chapter 4 should introduce such limits.
 
 Chapter 8 is where the approximation argument is needed. It can cite that lemma
@@ -181,7 +201,7 @@ The recent results are preprints. No peer-reviewed version is known to us.
 | Part | Read | Still open |
 | --- | --- | --- |
 | Chapter 1 | Written, with every result in Lean | Draft notices, and review by a person |
-| Chapter 7 | The paper's proof, in full | The planar shortcut, the assumptions as stated in Lean, and the book's own proof |
+| Chapter 7 | The paper's proof, in full. The planar argument is proved in Lean from five rules. | Deriving the copying and triangle rules from tensors, and review by a person |
 | Chapters 9–10 | The fixed-petal proof, once | Independent review. Upstream [states the theorem in Lean](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/ComparatorChallenges/Sunflower.lean) and reports a proof, which has not been compared with the written one. |
 | Chapter 11 | The proof, in full | Only the small-error rank step is in Lean |
 | Chapters 12–15 | Statements and outlines only | Everything else. No matching Lean proof was found for the two-error bound. |
@@ -215,7 +235,7 @@ of the book. The cap set theorem has a published Lean formalization,
 
 ## Next steps
 
-1. Review the planar proof for chapter 7 independently and formalize it.
+1. Derive the rules used in chapter 7 from the tensor axioms, on paper and in Lean.
 2. Write the chapter 4 construction and use it to resolve the first section's notice.
 3. Draft chapters 2 and 3 with Strassen's identity as the first application.
 4. Read the proof of Theorem 8.1 and revise chapters 12–14.
