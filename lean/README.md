@@ -29,8 +29,28 @@ On 23 December 2026, a copy of this directory with no `.lake` and an empty
 `lake exe cache get` downloaded 8,908 files and took about 90 seconds; the
 following build and audit took about 20 seconds. Afterwards `.lake/` occupied
 7.6 GiB and the compressed cache 448 MiB. Times depend on the network and the
-machine. GitHub Actions fetches the same cache before building; that workflow
-change has not yet been measured on a GitHub-hosted runner.
+machine. GitHub Actions fetches the same cache before building, without
+restoring a prior project build cache.
+
+### CI cache policy
+
+The workflow pins
+[`lean-action` v1.8.0](https://github.com/leanprover/lean-action/blob/841eaf6e2f0625d0822542fb7d8c2ebde453927c/README.md)
+and sets `use-github-cache: false`. This disables its GitHub Actions cache for
+`.lake`, so the Lean job neither restores nor saves that build cache. If enabled,
+the action's primary cache key would include the runner OS, architecture, Lake
+manifest and commit; its fallback key omits only the commit.
+
+The workflow separately sets `use-mathlib-cache: true`. This runs
+`lake exe cache get` against Mathlib's remote cache to download precompiled
+Mathlib and dependency artifacts. At the pinned Mathlib revision, the cache
+root hash combines `lakefile.lean`, `lean-toolchain`, `lake-manifest.json`, the
+Lean compiler hash and a generation counter. Each artifact hash also includes
+its package-relative path, source content and imported-file hashes; see the
+[pinned cache documentation](https://github.com/leanprover-community/mathlib4/blob/d13f23b723b8a846827a245b89c10fc7d3f11612/Cache/README.md#file-hashing).
+Thus a fresh GitHub runner builds the companion without a restored project
+`.lake` cache, but it does use the shared, content-addressed Mathlib cache.
+This is not a full Mathlib-from-source build.
 
 The library target includes every `ATG` submodule, including unimported
 exercises. This was tested with the earlier dependency-free scaffold on Lean
@@ -115,10 +135,10 @@ tracks an inventory that could automate these checks.
 The [openai/math repository](https://github.com/openai/math) was inspected at
 commit [`25d68c071b4859f800ddbe07a3d51f37830104d2`](https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2).
 Its [license](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/LICENSE)
-is Apache 2.0. Check its terms and any third-party dependency licenses before
-redistribution. The companion does not import the package. Where it adapts upstream
-code, as in `ATG.Tensor.Cuts`, the module header names the source files and the changes.
-The upstream license text is in `lean/licenses/openai-math-LICENSE`.
+is Apache 2.0, with a copy in `lean/licenses/openai-math-LICENSE`. The companion does
+not import the package. Where it adapts upstream code, as in `ATG.Tensor.Cuts`, the
+module header names the source files, the revision and the changes. The upstream NOTICE
+at this revision covers only the `HodgeConjectureCMAbelianVarieties` subtree.
 
 The upstream [Lake configuration](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/lakefile.lean)
 sets a fixed Lean 4.34.1 toolchain and declares dependencies for its whole
@@ -179,12 +199,9 @@ axiom evidence for those declarations under the tested pins. The [core proof
 map](../docs/core-proof-map.md) gives their actual hypotheses and identifies
 which arithmetic statements still need formal counterparts.
 
-A textbook dependency decision remains open in
-[issue #4](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/4).
 The focused probe is local, outside the normal CI build, and did not validate
-the whole upstream package. Before incorporating upstream source into this
-repository or a release, verify the Apache 2.0 notices and the licenses of
-its dependencies.
+the whole upstream package. Before adapting upstream material, check for
+source-level notices and for the licenses of its dependencies.
 
 ## Exact triangle-network pilot
 
@@ -285,33 +302,40 @@ sections of the chapter 4 draft
 ([#50](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/50),
 parts 1 and 2), over an arbitrary field. `SphereSets` constructs large
 progression-free sets, `TriangleRate` proves that the rate tends to 3/2, and
-`NeverAttained` proves that no network costs exactly 3/2 per bit. They use `contract` and `sharedLabel` from
-`ATG.Tensor.ExactNetwork`. All names below are in the namespace
-`ATG.Tensor.ManyCopies`.
+`NeverAttained` proves that no network costs exactly 3/2 per bit. They use
+`contract` and `sharedLabel` from `ATG.Tensor.ExactNetwork`. All names below are in
+the namespace `ATG.Tensor.ManyCopies`.
 
 | Stable ID and step | Declarations |
 | --- | --- |
 | A network with given dimensions, and its cost | `Realizes`, `cost` |
 | `def:least-cost`, `def:rate` | `leastCost`, `rate` |
-| `claim:least-cost-exists` | `leastCost_isLeast` |
-| `claim:rate-range` | `rate_range` |
-| A network read from a table of patterns | `acceptMap`, `contract_accept`, `table_realizes` |
-| `example:six-labels`: each site's list, equal differences, the columns, the costs | `six_list_A`, `six_list_B`, `six_list_C`, `six_differences`, `six_columns`, `six_agree`, `six_labels` |
+| `claim:least-cost-exists`: the minimum is attained | `leastCost_isLeast`, `exists_cheapest` |
+| `claim:rate-range`: the bounds and the path of chapter 1 | `Realizes.cut_bounds`, `Realizes.cost_ge`, `path_realizes`, `path_cost`, `rate_range` |
+| Labels and wire values from any finite sets | `contract_rename`, `realizes_of_labels` |
+| A network read from a table: the sites' matrices, the coefficients, the condition for a shared label | `acceptMap`, `contract_accept`, `table_realizes` |
+| `example:six-labels`: the table and each site's list | `sixX`, `sixY`, `sixZ`, `six_list_A`, `six_list_B`, `six_list_C` |
+| Equal differences, so an accepted pattern is a column | `six_differences`, `six_columns` |
+| Each site recovers its label from its pair, so the three labels agree | `six_pairs_injective`, `six_agree` |
+| The network and its costs | `six_labels_realizes`, `six_labels` |
 | `claim:six-label-rate` | `six_labels_rate` |
 | `def:progression-free`, and its agreement with Mathlib | `ProgressionFree`, `progressionFree_iff_threeAPFree` |
 | `thm:progression-network`, `claim:progression-rate` | `progression_agree`, `progression_network`, `progression_rate` |
 | `def:site-product`, `def:site-power` | `siteProduct`, `sitePower`, `sitePower_succ` |
 | `lem:labels-multiply` | `sharedLabel_product` |
-| `lem:network-product` | `layer`, `contract_layer`, `cost_mul`, `contract_product` |
+| `lem:network-product`: the layered matrices, the contraction, the costs | `layer`, `contract_layer`, `cost_mul`, `contract_product` |
 | `lem:fewer-labels`, and its restatement as a chapter 2 restriction | `Realizes.mono`, `leastCost_mono`, `sharedLabel_restriction` |
-| `thm:repeat-block`, `claim:six-label-blocks` | `leastCost_pow_le`, `rate_le_of_block`, `six_label_blocks` |
+| `thm:repeat-block`: put cheapest networks in layers, repeat a block, compare with a power of `p` | `Realizes.mul`, `leastCost_mul_le`, `leastCost_pow_le`, `rate_le_of_block` |
+| `claim:six-label-blocks` | `six_label_blocks` |
 | `thm:behrend-sets`: a large sphere, with no progression | Mathlib's `Behrend.exists_large_sphere`; `sphere_no_progression` |
 | Vectors as digits in base `2M`, then remainders | `digits_add`, `two_mul_digits_lt`, `sphereSet`, `card_sphereSet`, `sphereSet_progressionFree`, `behrend_sets` |
-| `prop:sphere-block`: the bits of a block, its rate, and the limit of the bound | `four_le_sphereBits`, `sphere_block`, `sphere_bound_tendsto` |
+| `prop:sphere-block`: the bits of a block, its rate, and the limit of the bound | `sphereBits`, `four_le_sphereBits`, `sphere_block`, `sphere_bound_tendsto` |
 | `thm:triangle-rate`: choose a block for `ε/2`, keep it fixed, then choose `Q` | `exists_good_block`, `rate_within`, `rate_tendsto` |
 | `thm:never-attained`: the wires are equal | `cuts_tight`, `wires_equal` |
 | The site matrices `b` and `c` have rank `q` and are invertible | `rank_siteB`, `rank_siteC`, `isUnit_of_rank_eq_card`, `rank_mul_eq_of_full_rank` |
-| One slice, its rank on both sides, and the contradiction | `sliceA_contract`, `rank_sliceA_sharedLabel`, `rank_diagonalCopies`, `card_eq_one_of_square`, `rate_gt` |
+| One slice: it is `b Z cᵀ`, where `Z` is copies of one matrix | `sliceA`, `diagonalCopies`, `sliceA_contract` |
+| The rank of the slice on both sides | `rank_sliceA_sharedLabel`, `rank_diagonalCopies` |
+| `1 = n · rank X`, so `n = 1`, which contradicts `q ≥ 2` | `card_eq_one_of_square`, `rate_gt` |
 
 `leastCost` is defined as an infimum, and `leastCost_isLeast` shows that it is a
 minimum for `q ≥ 1`. Lean sets `log₂ 0 = 0`, so the costs in `contract_product`
@@ -330,7 +354,8 @@ on [#54](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-text
 Part 2 had one on
 [#50](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/50#issuecomment-8044853285).
 The proof of `thm:never-attained` was shortened after the review of part 1, and the
-new version has not been reviewed.
+new version was reviewed on
+[#58](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/58#issuecomment-8045034698).
 
 ## Cuts and rank
 

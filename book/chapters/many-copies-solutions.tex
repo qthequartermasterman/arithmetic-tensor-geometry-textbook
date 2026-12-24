@@ -116,7 +116,7 @@ different.
 \objectidentity{sol:all-spheres}{ATG.Exercises.ManyCopies.all_spheres}
 \solutionfor{ex:all-spheres}
 \draftgap{Lean solution and correspondence review pending}{33}
-The values are
+The nine vectors, sorted by the value of $|v|^2$, are as follows.
 \[
 \begin{array}{c|l}
 |v|^2&\text{vectors}\\\hline
@@ -184,7 +184,8 @@ The first two statements are false and the third is true. The parts give the rea
 \objectidentity{sol:quantifiers-all}{ATG.Exercises.ManyCopies.quantifiers_all}
 \solutionfor{ex:quantifiers-all}
 \draftgap{Lean solution and correspondence review pending}{33}
-False. For $q=2$ every network costs at least $2=2\log_22$ by \ref{claim:two-label-cost} in Chapter~1.
+False. For $q=2$ every network costs at least $2=2\log_22$ by
+\hyperref[claim:two-label-cost]{the two-label cost bound} after Object~\ref{example:two-labels}.
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:quantifiers-one}]
@@ -337,7 +338,7 @@ Object~\ref{thm:ch3-restriction-rank}. So $n^2\le r$.
 \objectidentity{sol:labels-from-multiplication}{ATG.Exercises.ManyCopies.labels_from_multiplication}
 \solutionfor{ex:labels-from-multiplication}
 \draftgap{Lean solution and correspondence review pending}{33}
-By \ref{claim:multiplication-triangle}, $\mu_n$ is the contraction with identity matrices at the sites.
+As \hyperref[claim:multiplication-triangle]{we saw in the text}, $\mu_n$ is the contraction with identity matrices at the sites.
 Applying local maps with matrices $a$, $b$ and $c$ to it replaces the identity matrices by $a$, $b$ and $c$. So the
 restrictions of $\mu_n$ are exactly the contractions of networks with three wires of dimension $n$. If
 $\Delta_3(n^2)$ were a restriction of $\mu_n$, such a network would realize it at cost
@@ -348,7 +349,8 @@ $3\log_2n=\frac32\log_2n^2$. Object~\ref{thm:never-attained} excludes this when 
 \objectidentity{sol:label-inequality}{ATG.Exercises.ManyCopies.label_inequality}
 \solutionfor{ex:label-inequality}
 \draftgap{Lean solution and correspondence review pending}{33}
-Here $k$ copies of the six-label network show that $\Delta_3(6^k)$ is a restriction of $\mu_{3^k}$. When
+The $k$-fold product of the six-label network realizes $\Delta_3(6^k)$ with three wires of dimension $3^k$.
+By Exercise~\ref{ex:labels-from-multiplication}, $\Delta_3(6^k)$ is therefore a restriction of $\mu_{3^k}$. When
 $3^k\le2^l$, sending the unused matrix units to zero makes $\mu_{3^k}$ a restriction of $\mu_{2^l}$,
 which is a restriction of $\Delta_3(7^l)$ by Object~\ref{lem:restriction-product}. Restrictions compose, so
 Exercise~\ref{ex:ch2-shared-label-order} gives $6^k\le7^l$.
