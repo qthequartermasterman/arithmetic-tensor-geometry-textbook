@@ -363,9 +363,10 @@ path's cost of $2\log_2q$.
 \end{proseassertion}
 
 Indeed, the saving is at most $2\log_2q-\frac32\log_2q=\frac12\log_2q$. This
-is a partial answer to the opening question, for networks. To say the same about cable plans, we
-would first have to define what a plan may do and show that each successful plan
-gives a network realizing $\Delta_3(q)$ at the same cost. We do not do that here.
+is a partial answer to the opening question, for networks. To say the same about
+cable plans, we would first have to define what a plan may do and show that each
+successful plan gives a network realizing $\Delta_3(q)$ at the same cost. We do
+not do that here.
 \draftgap{A checked reference is needed for how close triangle networks come to
 the lower bound when $q$ is large}{14}
 Dimensions are whole numbers, which can already force a higher cost.
@@ -403,7 +404,8 @@ term is the contraction of a network whose sides all have dimension $1$, and its
 flattening at $A$ has rank $1$. The flattening of the sum has rank $2$.
 \end{proseassertion}
 Exercise~\ref{ex:sum-of-networks} finds the bound that survives.
-\item \emph{Exact equality.} The proof uses the exact rank of $\Delta_3(q)$. Small
+\item \emph{Exact equality.} The proof uses the exact rank of $\Delta_3(q)$. To
+measure errors, take $K=\mathbb{R}$ for the rest of this item. Small
 errors do less harm than one might fear. The rank of a matrix can jump when an
 entry changes slightly, as in Exercise~\ref{ex:small-change}. But the entries of
 $\Delta_3(q)$ are $0$ and $1$, and its flattenings keep rank at least $q$ as long as
@@ -411,19 +413,26 @@ every entry changes by less than $1/q$. Exercise~\ref{ex:close-network} proves t
 and deduces the same cost bound. The allowed error shrinks as $q$ grows.
 
 As a preview, which nothing in this section uses, compare two ways to change the
-entry $1$. Replacing it by $1+2^{-20}$ makes an error that is small as a real
-number. Replacing it by $1+2^{20}$ makes an error that is huge as a real number but
-divisible by $2^{20}$. Exercise~\ref{ex:close-network} says nothing about the second
-kind. Handling both kinds of error at once is where arithmetic enters this book.
+real number $1$.
+\begin{proseassertion}
+\objectidentity{example:two-kinds-of-error}{ATG.Exercises.ExactNetwork.two_kinds_of_error}
+Replacing $1$ by $1+2^{-20}$ makes an error of less than one millionth. Replacing
+it by $1+2^{20}$ makes an error of more than one million, but that error is an
+integer divisible by $2^{20}$.
+\end{proseassertion}
+Exercise~\ref{ex:close-network} does not cover an error as large as the second.
+Handling both kinds of error at once is where arithmetic enters this book.
 \item \emph{Three sites on a triangle.} Other arrangements have other cuts.
 \end{itemize}
 
 \paragraph{Sources.} Shared indices, wires and the use of cuts to bound rank
-appear in Sections~1 and~2 of~\cite{OpenAI2026Arithmetic}. Theorem~1.1 there
-includes a half-perimeter formula for every finite set of points in the plane,
-which it recalls from~\cite[Theorems~1.1 and~5.3]{OpenAI2026Euclidean}. Those
-theorems concern systems of prices for all tensors, not the cost of one exact
-network. The elementary argument for one exact network is arranged for this book.
+appear in Sections~1 and~2 of~\cite{OpenAI2026Arithmetic}. For a label shared at a
+nonempty finite set of points in a Euclidean space, Theorems~1.1 and~5.3
+of~\cite{OpenAI2026Euclidean} give the price per bit as the mean width of the convex
+hull, scaled so that a segment has its length as mean width. For points in the
+plane whose convex hull is a polygon, this is half the perimeter. Theorem~1.1
+of~\cite{OpenAI2026Arithmetic} recalls this planar case. These theorems concern
+systems of prices for all tensors, not the cost of one exact network. The elementary argument for one exact network is arranged for this book.
 \draftgap{A classical reference for the cut bound has not been selected}{14}
 
 \paragraph{Recap.} A network's flattening factors through the sides that cross
