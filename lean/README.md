@@ -169,6 +169,31 @@ Mathlib results it uses, at the pinned revision, are
 and, for the cost bound, `Real.logb_le_logb_of_le`. The audit reports only
 `propext`, `Classical.choice` and `Quot.sound`.
 
+## Prices in the plane
+
+`ATG.Geometry.PlanarPrice` proves that geometry forces the price of a shared
+label: the corners of a convex polygon cost exactly half its perimeter. The
+theorem assumes a price for each finite set of points that satisfies the five
+rules in `IsLabelPrice`. It does not prove that tensors have such prices. The
+companion does not yet connect these rules to tensors.
+
+| Step | Declaration |
+| --- | --- |
+| Points inside the convex hull are free | `price_le_of_subset_hull` |
+| Upper bound, adding one corner at a time | `price_le_half_path` |
+| Moving every point together changes nothing | `price_translate` |
+| Adding a segment costs at least its length | `price_add_segment` |
+| Around a convex polygon, a linear function rises once and falls once | `variation_le` |
+| Sums of edges are differences of points of the polygon | `edge_sum_mem_hull` |
+| Comparison with the mirror image, and the result | `price_eq_of_edge_sums`, `price_eq_half_perimeter` |
+
+The first four steps follow the proof of the paper's
+[Theorem 5.3](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/ew.tex#L161-L245).
+The paper uses the mirror image for triangles and reaches other shapes by
+approximation. Here it is applied to the polygon itself, which avoids the
+approximation lemma in the plane. `IsConvexPolygon` takes at least three corners
+in counterclockwise order, with no three on a line.
+
 ## Rank under a small error
 
 `ATG.Tensor.RankStability` proves the third step of the paper's Theorem 2.1, over

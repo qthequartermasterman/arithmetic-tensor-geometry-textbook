@@ -1,3 +1,4 @@
 import ATG.Fixture
+import ATG.Geometry.PlanarPrice
 import ATG.Tensor.ExactNetwork
 import ATG.Tensor.RankStability
