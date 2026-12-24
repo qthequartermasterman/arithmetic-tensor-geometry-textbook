@@ -390,12 +390,13 @@ The proof of `thm:ch3-ghz-w-rank` was then reworded to match Lean.
 
 ## Price systems
 
-`ATG.Tensor.PriceSystems` and the two modules below it formalize the start of the
+`ATG.Tensor.PriceSystems` and the three modules below it formalize the start of the
 chapter 5 draft
 ([#66](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/66),
-steps 1 to 4), over an arbitrary field. `SpectralPoints` has direct sums and the axioms,
-and `FlatteningRanks` proves that the flattening ranks satisfy them. All names below are
-in the namespace `ATG.Tensor.PriceSystems`.
+steps 1 to 5), over an arbitrary field. `LittleCW` has the worked example of a sum whose
+networks are cheap although its cut ranks are large. `SpectralPoints` has direct sums and
+the axioms, and `FlatteningRanks` proves that the flattening ranks satisfy them. All names
+below are in the namespace `ATG.Tensor.PriceSystems`.
 
 | Stable ID and step | Declarations |
 | --- | --- |
@@ -404,6 +405,10 @@ in the namespace `ATG.Tensor.PriceSystems`.
 | `thm:cuts-for-sums`: flattening is linear, the rank of a sum, the cut bound for each network | `flattenA_tensor`, `flattenB_tensor`, `flattenC_tensor`, `rank_sum_le`, `rank_flattenA_sum_le` |
 | `claim:cable-free-needs-q` | `le_sum_crossing`, `cable_free_sum_card` |
 | `prop:cut-sum-cost` | `cut_sum_cost_lower` |
+| `example:little-cw`: the six terms, the matrix, the three networks | `littleCW`, `little_cw_three` |
+| `prop:cuts-cannot-see`: a column of its own for every row, and the symmetry | `rank_flattenA_littleCW`, `littleCW_exchange`, `littleCW_rotate`, `rank_flattenings_littleCW` |
+| Collect the terms by the site with the special label; the crossing products | `threeCables`, `sum_readCable`, `threeCables_tensor`, `cuts_cannot_see` |
+| `claim:cuts-one-per-bit` | `tendsto_cost_per_bit`, `cut_data_one_per_bit` |
 | Restriction in coordinates, and its agreement with chapter 2 | `Restricts`, `restricts_iff_restriction` |
 | `def:direct-sum`, for two tensors and for `m` | `directSum`, `directSums`, `directSums_succ` |
 | `lem:sum-restriction`: add the copies, then block diagonal maps | `sum_restricts_directSums`, `directSum_mono`, `add_restricts_directSum` |
