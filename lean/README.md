@@ -241,30 +241,40 @@ and, for the cost bound, `Real.logb_le_logb_of_le`. The audit reports only
 
 ## Local maps and contraction
 
-`ATG.Tensor.LocalMaps` formalizes four objects from the chapter 2 draft
+`ATG.Tensor.LocalMaps` and `ATG.Tensor.SeveralWires` formalize results from the
+first section of chapter 2
 ([#30](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/30)),
-over an arbitrary field, and its dimension-two dual basis example. Tensors live in
+over an arbitrary field. Tensors live in
 Mathlib's `PiTensorProduct` for restriction and `TensorProduct` for contraction.
 All names below are in the namespace `ATG.Tensor.LocalMaps`.
 
 | Stable ID and step | Declarations |
 | --- | --- |
 | `def:ch2-restriction` | `restriction` |
-| The product map on a simple tensor | `product_map_simple` |
+| `claim:ch2-product-map-simple` | `product_map_simple` |
 | `thm:ch2-restriction-trans`: compare on simple tensors, extend because they span, use the composites | `product_map_comp`, `restriction_trans` |
 | The shared label, and its agreement with the chapter 1 coordinates | `sharedLabelTensor`, `coefficient_sharedLabelTensor` |
 | `ex:ch2-shared-local`: the formula, the collapse to `2 v ⊗ v ⊗ v`, and its cancellation in characteristic two | `shared_label_image`, assembled from `shared_label_image_sum`, `shared_label_collapse`, `shared_label_cancel` |
 | `ex:ch2-dual-basis` | `dual_basis_example` |
-| Contraction and the coordinate sum, with their values on simple tensors | `contraction`, `contraction_simple`, `basisContraction`, `basisContraction_simple` |
+| `def:ch2-contraction`, and its value on simple tensors | `contraction`, `contraction_simple` |
+| The coordinate sum for one wire | `basisContraction`, `basisContraction_simple` |
 | `thm:ch2-contraction-basis`: expand `v` in the basis, then extend because simple tensors span | `dual_basis_sum`, `basisContraction_eq`, `contraction_basis_independent` |
+| `claim:ch2-isolate-pair` | `isolatePair`, `isolatePair_simple` |
+| Contract one pair of several, then all of them in a chosen order | `contractPair`, `contractPair_simple`, `ContractionOrder`, `contractInOrder` |
+| `thm:ch2-several-wires`: multiply the scalars, then factor the sum over all labels | `contractInOrder_simple`, `contractInOrder_order`, `pair_label_sum`, `labelTerm`, `contractInOrder_eq_sum`, `several_wires` |
+| `prop:ch2-triangle`: expand, evaluate each term, keep matching labels | `siteA`, `siteB`, `siteC`, `gatherTriangle`, `contract_triangle_term`, `triangle_contraction` |
+| `prop:ch2-tail-head-basis`: `P⁻¹` at the tail, `P` at the head, then cancel | `tail_head_basis_change` |
 
 `restriction t s` reads "`t` is a restriction of `s`". It allows `d = 0` and
 infinite-dimensional spaces, which the manuscript excludes. A `Fintype` index
 makes `V` finite dimensional in the contraction results.
 
-The coordinate construction of tensor products, contraction of several wires,
+The coordinate construction of tensor products (`def:ch2-coordinate-tensor`),
 Strassen's calculation and the chapter 2 exercises are not formalized here. The
-correspondence has not been independently reviewed.
+declarations in `LocalMaps` had an independent correspondence review on
+[#38](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/38#issuecomment-8043934592).
+Those in `SeveralWires` had one on
+[#55](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/55#issuecomment-8044667303).
 
 ## Many copies
 

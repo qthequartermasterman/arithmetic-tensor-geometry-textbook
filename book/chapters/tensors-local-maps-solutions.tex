@@ -22,7 +22,7 @@ Replace one local map by the zero map.
 \objectidentity{sol:ch2-4}{ATG.Exercises.ChapterTwo.exercise4}
 \solutionfor{ex:ch2-4}
 \draftgap{Lean solution and correspondence review pending}{30}
-Evaluation gives $6-1=5$ in $K$.
+Evaluation gives $\varphi(v)=1\cdot2+(-4)\cdot3=-10$ in $K$.
 \end{solution}
 \begin{solution}[Exercise~\ref{ex:ch2-5}]
 \objectidentity{sol:ch2-5}{ATG.Exercises.ChapterTwo.exercise5}
@@ -54,6 +54,30 @@ The projection $K^2\to K$ sending $e_1$ to $1$ and $e_2$ to $0$ does so when app
 \draftgap{Lean solution and correspondence review pending}{30}
 The contraction uses evaluation. Keeping the old covectors while changing the vectors changes the sum in general; dual bases preserve the identity expansion.
 \end{solution}
+\begin{solution}[Exercise~\ref{ex:ch2-two-wires}]
+\objectidentity{sol:ch2-two-wires}{ATG.Exercises.ChapterTwo.two_wires}
+\solutionfor{ex:ch2-two-wires}
+\draftgap{Lean solution and correspondence review pending}{30}
+Combine the solutions of the three parts below. All three methods give $6$.
+\end{solution}
+\begin{solution}[Exercise~\ref{ex:ch2-two-wires-first}]
+\objectidentity{sol:ch2-two-wires-first}{ATG.Exercises.ChapterTwo.two_wires_first}
+\solutionfor{ex:ch2-two-wires-first}
+\draftgap{Lean solution and correspondence review pending}{30}
+The first pair contributes $3+2=5$ in the first summand and $1$ in the second. This leaves $5\,(f_1-f_2)\otimes(2f^1+f^2)+f_1\otimes f^1$, whose contraction is $5(2-1)+1=6$.
+\end{solution}
+\begin{solution}[Exercise~\ref{ex:ch2-two-wires-second}]
+\objectidentity{sol:ch2-two-wires-second}{ATG.Exercises.ChapterTwo.two_wires_second}
+\solutionfor{ex:ch2-two-wires-second}
+\draftgap{Lean solution and correspondence review pending}{30}
+The pair $F$, $F^*$ contributes $2-1=1$ in the first summand and $f^1(f_1)=1$ in the second. This leaves $(e_1+2e_2)\otimes(3e^1+e^2)+e_2\otimes e^2$, whose contraction is $(3+2)+1=6$.
+\end{solution}
+\begin{solution}[Exercise~\ref{ex:ch2-two-wires-sum}]
+\objectidentity{sol:ch2-two-wires-sum}{ATG.Exercises.ChapterTwo.two_wires_sum}
+\solutionfor{ex:ch2-two-wires-sum}
+\draftgap{Lean solution and correspondence review pending}{30}
+The term with labels $(i,j)$ is the coefficient of $e_i\otimes e^i\otimes f_j\otimes f^j$ in $X$. The first summand of $X$ contributes $3\cdot2=6$, $3\cdot(-1)=-3$, $2\cdot2=4$ and $2\cdot(-1)=-2$ at $(1,1)$, $(1,2)$, $(2,1)$ and $(2,2)$. The second adds $1$ at $(2,1)$. The four terms are $6$, $-3$, $5$ and $-2$, and their sum is $6$.
+\end{solution}
 \begin{solution}[Exercise~\ref{ex:ch2-tail-only}]
 \objectidentity{sol:ch2-tail-only}{ATG.Exercises.ChapterTwo.tail_only_error}
 \solutionfor{ex:ch2-tail-only}
@@ -65,12 +89,26 @@ Since $v=2f_1-f_2$, the new coordinates of $v$ are $(2,-1)$, and the student get
 \solutionfor{ex:ch2-composition}
 \draftgap{Lean solution and correspondence review pending}{30}
 Take simple tensors $X=w\otimes\varphi$ and $Y=v\otimes\psi$. Contracting $\varphi$ against $v$ gives $\varphi(v)\,w\otimes\psi$, whose map sends $u$ to $\psi(u)\varphi(v)w$. On the other side, $h(u)=\psi(u)v$, so $g(h(u))=\psi(u)\varphi(v)w$ as well. Both the map of the contracted tensor and $g\circ h$ are linear in $X$ and in $Y$. Simple tensors span, so the two agree for all $X$ and $Y$.
+
+For uniqueness, take a basis $(w_a)$ of $W$ and a basis $(u_b)$ of $U$ with dual basis $(u^b)$. A tensor $\sum_{a,b}c_{ab}\,w_a\otimes u^b$ gives the map that sends $u_b$ to $\sum_ac_{ab}w_a$. The map therefore determines every coefficient $c_{ab}$, and so the tensor.
 \end{solution}
 \begin{solution}[Exercise~\ref{ex:ch2-move-map}]
 \objectidentity{sol:ch2-move-map}{ATG.Exercises.ChapterTwo.move_map_along_wire}
 \solutionfor{ex:ch2-move-map}
 \draftgap{Lean solution and correspondence review pending}{30}
-On $w\otimes v\otimes\psi$, the first procedure gives $w\otimes Mv\otimes\psi$ and then $\psi(Mv)w$. The second gives $w\otimes v\otimes(\psi\circ M)$ and then $(\psi\circ M)(v)w$, which is the same. Both procedures are linear and simple tensors span, so they agree on every $X$. For the last claim, let $X\in W\otimes V\otimes V^*$ and apply $\varphi\mapsto\varphi\circ N^{-1}$ at the head. By the first part with $M=N$, applying $N$ at the tail as well has the same effect on the contraction as applying $\psi\mapsto\psi\circ N$ at the head. The head then carries $\varphi\circ N^{-1}\circ N=\varphi$, so the contraction is that of $X$.
+Combine the solutions of the two parts below.
+\end{solution}
+\begin{solution}[Exercise~\ref{ex:ch2-move-map-slide}]
+\objectidentity{sol:ch2-move-map-slide}{ATG.Exercises.ChapterTwo.move_map_slide}
+\solutionfor{ex:ch2-move-map-slide}
+\draftgap{Lean solution and correspondence review pending}{30}
+On $w\otimes v\otimes\psi$, the first procedure gives $w\otimes Mv\otimes\psi$ and then $\psi(Mv)w$. The second gives $w\otimes v\otimes(\psi\circ M)$ and then $(\psi\circ M)(v)w$, which is the same. Both procedures are linear and simple tensors span, so they agree on every $X$.
+\end{solution}
+\begin{solution}[Exercise~\ref{ex:ch2-move-map-inverse}]
+\objectidentity{sol:ch2-move-map-inverse}{ATG.Exercises.ChapterTwo.move_map_inverse}
+\solutionfor{ex:ch2-move-map-inverse}
+\draftgap{Lean solution and correspondence review pending}{30}
+Let $X\in W\otimes V\otimes V^*$ and apply $\varphi\mapsto\varphi\circ N^{-1}$ at the head. By the first part with $M=N$, applying $N$ at the tail as well has the same effect on the contraction as applying $\psi\mapsto\psi\circ N$ at the head. The head then carries $\varphi\circ N^{-1}\circ N=\varphi$, so the contraction is that of $X$.
 \end{solution}
 \begin{solution}[Exercise~\ref{ex:ch2-shared-label-order}]
 \objectidentity{sol:ch2-shared-label-order}{ATG.Exercises.ChapterTwo.shared_label_restriction_iff}
@@ -96,13 +134,13 @@ Each input is evaluated by a linear functional: the first factor lies in the dua
 \objectidentity{sol:ch2-17}{ATG.Exercises.ChapterTwo.exercise17}
 \solutionfor{ex:ch2-17}
 \draftgap{Lean solution and correspondence review pending}{30}
-Yes. It is an integer polynomial identity and remains true under the map from integers to the field.
+The argument sends integer coefficients to their images in the field. The number $\frac12$ is not an integer. In characteristic two it has no image, because $2=0$ has no inverse there. In every other characteristic $2$ is invertible, so all the coefficients still have images and the argument works.
 \end{solution}
 \begin{solution}[Exercise~\ref{ex:ch2-18}]
 \objectidentity{sol:ch2-18}{ATG.Exercises.ChapterTwo.exercise18}
 \solutionfor{ex:ch2-18}
 \draftgap{Lean solution and correspondence review pending}{30}
-It contributes to both the upper-right and lower-right entries, with coefficient one.
+The product $p_5=ah+bh$ enters the upper-left entry with coefficient $-1$ and the upper-right entry with coefficient $1$. In the upper-left entry both terms cancel: $-ah$ against $ah$ in $p_1$, and $-bh$ against $bh$ in $p_7$. In the upper-right entry $ah$ cancels against $-ah$ in $p_3$, and $bh$ remains.
 \end{solution}
 \begin{solution}[Exercise~\ref{ex:ch2-19}]
 \objectidentity{sol:ch2-19}{ATG.Exercises.ChapterTwo.exercise19}
@@ -130,7 +168,25 @@ Direct multiplication gives the same matrix. For example, the upper-left entry i
 \objectidentity{sol:ch2-strassen-sign}{ATG.Exercises.ChapterTwo.strassen_sign_error}
 \solutionfor{ex:ch2-strassen-sign}
 \draftgap{Lean solution and correspondence review pending}{30}
-Only the upper-left entry uses $p_7$. The change adds $(b+d)(g+h)-(b-d)(g+h)=2d(g+h)$ to it, and the other three entries stay correct. Take $A=E_{22}$ and $B=E_{21}$, so $d=g=1$ and all other entries are $0$. Then $AB=E_{21}$ has upper-left entry $0$, but the program returns $2$. The program is right for all inputs exactly when $2d(g+h)$ is always $0$. This example shows that $2=0$ is necessary, and it is clearly sufficient. So the program is still correct exactly over fields of characteristic two.
+Combine the solutions of the three parts below.
+\end{solution}
+\begin{solution}[Exercise~\ref{ex:ch2-strassen-sign-error}]
+\objectidentity{sol:ch2-strassen-sign-error}{ATG.Exercises.ChapterTwo.strassen_sign_difference}
+\solutionfor{ex:ch2-strassen-sign-error}
+\draftgap{Lean solution and correspondence review pending}{30}
+Only the upper-left entry uses $p_7$. The change adds $(b+d)(g+h)-(b-d)(g+h)=2d(g+h)$ to it, and the other three entries stay correct.
+\end{solution}
+\begin{solution}[Exercise~\ref{ex:ch2-strassen-sign-example}]
+\objectidentity{sol:ch2-strassen-sign-example}{ATG.Exercises.ChapterTwo.strassen_sign_example}
+\solutionfor{ex:ch2-strassen-sign-example}
+\draftgap{Lean solution and correspondence review pending}{30}
+Take $A=E_{22}$ and $B=E_{21}$, so $d=g=1$ and all other entries are $0$. Then $AB=E_{21}$ has upper-left entry $0$, but the program returns $2$.
+\end{solution}
+\begin{solution}[Exercise~\ref{ex:ch2-strassen-sign-fields}]
+\objectidentity{sol:ch2-strassen-sign-fields}{ATG.Exercises.ChapterTwo.strassen_sign_fields}
+\solutionfor{ex:ch2-strassen-sign-fields}
+\draftgap{Lean solution and correspondence review pending}{30}
+The program is right for all inputs exactly when $2d(g+h)$ is always $0$. The example in the second part shows that $2=0$ is necessary, and it is clearly sufficient. So the program is still correct exactly over fields of characteristic two.
 \end{solution}
 \begin{solution}[Exercise~\ref{ex:ch2-standard-algorithm}]
 \objectidentity{sol:ch2-standard-algorithm}{ATG.Exercises.ChapterTwo.standard_restriction}
