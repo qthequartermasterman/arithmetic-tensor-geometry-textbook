@@ -175,7 +175,9 @@ therefore good.
 \begin{proseassertion}
 \objectidentity{claim:progression-rate}{ATG.Tensor.ManyCopies.progression_rate}
 If $|G|\ge2$ and $B$ is not empty, then
-$\displaystyle\rho(|G|\,|B|)\le\frac{3\log_2|G|}{\log_2|G|+\log_2|B|}$.
+\[
+ \rho(|G|\,|B|)\le\frac{3\log_2|G|}{\log_2|G|+\log_2|B|}.
+\]
 \end{proseassertion}
 If $|B|$ were as large as $|G|$, this would be $\frac32$. Exercise~\ref{ex:whole-group}
 shows that it never is, so the question becomes how close one can come.
@@ -450,7 +452,7 @@ In other words, $\rho(q)\to\frac32$ as $q\to\infty$.
 \end{bookobject}
 \begin{proof}
 The lower bound holds for every $q\ge2$ by Object~\ref{thm:cost-bound}. For the upper
-bound, use Object~\ref{prop:sphere-block} and \ref{claim:sphere-bound-limit} to choose $d$ with
+bound, use Object~\ref{prop:sphere-block} and \hyperref[claim:sphere-bound-limit]{the limit of its bound} to choose $d$ with
 $\rho(p_d)\le\frac32+\frac\varepsilon2$. Keep this block fixed. By
 Object~\ref{thm:repeat-block},
 \[
@@ -505,8 +507,9 @@ equalities. Dividing them in pairs shows that the dimensions are equal. Call the
 $n$. Then $n^2=q$, and $n\ge2$.
 
 \emph{The matrices $b$ and $c$ are invertible.} Both are $q\times q$ matrices. By
-\ref{claim:cut-factor-b}, the flattening of $\Delta_3(q)$ at $B$ is $b$ times another matrix. It has rank $q$,
-so $b$ has rank $q$. For $C$, redraw the network as in \ref{claim:redraw-c} and use
+\hyperref[claim:cut-factor-b]{the factorization at $B$ in Chapter~1}, the flattening of $\Delta_3(q)$ at $B$ is $b$ times
+another matrix. It has rank $q$,
+so $b$ has rank $q$. For $C$, \hyperref[claim:redraw-c]{redraw the network with $C$ first}, as in Chapter~1, and use
 Object~\ref{lem:cut-factor}. So $c$ has rank $q$ too.
 
 \emph{Look at one label of $A$.} Fix $i=1$. In $\Delta_3(q)$, the matrix with entries
@@ -598,7 +601,7 @@ numbers in arithmetic progression.
 \begin{exercise}
 \objectidentity{ex:need-sphere}{ATG.Exercises.ManyCopies.need_sphere}
 \draftgap{Lean solution pending}{33}
-(Difficulty 2.) Consider all vectors of length $d$ with entries in $\{0,\dots,M-1\}$.
+(Difficulty 2.) Consider all vectors of length $d$ with entries in ${\{0,\dots,M-1\}}$.
 \begin{exercisepart}
 \objectidentity{ex:need-sphere-two}{ATG.Exercises.ManyCopies.need_sphere_two}
 \draftgap{Lean solution pending}{33}
@@ -721,7 +724,7 @@ entries of $P'+S'$.
 
 \subsection*{The same step for tensors}
 
-The induction is a statement about copies. For $n\ge1$ the matrix multiplication tensor is
+The induction is a statement about copies. For $n\ge1$ the tensor that describes the multiplication of two $n\times n$ matrices is
 \[
  \mu_n=\sum_{i,j,k=1}^nE^{ij}\otimes E^{jk}\otimes E_{ik},
 \]
