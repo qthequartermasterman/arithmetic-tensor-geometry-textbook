@@ -389,6 +389,20 @@ theorem cutRank_basis_independent (S : Finset V) {O'' : V → Type*} [∀ v, Fin
   · simpa using rank_map_le S c b (fun _ => LinearMap.id) T
   · simpa using rank_map_le S b c (fun _ => LinearMap.id) T
 
+omit [Fintype V] [DecidableEq V] in
+/-- If all local maps are bijective, some local maps send the new tensor back. -/
+theorem exists_inverse_maps (A : ∀ v, H v →ₗ[K] H' v) (bijective : ∀ v, Function.Bijective (A v)) :
+    ∃ B : ∀ v, H' v →ₗ[K] H v, ∀ T : ⨂[K] v, H v,
+      PiTensorProduct.map B (PiTensorProduct.map A T) = T := by
+  refine ⟨fun v => (LinearEquiv.ofBijective (A v) (bijective v)).symm.toLinearMap, fun T => ?_⟩
+  rw [← LinearMap.comp_apply, ← PiTensorProduct.map_comp]
+  have identity : (fun v => (LinearEquiv.ofBijective (A v) (bijective v)).symm.toLinearMap ∘ₗ
+      A v) = fun _ => LinearMap.id := by
+    funext v
+    ext x
+    exact (LinearEquiv.ofBijective (A v) (bijective v)).symm_apply_apply x
+  rw [identity, PiTensorProduct.map_id, LinearMap.id_apply]
+
 /-- **Local maps do not raise cut rank.** If all of them are invertible, the original tensor
 is recovered by the inverse maps, and the two ranks are equal. -/
 theorem rank_restriction_le (S : Finset V) (b : ∀ v, Module.Basis (O v) K (H v))
@@ -397,16 +411,8 @@ theorem rank_restriction_le (S : Finset V) (b : ∀ v, Module.Basis (O v) K (H v
       ((∀ v, Function.Bijective (A v)) →
         cutRank S (coefficients b' (PiTensorProduct.map A T)) = cutRank S (coefficients b T)) := by
   refine ⟨rank_map_le S b b' A T, fun bijective => le_antisymm (rank_map_le S b b' A T) ?_⟩
-  let inverse : ∀ v, H' v →ₗ[K] H v := fun v =>
-    (LinearEquiv.ofBijective (A v) (bijective v)).symm.toLinearMap
-  have recover : PiTensorProduct.map inverse (PiTensorProduct.map A T) = T := by
-    rw [← LinearMap.comp_apply, ← PiTensorProduct.map_comp]
-    have identity : (fun v => inverse v ∘ₗ A v) = fun _ => LinearMap.id := by
-      funext v
-      ext x
-      exact (LinearEquiv.ofBijective (A v) (bijective v)).symm_apply_apply x
-    rw [identity, PiTensorProduct.map_id, LinearMap.id_apply]
-  have back := rank_map_le S b' b inverse (PiTensorProduct.map A T)
+  obtain ⟨B, recover⟩ := exists_inverse_maps A bijective
+  have back := rank_map_le S b' b B (PiTensorProduct.map A T)
   rwa [recover] at back
 
 end LocalMaps

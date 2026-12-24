@@ -53,7 +53,7 @@ the outputs of the other into a column index.
 
 \begin{bookobject}[Flattening across a cut]
 \objectidentity{def:ch3-flattening}{ATG.Tensor.Cuts.flattening}
-\draftgap{General flattening and its Lean correspondence are pending}{31}
+\draftgap{Defined in Lean; independent correspondence review pending}{31}
 Let $V$ be a finite set of sites, let $H_v$ be a finite-dimensional space over a field $K$ for
 each $v\in V$, and let $S\subseteq V$. Choose a basis of each $H_v$. The \emph{$S$-flattening}
 of $T\in\bigotimes_{v\in V}H_v$ is the matrix whose rows are indexed by the output labels of
@@ -76,7 +76,7 @@ allow a \emph{loop}, which is a wire from a site to itself.
 
 \begin{bookobject}[Networks and crossing wires]
 \objectidentity{def:ch3-network}{ATG.Tensor.Cuts.network}
-\draftgap{General network definition and its Lean correspondence are pending}{31}
+\draftgap{Defined in Lean; independent correspondence review pending}{31}
 Let $G=(V,E)$ be a finite multigraph without loops. Give each edge $e$ a \emph{dimension}
 $d_e\ge1$, which is the number of values its wire can take. At each site $v$ choose an array
 $t^{(v)}$ of elements of $K$, indexed by an output label $i_v$ and one value for each wire that
@@ -133,7 +133,7 @@ $S=\{1,2\}$ is crossed only by the middle wire, which carries $y$.
 
 \begin{bookobject}[Worked example: a cut through a path]
 \objectidentity{example:ch3-worked-path}{ATG.Tensor.Cuts.worked_path}
-\draftgap{Lean example and correspondence review pending}{31}
+\draftgap{Proved in Lean; independent correspondence review pending}{31}
 Work over $\mathbb Q$. Give the end sites the arrays
 \[
   t^{(1)}_{i,x}:\ \begin{pmatrix}1&1\\0&1\end{pmatrix},\qquad
@@ -189,7 +189,7 @@ the sums on the two sides have nothing to do with each other.
 
 \begin{bookobject}[General cut bound: arranged for this book]
 \objectidentity{thm:ch3-cut-bound}{ATG.Tensor.Cuts.rank_le_crossing_product}
-\draftgap{General Lean proof and correspondence review pending}{31}
+\draftgap{Proved in Lean; independent correspondence review pending}{31}
 Let $T$ be the contraction of a network on $G=(V,E)$ over a field $K$. For every
 $S\subseteq V$, the cut rank of $T$ at $S$ is at most $D_S$.
 \end{bookobject}
@@ -223,7 +223,7 @@ The theorem counts only the wires that cross. Wires inside a group can have any 
 
 \begin{bookobject}[Different cuts of one path]
 \objectidentity{example:ch3-path}{ATG.Tensor.Cuts.four_site_path}
-\draftgap{Lean example and correspondence review pending}{31}
+\draftgap{Proved in Lean; independent correspondence review pending}{31}
 Let the wires $12$, $23$ and $34$ of a four-site path have dimensions $2$, $3$ and $5$. The cut
 $S=\{1,2\}$ crosses only the middle wire, so the cut rank there is at most $3$. The cut
 $S=\{1,3\}$ crosses all three wires, so the cut rank there is at most $30$.
@@ -238,14 +238,14 @@ We can now answer the opening question for a shared label.
 
 \begin{bookobject}[A label shared among many sites]
 \objectidentity{def:ch3-shared-label}{ATG.Tensor.Cuts.sharedLabel}
-\draftgap{General definition and its Lean correspondence are pending}{31}
+\draftgap{Defined in Lean; independent correspondence review pending}{31}
 For $n\ge2$ and $q\ge0$, the tensor $\Delta_n(q)$ has $n$ sites, each with output labels
 $1,\dots,q$. Its coefficient is $1$ if all $n$ labels are equal and $0$ otherwise.
 \end{bookobject}
 
 \begin{bookobject}[Every cut must carry the label: arranged for this book]
 \objectidentity{cor:ch3-shared-label-cuts}{ATG.Tensor.Cuts.sharedLabel_le_crossing_product}
-\draftgap{Lean proof and correspondence review pending}{31}
+\draftgap{Proved in Lean; independent correspondence review pending}{31}
 Suppose a network contracts to $\Delta_n(q)$. If $S$ is a set of sites that is neither empty nor
 all of $V$, then $q\le D_S$.
 \end{bookobject}
@@ -273,7 +273,7 @@ us rule out a restriction by comparing cut ranks.
 
 \begin{bookobject}[Local maps do not raise cut rank: classical]
 \objectidentity{thm:ch3-restriction-rank}{ATG.Tensor.Cuts.rank_restriction_le}
-\draftgap{Lean proof and correspondence review pending}{31}
+\draftgap{Proved in Lean; independent correspondence review pending}{31}
 Let $T\in\bigotimes_{v\in V}H_v$, let $A_v:H_v\to H'_v$ be linear maps between
 finite-dimensional spaces, and let $T'=\bigl(\bigotimes_{v\in V}A_v\bigr)T$. For every
 $S\subseteq V$, the cut rank of $T'$ at $S$ is at most the cut rank of $T$ at $S$. If every
@@ -475,7 +475,7 @@ sites has label $1$.
 
 \begin{bookobject}[GHZ and W]
 \objectidentity{example:ch3-ghz-w}{ATG.Tensor.Cuts.ghz_w}
-\draftgap{Lean calculation and correspondence review pending}{31}
+\draftgap{Proved in Lean; independent correspondence review pending}{31}
 In $\mathbb C^2\otimes\mathbb C^2\otimes\mathbb C^2$, put
 \[
 \begin{aligned}
@@ -502,7 +502,7 @@ compare, since $G$ is written with two simple tensors and $W$ with three.
 
 \begin{bookobject}[Tensor rank]
 \objectidentity{def:ch3-tensor-rank}{ATG.Tensor.Cuts.tensorRank}
-\draftgap{Definition and its Lean correspondence are pending}{31}
+\draftgap{Defined in Lean; independent correspondence review pending}{31}
 The \emph{tensor rank} of $T$ is the least number of simple tensors whose sum is $T$. The zero
 tensor has tensor rank $0$.
 \end{bookobject}
@@ -523,7 +523,7 @@ The matrices $A$ and $B$ are the slices of $W$ at the first site.
 
 \begin{bookobject}[The tensor ranks of GHZ and W: classical]
 \objectidentity{thm:ch3-ghz-w-rank}{ATG.Tensor.Cuts.tensorRank_ghz_w}
-\draftgap{Lean proof and correspondence review pending}{31}
+\draftgap{Proved in Lean; independent correspondence review pending}{31}
 The tensor rank of $G$ is $2$ and the tensor rank of $W$ is $3$
 \cite[Section~III.B]{DurVidalCirac2000}.
 \end{bookobject}
@@ -553,7 +553,7 @@ $3$.
 
 \begin{bookobject}[Neither state yields the other: classical]
 \objectidentity{thm:ch3-ghz-w-restriction}{ATG.Tensor.Cuts.ghz_w_incomparable}
-\draftgap{Lean proof and correspondence review pending}{31}
+\draftgap{Proved in Lean; independent correspondence review pending}{31}
 Neither of $G$ and $W$ is a restriction of the other
 \cite[Sections~III.B and~III.C]{DurVidalCirac2000}.
 \end{bookobject}
