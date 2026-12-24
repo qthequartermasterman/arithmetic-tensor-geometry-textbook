@@ -1,0 +1,468 @@
+\chapter{Solutions: sunflowers}
+\label{ch:sunflowers-solutions}
+
+These solutions are for the exercises of Sections~\ref{sec:sunflowers-words},
+\ref{sec:shared-labels}, \ref{sec:planar-placement} and~\ref{sec:ground-set}.
+
+\begin{solution}[Exercise~\ref{ex:sunflower-check}]
+\objectidentity{sol:sunflower-check}{ATG.Exercises.Sunflowers.sunflower_check}
+\solutionfor{ex:sunflower-check}
+\draftgap{Lean solution and correspondence review pending}{70}
+The first three sets meet pairwise in $\{1,2\}$: a sunflower with core $\{1,2\}$. In the second
+triple the pairwise intersections are $\{1\}$, $\{2\}$ and $\{4\}$, so there is no sunflower. In the
+third all three intersections are $\{1\}$: a sunflower with core $\{1\}$ and petals $\varnothing$,
+$\{2\}$, $\{3\}$. One petal may be empty.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:two-petals}]
+\objectidentity{sol:two-petals}{ATG.Exercises.Sunflowers.two_petals}
+\solutionfor{ex:two-petals}
+\draftgap{Lean solution and correspondence review pending}{70}
+For distinct $A$ and $B$ take the core $Y=A\cap B$; there is only one pair to check. So a
+$2$-sunflower-free family has at most one member. Object~\ref{thm:erdos-rado} gives $k!\,1^k=k!$,
+which is correct but far from the truth for $k\ge2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:more-petals}]
+\objectidentity{sol:more-petals}{ATG.Exercises.Sunflowers.more_petals}
+\solutionfor{ex:more-petals}
+\draftgap{Lean solution and correspondence review pending}{70}
+If $r+1$ distinct members form a sunflower with core $Y$, any $r$ of them still meet pairwise in
+$Y$, so they form an $r$-sunflower. Contrapositively, a family with no $r$-sunflower has no
+$(r+1)$-sunflower.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:three-sets}]
+\objectidentity{sol:three-sets}{ATG.Exercises.Sunflowers.three_sets}
+\solutionfor{ex:three-sets}
+\draftgap{Lean solution and correspondence review pending}{70}
+With $r=3$ and $k=3$, Object~\ref{thm:erdos-rado} allows at most $3!\cdot2^3=48$ members in a
+sunflower-free family, so $49$ sets contain a $3$-sunflower. The $8$ transversals
+$\{a_i,b_j,c_l\}$ with $i,j,l\in\{1,2\}$ of the blocks $\{a_1,a_2\}$, $\{b_1,b_2\}$, $\{c_1,c_2\}$
+contain none, by Object~\ref{example:transversal-family}.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:word-columns}]
+\objectidentity{sol:word-columns}{ATG.Exercises.Sunflowers.word_columns}
+\solutionfor{ex:word-columns}
+\draftgap{Lean solution and correspondence review pending}{70}
+The columns of $112,123,132$ read $1,1,1$ (constant), $1,2,3$ (pairwise distinct) and $2,3,2$
+(neither). By Object~\ref{prop:words-sunflower} the transversals do not form a sunflower; indeed
+$T(112)\cap T(123)=\{(1,1)\}$ but $T(112)\cap T(132)=\{(1,1),(3,2)\}$. With $131$ the third column reads
+$2,3,1$, so every column is admissible and the transversals form a sunflower with core
+$\{(1,1)\}$, from the constant first column.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:sunflower-padding}]
+\objectidentity{sol:sunflower-padding}{ATG.Exercises.Sunflowers.sunflower_padding}
+\solutionfor{ex:sunflower-padding}
+\draftgap{Lean solution and correspondence review pending}{70}
+Let $\mathcal F$ be an $r$-sunflower-free family of distinct sets of size at most $k$. For each
+$A\in\mathcal F$ choose $k-|A|$ new elements, different for different $A$ and outside every member of
+$\mathcal F$, and let $A'$ be $A$ with them added. Then $|A'|=k$, $A'$ meets the original ground set in
+$A$, so distinct sets stay distinct, and $A'\cap B'=A\cap B$ for $A\ne B$ because the new elements are
+private. Hence $r$ sets $A_i'$ form a sunflower exactly when the $A_i$ do, the family of the $A'$ is
+$r$-sunflower-free and $k$-uniform, and $|\mathcal F|\le C^k$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:rainbow-share}]
+\objectidentity{sol:rainbow-share}{ATG.Exercises.Sunflowers.rainbow_share}
+\solutionfor{ex:rainbow-share}
+\draftgap{Lean solution and correspondence review pending}{70}
+The values of $k^k/k!$ are $1$, $2$, $4.5$ and $256/24\approx10.67$; those of $e^k$ are about $2.72$,
+$7.39$, $20.09$ and $54.60$. For $k=2$ a $2$-set is rainbow when its two elements get different
+colors: in $2$ of the $4$ ways of coloring them, a share $\frac12=2!/2^2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:concatenation}]
+\objectidentity{sol:concatenation}{ATG.Exercises.Sunflowers.concatenation}
+\solutionfor{ex:concatenation}
+\draftgap{Lean solution and correspondence review pending}{70}
+Take words $x^ix'^i$, $i=1,\dots,r$, of $WW'$ whose $k+k'$ columns are admissible. The first $k$
+columns are the columns of the array of the $x^i$, so all $x^i$ are equal because $W$ is
+$r$-sunflower-free; likewise all $x'^i$ are equal. So the tuple repeats one word. For $k=1$, take
+an alphabet $\Sigma$ of $r-1$ letters and $W=\Sigma$. A column of $r$ letters from $r-1$ repeats a
+letter, so if it is admissible it is constant, and $W$ is $r$-sunflower-free. Concatenating $k$
+copies gives $\Sigma^k$, whose transversals are those of Object~\ref{example:transversal-family}, by
+Object~\ref{prop:words-sunflower}.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:graphs-sunflowers}]
+\objectidentity{sol:graphs-sunflowers}{ATG.Exercises.Sunflowers.graphs_sunflowers}
+\solutionfor{ex:graphs-sunflowers}
+\draftgap{Lean solution and correspondence review pending}{70}
+The two parts are solved below.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:graphs-sunflowers-shape}]
+\objectidentity{sol:graphs-sunflowers-shape}{ATG.Exercises.Sunflowers.graphs_sunflowers_shape}
+\solutionfor{ex:graphs-sunflowers-shape}
+\draftgap{Lean solution and correspondence review pending}{70}
+Distinct $2$-sets share at most one element, so the core of three edges has at most one element.
+A core $\{v\}$ means that all three edges contain $v$; an empty core means that they are pairwise
+disjoint. Conversely, three distinct edges through $v$ meet pairwise in $\{v\}$, and pairwise
+disjoint edges meet in $\varnothing$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:graphs-sunflowers-six}]
+\objectidentity{sol:graphs-sunflowers-six}{ATG.Exercises.Sunflowers.graphs_sunflowers_six}
+\solutionfor{ex:graphs-sunflowers-six}
+\draftgap{Lean solution and correspondence review pending}{70}
+In two disjoint triangles every vertex lies on two edges, and any two edges of one triangle meet, so
+pairwise disjoint edges come from different triangles and there are at most two. By the first part
+there is no sunflower.
+
+Conversely, in a sunflower-free graph no vertex lies on three edges and no three edges are pairwise
+disjoint. Every vertex has at most two edges, so each connected piece is a path or a cycle. A path
+with $e$ edges contains $\lceil e/2\rceil$ pairwise disjoint edges (every other edge), and a cycle with
+$e\ge3$ edges contains $\lfloor e/2\rfloor\ge e/3$. Edges from different pieces are disjoint. So if
+the graph has $E$ edges, it contains at least $E/3$ pairwise disjoint edges, and $E/3\le2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:words-length-two}]
+\objectidentity{sol:words-length-two}{ATG.Exercises.Sunflowers.words_length_two}
+\solutionfor{ex:words-length-two}
+\draftgap{Lean solution and correspondence review pending}{70}
+Draw a left copy and a right copy of the alphabet, and join $x_1$ on the left to $x_2$ on the right
+for each word $x_1x_2$. Three distinct words have admissible columns in three ways: the first column
+constant (three edges at one left vertex), the second constant (three edges at one right vertex), or
+both pairwise distinct (three pairwise disjoint edges). Both columns cannot be constant, since the
+words are distinct. So, as in Exercise~\ref{ex:graphs-sunflowers}, a sunflower-free family is a graph
+in which every vertex has at most two edges and no three edges are pairwise disjoint.
+
+This graph has its edges between the two sides, so every cycle has even length $e$ and contains $e/2$
+pairwise disjoint edges; a path with $e$ edges contains $\lceil e/2\rceil\ge e/2$. With $E$ edges we
+find $E/2$ pairwise disjoint edges, so $E\le4$, and $\{1,2\}^2$ attains it. Sets do better because
+the triangle, which gave $E/3$ in place of $E/2$, has an odd cycle and so is not a family of
+transversals.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:reduction-constant}]
+\objectidentity{sol:reduction-constant}{ATG.Exercises.Sunflowers.reduction_constant}
+\solutionfor{ex:reduction-constant}
+\draftgap{Lean solution and correspondence review pending}{70}
+The alphabet $U$ is the union of the members of $\mathcal F$, which can be as large as $k|\mathcal F|$.
+A word bound $M_\Sigma^k$ becomes $|\mathcal F|\le(eM_U)^k$, which depends on $|U|$. For
+$M_\Sigma=|\Sigma|$ it says $|\mathcal F|\le(e|U|)^k$, weaker than the trivial count $\binom{|U|}k$
+of all $k$-subsets of $U$. A useful bound must hold with one base for all alphabets, so that the
+ground set drops out.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:diagonal-product}]
+\objectidentity{sol:diagonal-product}{ATG.Exercises.Sunflowers.diagonal_product}
+\solutionfor{ex:diagonal-product}
+\draftgap{Lean solution and correspondence review pending}{70}
+$G_S(2)=e_1\otimes e_1+e_2\otimes e_2$ and $G_S(3)=\sum_{j'=1}^3e_{j'}\otimes e_{j'}$. Grouping by site,
+$G_S(2)\boxtimes G_S(3)=\sum_{j=1}^2\sum_{j'=1}^3(e_j\otimes e_{j'})\otimes(e_j\otimes e_{j'})$, where each
+bracket is the vector held by one site. Rename the pair $(j,j')$ as $3(j-1)+j'$ at both sites. The six
+summands become $e_l\otimes e_l$ for $l=1,\dots,6$, which is $G_S(6)$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:net-cost-nonnegative}]
+\objectidentity{sol:net-cost-nonnegative}{ATG.Exercises.Sunflowers.net_cost_nonnegative}
+\solutionfor{ex:net-cost-nonnegative}
+\draftgap{Lean solution and correspondence review pending}{70}
+Choose a symbol in the nonempty alphabet and let $f$ assign it to every group. Then $Q=R_f$ is a restriction of $R$, so $F(Q)\le F(R)$ and $h(R)-h(Q)\ge0$. In particular $R\ne0$ because $Q\ne0$, and both prices are finite.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:three-labels}]
+\objectidentity{sol:three-labels}{ATG.Exercises.Sunflowers.three_labels}
+\solutionfor{ex:three-labels}
+\draftgap{Lean solution and correspondence review pending}{70}
+From $2^{15}<3^{10}<2^{16}$, monotonicity and multiplicativity,
+$f(2)^{15}=f(2^{15})\le f(3^{10})=f(3)^{10}\le f(2^{16})=f(2)^{16}$. Taking $\log_2$ gives
+$15\,w(P)\le10\,h(G_P(3))\le16\,w(P)$; divide by $10$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:controlled-composition}]
+\objectidentity{sol:controlled-composition}{ATG.Exercises.Sunflowers.controlled_composition}
+\solutionfor{ex:controlled-composition}
+\draftgap{Lean solution and correspondence review pending}{70}
+The composite sends $e_x\otimes u$ to $e_x\otimes M_xu$ and then to $e_x\otimes M'_xM_xu$. By the
+uniqueness in Object~\ref{lem:controlled-map} it is the controlled map of $(M'_xM_x)$. If every $M_x$ is
+$M$, then $\mathrm{id}\otimes M$ has the values $e_x\otimes Mu$, so it is the controlled map.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:subadditive-weights}]
+\objectidentity{sol:subadditive-weights}{ATG.Exercises.Sunflowers.subadditive_weights}
+\solutionfor{ex:subadditive-weights}
+\draftgap{Lean solution and correspondence review pending}{70}
+The two parts are solved below.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:subadditive-weights-overlap}]
+\objectidentity{sol:subadditive-weights-overlap}{ATG.Exercises.Sunflowers.subadditive_weights_overlap}
+\solutionfor{ex:subadditive-weights-overlap}
+\draftgap{Lean solution and correspondence review pending}{70}
+Fix $s\in P\cap P'$. In $G_P(2)\boxtimes G_{P'}(2)$ the summand for $(j,j')$ holds $e_j\otimes e_{j'}$ at
+the sites of $P\cap P'$, $e_j$ at those of $P\setminus P'$, $e_{j'}$ at those of $P'\setminus P$ and $1$
+elsewhere. At $s$ apply $e_j\otimes e_{j'}\mapsto[j=j']\,e_j$; at the other sites of $P\cap P'$ apply
+$e_j\otimes e_{j'}\mapsto e_j$. The summands with $j\ne j'$ vanish, and the one with $j=j'$ becomes
+$E_{P\cup P'}(j)$. So $G_{P\cup P'}(2)\le G_P(2)\boxtimes G_{P'}(2)$, and taking prices gives
+$w(P\cup P')\le w(P)+w(P')$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:subadditive-weights-disjoint}]
+\objectidentity{sol:subadditive-weights-disjoint}{ATG.Exercises.Sunflowers.subadditive_weights_disjoint}
+\solutionfor{ex:subadditive-weights-disjoint}
+\draftgap{Lean solution and correspondence review pending}{70}
+Take $c\in C$ and $d\notin C$, and the flattening rank $F_C$. By
+Object~\ref{example:flattening-weights}, $w(\{c\})=w(\{d\})=0$ but $w(\{c,d\})=1$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:flattening-surplus}]
+\objectidentity{sol:flattening-surplus}{ATG.Exercises.Sunflowers.flattening_surplus}
+\solutionfor{ex:flattening-surplus}
+\draftgap{Lean solution and correspondence review pending}{70}
+By Object~\ref{example:flattening-weights}, a group on one side of the cut has weight $0$ and a group
+meeting both sides has weight $1$. If every group lies on one side, $\rho=1-0=1$. Otherwise one term of
+the sum is $1$, and $\rho\le0$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:three-rules}]
+\objectidentity{sol:three-rules}{ATG.Exercises.Sunflowers.three_rules}
+\solutionfor{ex:three-rules}
+\draftgap{Lean solution and correspondence review pending}{70}
+Choose two distinct symbols and call them $1$ and $2$. Without $(A,B)\to Z$, take $f(A)=f(B)=1$ and $f(Z)=2$: the other two rules hold because their
+antecedents $f(A)=f(Z)$ and $f(B)=f(Z)$ fail, but $f$ is neither constant nor injective. Without
+$(A,Z)\to B$, take $f(A)=f(Z)=1$, $f(B)=2$; without $(B,Z)\to A$, take $f(B)=f(Z)=1$, $f(A)=2$. In each
+case the remaining two rules have false antecedents.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:four-groups}]
+\objectidentity{sol:four-groups}{ATG.Exercises.Sunflowers.four_groups}
+\solutionfor{ex:four-groups}
+\draftgap{Lean solution and correspondence review pending}{70}
+There are $3(r-2)$ rules with a satellite $Z_i$ and $\binom{r-2}2$ rules $(Z_i,Z_j)\to A$, in all
+$3(r-2)+\frac{(r-2)(r-3)}2=\frac{(r-2)(r+3)}2$. For $r=4$ this is $7$. Choose three distinct symbols $1,2,3$. Take $f(Z_1)=f(Z_2)=1$,
+$f(A)=2$, $f(B)=3$. Every other rule has antecedent pair $(A,B)$, $(A,Z_i)$ or $(B,Z_i)$, whose
+symbols differ, so it holds; but $f$ is neither constant nor injective.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:comparison-length-one}]
+\objectidentity{sol:comparison-length-one}{ATG.Exercises.Sunflowers.comparison_length_one}
+\solutionfor{ex:comparison-length-one}
+\draftgap{Lean solution and correspondence review pending}{70}
+A word of length $1$ is a letter, and an array of $r$ letters has one column. If $W$ had $r$ distinct
+letters, they would form an array with an admissible column that is not one repeated word. Conversely,
+if $|W|\le r-1$, any $r$ letters from $W$ repeat one, so an admissible column is constant. Hence the
+sunflower-free families are those with at most $r-1$ letters. Object~\ref{prop:comparison} gives
+$\rho\log_2|W|\le\sum_jc_j$, a weaker bound in general. Its value is that it holds for every alphabet with
+the same right side, and that it grows only linearly in $k$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:naive-flattening}]
+\objectidentity{sol:naive-flattening}{ATG.Exercises.Sunflowers.naive_flattening}
+\solutionfor{ex:naive-flattening}
+\draftgap{Lean solution and correspondence review pending}{70}
+A naive test reads one site from an antecedent group and one from the target, and costs
+$w(\{u,z\})\log_2m$, which is $0$ if the two sites are on the same side of the cut and $\log_2m$
+otherwise. For $(A,Z)\to B$ read a site of $A$ and one of $B$, and for $(B,Z)\to A$ a site of $B$ and
+one of $A$: both cost $0$. For $(A,B)\to Z$ the target $Z$ is on the other side from both antecedents,
+so the cheapest naive test costs $\log_2m$. Every group lies on one side, so $\rho=1$ by
+Exercise~\ref{ex:flattening-surplus}, and the proposition gives $\log_2|W|\le k\log_2m$, that is
+$|W|\le m^k=|\Sigma^k|$, which says nothing.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:two-groups}]
+\objectidentity{sol:two-groups}{ATG.Exercises.Sunflowers.two_groups}
+\solutionfor{ex:two-groups}
+\draftgap{Lean solution and correspondence review pending}{70}
+Use the flattening rank $F_A$. By Object~\ref{example:flattening-weights}, $w(A)=w(B)=0$, so
+$F_A(G_A(N)\boxtimes G_B(N))=1$, while $F_A(G_S(N))=N\ge2$. Monotonicity rules out the restriction. With
+two groups, every assignment is constant or injective, so the empty list of rules forces admissibility,
+and the proof of Object~\ref{prop:comparison} with no tests would give exactly this restriction from any
+family $W$ of $N$ words that is $2$-sunflower-free. So such a family has one word, as
+Exercise~\ref{ex:two-petals} shows directly.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:surplus-formula}]
+\objectidentity{sol:surplus-formula}{ATG.Exercises.Sunflowers.surplus_formula}
+\solutionfor{ex:surplus-formula}
+\draftgap{Lean solution and correspondence review pending}{70}
+With $\eta=t^2/4$, $\rho=\frac{t^2/4}{2+t^2/4}=\frac{t^2}{8+t^2}$. For $r=3,4,5$, $t=\frac14,\frac16,\frac18$ and
+$\rho=\frac1{129},\frac1{289},\frac1{513}$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:placement-four}]
+\objectidentity{sol:placement-four}{ATG.Exercises.Sunflowers.placement_four}
+\solutionfor{ex:placement-four}
+\draftgap{Lean solution and correspondence review pending}{70}
+Here $t=\frac16$, $\eta=\frac1{144}$, $y_1=\frac23$, $y_2=\frac13$. The group $A$ is $(0,0)$, $(0,\frac13)$,
+$(0,\frac23)$, $(0,1)$; the group $B$ is the same heights at $x=\frac{145}{144}$; $Z_1=\{(\frac16,\frac23)\}$ and
+$Z_2=\{(\frac16,\frac13)\}$. The hull is a $\frac{145}{144}\times1$ rectangle, so $W(S)=2+\frac1{144}=\frac{289}{144}$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:copy-condition}]
+\objectidentity{sol:copy-condition}{ATG.Exercises.Sunflowers.copy_condition}
+\solutionfor{ex:copy-condition}
+\draftgap{Lean solution and correspondence review pending}{70}
+All three points have height $y_i$, and $0<t<1+\eta$, so $z_i$ lies between $a_i$ and $b_i$. Hence
+$W(\{a_i,b_i,z_i\})=W(\{a_i,b_i\})=1+\eta$ and $w=\frac{1+\eta}{2+\eta}$, which is $\frac{65}{129}$ for $r=3$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:weights-three}]
+\objectidentity{sol:weights-three}{ATG.Exercises.Sunflowers.weights_three}
+\solutionfor{ex:weights-three}
+\draftgap{Lean solution and correspondence review pending}{70}
+$A\cup B$ contains the corners of the rectangle and lies in it, so $w(A\cup B)=1$. By
+Object~\ref{example:placement-three}, $w(A\cup Z_1)\approx1.0590/2.0156\approx0.525$ and
+$w(B\cup Z_1)\approx1.4144/2.0156\approx0.702$; the hulls of the endpoints already contain the middle points
+$a_1$ and $b_1$. Since $w(A)=w(B)=\frac{64}{129}\approx0.496$ and $w(Z_1)=0$, the weights increase from the
+groups to their unions and up to $w(S)=1$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:pair-gap-four}]
+\objectidentity{sol:pair-gap-four}{ATG.Exercises.Sunflowers.pair_gap_four}
+\solutionfor{ex:pair-gap-four}
+\draftgap{Lean solution and correspondence review pending}{70}
+Here $d=\frac13$ and $t=\frac16$, so $D\,g=d-t=\frac16$ and $g=\frac16\cdot\frac{144}{289}=\frac{24}{289}\approx0.083$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:segment-equality}]
+\objectidentity{sol:segment-equality}{ATG.Exercises.Sunflowers.segment_equality}
+\solutionfor{ex:segment-equality}
+\draftgap{Lean solution and correspondence review pending}{70}
+Equality in the triangle inequality $|u|+|v|\ge|u+v|$ for nonzero vectors holds exactly when $v$ is a
+positive multiple of $u$. With $u=(y,s)$, $v=(1-y,s)$ and $s>0$, the second coordinates force the multiple to
+be $1$, so $1-y=y$ and $y=\frac12$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:rule-total}]
+\objectidentity{sol:rule-total}{ATG.Exercises.Sunflowers.rule_total}
+\solutionfor{ex:rule-total}
+\draftgap{Lean solution and correspondence review pending}{70}
+By Exercise~\ref{ex:four-groups} there are $(r-2)(r+3)/2$ rules, so
+$\log_2B_r\le(32(r-1)^2+1)\frac{(r-2)(r+3)}2c$. For $r=3$ this is $129\cdot3c=387c$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:eta-too-large}]
+\objectidentity{sol:eta-too-large}{ATG.Exercises.Sunflowers.eta_too_large}
+\solutionfor{ex:eta-too-large}
+\draftgap{Lean solution and correspondence review pending}{70}
+Now $\eta=\frac1{16}$ and $\rho=\frac{1/16}{2+1/16}=\frac1{33}$, four times larger. The triangle $P$ is unchanged,
+$W(P)\approx1.0590$, but the rectangle has $W(K)=2+\frac1{16}$, so $D\,g\approx1.0590+1-2.0625\approx-0.0035<0$.
+A wider gap between the anchors buys surplus but loses the positive gap that Chapter~10 needs for this
+rule.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:satellites-in-middle}]
+\objectidentity{sol:satellites-in-middle}{ATG.Exercises.Sunflowers.satellites_in_middle}
+\solutionfor{ex:satellites-in-middle}
+\draftgap{Lean solution and correspondence review pending}{70}
+$P=\{z_1,z_2\}$ and $T=\{a_1,a_2\}$ are vertical segments of length $d=\frac1{r-1}\le\frac13$, and $K$ is the set of
+corners of a rectangle of width $\frac{1+\eta}2$ and height $d$. So
+$D\,g=2d-\bigl(\frac{1+\eta}2+d\bigr)=d-\frac{1+\eta}2<\frac13-\frac12<0$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:points-only}]
+\objectidentity{sol:points-only}{ATG.Exercises.Sunflowers.points_only}
+\solutionfor{ex:points-only}
+\draftgap{Lean solution and correspondence review pending}{70}
+Each group is a single point, of mean width $0$, so $\rho=1$. For a rule, $T$ is the single point of $Z$, so
+$W(T)=0$, and $P\subseteq K$ gives $W(P)\le W(K)$. Hence $g=(W(P)+0-W(K))/W(S)\le0$. A group with positive mean
+width, such as a segment, is needed for $W(T)$ to pay for the growth from $P$ to $K$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:far-anchor}]
+\objectidentity{sol:far-anchor}{ATG.Exercises.Sunflowers.far_anchor}
+\solutionfor{ex:far-anchor}
+\draftgap{Lean solution and correspondence review pending}{70}
+As in the proof of Object~\ref{prop:gaps}(3), $D\,g=W(P)-1-\eta\ge\frac{\sqrt{1+4s^2}-1}2-\eta$ with
+$s=1+\eta-t\ge\frac34$, since $t\le\frac14$. So $D\,g\ge\frac{\sqrt{13}-2}4-\frac1{64}\approx0.4014-0.0156>\frac13$.
+For the other anchor rule the available estimate is $D\,g>\eta=\frac1{16(r-1)^2}$. Since $\eta<1/3$, substituting these lower bounds into an upper bound proportional to $1/g$ with the same numerator gives the larger guaranteed upper bound for $(A,Z_i)\to B$: $D/\eta$ rather than $3D$, times that numerator. These estimates do not compare the actual test costs or prove either bound is sharp.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:diagonal-values}]
+\objectidentity{sol:diagonal-values}{ATG.Exercises.Sunflowers.diagonal_values}
+\solutionfor{ex:diagonal-values}
+\draftgap{Lean solution and correspondence review pending}{70}
+On the diagonal the factor $i$ is $2-3x_i$, which is $2$ if $x_i=0$ and $-1$ if $x_i=1$. There are
+$n-|x|$ factors $2$ and $|x|$ factors $-1$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:two-points}]
+\objectidentity{sol:two-points}{ATG.Exercises.Sunflowers.two_points}
+\solutionfor{ex:two-points}
+\draftgap{Lean solution and correspondence review pending}{70}
+All four subsets contain the sunflower $\varnothing,\{1\},\{2\}$ with empty core. The family
+$\varnothing,\{1\},\{1,2\}$ is sunflower-free, since $\{1\}\cap\{1,2\}=\{1\}$ but $\varnothing\cap\{1\}=\varnothing$.
+So the largest has $3$ members.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:nested-sets}]
+\objectidentity{sol:nested-sets}{ATG.Exercises.Sunflowers.nested_sets}
+\solutionfor{ex:nested-sets}
+\draftgap{Lean solution and correspondence review pending}{70}
+Here $x=y=(1,0)$ and $z=(1,1)$, so $T_{x,y,z}=(2-3)(2-1)=-1\ne0$. The sets $\{1\},\{1,2\},\{1,3\}$ meet
+pairwise in $\{1\}$, a sunflower with an empty petal. Two sets $x\subsetneq z$ can lie in a sunflower-free
+family, and then the coefficient at $(x,x,z)$ may be nonzero, so the restriction of $T$ to the family is
+not diagonal and Object~\ref{lem:diagonal-slice-rank} does not apply. Within one size, $x=y\ne z$ forces
+an element of $x$ outside $z$, which is the case that Object~\ref{lem:two-of-three} needs.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:five-subsets}]
+\objectidentity{sol:five-subsets}{ATG.Exercises.Sunflowers.five_subsets}
+\solutionfor{ex:five-subsets}
+\draftgap{Lean solution and correspondence review pending}{70}
+Any two of the four nonempty sets meet. A triple containing $\varnothing$ has the intersections
+$\varnothing,\varnothing$ and a nonempty one, so it is no sunflower. The three $2$-sets meet pairwise in
+$\{1\},\{2\},\{3\}$. Two $2$-sets and $\{1,2,3\}$ meet in one element and in two elements. So there is no
+sunflower. For $n=3$, $\sum_{j\le1}\binom3j=4$ and the bound is $3\cdot4\cdot4=48$, more than the $8$
+subsets that exist.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:one-coordinate}]
+\objectidentity{sol:one-coordinate}{ATG.Exercises.Sunflowers.one_coordinate}
+\solutionfor{ex:one-coordinate}
+\draftgap{Lean solution and correspondence review pending}{70}
+$T_{x,y,z}=(2-x)\cdot1+(-y)\cdot1+(-z)\cdot1$. The first term is a vector in $x$ times the all-ones
+matrix in $(y,z)$, an $A$-slice; the others are a $B$-slice and a $C$-slice. This matches the bound
+$3\sum_{j\le1/3}\binom1j=3$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:monomial-count}]
+\objectidentity{sol:monomial-count}{ATG.Exercises.Sunflowers.monomial_count}
+\solutionfor{ex:monomial-count}
+\draftgap{Lean solution and correspondence review pending}{70}
+There are $\binom60+\binom61+\binom62=1+6+15=22$ such vectors, so the bound is $3\cdot7\cdot22=462$, far
+above $2^6=64$. The bound is useful only for large $n$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:entropy-value}]
+\objectidentity{sol:entropy-value}{ATG.Exercises.Sunflowers.entropy_value}
+\solutionfor{ex:entropy-value}
+\draftgap{Lean solution and correspondence review pending}{70}
+Taking $\log_2$ of $\alpha^{-\alpha n}(1-\alpha)^{-(1-\alpha)n}$ gives $nH(\alpha)$. Also
+$H(\frac13)=\frac13\log_23+\frac23\log_2\frac32=\log_23-\frac23$, so $2^{H(1/3)}=3/2^{2/3}$. The derivative
+$H'(\alpha)=\log_2\frac{1-\alpha}\alpha$ vanishes only at $\alpha=\frac12$, where $2^{H}=2$, the largest value.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:when-useful}]
+\objectidentity{sol:when-useful}{ATG.Exercises.Sunflowers.when_useful}
+\solutionfor{ex:when-useful}
+\draftgap{Lean solution and correspondence review pending}{70}
+The inequality says $3(n+1)<(2^{5/3}/3)^n$. Now $\ln(2^{5/3}/3)\approx0.05663$. For $n=110$ the right side is
+about $e^{6.230}\approx508>333=3\cdot111$. For $n=100$ it is about $e^{5.663}\approx288<303$. The base
+$2^{5/3}/3\approx1.058$ is close to $1$, so it takes about a hundred factors to beat the polynomial
+factor.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:words-mod-three}]
+\objectidentity{sol:words-mod-three}{ATG.Exercises.Sunflowers.words_mod_three}
+\solutionfor{ex:words-mod-three}
+\draftgap{Lean solution and correspondence review pending}{70}
+If $a=b=c$, the sum is $3a=0$. If they are pairwise distinct, they are $0,1,2$ and the sum is $3=0$. If
+exactly two agree, $a=b\ne c$, the sum is $2a+c=c-a\ne0$. So all columns of $x,y,z$ are admissible exactly
+when $x+y+z=0$. A family is $3$-sunflower-free when admissible columns force $x=y=z$, that is, when $x+y+z=0$
+forces $x=y=z$: the definition of a cap set. So it has fewer than $3\cdot2.756^n$ members. Over this one
+alphabet the bound is uniform in $n$, but it says nothing about larger alphabets.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:transversal-ground}]
+\objectidentity{sol:transversal-ground}{ATG.Exercises.Sunflowers.transversal_ground}
+\solutionfor{ex:transversal-ground}
+\draftgap{Lean solution and correspondence review pending}{70}
+It has $2^k=2^{n/2}=(\sqrt2)^n$ members, so $b=\sqrt2\approx1.414$, below $3/2^{2/3}\approx1.890$. The truth
+for three petals lies between such constructions and the Naslund--Sawin bound.
+\end{solution}
