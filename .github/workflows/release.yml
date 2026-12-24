@@ -16,6 +16,8 @@ on:
       # Files that the release build runs.
       - lean/*
       - scripts/build-book.sh
+      - scripts/tectonic.py
+      - scripts/tex-bundle.json
       - scripts/check-correspondence.py
       - scripts/check-lean-scope.py
       - scripts/preview-release.py
