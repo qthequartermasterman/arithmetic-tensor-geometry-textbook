@@ -34,17 +34,16 @@ restoring a prior project build cache.
 
 ### CI cache policy
 
-The workflow pins
-[`lean-action` v1.8.0](https://github.com/leanprover/lean-action/blob/841eaf6e2f0625d0822542fb7d8c2ebde453927c/README.md)
-and sets `use-github-cache: false`. This disables its GitHub Actions cache for
-`.lake`, so the Lean job neither restores nor saves that build cache. If enabled,
-the action's primary cache key would include the runner OS, architecture, Lake
-manifest and commit; its fallback key omits only the commit.
+`scripts/install-elan.sh` downloads a fixed elan release and checks its SHA-256.
+Elan then installs the toolchain named in `lean-toolchain`. To change the release,
+edit its version and checksum together. Elan does not check a checksum for the
+toolchain.
 
-The workflow separately sets `use-mathlib-cache: true`. This runs
-`lake exe cache get` against Mathlib's remote cache to download precompiled
-Mathlib and dependency artifacts. At the pinned Mathlib revision, the cache
-root hash combines `lakefile.lean`, `lean-toolchain`, `lake-manifest.json`, the
+The workflows save no GitHub Actions cache, so every Lean job starts without a
+`.lake` directory. `lake exe cache get` downloads precompiled Mathlib and
+dependency artifacts from Mathlib's remote cache.
+
+At the pinned Mathlib revision, the cache root hash combines `lakefile.lean`, `lean-toolchain`, `lake-manifest.json`, the
 Lean compiler hash and a generation counter. Each artifact hash also includes
 its package-relative path, source content and imported-file hashes; see the
 [pinned cache documentation](https://github.com/leanprover-community/mathlib4/blob/d13f23b723b8a846827a245b89c10fc7d3f11612/Cache/README.md#file-hashing).
@@ -106,7 +105,8 @@ python3 scripts/test-lean-scope.py
 It also rejects symbolic links to files or directories in `ATG/`, because the
 audit does not follow them, and any other Lean file that is a symbolic link.
 Elsewhere, a link must point to files that Git lists in this repository, as the
-links to the review skills do. The check ignores files excluded by Git. The
+links to the review skills do. Git submodules are rejected everywhere, because Git
+does not list their files. The check ignores files excluded by Git. The
 exempt files are listed in the script: `Audit.lean`, `lakefile.lean` and the
 review fixture, which contains planted errors. They must still be regular files.
 Add an exemption only for a file that is not part of the companion. The second
@@ -118,11 +118,13 @@ the list and do not cause a failure.
 These checks do not know what the companion ought to contain. When reviewing a
 pull request, check by hand:
 
-- **Removed work.** List deleted and renamed files with
-  `git diff --name-status --find-renames origin/main...HEAD -- lean book`, and
-  look for declarations removed from files that remain. Deleting a module
-  passes if no manuscript entry names its declarations. Deleting an exercise
-  together with its solution and Lean proof also passes.
+- **Removed work.** Read the lists of removed objects, Lean modules and
+  declarations in CI's gap report, which [the book's README](../book/README.md#gap-report)
+  describes. Removals do not fail the check: deleting a module passes if no
+  manuscript entry names its declarations, and so does deleting an exercise
+  together with its solution and Lean proof. If the report says that the Lean base
+  is unavailable, use
+  `git diff --name-status --find-renames origin/main...HEAD -- lean book`.
 - **Expected solutions.** Compare the exercises and parts in the manuscript with
   the chapter plan and with `book/build/lean-names-sources.tsv`. That report
   lists only registered entries, and marks the pending ones.

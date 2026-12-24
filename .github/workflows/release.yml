@@ -20,6 +20,7 @@ on:
       - scripts/tex-bundle.json
       - scripts/check-correspondence.py
       - scripts/check-lean-scope.py
+      - scripts/install-elan.sh
       - scripts/preview-release.py
       - scripts/publish-release.py
       - scripts/test-preview-release.py
@@ -58,15 +59,9 @@ jobs:
           install -d "$RUNNER_TEMP/tectonic-bin"
           tar -xzf "$archive" -C "$RUNNER_TEMP/tectonic-bin" tectonic
           printf '%s\n' "$RUNNER_TEMP/tectonic-bin" >> "$GITHUB_PATH"
-      - name: Install pinned Lean toolchain
-        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0
-        with:
-          lake-package-directory: lean
-          auto-config: false
-          build: false
-          use-github-cache: false
-          # preview-release.py fetches Mathlib for its own copy of the sources.
-          use-mathlib-cache: false
+      # preview-release.py fetches Mathlib for its own copy of the sources.
+      - name: Install pinned elan
+        run: bash scripts/install-elan.sh
       - name: Build the release files
         shell: bash
         env:

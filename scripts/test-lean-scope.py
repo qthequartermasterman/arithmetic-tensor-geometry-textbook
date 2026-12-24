@@ -101,6 +101,24 @@ class ScopeTests(TemporaryProject):
                 (self.root / "book" / name).symlink_to(target, target_is_directory=True)
                 self.assert_fails(self.check(), f"book/{name}: symbolic link")
 
+    def test_submodule_fails(self):
+        other = self.root / "lean/.lake/other"
+        self.write("lean/.lake/other/Proof.lean", "theorem hidden : False := sorry\n")
+        for command in (["init", "--quiet"], ["add", "."],
+                        ["-c", "user.name=test", "-c", "user.email=test@example.com",
+                         "commit", "--quiet", "--no-gpg-sign", "-m", "test"]):
+            subprocess.run(["git", *command], cwd=other, check=True)
+        for name in ("extra", "lean/ATG/Extra"):
+            with self.subTest(name=name):
+                subprocess.run(["git", "-c", "protocol.file.allow=always", "submodule", "--quiet",
+                                "add", str(other), name], cwd=self.root, check=True)
+                self.assert_fails(self.check(), f"{name}: Git submodule")
+                # CI does not fetch submodules, so their directories are empty there.
+                shutil.rmtree(self.root / name)
+                self.assert_fails(self.check(), f"{name}: Git submodule")
+                subprocess.run(["git", "rm", "--quiet", "--cached", name], cwd=self.root, check=True)
+                self.assert_passes(self.check(), "no stray Lean files")
+
     def test_link_to_a_checked_directory_passes(self):
         # The review skills are linked this way. Git lists the target's own files.
         self.write(".agents/skills/review/SKILL.md")
