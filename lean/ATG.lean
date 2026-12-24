@@ -12,5 +12,9 @@ import ATG.Tensor.ManyCopies
 import ATG.Tensor.ManyCopies.NeverAttained
 import ATG.Tensor.ManyCopies.SphereSets
 import ATG.Tensor.ManyCopies.TriangleRate
+import ATG.Tensor.PriceSystems
+import ATG.Tensor.PriceSystems.FlatteningRanks
+import ATG.Tensor.PriceSystems.LittleCW
+import ATG.Tensor.PriceSystems.SpectralPoints
 import ATG.Tensor.RankStability
 import ATG.Tensor.SeveralWires
