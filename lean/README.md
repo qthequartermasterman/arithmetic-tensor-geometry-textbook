@@ -305,7 +305,7 @@ progression-free sets, `TriangleRate` proves that the rate tends to 3/2, and
 | `thm:repeat-block`, `claim:six-label-blocks` | `leastCost_pow_le`, `rate_le_of_block`, `six_label_blocks` |
 | `thm:behrend-sets`: a large sphere, with no progression | Mathlib's `Behrend.exists_large_sphere`; `sphere_no_progression` |
 | Vectors as digits in base `2M`, then remainders | `digits_add`, `two_mul_digits_lt`, `sphereSet`, `card_sphereSet`, `sphereSet_progressionFree`, `behrend_sets` |
-| `prop:sphere-block`: the bits of a block, its rate, and the limit of the bound | `four_le_sphereBits`, `sphere_block`, `sphere_bound_tendsto` |
+| `prop:sphere-block`: the bits of a block, its rate, and the limit of the bound | `four_le_sphereBits`, `sphere_network`, `sphere_block`, `sphere_bound_tendsto` |
 | `thm:triangle-rate`: choose a block for `ε/2`, keep it fixed, then choose `Q` | `exists_good_block`, `rate_within`, `rate_tendsto` |
 | `thm:never-attained`: the wires are equal | `cuts_tight`, `wires_equal` |
 | The site matrices `b` and `c` have rank `q` and are invertible | `rank_siteB`, `rank_siteC`, `isUnit_of_rank_eq_card`, `rank_mul_eq_of_full_rank` |
@@ -322,19 +322,22 @@ to remainders. The module header lists the reused names. One short lemma,
 `eq_of_natCast_eq`, is adapted from openai/math (Apache-2.0); otherwise no upstream
 code is copied. The module headers name the related proofs there.
 
-`ATG.Exercises.ManyCopies` proves the exercises of the section "Can the third cable
-help?". Each theorem has the name registered in the manuscript, and its proof follows the
-written solution. Three theorems need a comment:
+`ATG.Exercises.ManyCopies` proves the exercises of the chapter's first two sections. Each theorem has the name registered in the manuscript, and its proof follows the
+written solution. Some theorems need a comment:
 
 | Exercise | Remark |
 | --- | --- |
 | `ex:modulo-five` | `progressionFree_affine` is the change from `u` to `su + t` |
 | `ex:ternary-digits` | `zeroOne k` is the set of vectors with entries `0` and `1`; the text's bound needs `k ≥ 1` |
 | `ex:rate-limit` | The limit is stated as the greatest lower bound of the rates `ρ(p)` with `p ≥ 2` |
+| `ex:need-sphere` | The parent theorem combines the two parts: for `M ≥ 2`, the vectors need no sphere exactly when `M = 2` |
+| `ex:fixed-digit` | The sets are spheres that are as large as `behrend_sets` promises. The conclusion has two parts: each limit is above 3/2, and the limits tend to 3/2 as `M` grows |
+| `ex:any-triangle` | `leastSideCost` is an infimum. `sphere_network` provides the block with three equal wires |
+| `ex:slice-rank-one` | `rank_mul_of_independent_columns` keeps the rank when `b` need not be square |
 
 The exercises have not had a correspondence review. The bound
-`claim:three-quarter-labels`, the Strassen section and the exercises of the other two
-sections are not formalized here. Part 1 had an independent correspondence review
+`claim:three-quarter-labels` and the Strassen section with its exercises are not
+formalized here. Part 1 had an independent correspondence review
 on [#54](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/54).
 Part 2 had one on
 [#50](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/50#issuecomment-8044853285).
