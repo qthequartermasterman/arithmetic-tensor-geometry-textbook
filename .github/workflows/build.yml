@@ -76,6 +76,10 @@ jobs:
           use-github-cache: false
           # Downloads precompiled Mathlib (`lake exe cache get`) before the build.
           use-mathlib-cache: true
+      - name: Check that every Lean file is in the build
+        run: |
+          python3 scripts/check-lean-scope.py
+          python3 scripts/test-lean-scope.py
       - name: Build and audit the companion
         run: lean/check-axioms.sh
 

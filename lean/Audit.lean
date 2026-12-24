@@ -13,6 +13,8 @@ elab "#audit_atg" : command => do
       let modName := modules[idx.toNat]!
       if (`ATG).isPrefixOf modName then acc.push name else acc
     | none => acc
+  if names.isEmpty then
+    throwError "No ATG declarations to audit"
   let names := names.qsort Name.lt
   let mut failures : Nat := 0
   for name in names do
