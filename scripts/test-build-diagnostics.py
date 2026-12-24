@@ -6,6 +6,8 @@ import subprocess
 import tempfile
 import unittest
 
+import regression_logs
+
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCUMENTS = ("main", "scaffold")
@@ -35,6 +37,12 @@ class LostContentTests(BuildCase):
     def setUp(self):
         super().setUp()
         shutil.copytree(ROOT / "book", self.root / "book", ignore=shutil.ignore_patterns("build"))
+        regression_logs.clear(self.id())
+
+    def build(self, **env):
+        result = super().build(**env)
+        regression_logs.keep(self.id(), self.root / "book/build", result.stdout)
+        return result
 
     def edit(self, name, old, new):
         """Replace the first occurrence of old and return the line it is on."""
