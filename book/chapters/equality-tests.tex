@@ -20,8 +20,7 @@ its gaps and the conditional theorem of Section~\ref{sec:planar-placement}. From
 restrictions compose (Object~\ref{thm:ch2-restriction-trans}), and from Chapter~5 that a sum of
 restrictions with common outputs is a restriction of the direct sum (Object~\ref{lem:sum-restriction}).
 Section~\ref{sec:broadcast} reuses the sphere trick of Object~\ref{thm:behrend-sets}. Complex roots of unity
-are reviewed where they are first used. Results that rest on the theorem of Chapter~7 cited in
-Section~\ref{sec:planar-placement} are marked as pending.
+are reviewed where they are first used. The base field is $\mathbb C$, the infinite field $K$ of Chapter~7. Results using its planar spectral point, including the sunflower bound, assume Object~\ref{assume:planar-flat}; the associated Lean proofs remain pending.
 
 \begin{figure}[ht]
 \centering
@@ -30,7 +29,7 @@ Section~\ref{sec:planar-placement} are marked as pending.
 \node[box] (bc) at (0,-1.9) {Broadcasting\\a label};
 \node[box] (filt) at (4.2,-1.9) {Equality\\filter};
 \node[box] (thm) at (8.4,-0.95) {Sunflower bound,\\fixed petals};
-\node[box,double] (ch9) at (8.4,1.0) {Chapter~9: placement,\\pending Chapter~7};
+\node[box,double] (ch9) at (8.4,1.0) {Chapter~9: placement,\\conditional on Chapter~7};
 \draw[->] (bc) -- (filt);
 \draw[->] (copy) -- (thm);
 \draw[->] (filt) -- (thm);
@@ -38,7 +37,7 @@ Section~\ref{sec:planar-placement} are marked as pending.
 \end{tikzpicture}
 \caption{How the ideas of this chapter depend on each other. The first three boxes hold for every
 spectral point. The theorem on the right also uses the placement of Chapter~9, whose spectral point is
-cited from Chapter~7 and still pending; the double frame marks that dependence.}
+from Chapter~7 depends on Object~\ref{assume:planar-flat}; the double frame marks that dependence.}
 \label{fig:equality-tests-dependencies}
 \end{figure}
 
@@ -150,8 +149,8 @@ Object~\ref{def:test}, and its net cost is $w(P)\log_22=w(P)$.
 \begin{bookobject}[Copying in the placement, recent]
 \objectidentity{cor:copy-placement}{ATG.Combinatorics.Sunflower.RuleDevices.copy_placement}
 \draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
-\draftgap{Uses the spectral point cited from Chapter~7, which is pending}{48}
-In the placement of Object~\ref{def:placement}, with the spectral point of Object~\ref{thm:planar-spectral-point},
+\draftgap{Depends on Object~\ref{assume:planar-flat}; the planar spectral point has a pending Lean proof and correspondence review}{48}
+Assume Object~\ref{assume:planar-flat} over $K=\mathbb C$. In the placement of Object~\ref{def:placement}, with the spectral point of Object~\ref{thm:planar-spectral-point},
 each rule $(A,B)\to Z_i$ has, for every nonempty finite alphabet, a test of net cost at most
 $w(\{a_i,b_i\})=\frac{1+\eta}{2+\eta}<1$.
 \end{bookobject}
@@ -718,20 +717,19 @@ $g$, $\ell$ and the bound $c(\theta,g,\ell)$ of Object~\ref{thm:equality-filter}
 \section{The sunflower bound for a fixed number of petals}
 \label{sec:fixed-petals}
 
-We can now meet the hypothesis of Object~\ref{thm:conditional-sunflower}. Throughout this section $r\ge3$, the sites
+Assume Object~\ref{assume:planar-flat} over $K=\mathbb C$. We can now meet the hypothesis of Object~\ref{thm:conditional-sunflower}. Throughout this section $r\ge3$, the sites
 form the placement of Object~\ref{def:placement} with groups $A$, $B$, $Z_1,\dots,Z_{r-2}$, the spectral point is that
 of Object~\ref{thm:planar-spectral-point}, and
 \[
  D=2+\eta,\qquad M=\frac D\eta=32(r-1)^2+1=\frac1\rho .
 \]
-Everything in this section rests on Object~\ref{thm:planar-spectral-point}, which is cited from Chapter~7 and still
-pending.
+Everything in this section uses Object~\ref{thm:planar-spectral-point} from Chapter~7, conditional on that assumption.
 
 \begin{bookobject}[Tests for the placement, recent]
 \objectidentity{prop:placement-tests}{ATG.Combinatorics.Sunflower.RuleDevices.exists_devices}
 \draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
-\draftgap{Uses the spectral point cited from Chapter~7, which is pending}{48}
-For every nonempty finite alphabet, each rule of Object~\ref{lem:anchor-rules} has a test whose net cost is at most
+\draftgap{Depends on Object~\ref{assume:planar-flat}; the planar spectral point has a pending Lean proof and correspondence review}{48}
+Assume Object~\ref{assume:planar-flat} over $K=\mathbb C$. For every nonempty finite alphabet, each rule of Object~\ref{lem:anchor-rules} has a test whose net cost is at most
 \begin{enumerate}
 \item $1$ for $(A,B)\to Z_i$;
 \item $430\,M$ for $(A,Z_i)\to B$ and for $(B,Z_i)\to A$;
@@ -757,8 +755,8 @@ $128\cdot3\cdot\frac94+113+4+r=981+r\le330r$, as $r\ge3$.
 \begin{bookobject}[Sunflower bound for words, recent]
 \objectidentity{thm:fixed-petal-words}{ATG.Combinatorics.Sunflower.fixedBase_words}
 \draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
-\draftgap{Uses the spectral point cited from Chapter~7, which is pending}{48}
-For every $r\ge3$ there is a number $B_r\ge1$ with $\log_2B_r\le10^6r^5$ such that, for every $k\ge1$ and every finite
+\draftgap{Depends on Object~\ref{assume:planar-flat}; the planar spectral point has a pending Lean proof and correspondence review}{48}
+Assume Object~\ref{assume:planar-flat} over $K=\mathbb C$. For every $r\ge3$ there is a number $B_r\ge1$ with $\log_2B_r\le10^6r^5$ such that, for every $k\ge1$ and every finite
 alphabet $\Sigma$, every $r$-sunflower-free family $W\subseteq\Sigma^k$ has at most $B_r^k$ members.
 \end{bookobject}
 
@@ -775,8 +773,8 @@ Object~\ref{thm:conditional-sunflower} gives the bound with $\log_2B_r=M\sum_qc_
 \begin{bookobject}[Sunflower bound for a fixed number of petals, recent]
 \objectidentity{thm:fixed-petal-sunflower}{ATG.Combinatorics.Sunflower.erdosRadoSunflower}
 \draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
-\draftgap{Uses the spectral point cited from Chapter~7, which is pending}{48}
-For every $r\ge3$ there is a number $C_r\ge1$, with $\log_2C_r\le10^6r^5+2$, such that for every $k\ge1$, every set $U$ and
+\draftgap{Depends on Object~\ref{assume:planar-flat}; the planar spectral point has a pending Lean proof and correspondence review}{48}
+Assume Object~\ref{assume:planar-flat} over $K=\mathbb C$. For every $r\ge3$ there is a number $C_r\ge1$, with $\log_2C_r\le10^6r^5+2$, such that for every $k\ge1$, every set $U$ and
 every family $\mathcal F$ of distinct $k$-element subsets of $U$: if $\mathcal F$ has more than $C_r^k$ members, then
 $\mathcal F$ contains an $r$-sunflower.
 \end{bookobject}
@@ -918,7 +916,7 @@ and a Fourier sum over a box. Pairing the symbols reduces an equality filter for
 false match, and two broadcasts produce that false match so that it can be subtracted. When the gap is positive the resulting
 costs are bounded independently of $b$. In the placement of Chapter~9 every rule then has a test of cost depending only on
 $r$, and the comparison proves that, for each $r\ge3$, families of $k$-sets with more than $C_r^k$ members contain an
-$r$-sunflower, with $\log_2C_r=O(r^5)$. This rests on the theorem of Chapter~7 that the draft still cites as pending.
+$r$-sunflower, with $\log_2C_r=O(r^5)$. This bound is conditional on Object~\ref{assume:planar-flat}, used in the planar spectral point of Chapter~7.
 
 \paragraph{History.} The copying and broadcasting lemmas, the equality filter and the placement come from the 2026
 preprint~\cite{OpenAI2026Sunflower}; this chapter follows its Part~I, with explicit constants and with the filter built
