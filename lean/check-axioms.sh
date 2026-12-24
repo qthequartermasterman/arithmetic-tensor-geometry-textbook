@@ -38,3 +38,11 @@ if [ -n "$names_file" ]; then
   done < "$names_file"
 fi
 lake env lean "$file"
+# An example leaves no declaration to audit, so look for sorry directly. Lake
+# repeats the warnings of modules it has already built. The text search finds a
+# sorry whose warning is turned off.
+lake build > "$work/build.log" 2>&1
+if grep -F 'declaration uses `sorry`' "$work/build.log" || grep -rn sorry ATG.lean ATG; then
+  echo "The companion must not use sorry, or mention it in a comment." >&2
+  exit 1
+fi

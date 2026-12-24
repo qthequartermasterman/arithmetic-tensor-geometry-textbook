@@ -129,6 +129,28 @@ class LeanAuditRegression(unittest.TestCase):
         result = self.audit()
         self.assert_audit_failure(result, "unfinishedProof depends on forbidden axiom sorryAx")
 
+    def test_sorry_without_a_declaration_fails_even_when_cached(self):
+        for contents, message in (
+            ("example : False := by sorry\n", "Solutions.lean:1:0: declaration uses `sorry`"),
+            ("example : False := by admit\n", "Solutions.lean:1:0: declaration uses `sorry`"),
+            ("set_option warn.sorry false in\nexample : False := by sorry\n",
+             "Solutions.lean:1:set_option warn.sorry false in"),
+            ("#guard_msgs (drop warning) in\nexample : False := by sorry\n",
+             "Solutions.lean:2:example : False := by sorry"),
+        ):
+            with self.subTest(contents=contents):
+                self.hidden_module(contents)
+                # The second run finds the module already built.
+                for _ in range(2):
+                    self.assert_audit_failure(self.audit(), message, "must not use sorry")
+
+    def test_proved_example_and_other_warnings_pass(self):
+        self.hidden_module("example (unused : Nat) : True := by trivial\n")
+        for _ in range(2):
+            result = self.audit()
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertIn("linter.unusedVariables", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
