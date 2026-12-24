@@ -37,6 +37,7 @@ jobs:
           python3 scripts/test-correspondence.py
           python3 scripts/test-preview-release.py
           python3 scripts/test-bibliography.py
+          python3 scripts/test-build-diagnostics.py
       - name: Upload manuscript declaration list
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -79,6 +80,10 @@ jobs:
           use-github-cache: false
           # Downloads precompiled Mathlib (`lake exe cache get`) before the build.
           use-mathlib-cache: true
+      - name: Check that every Lean file is in the build
+        run: |
+          python3 scripts/check-lean-scope.py
+          python3 scripts/test-lean-scope.py
       - name: Build and audit the companion
         run: lean/check-axioms.sh
       - name: Test Lean audit failures
