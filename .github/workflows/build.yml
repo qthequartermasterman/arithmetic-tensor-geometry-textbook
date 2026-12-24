@@ -78,6 +78,8 @@ jobs:
           use-mathlib-cache: true
       - name: Build and audit the companion
         run: lean/check-axioms.sh
+      - name: Test Lean audit failures
+        run: python3 scripts/test-lean-audit.py
 
   correspondence:
     name: Correspondence
