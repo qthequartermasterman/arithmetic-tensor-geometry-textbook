@@ -96,3 +96,94 @@ Since $\log_2(c+1)\le c$, with equality only for $c=1$, copying at once is cheap
 \draftgap{Lean solution and correspondence review pending}{71}
 $\frac{1+\eta}{2+\eta}=\frac{65/64}{129/64}=\frac{65}{129}\approx0.504$.
 \end{solution}
+
+\begin{solution}[Exercise~\ref{ex:lattice-sum-two}]
+\objectidentity{sol:lattice-sum-two}{ATG.Exercises.EqualityTests.lattice_sum_two}
+\solutionfor{ex:lattice-sum-two}
+\draftgap{Lean solution and correspondence review pending}{71}
+The sum is $\prod_k\sum_{w_k=0}^1(-1)^{w_kD_k}$, and a factor is $2$ if $D_k$ is even and $0$ if it is odd. So the
+values are $4$, $0$, $0$ and $4$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:naive-broadcast-check}]
+\objectidentity{sol:naive-broadcast-check}{ATG.Exercises.EqualityTests.naive_broadcast_check}
+\solutionfor{ex:naive-broadcast-check}
+\draftgap{Lean solution and correspondence review pending}{71}
+In the summand $E_K(j)$ of the first factor, the selecting source contributes $[j=u]$, the other sources $1$, and
+the targets keep $e_j$. Only $j=u$ survives, leaving $E_Z(u)$. The second factor passes unchanged, so the output
+is $G_P(N)\boxtimes E_Z(u)$. By Object~\ref{lem:partial-diagonal-price}, $h(R)=w(K)b+w(P)b$ and the return has
+price $w(P)b$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:forcing-needs-norms}]
+\objectidentity{sol:forcing-needs-norms}{ATG.Exercises.EqualityTests.forcing_needs_norms}
+\solutionfor{ex:forcing-needs-norms}
+\draftgap{Lean solution and correspondence review pending}{71}
+Here $2u=(2,4)$. The three possible sums are $(1,2)+(1,2)=(2,4)$, $(1,2)+(2,1)=(3,3)$ and $(2,1)+(2,1)=(4,2)$, so
+only $g_1=g_2=u$ works. Without equal norms, $(0,2)+(2,2)=(2,4)$, with squared norms $4$ and $8$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:average-on-sphere}]
+\objectidentity{sol:average-on-sphere}{ATG.Exercises.EqualityTests.average_on_sphere}
+\solutionfor{ex:average-on-sphere}
+\draftgap{Lean solution and correspondence review pending}{71}
+Let $n=a-1$, $\bar v=\frac1n\sum_{j\ge2}v_j=v_1$ and $s$ the common squared norm. Expanding,
+$\frac1n\sum_{j\ge2}|v_j-\bar v|^2=\frac1n\sum_{j\ge2}|v_j|^2-|\bar v|^2=s-|v_1|^2=0$, so every $v_j$ equals $\bar v=v_1$.
+Geometrically, the average of several points of a sphere lies strictly inside the sphere unless the points
+coincide.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:box-count}]
+\objectidentity{sol:box-count}{ATG.Exercises.EqualityTests.box_count}
+\solutionfor{ex:box-count}
+\draftgap{Lean solution and correspondence review pending}{71}
+For $m\le q$, $1+m(q-1)^2\le1+q(q-1)^2=q^3-2q^2+q+1$, which is at most $q^3$ because $q+1\le2q^2$. For the second
+claim, $4+7=11\le16$, and if $d+7\le2^d$ then $d+8\le2^d+1\le2^{d+1}$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:broadcast-modulus}]
+\objectidentity{sol:broadcast-modulus}{ATG.Exercises.EqualityTests.broadcast_modulus}
+\solutionfor{ex:broadcast-modulus}
+\draftgap{Lean solution and correspondence review pending}{71}
+A coordinate of the left side of Equation~\eqref{eq:broadcast-relation} can be as large as $(a+c-1)(q-1)$, when
+all the $g_z$ and $v_1$ have entry $q-1$ there, while the same coordinate of the right side can be $0$, when $u$
+and all $v_j$ with $j\ge2$ have entry $0$. With $L=(a+c-1)(q-1)$ this difference is divisible by $L$, so
+Object~\ref{lem:lattice-sum} would count such a choice as a solution although $\Delta\ne0$, and a wrong term could
+survive.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:broadcast-lower}]
+\objectidentity{sol:broadcast-lower}{ATG.Exercises.EqualityTests.broadcast_lower}
+\solutionfor{ex:broadcast-lower}
+\draftgap{Lean solution and correspondence review pending}{71}
+This is Exercise~\ref{ex:copy-lower-bound} with $Q=G_P(N)$ and $\log_2N=b$: supplying the control as $G_P(N)$ gives
+$G_K(N)\boxtimes G_P(N)\le G_P(N)\boxtimes R$, so $w(K)b+w(P)b\le w(P)b+h(R)$, and $h(R)-w(P)b\ge(w(K)-w(P))b$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:broadcast-single-source}]
+\objectidentity{sol:broadcast-single-source}{ATG.Exercises.EqualityTests.broadcast_single_source}
+\solutionfor{ex:broadcast-single-source}
+\draftgap{Lean solution and correspondence review pending}{71}
+A single site has weight $0$, so the naive broadcast costs $w(K)b$, which equals the lower bound of
+Exercise~\ref{ex:broadcast-lower}; the lemma's bound is larger by $w(K)(8\sqrt{b\ell}+7\ell+35)$. With $a=1$ the
+equation reads $\sum_zg_z=cu$, so only the first half of the proof of Object~\ref{lem:sphere-forcing}, with equal
+norms and Cauchy--Schwarz, is used; every $n_1$ survives, which produces $G_P(N)$ at the single source.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:broadcast-rate}]
+\objectidentity{sol:broadcast-rate}{ATG.Exercises.EqualityTests.broadcast_rate}
+\solutionfor{ex:broadcast-rate}
+\draftgap{Lean solution and correspondence review pending}{71}
+By Exercise~\ref{ex:broadcast-lower} and Object~\ref{lem:broadcast},
+$(w(K)-w(P))b\le c_b\le(w(K)-w(P))b+w(K)(8\sqrt{b\ell}+7\ell+35)$. Divide by $b$; the last term divided by $b$
+tends to $0$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:broadcast-parameters}]
+\objectidentity{sol:broadcast-parameters}{ATG.Exercises.EqualityTests.broadcast_parameters}
+\solutionfor{ex:broadcast-parameters}
+\draftgap{Lean solution and correspondence review pending}{71}
+Here $\ell=\log_28=3$ and $\sqrt{b\ell}\approx34.64$, so $d=35+4=39$ and $m=\lceil400/39\rceil+6=17$. With $a=c=2$,
+$L=3(q-1)+1<3q$, so $\log_2L<39+\log_23\approx40.58$ and $\log_2|\Gamma|<17\cdot40.58\approx690$. The lemma's bound is
+$400+8\cdot34.64+21+35\approx733$. Both exceed $b=400$ by far: at this length the naive broadcast is cheaper.
+\end{solution}

@@ -240,3 +240,211 @@ time, using a fresh input for each.
 (Difficulty 1.) For $r=3$, give the net cost of the test of Object~\ref{cor:copy-placement} as a fraction.
 \end{exercise}
 \end{sectionexercises}
+
+\section{Broadcasting a label}
+\label{sec:broadcast}
+
+Copying needs the target inside the hull of the sources. In general the target adds weight, and sending
+a $b$-bit symbol from $P$ to $Z$ must cost at least $(w(P\cup Z)-w(P))\,b$
+(Exercise~\ref{ex:broadcast-lower}). This section shows how to come within a lower-order term of that.
+The obvious method pays more.
+
+\begin{bookobject}[The naive broadcast]
+\objectidentity{example:naive-broadcast}{ATG.Combinatorics.Sunflower.Broadcast.naive}
+\draftgap{Lean proof pending}{71}
+Let $P,Z$ be disjoint and nonempty, $K=P\cup Z$ and $N=2^b$. Take $R=G_K(N)\boxtimes G_P(N)$. One source, reading
+$u$, sends the label $e_j$ of the first factor to $1$ if $j=u$ and to $0$ otherwise; the other sources send
+every $e_j$ of the first factor to $1$; the targets keep it. Every site of $P$ keeps the second factor.
+The output is $G_P(N)\boxtimes E_Z(u)$, and the net cost is $w(K)b+w(P)b-w(P)b=w(K)b$.
+\end{bookobject}
+
+The naive broadcast ignores that the sources already agree. The construction below makes the sources
+\emph{use} their agreement: it asks them to produce a diagonal on $P$ as part of the same operation, and a
+diagonal is worth $w(P)b$. We need two tools: a sum over the characters of $(\mathbb Z/L)^m$, and the sphere
+trick of Object~\ref{thm:behrend-sets}.
+
+\begin{bookobject}[Character sums on a box, classical]
+\objectidentity{lem:lattice-sum}{ATG.Combinatorics.Sunflower.Fourier.sum_lattice}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
+Let $L,m\ge1$, $\zeta=e^{2\pi i/L}$ and $\Gamma=\{0,\dots,L-1\}^m$. For $D\in\mathbb Z^m$,
+\[
+ \frac1{|\Gamma|}\sum_{w\in\Gamma}\zeta^{\langle w,D\rangle}
+ =\begin{cases}1,&\text{every coordinate of $D$ is divisible by $L$},\\0,&\text{otherwise}.\end{cases}
+\]
+\end{bookobject}
+
+\begin{proof}
+The sum factors as $\prod_{k=1}^m\sum_{w_k=0}^{L-1}\zeta^{w_kD_k}$. Apply Object~\ref{lem:root-sum} to each
+factor.
+\end{proof}
+
+\begin{bookobject}[Equal norms force equality]
+\objectidentity{lem:sphere-forcing}{ATG.Combinatorics.Sunflower.BroadcastCode.forcing}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
+Let $u\in\mathbb Z^m$ be nonzero, let $H$ be a set of vectors of norm $|u|$, and let $V_u$ be a set of vectors that
+all have one norm and one inner product with $u$. Let $a,c\ge1$, $g_1,\dots,g_c\in H$ and
+$v_1,\dots,v_a\in V_u$. Then
+\begin{equation}
+ \sum_{z=1}^cg_z+(a-1)v_1=cu+\sum_{j=2}^av_j
+ \label{eq:broadcast-relation}
+\end{equation}
+holds if and only if $g_z=u$ for every $z$ and $v_j=v_1$ for every $j$.
+\end{bookobject}
+
+\begin{proof}
+If all $g_z=u$ and all $v_j=v_1$, both sides are $cu+(a-1)v_1$. Conversely, take the inner product of
+Equation~\eqref{eq:broadcast-relation} with $u$. Every $v_j$ has the same inner product $\tau$ with $u$, so the
+terms $(a-1)\tau$ on the two sides cancel and $\sum_z\langle g_z,u\rangle=c|u|^2$. By the Cauchy--Schwarz
+inequality $\langle g_z,u\rangle\le|g_z||u|=|u|^2$, so every term is an equality, and since $g_z$ and $u$ have
+the same nonzero norm, $g_z=u$. Now the equation says that $v_1$ is the average of $v_2,\dots,v_a$. With $s$ the
+common squared norm,
+\[
+ \sum_{j=2}^a|v_j-v_1|^2=(a-1)s-2\Bigl\langle\sum_{j\ge2}v_j,v_1\Bigr\rangle+(a-1)s=2(a-1)s-2(a-1)|v_1|^2=0,
+\]
+so $v_j=v_1$ for all $j$.
+\end{proof}
+
+\begin{bookobject}[Broadcasting, recent]
+\objectidentity{lem:broadcast}{ATG.Combinatorics.Sunflower.Broadcast.broadcast}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
+Fix a spectral point on $S$, disjoint nonempty sets $P,Z\subseteq S$ and $b\ge1$. Put $K=P\cup Z$, $N=2^b$
+and $\ell=\log_2(2|K|)$. There are a tensor $R$ and local maps at the sites of $K$, those at the sites of
+$P$ controlled by a symbol $u\in\{1,\dots,N\}$, such that whenever every site of $P$ reads the same $u$ the maps
+take $R$ to $G_P(N)\boxtimes E_Z(u)$. The net cost satisfies
+\[
+ h(R)-h(G_P(N))\le\bigl(w(K)-w(P)\bigr)b+w(K)\bigl(8\sqrt{b\ell}+7\ell+35\bigr).
+\]
+\end{bookobject}
+
+\begin{proof}
+Write $P=\{p_1,\dots,p_a\}$ and $c=|Z|$.
+
+\emph{Parameters.} Put $d=\lceil\sqrt{b\ell}\rceil+4$, $q=2^d$, $m=\lceil b/d\rceil+6$ and
+$V=\{0,\dots,q-1\}^m$. Since $\ell\ge1$, $d\ge\sqrt b$, so $b/d\le\sqrt b\le d$ and $m\le d+7\le2^d=q$. A squared
+norm $|v|^2$ of a vector of $V$, and an inner product $\langle v,u\rangle$ of two vectors of $V$, are whole
+numbers between $0$ and $m(q-1)^2$, so each takes at most $B_0=1+m(q-1)^2\le1+q(q-1)^2\le q^3$ values.
+
+\emph{The code.} By the pigeonhole principle some squared norm is shared by at least $q^m/B_0\ge q^{m-3}\ge N$
+vectors of $V$; let $H$ be $N$ of them, and identify the symbols $1,\dots,N$ with the members of $H$. Since
+$|H|\ge2$, the common norm is positive, so every $u\in H$ is nonzero. For each $u\in H$, some pair of values of
+the squared norm and of the inner product with $u$ is shared by at least $q^m/B_0^2\ge q^{m-6}\ge q^{b/d}=2^b$
+vectors; let $V_u=(v_{u,1},\dots,v_{u,N})$ be $N$ of them, in a fixed order.
+
+\emph{The input.} Let $L=(a+c-1)(q-1)+1$, $\zeta=e^{2\pi i/L}$ and $\Gamma=\{0,\dots,L-1\}^m$. Take
+$R=G_K(|\Gamma|)$ with its shared label written as $w\in\Gamma$.
+
+\emph{The maps.} Each target sends $e_w$ to $\sum_{g\in H}\zeta^{\langle w,g\rangle}e_g$. A source $p_j$ with
+$j\ge2$, reading $u$, sends $e_w$ to $\sum_{n=1}^N\zeta^{-\langle w,v_{u,n}\rangle}e_n$. The source $p_1$, reading
+$u$, sends $e_w$ to $|\Gamma|^{-1}\sum_{n=1}^N\zeta^{\langle w,(a-1)v_{u,n}-cu\rangle}e_n$.
+
+\emph{The output.} Expanding, the output is a sum over all choices of $n_1,\dots,n_a$ at the sources and of
+$g_z\in H$ at the targets of
+\[
+ \Bigl(\frac1{|\Gamma|}\sum_{w\in\Gamma}\zeta^{\langle w,\Delta\rangle}\Bigr)\,
+ e_{n_1}\otimes\dots\otimes e_{n_a}\otimes\bigotimes_ze_{g_z},
+ \qquad
+ \Delta=\sum_zg_z+(a-1)v_{u,n_1}-cu-\sum_{j\ge2}v_{u,n_j}.
+\]
+Each coordinate of $\sum_zg_z+(a-1)v_{u,n_1}$ and of $cu+\sum_{j\ge2}v_{u,n_j}$ lies between $0$ and
+$(a+c-1)(q-1)<L$, so a coordinate of $\Delta$ is divisible by $L$ only if it is $0$. By
+Object~\ref{lem:lattice-sum} the bracket is $1$ if $\Delta=0$ and $0$ otherwise, and by
+Object~\ref{lem:sphere-forcing} $\Delta=0$ exactly when $g_z=u$ for every target and $n_1=\dots=n_a$. The output is
+$\sum_nE_P(n)\boxtimes E_Z(u)=G_P(N)\boxtimes E_Z(u)$.
+
+\emph{The cost.} Since $L\le|K|q$, $\log_2L\le d+\log_2|K|<d+\ell$, and $m\le b/d+7$. Hence
+\[
+ \log_2|\Gamma|=m\log_2L\le\Bigl(\frac bd+7\Bigr)(d+\ell)=b+\frac{b\ell}d+7d+7\ell\le b+8\sqrt{b\ell}+7\ell+35,
+\]
+using $d\ge\sqrt{b\ell}$ and $d\le\sqrt{b\ell}+5$. By Object~\ref{lem:partial-diagonal-price},
+$h(R)=w(K)\log_2|\Gamma|$ and $h(G_P(N))=w(P)b$, which gives the bound.
+\end{proof}
+
+The lemma is~\cite[Lemma~``Broadcasting'', Section~4]{OpenAI2026Sunflower}, with the constants made explicit.
+The source uses the naive broadcast when $|P|=1$ or $b\le\ell$, and asks for an $L$ not divisible by the
+characteristic; neither is needed here, since the construction above works for every $a\ge1$ and $b\ge1$
+over~$\mathbb C$. Only the sources use their control. As in the proof of Object~\ref{thm:behrend-sets}, a sphere
+forces an average of points on it to be one of them.
+
+\paragraph{A hand calculation.} Take $|K|=5$, so $\ell=\log_2 10\approx3.32$. For $b=100$: $d=23$, $m=11$ and,
+with $a=3$ and $c=2$, $\log_2L\approx25.0$ and $\log_2|\Gamma|\approx275$, so the input costs about $275\,w(K)$,
+worse than the $100\,w(K)$ of the naive broadcast. For $b=10^4$: $d=187$, $m=60$, $\log_2L=189$ and
+$\log_2|\Gamma|=11340$. The net cost is at most $11340\,w(K)-10^4\,w(P)$, less than the naive $10^4\,w(K)$ as soon as
+$w(P)>0.134\,w(K)$. The saving is real only for long symbols, but the next section needs it for every length.
+
+\paragraph{Recap.} To send a $b$-bit symbol from $P$ to $Z$, the sources solve one vector equation by Fourier
+sums over a box; a sphere forces every solution to give the right symbol to the targets and a common index to the
+sources. The input is a diagonal on $P\cup Z$ with about $2^{b+8\sqrt{b\ell}}$ labels, and the output contains a
+diagonal on $P$ with $2^b$ labels, so the net cost per bit tends to $w(P\cup Z)-w(P)$, the least possible.
+
+\begin{sectionexercises}
+Difficulty runs from 1 (direct practice) to 5 (extended challenge). Solutions are in
+Appendix~\ref{ch:equality-tests-solutions}.
+
+\begin{exercise}
+\objectidentity{ex:lattice-sum-two}{ATG.Exercises.EqualityTests.lattice_sum_two}
+\draftgap{Lean solution pending}{71}
+(Difficulty 1.) For $L=2$ and $m=2$, compute $\sum_{w\in\{0,1\}^2}(-1)^{\langle w,D\rangle}$ for $D=(0,0)$, $(1,0)$,
+$(1,1)$ and $(2,4)$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:naive-broadcast-check}{ATG.Exercises.EqualityTests.naive_broadcast_check}
+\draftgap{Lean solution pending}{71}
+(Difficulty 1.) Check the output and the net cost of the naive broadcast of Object~\ref{example:naive-broadcast}.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:forcing-needs-norms}{ATG.Exercises.EqualityTests.forcing_needs_norms}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) Let $u=(1,2)$, $c=2$ and $a=1$. Show that $g_1+g_2=2u$ with $g_1,g_2\in\{(1,2),(2,1)\}$ forces
+$g_1=g_2=u$. Then find vectors $g_1\ne g_2$ in $\{0,1,2\}^2$, of different norms, with $g_1+g_2=2u$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:average-on-sphere}{ATG.Exercises.EqualityTests.average_on_sphere}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) Without inner products with $u$, show directly that if $v_1$ is the average of $v_2,\dots,v_a$
+and all of them have the same norm, then all are equal. Interpret this geometrically.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:box-count}{ATG.Exercises.EqualityTests.box_count}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) Show that $1+m(q-1)^2\le q^3$ whenever $1\le m\le q$, and that $d+7\le2^d$ for $d\ge4$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:broadcast-modulus}{ATG.Exercises.EqualityTests.broadcast_modulus}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) Explain why the proof of Object~\ref{lem:broadcast} would fail with $L=(a+c-1)(q-1)$, by finding
+coordinates of the two sides of Equation~\eqref{eq:broadcast-relation} that differ by exactly $L$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:broadcast-lower}{ATG.Exercises.EqualityTests.broadcast_lower}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) Show that any tensor $R$ and controlled maps that take $R$ to $G_P(N)\boxtimes E_Z(u)$ whenever every
+site of $P$ reads $u$ have net cost at least $(w(K)-w(P))b$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:broadcast-single-source}{ATG.Exercises.EqualityTests.broadcast_single_source}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) For a single source, $|P|=1$, compare the naive broadcast with the bound of
+Object~\ref{lem:broadcast}. Which part of Object~\ref{lem:sphere-forcing} is still used?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:broadcast-rate}{ATG.Exercises.EqualityTests.broadcast_rate}
+\draftgap{Lean solution pending}{71}
+(Difficulty 3.) Let $c_b$ be the least net cost of a broadcast of $b$ bits from $P$ to $Z$. Show that
+$c_b/b\to w(K)-w(P)$ as $b\to\infty$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:broadcast-parameters}{ATG.Exercises.EqualityTests.broadcast_parameters}
+\draftgap{Lean solution pending}{71}
+(Difficulty 3.) For $|K|=4$ and $b=400$, compute $d$, $m$, an upper bound for $\log_2L$ with $a=c=2$, and the
+resulting bound for $\log_2|\Gamma|$. Compare with the bound $b+8\sqrt{b\ell}+7\ell+35$ of the lemma.
+\end{exercise}
+\end{sectionexercises}
