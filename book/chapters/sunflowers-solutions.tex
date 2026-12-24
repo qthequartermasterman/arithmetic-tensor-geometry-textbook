@@ -1,0 +1,149 @@
+\chapter{Solutions: set families and shared labels}
+\label{ch:sunflowers-solutions}
+
+These solutions are for the exercises of Sections~\ref{sec:sunflowers-words},
+\ref{sec:shared-labels}, \ref{sec:planar-placement} and~\ref{sec:ground-set}.
+
+\begin{solution}[Exercise~\ref{ex:sunflower-check}]
+\objectidentity{sol:sunflower-check}{ATG.Exercises.Sunflowers.sunflower_check}
+\solutionfor{ex:sunflower-check}
+\draftgap{Lean solution and correspondence review pending}{70}
+The first three sets meet pairwise in $\{1,2\}$: a sunflower with core $\{1,2\}$. In the second
+triple the pairwise intersections are $\{1\}$, $\{2\}$ and $\{4\}$, so there is no sunflower. In the
+third all three intersections are $\{1\}$: a sunflower with core $\{1\}$ and petals $\varnothing$,
+$\{2\}$, $\{3\}$. One petal may be empty.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:two-petals}]
+\objectidentity{sol:two-petals}{ATG.Exercises.Sunflowers.two_petals}
+\solutionfor{ex:two-petals}
+\draftgap{Lean solution and correspondence review pending}{70}
+For distinct $A$ and $B$ take the core $Y=A\cap B$; there is only one pair to check. So a
+$2$-sunflower-free family has at most one member. Object~\ref{thm:erdos-rado} gives $k!\,1^k=k!$,
+which is correct but far from the truth for $k\ge2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:more-petals}]
+\objectidentity{sol:more-petals}{ATG.Exercises.Sunflowers.more_petals}
+\solutionfor{ex:more-petals}
+\draftgap{Lean solution and correspondence review pending}{70}
+If $r+1$ distinct members form a sunflower with core $Y$, any $r$ of them still meet pairwise in
+$Y$, so they form an $r$-sunflower. Contrapositively, a family with no $r$-sunflower has no
+$(r+1)$-sunflower.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:three-sets}]
+\objectidentity{sol:three-sets}{ATG.Exercises.Sunflowers.three_sets}
+\solutionfor{ex:three-sets}
+\draftgap{Lean solution and correspondence review pending}{70}
+With $r=3$ and $k=3$, Object~\ref{thm:erdos-rado} allows at most $3!\cdot2^3=48$ members in a
+sunflower-free family, so $49$ sets contain a $3$-sunflower. The $8$ transversals
+$\{a_i,b_j,c_l\}$ with $i,j,l\in\{1,2\}$ of the blocks $\{a_1,a_2\}$, $\{b_1,b_2\}$, $\{c_1,c_2\}$
+contain none, by Object~\ref{example:transversal-family}.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:word-columns}]
+\objectidentity{sol:word-columns}{ATG.Exercises.Sunflowers.word_columns}
+\solutionfor{ex:word-columns}
+\draftgap{Lean solution and correspondence review pending}{70}
+The columns of $112,123,132$ read $1,1,1$ (constant), $1,2,3$ (pairwise distinct) and $2,3,2$
+(neither). By Object~\ref{prop:words-sunflower} the transversals do not form a sunflower; indeed
+$T(112)\cap T(123)=\{(1,1)\}$ but $T(112)\cap T(132)=\{(1,1),(3,2)\}$. With $131$ the third column reads
+$2,3,1$, so every column is admissible and the transversals form a sunflower with core
+$\{(1,1)\}$, from the constant first column.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:padding}]
+\objectidentity{sol:padding}{ATG.Exercises.Sunflowers.padding}
+\solutionfor{ex:padding}
+\draftgap{Lean solution and correspondence review pending}{70}
+Let $\mathcal F$ be an $r$-sunflower-free family of distinct sets of size at most $k$. For each
+$A\in\mathcal F$ choose $k-|A|$ new elements, different for different $A$ and outside every member of
+$\mathcal F$, and let $A'$ be $A$ with them added. Then $|A'|=k$, $A'$ meets the original ground set in
+$A$, so distinct sets stay distinct, and $A'\cap B'=A\cap B$ for $A\ne B$ because the new elements are
+private. Hence $r$ sets $A_i'$ form a sunflower exactly when the $A_i$ do, the family of the $A'$ is
+$r$-sunflower-free and $k$-uniform, and $|\mathcal F|\le C^k$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:rainbow-share}]
+\objectidentity{sol:rainbow-share}{ATG.Exercises.Sunflowers.rainbow_share}
+\solutionfor{ex:rainbow-share}
+\draftgap{Lean solution and correspondence review pending}{70}
+The values of $k^k/k!$ are $1$, $2$, $4.5$ and $256/24\approx10.67$; those of $e^k$ are about $2.72$,
+$7.39$, $20.09$ and $54.60$. For $k=2$ a $2$-set is rainbow when its two elements get different
+colors: in $2$ of the $4$ ways of coloring them, a share $\frac12=2!/2^2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:concatenation}]
+\objectidentity{sol:concatenation}{ATG.Exercises.Sunflowers.concatenation}
+\solutionfor{ex:concatenation}
+\draftgap{Lean solution and correspondence review pending}{70}
+Take words $x^ix'^i$, $i=1,\dots,r$, of $WW'$ whose $k+k'$ columns are admissible. The first $k$
+columns are the columns of the array of the $x^i$, so all $x^i$ are equal because $W$ is
+$r$-sunflower-free; likewise all $x'^i$ are equal. So the tuple repeats one word. For $k=1$, take
+an alphabet $\Sigma$ of $r-1$ letters and $W=\Sigma$. A column of $r$ letters from $r-1$ repeats a
+letter, so if it is admissible it is constant, and $W$ is $r$-sunflower-free. Concatenating $k$
+copies gives $\Sigma^k$, whose transversals are those of Object~\ref{example:transversal-family}, by
+Object~\ref{prop:words-sunflower}.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:graphs-sunflowers}]
+\objectidentity{sol:graphs-sunflowers}{ATG.Exercises.Sunflowers.graphs_sunflowers}
+\solutionfor{ex:graphs-sunflowers}
+\draftgap{Lean solution and correspondence review pending}{70}
+The two parts are solved below.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:graphs-sunflowers-shape}]
+\objectidentity{sol:graphs-sunflowers-shape}{ATG.Exercises.Sunflowers.graphs_sunflowers_shape}
+\solutionfor{ex:graphs-sunflowers-shape}
+\draftgap{Lean solution and correspondence review pending}{70}
+Distinct $2$-sets share at most one element, so the core of three edges has at most one element.
+A core $\{v\}$ means that all three edges contain $v$; an empty core means that they are pairwise
+disjoint. Conversely, three distinct edges through $v$ meet pairwise in $\{v\}$, and pairwise
+disjoint edges meet in $\varnothing$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:graphs-sunflowers-six}]
+\objectidentity{sol:graphs-sunflowers-six}{ATG.Exercises.Sunflowers.graphs_sunflowers_six}
+\solutionfor{ex:graphs-sunflowers-six}
+\draftgap{Lean solution and correspondence review pending}{70}
+In two disjoint triangles every vertex lies on two edges, and any two edges of one triangle meet, so
+pairwise disjoint edges come from different triangles and there are at most two. By the first part
+there is no sunflower.
+
+Conversely, in a sunflower-free graph no vertex lies on three edges and no three edges are pairwise
+disjoint. Every vertex has at most two edges, so each connected piece is a path or a cycle. A path
+with $e$ edges contains $\lceil e/2\rceil$ pairwise disjoint edges (every other edge), and a cycle with
+$e\ge3$ edges contains $\lfloor e/2\rfloor\ge e/3$. Edges from different pieces are disjoint. So if
+the graph has $E$ edges, it contains at least $E/3$ pairwise disjoint edges, and $E/3\le2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:words-length-two}]
+\objectidentity{sol:words-length-two}{ATG.Exercises.Sunflowers.words_length_two}
+\solutionfor{ex:words-length-two}
+\draftgap{Lean solution and correspondence review pending}{70}
+Draw a left copy and a right copy of the alphabet, and join $x_1$ on the left to $x_2$ on the right
+for each word $x_1x_2$. Three distinct words have admissible columns in three ways: the first column
+constant (three edges at one left vertex), the second constant (three edges at one right vertex), or
+both pairwise distinct (three pairwise disjoint edges). Both columns cannot be constant, since the
+words are distinct. So, as in Exercise~\ref{ex:graphs-sunflowers}, a sunflower-free family is a graph
+in which every vertex has at most two edges and no three edges are pairwise disjoint.
+
+This graph has its edges between the two sides, so every cycle has even length $e$ and contains $e/2$
+pairwise disjoint edges; a path with $e$ edges contains $\lceil e/2\rceil\ge e/2$. With $E$ edges we
+find $E/2$ pairwise disjoint edges, so $E\le4$, and $\{1,2\}^2$ attains it. Sets do better because
+the triangle, which gave $E/3$ in place of $E/2$, has an odd cycle and so is not a family of
+transversals.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:reduction-constant}]
+\objectidentity{sol:reduction-constant}{ATG.Exercises.Sunflowers.reduction_constant}
+\solutionfor{ex:reduction-constant}
+\draftgap{Lean solution and correspondence review pending}{70}
+The alphabet $U$ is the union of the members of $\mathcal F$, which can be as large as $k|\mathcal F|$.
+A word bound $M_\Sigma^k$ becomes $|\mathcal F|\le(eM_U)^k$, which depends on $|U|$. For
+$M_\Sigma=|\Sigma|$ it says $|\mathcal F|\le(e|U|)^k$, weaker than the trivial count $\binom{|U|}k$
+of all $k$-subsets of $U$. A useful bound must hold with one base for all alphabets, so that the
+ground set drops out.
+\end{solution}

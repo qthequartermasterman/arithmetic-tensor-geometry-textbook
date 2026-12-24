@@ -1,0 +1,351 @@
+\chapter{Set families and shared labels}
+\label{ch:sunflowers}
+
+\paragraph{Question.} Choose many sets of size $k$, from a ground set as large as you like, in
+such a way that no three of them meet in the same core. How many sets can there be? Erd\H{o}s
+and Rado showed in 1960 that $k!\,2^k$ sets always force three such sets, and asked whether the
+factorial can be replaced by a number to the power $k$. This chapter turns the question into one
+about tensors. A family of sets becomes a shared label, and the question becomes: how much more
+does it cost to share a label among all the sites than among separate groups of them, and how
+cheaply can the groups check that they hold the same label?
+
+\paragraph{Learning objectives.} After this chapter you should be able to decide whether sets form
+a sunflower, prove the Erd\H{o}s--Rado bound, translate sunflowers into words whose columns are
+constant or pairwise distinct, reduce any family of $k$-sets to a family of words, price a label
+shared on part of the sites, state and prove the comparison of independent and shared labels, and
+compute the surplus and the gaps of a placement of sites in the plane. The optional last section
+bounds sunflower-free families of subsets of an $n$-element set by slice rank.
+
+\paragraph{What we use.} From Chapter~2 we need restriction by local maps
+(Object~\ref{def:ch2-restriction}) for any number of sites. From Chapter~3 we need the shared
+label on $n$ sites (Object~\ref{def:ch3-shared-label}). From Chapter~4 we need the product grouped by site
+(Object~\ref{def:site-product}). From Chapter~5 we need spectral points
+(Object~\ref{def:spectral-point}), direct sums (Object~\ref{def:direct-sum}), the basic facts about
+spectral points (Object~\ref{prop:spectral-basics}) and the rounding argument in the proof of
+Object~\ref{prop:wire-exponent}. Section~\ref{sec:planar-placement} uses the mean width of
+Chapter~6 and one theorem of Chapter~7, which the draft cites as pending. The optional
+Section~\ref{sec:ground-set} uses slice rank from Section~\ref{sec:cap-sets}.
+
+\paragraph{The field.} Throughout this chapter and the next, tensors have complex coefficients.
+We use $\mathbb C$ because Chapter~10 needs roots of unity of every order, and $\mathbb C$ has
+them all; the companion's proof works over $\mathbb C$ for the same reason.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[box/.style={draw,rounded corners,align=center,font=\small,minimum height=9mm},>=stealth]
+\node[box] (sun) at (0,0) {Sunflowers\\and words};
+\node[box] (red) at (0,-1.9) {Transversal\\reduction};
+\node[box] (cmp) at (4.2,0) {Comparison of\\shared labels};
+\node[box] (pl) at (8.4,0) {Placement\\in the plane};
+\node[box,double] (ch7) at (8.4,-1.9) {Cited: Chapter~7,\\one spectral point};
+\node[box,dashed] (ns) at (4.2,-1.9) {Optional:\\ground sets};
+\node[box,dotted] (ch10) at (8.4,1.8) {Chapter~10:\\cheap tests};
+\draw[->] (sun) -- (red);
+\draw[->] (sun) -- (cmp);
+\draw[->] (cmp) -- (pl);
+\draw[->,double] (ch7) -- (pl);
+\draw[->,dashed] (sun) -- (ns);
+\draw[->,dotted] (pl) -- (ch10);
+\end{tikzpicture}
+\caption{How the ideas of this chapter depend on each other. The theorem in the double frame is
+proved in Chapter~7, which is not yet in this draft. The optional section in the dashed frame is
+not needed later. The dotted frame is the next chapter, which supplies the cheap tests that the
+last theorem of Section~\ref{sec:planar-placement} assumes.}
+\label{fig:sunflowers-dependencies}
+\end{figure}
+
+\section{Sunflowers and words}
+\label{sec:sunflowers-words}
+
+We begin with the combinatorial question and its classical answer, then rewrite it in a form
+that a tensor can read: a family of words, examined one column at a time.
+
+\begin{bookobject}[Sunflower]
+\objectidentity{def:sunflower}{ATG.Combinatorics.Sunflower.HasSunflower}
+\draftgap{Lean definition, to be adapted from the upstream companion, and correspondence review pending}{70}
+Let $r\ge2$. Distinct finite sets $A_1,\dots,A_r$ form an \emph{$r$-sunflower} if there is a set
+$Y$, the \emph{core}, with $A_i\cap A_j=Y$ for all $i\ne j$. The sets $A_i\setminus Y$ are the
+\emph{petals}. A finite family $\mathcal F$ of sets \emph{contains an $r$-sunflower} if some $r$
+distinct members of $\mathcal F$ form one; otherwise $\mathcal F$ is \emph{$r$-sunflower-free}.
+\end{bookobject}
+
+The petals are pairwise disjoint: an element of two petals would lie in the intersection of two
+sets, which is $Y$. The core may be empty, and so may one petal.
+
+\begin{bookobject}[Sunflowers and a nonexample]
+\objectidentity{example:small-sunflowers}{ATG.Combinatorics.Sunflower.small_sunflowers}
+\draftgap{Lean proof pending}{70}
+The sets $\{1,2\},\{1,3\},\{1,4\}$ form a $3$-sunflower with core $\{1\}$. The sets
+$\{1,2\},\{3,4\},\{5,6\}$ form one with empty core. The sets $\{1,2\},\{1,3\},\{2,3\}$ do not: their
+pairwise intersections $\{1\}$, $\{2\}$ and $\{3\}$ differ.
+\end{bookobject}
+
+The last example shows what goes wrong in general. An element shared by two sets of a
+sunflower lies in the core, so it is shared by all of them. An element in exactly two of three
+sets is the obstruction.
+
+\begin{bookobject}[Transversal families]
+\objectidentity{example:transversal-family}{ATG.Combinatorics.Sunflower.transversal_family_free}
+\draftgap{Lean proof pending}{70}
+Let $r\ge2$ and $k\ge1$, and let $X_1,\dots,X_k$ be disjoint sets of size $r-1$. A
+\emph{transversal} is a set that contains exactly one element of each $X_c$. The $(r-1)^k$
+transversals form an $r$-sunflower-free family of $k$-sets.
+\end{bookobject}
+
+\begin{proof}
+Suppose $r$ distinct transversals form a sunflower with core $Y$, and fix a block $X_c$. The
+$r$ transversals choose $r$ elements of $X_c$, which has only $r-1$ elements, so two of them
+choose the same element $x$. Then $x$ lies in the intersection of these two, which is $Y$, so
+every one of the $r$ transversals contains $x$. As a transversal contains only one element of
+$X_c$, all $r$ choose $x$ in $X_c$. This holds for every block, so the $r$ transversals are equal,
+a contradiction.
+\end{proof}
+
+So no bound smaller than $(r-1)^k$ is possible. The classical upper bound has an extra factorial.
+
+\begin{bookobject}[Erd\H{o}s--Rado bound, classical]
+\objectidentity{thm:erdos-rado}{ATG.Combinatorics.Sunflower.erdos_rado}
+\draftgap{Lean proof and correspondence review pending}{70}
+\draftgap{Theorem number in~\cite{ErdosRado1960} pending: the source has not been opened. The statement is checked against~\cite[Section~1]{OpenAI2026Sunflower} and~\cite[Section~1]{NaslundSawin2017}}{70}
+Let $r\ge2$ and $k\ge1$. Every $r$-sunflower-free family of distinct $k$-sets has at most
+$k!\,(r-1)^k$ members.
+\end{bookobject}
+
+\begin{proof}
+Induction on $k$. For $k=1$ the members are distinct singletons, and any $r$ of them form a
+sunflower with empty core. So there are at most $r-1=1!\,(r-1)^1$.
+
+Let $k\ge2$, and let $\mathcal F$ be an $r$-sunflower-free family of $k$-sets. Choose a
+subfamily $\mathcal M$ of pairwise disjoint members that cannot be enlarged. Any $r$ members of
+$\mathcal M$ would form a sunflower with empty core, so $|\mathcal M|\le r-1$, and the union $U$ of
+$\mathcal M$ has at most $k(r-1)$ elements. Every member of $\mathcal F$ meets $U$, since otherwise
+it could be added to $\mathcal M$. Hence some $x\in U$ lies in at least $|\mathcal F|/(k(r-1))$
+members.
+
+Let $\mathcal F_x=\{A\setminus\{x\}:x\in A\in\mathcal F\}$. Its members are distinct $(k-1)$-sets,
+one for each member of $\mathcal F$ containing $x$. If $r$ of them, $A_i\setminus\{x\}$, formed a
+sunflower with core $Y$, then the sets $A_i$ would form one with core $Y\cup\{x\}$. So
+$\mathcal F_x$ is $r$-sunflower-free, and by induction
+\[
+ \frac{|\mathcal F|}{k(r-1)}\le|\mathcal F_x|\le(k-1)!\,(r-1)^{k-1}.
+\]
+Multiply by $k(r-1)$.
+\end{proof}
+
+The loss comes from the step that passes to one element $x$ and divides by $k(r-1)$. Repeating
+it $k$ times costs $k!$. Erd\H{o}s and Rado asked whether a bound $C^k$ holds; the form in which
+the constant may depend on $r$ is called the \emph{sunflower conjecture for a fixed number of
+petals}. Chapter~10 explains the 2026 proof of that form. Whether $C$ can be taken of order $r$
+remains open; see the history at the end of the chapter.
+
+\subsection*{Words}
+
+Transversals are easier to handle than arbitrary sets, because each block holds one element.
+Recording which element is chosen in each block turns a transversal into a word.
+
+\begin{bookobject}[Words and admissible columns]
+\objectidentity{def:admissible-column}{ATG.Combinatorics.Sunflower.WordAdmissible}
+\draftgap{Lean definition, to be adapted from the upstream companion, and correspondence review pending}{70}
+Let $\Sigma$ be a finite alphabet and $k\ge1$. A \emph{word} of length $k$ is an element
+$x=(x_1,\dots,x_k)$ of $\Sigma^k$. Write $r$ words $x^1,\dots,x^r$ as the rows of an $r\times k$
+array. Column $c$ is \emph{admissible} if the symbols $x^1_c,\dots,x^r_c$ are all equal or
+pairwise distinct. A family $W\subseteq\Sigma^k$ is \emph{$r$-sunflower-free} if every $r$-tuple
+of words of $W$, repetitions allowed, whose columns are all admissible consists of one word
+repeated $r$ times.
+\end{bookobject}
+
+\begin{bookobject}[A repeated row repeats everywhere]
+\objectidentity{lem:repeat-forces-constant}{ATG.Combinatorics.Sunflower.WordAdmissible.isConstant_of_repeat}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{70}
+If all columns of an array of $r$ words are admissible and two rows are equal, then all rows are
+equal. So an array with admissible columns has either one repeated row or $r$ distinct rows.
+\end{bookobject}
+
+\begin{proof}
+Let rows $i\ne j$ be equal. In each column the symbols in rows $i$ and $j$ agree, so the column is
+not pairwise distinct; being admissible, it is constant. Every column is constant, so all rows are
+equal.
+\end{proof}
+
+\begin{bookobject}[Sunflowers of transversals are words with admissible columns]
+\objectidentity{prop:words-sunflower}{ATG.Combinatorics.Sunflower.transversal_sunflower_iff}
+\draftgap{Lean proof and correspondence review pending}{70}
+For a word $x\in\Sigma^k$ put $T(x)=\{(c,x_c):1\le c\le k\}$, a transversal of the blocks
+$\{c\}\times\Sigma$. Distinct words $x^1,\dots,x^r$ have all columns admissible if and only if
+$T(x^1),\dots,T(x^r)$ form an $r$-sunflower. Consequently $W\subseteq\Sigma^k$ is
+$r$-sunflower-free exactly when the family $\{T(x):x\in W\}$ is.
+\end{bookobject}
+
+\begin{proof}
+For $i\ne j$, $T(x^i)\cap T(x^j)$ consists of the pairs $(c,x^i_c)$ with $x^i_c=x^j_c$.
+
+Suppose all columns are admissible, and let $Y$ be the set of pairs $(c,\sigma)$ such that column
+$c$ is constant with symbol $\sigma$. In a constant column, $x^i_c=x^j_c$; in a pairwise distinct
+column, $x^i_c\ne x^j_c$. So $T(x^i)\cap T(x^j)=Y$ for all $i\ne j$, and the transversals, which are
+distinct because the words are, form a sunflower with core $Y$.
+
+Conversely, suppose they form a sunflower with core $Y$, and that column $c$ is not pairwise
+distinct: $x^i_c=x^j_c=\sigma$ for some $i\ne j$. Then $(c,\sigma)\in Y$, so every $T(x^l)$ contains
+$(c,\sigma)$. Since $T(x^l)$ has only one pair with first entry $c$, $x^l_c=\sigma$ for all $l$, and
+the column is constant.
+
+For the last statement, an $r$-tuple of words of $W$ with admissible columns that is not one
+repeated word has distinct rows by Object~\ref{lem:repeat-forces-constant}. By the first part,
+such tuples correspond exactly to $r$-sunflowers among the sets $T(x)$, $x\in W$.
+\end{proof}
+
+\paragraph{A hand calculation.} Take $r=3$, $k=2$, the alphabet $\{1,2\}$ and all four words
+$11,12,21,22$. These are the transversals of Object~\ref{example:transversal-family} with blocks of
+size $2$. Any three distinct words of length two over $\{1,2\}$ agree in some column in exactly two
+rows: for $11,12,21$ the first column reads $1,1,2$. So the column is inadmissible and the family is
+$3$-sunflower-free. The Erd\H{o}s--Rado bound allows $2!\cdot2^2=8$ members, twice as many. The
+family $\{1,2\}^2$ returns in the next two sections.
+
+\subsection*{From sets to words}
+
+A general family of $k$-sets is not a family of transversals. A random coloring of the ground set
+with $k$ colors turns a good share of it into one.
+
+\begin{bookobject}[Transversal reduction, recent]
+\objectidentity{thm:transversal-reduction}{ATG.Combinatorics.Sunflower.Transfer.fixedBase_of_wordBound}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{70}
+\draftgap{Locators~\cite[Theorem~2.6]{AlonShpilkaUmans2013} and the argument of Erd\H{o}s and Kleitman~\cite{ErdosKleitman1968} are taken from~\cite[Section~2.1]{OpenAI2026Sunflower}; neither source has been opened}{70}
+Let $r\ge2$ and $M\ge1$. Suppose that for every $k\ge1$ and every finite alphabet, every
+$r$-sunflower-free family of words of length $k$ has at most $M^k$ members. Then for every $k\ge1$,
+every $r$-sunflower-free family of distinct $k$-sets has at most $(eM)^k$ members.
+\end{bookobject}
+
+\begin{proof}
+Let $\mathcal F$ be such a family, $U$ the union of its members and $n=|U|$. A \emph{coloring} is a
+map $\chi:U\to\{1,\dots,k\}$; there are $k^n$. Call $A\in\mathcal F$ \emph{rainbow} for $\chi$ if
+$\chi$ takes all $k$ values on $A$, that is, is a bijection from $A$ onto the colors. For a fixed
+$A$ there are $k!$ bijections and $k^{n-k}$ ways to color the rest, so $A$ is rainbow for
+$k!\,k^{n-k}$ colorings. Counting pairs $(A,\chi)$ with $A$ rainbow for $\chi$ in two ways,
+\[
+ \sum_\chi\#\{A\text{ rainbow for }\chi\}=|\mathcal F|\,k!\,k^{n-k}.
+\]
+Dividing by the number $k^n$ of colorings, some $\chi$ has at least $(k!/k^k)|\mathcal F|$ rainbow
+members. Call this subfamily $\mathcal R$.
+
+The color classes $X_c=\chi^{-1}(c)$ are disjoint, and each rainbow set meets each class in one
+element. So the members of $\mathcal R$ are transversals of $X_1,\dots,X_k$. Let $x(A)$ be the word
+over the alphabet $U$ whose letter $c$ is the element of $A$ in $X_c$. Then $A=\{x(A)_1,\dots,
+x(A)_k\}$, and two rainbow sets share an element exactly when their words have the same letter in
+the corresponding column. The proof of Object~\ref{prop:words-sunflower} applies word for word with
+the pair $(c,x_c)$ replaced by the element $x_c$ of $X_c$: distinct rainbow sets form a sunflower
+exactly when their words have admissible columns. Hence $\{x(A):A\in\mathcal R\}$ is
+$r$-sunflower-free, and $|\mathcal R|\le M^k$.
+
+Therefore $|\mathcal F|\le(k^k/k!)M^k$. Finally $k^k/k!\le e^k$, because $k^k/k!$ is one term of the
+series $e^k=\sum_{j\ge0}k^j/j!$ of positive terms.
+\end{proof}
+
+The random coloring is the intuition: a fixed set is rainbow with probability $k!/k^k$, so on
+average that share of the family survives. The counting in the proof makes this exact without
+probability. The point of the theorem is the order of quantifiers. A bound for words is useful only
+if it holds for \emph{every} alphabet with the same base $M$, because the alphabet here is the whole
+ground set.
+
+\paragraph{Recap.} An $r$-sunflower is $r$ distinct sets with one common pairwise intersection.
+Transversals of $k$ blocks of size $r-1$ show that $(r-1)^k$ sets can avoid sunflowers, and the
+Erd\H{o}s--Rado argument shows that $k!\,(r-1)^k$ cannot. Transversals are words, and a sunflower of
+transversals is a set of words whose columns are constant or pairwise distinct. A coloring argument
+reduces any family of $k$-sets to words at a factor of at most $e^k$, provided the bound for words
+does not depend on the alphabet.
+
+\begin{sectionexercises}
+Difficulty runs from 1 (direct practice) to 5 (extended challenge). Solutions are in
+Appendix~\ref{ch:sunflowers-solutions}.
+
+\begin{exercise}
+\objectidentity{ex:sunflower-check}{ATG.Exercises.Sunflowers.sunflower_check}
+\draftgap{Lean solution pending}{70}
+(Difficulty 1.) Decide which of the following form a $3$-sunflower, and give the core when they do:
+$\{1,2,3\},\{1,2,4\},\{1,2,5\}$; $\;\{1,2,3\},\{1,4,5\},\{2,4,6\}$; $\;\{1\},\{1,2\},\{1,3\}$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:two-petals}{ATG.Exercises.Sunflowers.two_petals}
+\draftgap{Lean solution pending}{70}
+(Difficulty 1.) Show that any two distinct finite sets form a $2$-sunflower. How large can a
+$2$-sunflower-free family be, and how does this compare with Object~\ref{thm:erdos-rado} for $r=2$?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:more-petals}{ATG.Exercises.Sunflowers.more_petals}
+\draftgap{Lean solution pending}{70}
+(Difficulty 1.) Show that an $r$-sunflower-free family of sets is also $(r+1)$-sunflower-free.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:three-sets}{ATG.Exercises.Sunflowers.three_sets}
+\draftgap{Lean solution pending}{70}
+(Difficulty 2.) Show that every family of $49$ distinct $3$-sets contains a $3$-sunflower, and give
+a family of $8$ distinct $3$-sets that contains none.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:word-columns}{ATG.Exercises.Sunflowers.word_columns}
+\draftgap{Lean solution pending}{70}
+(Difficulty 1.) Over the alphabet $\{1,2,3\}$, decide which columns of the words $112$, $123$, $132$
+are admissible, and whether the transversals $T(x)$ form a $3$-sunflower. Then replace $132$ by $131$
+and answer again, giving the core.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:padding}{ATG.Exercises.Sunflowers.padding}
+\draftgap{Lean solution pending}{70}
+(Difficulty 2.) Suppose every $r$-sunflower-free family of distinct $k$-sets has at most $C^k$
+members. Show that the same holds for families of distinct sets of size \emph{at most} $k$.
+\emph{Hint:} add to each set new elements that belong to no other set.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:rainbow-share}{ATG.Exercises.Sunflowers.rainbow_share}
+\draftgap{Lean solution pending}{70}
+(Difficulty 2.) For $k=1,2,3,4$ compute $k^k/k!$ and compare it with $e^k$. For $k=2$, what share of
+the colorings makes a fixed $2$-set rainbow?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:concatenation}{ATG.Exercises.Sunflowers.concatenation}
+\draftgap{Lean solution pending}{70}
+(Difficulty 2.) Let $W\subseteq\Sigma^k$ and $W'\subseteq\Sigma^{k'}$ be $r$-sunflower-free. Show that
+the family $WW'$ of words $xx'$ of length $k+k'$, with $x\in W$ and $x'\in W'$, is $r$-sunflower-free.
+Deduce Object~\ref{example:transversal-family} from the case $k=1$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:graphs-sunflowers}{ATG.Exercises.Sunflowers.graphs_sunflowers}
+\draftgap{Lean solution pending}{70}
+(Difficulty 3.) A family of $2$-sets is the set of edges of a graph.
+\begin{exercisepart}
+\objectidentity{ex:graphs-sunflowers-shape}{ATG.Exercises.Sunflowers.graphs_sunflowers_shape}
+\draftgap{Lean solution pending}{70}
+Show that three edges form a $3$-sunflower exactly when they share one vertex or are pairwise
+disjoint.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:graphs-sunflowers-six}{ATG.Exercises.Sunflowers.graphs_sunflowers_six}
+\draftgap{Lean solution pending}{70}
+Show that the edges of two disjoint triangles form a $3$-sunflower-free family of $6$ sets, and that
+every $3$-sunflower-free family of $2$-sets has at most $6$ members.
+\end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:words-length-two}{ATG.Exercises.Sunflowers.words_length_two}
+\draftgap{Lean solution pending}{70}
+(Difficulty 3.) Show that every $3$-sunflower-free family of words of length $2$, over any finite
+alphabet, has at most $4$ members. Compare with Exercise~\ref{ex:graphs-sunflowers}: why do words do
+worse than sets here? \emph{Hint:} a word of length $2$ is an edge between two copies of the alphabet.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:reduction-constant}{ATG.Exercises.Sunflowers.reduction_constant}
+\draftgap{Lean solution pending}{70}
+(Difficulty 3.) In the proof of Object~\ref{thm:transversal-reduction}, the word family uses the whole
+ground set $U$ as its alphabet. Explain why a bound $M_\Sigma^k$ for words that grows with the size of
+the alphabet $\Sigma$, such as $M_\Sigma=|\Sigma|$, gives no useful bound for sets.
+\end{exercise}
+\end{sectionexercises}
