@@ -1,0 +1,174 @@
+\chapter{Tensors, local maps and networks}
+
+\paragraph{Question.} Chapter 1 shared a label among three sites by joining them with wires. If each site changes its own output, can we predict the new tensor without redrawing the whole network? And when a wire is described using different coordinates, does the network itself change?
+
+\paragraph{Goals and dependencies.} Starting with the shared label and triangle contraction of Chapter 1, we develop local maps, prove that restrictions compose, and explain why contracting a dual pair is independent of basis. We use finite-dimensional linear algebra over a field $K$. The final application can be skipped.
+
+\paragraph{Dependency diagram.} Shared label $\longrightarrow$ local maps $\longrightarrow$ restriction; dual bases $\longrightarrow$ contraction $\longrightarrow$ networks. The optional matrix multiplication application uses local maps and sums of simple tensors.
+
+\section{Local maps and contraction}
+
+The shared label $\Delta_3(q)=\sum_{i=1}^q e_i\otimes e_i\otimes e_i$ correlates three outputs. If each site independently relabels its output by a linear map, the resulting tensor is still assembled from the same $q$ shared choices. This makes local transformations a way to compare resources.
+
+\begin{bookobject}[Local maps and restriction]
+\objectidentity{def:ch2-restriction}{ATG.Tensor.LocalMaps.restriction}
+\draftgap{The general definition and its Lean correspondence have not yet been checked}{30}
+For $d\geq1$, finite-dimensional $K$-spaces $U_i,V_i$ and $s\in U_1\otimes\cdots\otimes U_d$, say that $t\in V_1\otimes\cdots\otimes V_d$ is a \emph{restriction} of $s$ when linear maps $A_i:U_i\to V_i$ satisfy $t=(A_1\otimes\cdots\otimes A_d)s$. On a simple tensor the product map sends $u_1\otimes\cdots\otimes u_d$ to $A_1u_1\otimes\cdots\otimes A_du_d$, and it extends linearly. Maps need not be injective or surjective. This convention agrees with the direction of local maps in \cite[Section 1]{OpenAI2026Arithmetic}.
+\end{bookobject}
+
+\begin{bookobject}[Restriction is transitive: classical]
+\objectidentity{thm:ch2-restriction-trans}{ATG.Tensor.LocalMaps.restriction_trans}
+\draftgap{Lean proof and correspondence review pending}{30}
+If $t$ is a restriction of $s$ and $r$ is a restriction of $t$, then $r$ is a restriction of $s$.
+\end{bookobject}
+\begin{proof}
+Choose local maps $A_i$ sending $s$ to $t$ and $B_i$ sending $t$ to $r$. On each simple tensor, applying the product of the $A_i$ and then that of the $B_i$ gives $\bigotimes_i B_i(A_i u_i)$. Simple tensors span the tensor product, so the two successive product maps equal $\bigotimes_i(B_i\circ A_i)$ on every tensor. These composites witness the restriction from $s$ to $r$.
+\end{proof}
+
+\begin{bookobject}[A shared label after local maps]
+\objectidentity{ex:ch2-shared-local}{ATG.Tensor.LocalMaps.shared_label_image}
+\draftgap{Lean example and correspondence review pending}{30}
+For maps $A,B,C$ from $K^q$, the image of $\Delta_3(q)$ is $\sum_i Ae_i\otimes Be_i\otimes Ce_i$. For example, if all three maps send $e_1$ and $e_2$ to the same vector $v$, the image for $q=2$ is $2v\otimes v\otimes v$, which is zero in characteristic two. Local maps may therefore cause cancellation.
+\end{bookobject}
+
+A network wire joins an output space to its dual. Its contraction evaluates a vector against a covector. The following calculation explains why a coordinate sum does not depend on which basis names the wire values.
+\begin{bookobject}[Basis independence of contraction: classical]
+\objectidentity{thm:ch2-contraction-basis}{ATG.Tensor.LocalMaps.contraction_basis_independent}
+\draftgap{Lean proof and correspondence review pending}{30}
+Let $V$ be finite dimensional, $W$ a $K$-space, and $X\in W\otimes V\otimes V^*$. Define contraction on simple tensors by $w\otimes v\otimes\varphi\mapsto\varphi(v)w$ and extend linearly. If $(e_i)$ is any basis with dual basis $(e^i)$, the value is also $\sum_i (1_W\otimes e^i\otimes\operatorname{ev}_{e_i})(X)$, where $\operatorname{ev}_{e_i}(\varphi)=\varphi(e_i)$. Thus this sum is independent of the basis.
+\end{bookobject}
+\begin{proof}
+For a simple tensor the displayed sum is $w\sum_i e^i(v)\varphi(e_i)=w\,\varphi(\sum_i e^i(v)e_i)=\varphi(v)w$. Both expressions are linear in $X$, and simple tensors span. The same calculation works for every basis, so all basis sums agree. For several wires, contract one dual pair at a time; the finite sums can be reordered. The triangle formula in Chapter 1 is the coordinate expression of these pairings after the incident spaces are grouped at each site.
+\end{proof}
+
+\paragraph{Recap.} Local maps compose site by site, giving transitivity. Contraction uses evaluation, not an identification of a space with its dual: the basis and its dual change together. These facts let us change local descriptions while preserving the network operation. Chapter 3 uses such descriptions to study cuts.
+
+\begin{sectionexercises}
+\begin{exercise}
+\objectidentity{ex:ch2-1}{ATG.Exercises.ChapterTwo.exercise1}
+\draftgap{Lean solution pending}{30}
+(Difficulty 1.) Compute the image of $\Delta_3(2)$ if the first map sends $e_1$ to $0$ and $e_2$ to $e_1$, and the other maps are identities.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch2-2}{ATG.Exercises.ChapterTwo.exercise2}
+\draftgap{Lean solution pending}{30}
+(Difficulty 1.) Show that every tensor is a restriction of itself.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch2-3}{ATG.Exercises.ChapterTwo.exercise3}
+\draftgap{Lean solution pending}{30}
+(Difficulty 1.) If $t$ is a restriction of $s$, show that the zero tensor of the same target type is also a restriction of $s$.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch2-4}{ATG.Exercises.ChapterTwo.exercise4}
+\draftgap{Lean solution pending}{30}
+(Difficulty 1.) Compute the contraction of $v\otimes\varphi$ for $v=2e_1+e_2$ and $\varphi=3e^1-e^2$.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch2-5}{ATG.Exercises.ChapterTwo.exercise5}
+\draftgap{Lean solution pending}{30}
+(Difficulty 1.) For $f_1=e_1+e_2$, $f_2=e_2$, find the dual basis.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch2-6}{ATG.Exercises.ChapterTwo.exercise6}
+\draftgap{Lean solution pending}{30}
+(Difficulty 1.) Using the preceding basis, evaluate $\sum_i f^i(e_1)f_i$.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch2-7}{ATG.Exercises.ChapterTwo.exercise7}
+\draftgap{Lean solution pending}{30}
+(Difficulty 2.) Explain why the composition in the transitivity proof has the correct direction.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch2-8}{ATG.Exercises.ChapterTwo.exercise8}
+\draftgap{Lean solution pending}{30}
+(Difficulty 2.) Give a local map that is not injective but produces a nonzero restriction.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch2-9}{ATG.Exercises.ChapterTwo.exercise9}
+\draftgap{Lean solution pending}{30}
+(Difficulty 2.) Why does a change of basis require the dual basis to change as well?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch2-10}{ATG.Exercises.ChapterTwo.exercise10}
+\draftgap{Lean solution pending}{30}
+(Difficulty 2.) Show that independent wire contractions commute.
+\end{exercise}
+\end{sectionexercises}
+
+\section{Optional application: seven multiplications}
+
+Can local linear combinations reduce the number of scalar multiplications needed to multiply two $2\times2$ matrices? Strassen's construction does exactly that \cite{Strassen1969}. Additions and scalar signs are not counted as multiplications here.
+\begin{bookobject}[Strassen's calculation: classical]
+\objectidentity{ex:ch2-strassen}{ATG.Tensor.LocalMaps.strassen}
+\draftgap{Lean verification and precise source-page check pending}{30}
+Let $A=\begin{pmatrix}a&b\\c&d\end{pmatrix}$ and $B=\begin{pmatrix}e&f\\g&h\end{pmatrix}$. Compute
+\begin{align*}
+p_1&=(a+d)(e+h),&p_2&=(c+d)e,&p_3&=a(f-h),\\
+p_4&=d(g-e),&p_5&=(a+b)h,&p_6&=(c-a)(e+f),\\
+p_7&=(b-d)(g+h).
+\end{align*}
+Then
+\[
+AB=\begin{pmatrix}p_1+p_4-p_5+p_7&p_3+p_5\\p_2+p_4&p_1-p_2+p_3+p_6\end{pmatrix}.
+\]
+Each $p_i$ is a product of one linear form in the entries of $A$ and one in those of $B$. The output entries are linear combinations of the seven products. Thus the matrix multiplication tensor is a restriction of a seven-term shared label, with the two input factors interpreted in dual coordinate spaces. The identity is valid over every field, including characteristic two.
+\end{bookobject}
+\begin{proof}
+Expand the four displayed combinations. Their terms cancel to $ae+bg$, $af+bh$, $ce+dg$, and $cf+dh$, respectively. For example, $p_1+p_4-p_5+p_7=ae+bg$. The same polynomial identity remains valid after mapping the integer coefficients into any field.
+\end{proof}
+
+\paragraph{History and further reading.} Strassen's 1969 paper introduced the seven-product algorithm; recursion and asymptotic cost belong to a later chapter. The coordinate model of local maps in \cite[Section 1]{OpenAI2026Arithmetic} provides the setting for the later network results.
+\paragraph{Chapter summary.} Restriction expresses what local maps can produce; composition proves it is transitive. Dual evaluation gives basis-independent contraction. Strassen's calculation illustrates how local linear forms turn a shared label into an algorithm.
+\begin{sectionexercises}
+\begin{exercise}
+\objectidentity{ex:ch2-11}{ATG.Exercises.ChapterTwo.exercise11}
+\draftgap{Lean solution pending}{30}
+(Difficulty 1.) Expand $p_3+p_5$.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch2-12}{ATG.Exercises.ChapterTwo.exercise12}
+\draftgap{Lean solution pending}{30}
+(Difficulty 1.) Expand $p_2+p_4$.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch2-13}{ATG.Exercises.ChapterTwo.exercise13}
+\draftgap{Lean solution pending}{30}
+(Difficulty 1.) Expand $p_1-p_2+p_3+p_6$.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch2-14}{ATG.Exercises.ChapterTwo.exercise14}
+\draftgap{Lean solution pending}{30}
+(Difficulty 1.) Expand $p_1+p_4-p_5+p_7$.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch2-15}{ATG.Exercises.ChapterTwo.exercise15}
+\draftgap{Lean solution pending}{30}
+(Difficulty 1.) How many products of input-dependent linear forms occur?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch2-16}{ATG.Exercises.ChapterTwo.exercise16}
+\draftgap{Lean solution pending}{30}
+(Difficulty 2.) Why are the two input spaces dual in the tensor description?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch2-17}{ATG.Exercises.ChapterTwo.exercise17}
+\draftgap{Lean solution pending}{30}
+(Difficulty 2.) Does the identity still hold in characteristic two? Explain.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch2-18}{ATG.Exercises.ChapterTwo.exercise18}
+\draftgap{Lean solution pending}{30}
+(Difficulty 2.) What is the output contribution of $p_3$?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch2-19}{ATG.Exercises.ChapterTwo.exercise19}
+\draftgap{Lean solution pending}{30}
+(Difficulty 2.) If $A$ is the zero matrix, what are all seven products?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch2-20}{ATG.Exercises.ChapterTwo.exercise20}
+\draftgap{Lean solution pending}{30}
+(Difficulty 2.) Does this calculation alone prove that seven is the smallest possible number?
+\end{exercise}
+\end{sectionexercises}
