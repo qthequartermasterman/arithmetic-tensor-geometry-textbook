@@ -60,6 +60,36 @@ Every value lies between those limits and is equal to them.
 \draftgap{Lean solution and correspondence review pending}{85}
 It provides prices for planar placements. A higher-dimensional flat and an argument for nonplanar convex hulls are needed.
 \end{solution}
+\begin{solution}[Exercise~\ref{ex:high-square-zonotope}]
+\objectidentity{sol:high-square-zonotope}{ATG.Exercises.HigherDimensions.square_zonotope}
+\solutionfor{ex:high-square-zonotope}
+\draftgap{Lean solution and correspondence review pending}{85}
+Write the square as $[0,e_1]+[0,e_2]$. Two applications of the segment rule give price $1+1=2$.
+\end{solution}
+\begin{solution}[Exercise~\ref{ex:high-cube-zonotope}]
+\objectidentity{sol:high-cube-zonotope}{ATG.Exercises.HigherDimensions.cube_zonotope}
+\solutionfor{ex:high-cube-zonotope}
+\draftgap{Lean solution and correspondence review pending}{85}
+The cube is $[0,e_1]+[0,e_2]+[0,e_3]$. Repeated segment addition gives price $3$.
+\end{solution}
+\begin{solution}[Exercise~\ref{ex:high-triangle-hexagon}]
+\objectidentity{sol:high-triangle-hexagon}{ATG.Exercises.HigherDimensions.triangle_hexagon}
+\solutionfor{ex:high-triangle-hexagon}
+\draftgap{Lean solution and correspondence review pending}{85}
+With edges $(1,0),(-1,1),(0,-1)$ the subset sums are $0$ twice, $(1,0)$, $(-1,1)$, $(0,-1)$, $(0,1)$, $(1,-1)$ and $(-1,0)$. These are exactly zero and all vertex differences. Both sets have the same convex hull.
+\end{solution}
+\begin{solution}[Exercise~\ref{ex:high-hausdorff-sandwich}]
+\objectidentity{sol:high-hausdorff-sandwich}{ATG.Exercises.HigherDimensions.hausdorff_sandwich}
+\solutionfor{ex:high-hausdorff-sandwich}
+\draftgap{Lean solution and correspondence review pending}{85}
+The containments $C\subseteq E+\varepsilon Q$ and $E\subseteq C+\varepsilon Q$ imply $\delta(C)\le\delta(E)+\varepsilon\delta(Q)$ and $\delta(E)\le\delta(C)+\varepsilon\delta(Q)$ by monotonicity, subadditivity and homogeneity.
+\end{solution}
+\begin{solution}[Exercise~\ref{ex:high-nonhomogeneous}]
+\objectidentity{sol:high-nonhomogeneous}{ATG.Exercises.HigherDimensions.nonhomogeneous}
+\solutionfor{ex:high-nonhomogeneous}
+\draftgap{Lean solution and correspondence review pending}{85}
+Since $f''(t)=2$, it is convex, and $f(0)=0$. But $f(2)=6\ne2f(1)=4$. A segment of length $t$ must cost exactly $t$; this assignment costs $t+t^2$. This example illustrates why convexity alone does not supply homogeneity, rather than giving a spectral price.
+\end{solution}
 \begin{solution}[Exercise~\ref{ex:tetra-edges}]
 \objectidentity{sol:tetra-edges}{ATG.Exercises.HigherDimensions.tetra_edges}
 \solutionfor{ex:tetra-edges}
@@ -119,4 +149,14 @@ The centroid lies in the existing convex hull. The support function and hence me
 \solutionfor{ex:tetra-scope}
 \draftgap{Lean solution and correspondence review pending}{85}
 The first is the value of one spectral price. The singleton cuts give a stronger lower bound for a single exact network with those four sites and no relays.
+\end{solution}
+\begin{solution}[Exercise~\ref{ex:high-octahedron}]
+\objectidentity{sol:high-octahedron}{ATG.Exercises.HigherDimensions.octahedron}
+\solutionfor{ex:high-octahedron}
+\draftgap{Lean solution and correspondence review pending}{85}
+The octahedron has twelve edges of length $\sqrt2$. Its faces lie in planes
+$\pm x\pm y\pm z=1$; adjacent outward normals have two signs in common and one different.
+Their unit dot product is $1/3$, so the exterior angle is $\arccos(1/3)$. The edge formula
+gives $W=12\sqrt2\arccos(1/3)/(2\pi)=6\sqrt2\arccos(1/3)/\pi$. This calculation
+depends on the pending verification of the edge formula.
 \end{solution}
