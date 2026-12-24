@@ -263,8 +263,9 @@ Appendix~\ref{ch:sunflowers-solutions}.
 \begin{exercise}
 \objectidentity{ex:sunflower-check}{ATG.Exercises.Sunflowers.sunflower_check}
 \draftgap{Lean solution pending}{70}
-(Difficulty 1.) Decide which of the following form a $3$-sunflower, and give the core when they do:
-$\{1,2,3\},\{1,2,4\},\{1,2,5\}$; $\;\{1,2,3\},\{1,4,5\},\{2,4,6\}$; $\;\{1\},\{1,2\},\{1,3\}$.
+(Difficulty 1.) Decide which of the following triples form a $3$-sunflower, and give the core when
+they do: the sets $\{1,2,3\},\{1,2,4\},\{1,2,5\}$; the sets $\{1,2,3\},\{1,4,5\},\{2,4,6\}$; and the sets
+$\{1\},\{1,2\},\{1,3\}$.
 \end{exercise}
 
 \begin{exercise}
@@ -296,7 +297,7 @@ and answer again, giving the core.
 \end{exercise}
 
 \begin{exercise}
-\objectidentity{ex:padding}{ATG.Exercises.Sunflowers.padding}
+\objectidentity{ex:sunflower-padding}{ATG.Exercises.Sunflowers.sunflower_padding}
 \draftgap{Lean solution pending}{70}
 (Difficulty 2.) Suppose every $r$-sunflower-free family of distinct $k$-sets has at most $C^k$
 members. Show that the same holds for families of distinct sets of size \emph{at most} $k$.
@@ -508,8 +509,10 @@ admissibility means that the rules rule out every inadmissible column.
 \draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{70}
 Name the groups $A$, $B$, $Z_1,\dots,Z_{r-2}$. The rules
 \[
- (A,B)\to Z_i,\qquad(A,Z_i)\to B,\qquad(B,Z_i)\to A\qquad(1\le i\le r-2),\qquad
- (Z_i,Z_j)\to A\qquad(i<j)
+ (A,B)\to Z_i,\qquad(A,Z_i)\to B,\qquad(B,Z_i)\to A\qquad(1\le i\le r-2),
+\]
+\[
+ (Z_i,Z_j)\to A\qquad(1\le i<j\le r-2)
 \]
 force admissibility.
 \end{bookobject}

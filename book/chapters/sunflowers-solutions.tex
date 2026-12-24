@@ -1,4 +1,4 @@
-\chapter{Solutions: set families and shared labels}
+\chapter{Solutions: sunflowers}
 \label{ch:sunflowers-solutions}
 
 These solutions are for the exercises of Sections~\ref{sec:sunflowers-words},
@@ -53,9 +53,9 @@ $2,3,1$, so every column is admissible and the transversals form a sunflower wit
 $\{(1,1)\}$, from the constant first column.
 \end{solution}
 
-\begin{solution}[Exercise~\ref{ex:padding}]
-\objectidentity{sol:padding}{ATG.Exercises.Sunflowers.padding}
-\solutionfor{ex:padding}
+\begin{solution}[Exercise~\ref{ex:sunflower-padding}]
+\objectidentity{sol:sunflower-padding}{ATG.Exercises.Sunflowers.sunflower_padding}
+\solutionfor{ex:sunflower-padding}
 \draftgap{Lean solution and correspondence review pending}{70}
 Let $\mathcal F$ be an $r$-sunflower-free family of distinct sets of size at most $k$. For each
 $A\in\mathcal F$ choose $k-|A|$ new elements, different for different $A$ and outside every member of
@@ -372,8 +372,8 @@ width, such as a segment, is needed for $W(T)$ to pay for the growth from $P$ to
 As in the proof of Object~\ref{prop:gaps}(3), $D\,g=W(P)-1-\eta\ge\frac{\sqrt{1+4s^2}-1}2-\eta$ with
 $s=1+\eta-t\ge\frac34$, since $t\le\frac14$. So $D\,g\ge\frac{\sqrt{13}-2}4-\frac1{64}\approx0.4014-0.0156>\frac13$.
 The other anchor rule only has $D\,g>\eta=\frac1{16(r-1)^2}$, which is tiny for large $r$. Since the cost of the
-tests of Chapter~10 grows like $1/g$, the rule $(A,Z_i)\to B$, whose satellite is close to the target's
-opposite anchor, is the harder one.
+tests of Chapter~10 grows like $1/g$, the rule $(A,Z_i)\to B$ is the harder one: its satellite is so close to
+$A$ that adding it to $A$ barely increases the mean width.
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:diagonal-values}]
