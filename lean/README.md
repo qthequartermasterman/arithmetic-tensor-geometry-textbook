@@ -601,7 +601,28 @@ It says nothing about prices of tensors. All names below are in the namespace
 | `def:bounding-box`, `prop:box-above`, `prop:box-below` | `boxHalfPerimeter`, `meanWidth_le_box`, `box_le_mirrored`, `box_le_sqrt_two_mul` |
 | `claim:box-rectangle`, `claim:box-diagonal` | `box_rectangle`, `box_diagonal` |
 
-`claim:lines-invariant` and the exercises are not formalized yet.
+`claim:lines-invariant` is not formalized yet.
+
+`ATG.Exercises.MeanWidth` proves the exercises of all three sections, following the
+written solutions. They had an independent correspondence review on
+[#74](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/74#issuecomment-8046028731).
+
+| Exercise | Remark |
+| --- | --- |
+| `ex:points-on-a-line` | It also shows that leaving out an end point changes the mean width. |
+| `ex:mean-width-rotate` | `turned` is the rotation about the origin. |
+| `ex:disc-width` | The shadow of a disc is a set, and its length is its Lebesgue measure, because `width` is defined for finite sets. |
+| `ex:sum-of-sets` | `V + W` is the set of all sums. |
+| `ex:right-triangle` | The bound is stated for any wires whose cuts all have capacity at least `n`. |
+| `ex:hexagon` | The center is the origin and one corner is on the first axis. |
+| `ex:adding-a-corner` | `insertCorner` is the circuit with the new corner. The upper bounds of rules 3 and 5 meet the growth, so both are equalities. |
+| `ex:separating-lines` | `separating` leaves out the lines through a corner, as the measure does not see them. |
+| `ex:three-summands` | `sent` is the capacity of one wire across the cut around one corner. |
+| `ex:estimate-length` | The average number of crossings is the measure of the lines counted with their crossings, divided by the measure of the lines that meet the square. |
+| `ex:random-slope` | The last part says that lines meeting a disc have equal measure for equal ranges of directions. |
+| `ex:tour-by-lines` | `two_crossings` counts the steps that a line crosses, and `double_cover` integrates the count in one direction. The proof uses `integral_steps` and `integral_width`, the integrands of `crossings_path` (`claim:crossings-path`) and `linesMeeting_hull` (`thm:lines-meeting-hull`). |
+| `ex:chip-lower-bound`, `ex:chip-three-pins`, `ex:chip-four-pins` | `Connects` says that some connected part of the union of the segments contains all the pins. |
+| `ex:chip-four-pins` | The four cases of the proof are the four quarters that no wire enters. |
 
 ## Rank under a small error
 

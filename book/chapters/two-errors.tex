@@ -1,0 +1,1336 @@
+\chapter{Two kinds of error}
+\label{ch:two-errors}
+
+\paragraph{Question.} A machine computes a table of numbers $Z$, each with at most $b$ binary
+digits after the point. Its display has little room. Like a clock that forgets whole days, it drops
+multiples of $2^q$, and then it rounds what is left. On the display we see the $0$s and $1$s of a
+shared label, the identity matrix across a cut. Must the table in the machine have the same rank?
+Not quite. With $q=b=6$, the table with rows $(1,64)$ and $(\frac1{64},1)$ has rank $1$. A display
+that drops multiples of $64$ and shows one decimal place shows $0$ in place of $64$ and $0.0$ in
+place of $\frac1{64}=0.015625$, so it shows the identity matrix of rank $2$. How much rank must
+survive in general?
+
+We write what the display shows as $Y=Z+G+E$. Here $G$ undoes the multiples of $2^q$ that the
+display dropped, so its entries are divisible by $2^q$, but they may be huge. And $E$ is the
+rounding, which is small. Chapter~1 previewed these two kinds of error in
+Object~\ref{example:two-kinds-of-error}.
+
+\paragraph{Learning objectives.} After this chapter you should be able to bound a rank from below
+when the error is
+divisible by a power of two, when it is small in the Frobenius norm, and when both kinds occur
+together. You should be
+able to expand a minor to separate the two errors, explain why together they can do what neither can
+do alone, and say
+when the resulting bound is empty.
+
+\paragraph{What we use.} From Chapter~3 we need flattenings (Object~\ref{def:ch3-flattening}), shared labels
+(Object~\ref{def:ch3-shared-label}) and the cut bound for networks (Object~\ref{thm:ch3-cut-bound}).
+We also use
+determinants, orthonormal bases and the eigenvalues of a symmetric matrix, and we review what is needed. The
+optional Section~\ref{sec:rounded-data} uses only Section~\ref{sec:small-error}, apart from one
+exercise part that uses the review of singular values in Section~\ref{sec:both-errors}.
+
+\paragraph{Notation.} In this chapter a label has $d$ values. The letters $b$ and $q$ count binary digits. The
+matrices are real.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[box/.style={draw,rounded corners,align=center,font=\small,minimum height=9mm},>=stealth]
+\node[box] (cut) at (0,0) {Labels across\\a cut (Chapter 3)};
+\node[box] (div) at (4,1) {Divisible error:\\an odd determinant};
+\node[box] (small) at (4,-1) {Small error:\\rank of $I-E$};
+\node[box] (both) at (8,0) {Both errors:\\one minor, two bounds};
+\node[box,dashed] (cert) at (8,-1.9) {Optional: rank from\\rounded data};
+\draw[->] (cut) -- (div);
+\draw[->] (cut) -- (small);
+\draw[->] (div) -- (both);
+\draw[->] (small) -- (both);
+\draw[->,dashed] (small) -- (cert);
+\end{tikzpicture}
+\caption{How the ideas of this chapter depend on each other. Nothing later needs the dashed box.}
+\label{fig:two-errors-dependencies}
+\end{figure}
+
+\section{A divisible error}
+\label{sec:divisible-error}
+
+Suppose first that the display does not round, so $E=0$ and $Y=Z+G$. Say the display drops
+multiples of $4$, and the machine holds $101$ where the display shows $1$, and $40$ where it shows
+$0$. The entries $-100$ and $-40$ of $G$ are large, but they are even. Is anything left of the
+identity?
+
+\subsection*{What a cut sees}
+
+The tensors in this chapter share several labels at once, each among its own group of sites.
+
+\begin{bookobject}[Product of shared labels]
+\objectidentity{def:label-product}{ATG.Tensor.TwoErrors.labelProduct}
+\draftgap{Lean definition and correspondence review pending}{63}
+Let $V$ be a finite set of sites. Take a finite list of labels. The label $\nu$ belongs to a
+nonempty set $I_\nu\subseteq V$
+of sites and has $d_\nu\ge1$ values. An output at a site $v$ is a choice of one value for every
+label $\nu$ with
+$v\in I_\nu$. The \emph{product of shared labels} $Y$ is the tensor whose coefficient is $1$ if, for
+every $\nu$, all
+sites in $I_\nu$ choose the same value of $\nu$, and $0$ otherwise.
+\end{bookobject}
+
+With a single label and $I=V$ this is $\Delta_n(d)$. Now cut the sites into $S$ and $V\setminus S$. A label
+\emph{crosses} the cut if $I_\nu$ has a site on both sides. The other labels stay on one side.
+
+For example, let there be two sites. Both share a label with two values, and the first site also has a label
+of its own with two values. The flattening at the first site has a row for each pair (own value,
+shared value):
+\[
+\begin{pmatrix}1&0\\0&1\\1&0\\0&1\end{pmatrix}.
+\]
+It is a stack of two identity matrices. In the notation of the next lemma, the value of the
+first site's own label is $g$, the shared value is $x$, and there is only one value of $h$.
+Figure~\ref{fig:identity-blocks} shows the general picture.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.62]
+\foreach \i in {0,1} \foreach \j in {0,1,2} {
+  \draw[thick] (2*\j,-2*\i) rectangle (2*\j+2,-2*\i-2);
+  \draw (2*\j+0.25,-2*\i-0.25) -- (2*\j+1.75,-2*\i-1.75);
+  \node[font=\small] at (2*\j+1.45,-2*\i-0.5) {$I_r$};
+}
+\draw (0,-4) rectangle (7.2,-5);
+\draw (6,0) -- (7.2,0) -- (7.2,-4);
+\node at (3,-4.5) {$0$};
+\node at (6.6,-2) {$0$};
+\node[left] at (0,-1) {$g=1$}; \node[left] at (0,-3) {$g=2$};
+\node[above] at (1,0) {$h=1$}; \node[above] at (3,0) {$h=2$}; \node[above] at (5,0) {$h=3$};
+\end{tikzpicture}
+\caption{The flattening of a product of shared labels, with two values of $g$ and three of $h$, so $N=6$. A diagonal line stands for the ones
+of an identity block.}
+\label{fig:identity-blocks}
+\end{figure}
+
+\begin{bookobject}[Identity blocks: recent]
+\objectidentity{lem:identity-blocks}{ATG.Tensor.TwoErrors.flattening_identity_blocks}
+\draftgap{Lean proof and correspondence review pending}{63}
+Let $Y$ be a product of shared labels and $S\subseteq V$. Let $r$ be the product of the $d_\nu$ over
+the labels that cross the cut,
+and $N$ the product over the other labels. An empty product is $1$. Then the nonzero rows of the
+$S$-flattening of $Y$ can be indexed
+by pairs $(g,x)$ and its nonzero columns by pairs $(h,y)$, where $x$ and $y$ run over the same set
+of $r$ elements and there
+are $N$ pairs $(g,h)$, so that the entry in row $(g,x)$ and column $(h,y)$ is $1$ if $x=y$ and $0$ otherwise.
+
+So the flattening consists of $N$ copies of the identity matrix $I_r$, one for each pair $(g,h)$,
+and zeros. Its rank is $r$, and exactly $Nr$ of its entries are $1$.
+\end{bookobject}
+\begin{proof}
+A row is a choice of outputs at the sites in $S$. If two sites in $S$ choose different values of the
+same label, the whole row is
+zero. Otherwise the row is described by the values $g$ of the labels that stay inside $S$ and the
+values $x$ of the labels
+that cross. The columns are described in the same way by values $h$ and $y$. The entry in row
+$(g,x)$ and column $(h,y)$ is $1$ exactly when the two
+sides agree about every crossing label, that is, when $x=y$. There are $r$ possible values of $x$
+and $N$ pairs $(g,h)$.
+
+For fixed $g$ and $h$ the rows $(g,x)$ and columns $(h,y)$ form $I_r$. The row $(g,x)$ does not
+depend on $g$, so there are only $r$
+different nonzero rows. They are independent because they contain $I_r$.
+\end{proof}
+
+
+\begin{review}{minors and divisibility}
+A \emph{minor} of order $s$ of a matrix is the determinant of the square matrix formed by $s$ of its
+rows and $s$ of its columns. The rank is
+the largest order of a nonzero minor. The determinant is a sum of products of entries with signs. So
+if the entries are whole numbers,
+the determinant is a whole number, and if we change the entries by even numbers, the determinant
+changes by an even number.
+
+For an integer $q$, positive or negative, we write $2^q\mathbb Z$ for the set of all integer
+multiples of $2^q$. If $q$ is negative these are fractions. For $b\ge0$, the set $2^{-b}\mathbb Z$ consists of the
+numbers with at most $b$ binary digits after the point.
+\end{review}
+
+\subsection*{Parity saves the rank}
+
+\begin{bookobject}[Rank under a divisible error: arranged for this book]
+\objectidentity{thm:divisible-error}{ATG.Tensor.TwoErrors.rank_ge_of_divisible}
+\draftgap{Lean proof and correspondence review pending}{63}
+Let $Y$ be a product of shared labels, and let $r$ be the rank of its flattening across a fixed cut.
+Suppose that $Y=Z+G$ and that every
+entry of $G$ lies in $2^q\mathbb Z$ for some whole number $q\ge1$. Then the flattening of $Z$ across
+the cut has rank at least $r$.
+\end{bookobject}
+\begin{proof}
+Choose one identity block of the flattening of $Y$ (Object~\ref{lem:identity-blocks}). Let $Z_0$ and
+$G_0$ be the parts of $Z$ and $G$ in the same rows and columns, so
+$Z_0=I_r-G_0$. The entries of $G_0$ are even numbers. Hence $Z_0$ has whole entries, and $\det Z_0$
+differs from $\det I_r=1$ by an even number. An odd number is not zero,
+so $Z_0$ has rank $r$.
+\end{proof}
+
+The size of $G$ does not appear at all.
+\begin{bookobject}[A large even error]
+\objectidentity{example:large-even-error}{ATG.Tensor.TwoErrors.large_even_error}
+\draftgap{Lean proof pending}{63}
+The matrix
+\[
+\begin{pmatrix}101&-6\\40&7\end{pmatrix}
+\]
+differs from $I_2$ by even numbers, and its determinant is $947$.
+\end{bookobject}
+The rank can go up, as Exercise~\ref{ex:rank-can-rise} shows, but it cannot go down. The assumption
+$q\ge1$ is needed. If the errors may be odd, then $Z=0$ is allowed.
+
+Notice also that $Z=Y-G$ has whole entries. If the display does not round, the digits of the
+machine after the point are all zero. They matter only when there is a
+second error that uses them.
+
+\paragraph{Recap.} Across a cut, a product of shared labels looks like copies of one identity matrix
+$I_r$. An even error changes the determinant of such a block by an even number, so the
+determinant stays odd and the rank stays at least $r$, however large the error is.
+
+\begin{sectionexercises}
+Difficulty runs from 1 (direct practice) to 5 (extended challenge). Solutions are in
+Appendix~\ref{ch:two-errors-solutions}.
+
+\begin{exercise}
+\objectidentity{ex:crossing-labels}{ATG.Exercises.TwoErrors.crossing_labels}
+\draftgap{Lean solution pending}{63}
+(Difficulty 1.) Three sites $A,B,C$ share four labels: one with $2$ values on $\{A,B\}$, one with
+$3$ values on $\{B,C\}$, one with $5$ values on $\{A,C\}$, and one with $2$ values on all three
+sites. Let $Y$ be the product of these shared labels.
+\begin{exercisepart}
+\objectidentity{ex:crossing-labels-one}{ATG.Exercises.TwoErrors.crossing_labels_one}
+\draftgap{Lean solution pending}{63}
+Find $r$, $N$ and $\|Y\|_F^2$, the number of ones, from the cut $\{A\}$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:crossing-labels-two}{ATG.Exercises.TwoErrors.crossing_labels_two}
+\draftgap{Lean solution pending}{63}
+Do the same for the cut $\{C\}$. Why is the number of ones the same?
+\end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:wrapping-register}{ATG.Exercises.TwoErrors.wrapping_register}
+\draftgap{Lean solution pending}{63}
+(Difficulty 1.) A register stores only the whole numbers from $-4$ to $3$. For any other whole
+number it stores the one that differs from it by a multiple of $8$. What does it store for $1$,
+$13$, $-6$ and $101$? For which $q$ does the error always lie in $2^q\mathbb Z$?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:odd-minor}{ATG.Exercises.TwoErrors.odd_minor}
+\draftgap{Lean solution pending}{63}
+(Difficulty 1.) Check that
+\[
+\begin{pmatrix}3&8&-2\\4&-5&6\\10&2&1\end{pmatrix}
+\]
+differs from $I_3$ by even numbers. What does the parity argument say about its determinant? Compute
+it to confirm.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:rank-can-rise}{ATG.Exercises.TwoErrors.rank_can_rise}
+\draftgap{Lean solution pending}{63}
+(Difficulty 2.) Give a product of shared labels $Y$ on two sites and an even error $G$ such that
+$Y-G$ has larger rank than $Y$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:other-moduli}{ATG.Exercises.TwoErrors.other_moduli}
+\draftgap{Lean solution pending}{63}
+(Difficulty 2.) Let $m\ge2$ be a whole number. Show that Object~\ref{thm:divisible-error} still
+holds if every entry of $G$ is a multiple of $m$. What goes wrong for $m=1$?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:possible-determinants}{ATG.Exercises.TwoErrors.possible_determinants}
+\draftgap{Lean solution pending}{63}
+(Difficulty 2.) Fix $r\ge1$ and $q\ge1$. Let $Z_0$ run over the $r\times r$ matrices for which all
+entries of $I_r-Z_0$ lie in $2^q\mathbb Z$. Which numbers occur as $\det Z_0$?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:even-networks}{ATG.Exercises.TwoErrors.even_networks}
+\draftgap{Lean solution pending}{63}
+(Difficulty 2.) A network on the path ${1-2-3-4}$ has wires of dimension $D$, and its contraction
+differs from $\Delta_4(d)$ by even numbers.
+\begin{exercisepart}
+\objectidentity{ex:even-networks-one}{ATG.Exercises.TwoErrors.even_networks_one}
+\draftgap{Lean solution pending}{63}
+Show that $D\ge d$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:even-networks-sum}{ATG.Exercises.TwoErrors.even_networks_sum}
+\draftgap{Lean solution pending}{63}
+Suppose instead that a sum of $m$ such contractions differs from $\Delta_4(d)$ by even numbers. Show
+that $mD\ge d$.
+\end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:odd-minor-general}{ATG.Exercises.TwoErrors.odd_minor_general}
+\draftgap{Lean solution pending}{63}
+(Difficulty 2.) The target need not be a product of shared labels.
+\begin{exercisepart}
+\objectidentity{ex:odd-minor-general-positive}{ATG.Exercises.TwoErrors.odd_minor_general_positive}
+\draftgap{Lean solution pending}{63}
+Let $Y$ be a matrix with whole entries that has an odd minor of order $r$. Show that $Y-G$ has rank
+at least $r$ whenever all entries of $G$ are even.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:odd-minor-general-negative}{ATG.Exercises.TwoErrors.odd_minor_general_negative}
+\draftgap{Lean solution pending}{63}
+Find a matrix of rank $2$ with whole entries that an even error can turn into the zero matrix.
+\end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:rank-mod-two}{ATG.Exercises.TwoErrors.rank_mod_two}
+\draftgap{Lean solution pending}{63}
+(Difficulty 3.) Write $\mathbb F_2$ for the field with the two elements $0$ and $1$, where $1+1=0$.
+For a matrix $M$ with whole entries, let $\overline M$ be the matrix over $\mathbb F_2$ that records
+which entries are odd.
+\begin{exercisepart}
+\objectidentity{ex:rank-mod-two-compare}{ATG.Exercises.TwoErrors.rank_mod_two_compare}
+\draftgap{Lean solution pending}{63}
+Show that the rank of $\overline M$ over $\mathbb F_2$ is at most the rank of $M$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:rank-mod-two-reprove}{ATG.Exercises.TwoErrors.rank_mod_two_reprove}
+\draftgap{Lean solution pending}{63}
+Use this to prove Object~\ref{thm:divisible-error} again.
+\end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:mixed-divisors}{ATG.Exercises.TwoErrors.mixed_divisors}
+\draftgap{Lean solution pending}{63}
+(Difficulty 3.) Suppose every entry of $G$ is a multiple of $2$ or a multiple of $3$, where the
+choice may differ from entry to entry. Show that $I_r-G$ can have rank $1$ for every $r\ge1$, but
+never rank $0$.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:count-odd-errors}{ATG.Exercises.TwoErrors.count_odd_errors}
+\draftgap{Lean solution pending}{63}
+(Difficulty 4.) Let $Z$ be an $r\times r$ matrix with whole entries and rank $R$. Show that $I_r-Z$
+has at least $r-R$ odd entries. Show that this number cannot be improved.
+\end{exercise}
+
+\end{sectionexercises}
+
+\section{A small error}
+\label{sec:small-error}
+
+Now suppose that the display drops nothing, so $G=0$, but it rounds every entry. Parity is
+useless: a number close to $1$ need not be odd. A small change can lower the rank, but it
+cannot remove much of it. How much depends on the total size of the change.
+
+\subsection*{Measuring an error}
+
+\begin{bookobject}[Frobenius norm]
+\objectidentity{def:frobenius-norm}{ATG.Tensor.TwoErrors.frobeniusNorm}
+\draftgap{Lean definition for rectangular matrices and correspondence review pending}{63}
+The \emph{Frobenius norm} of a real matrix $M$ is $\|M\|_F=\bigl(\sum_{i,j}M_{ij}^2\bigr)^{1/2}$.
+For a tensor we use the same formula with all its coefficients.
+\end{bookobject}
+
+This is the length of $M$ as a list of numbers, so it satisfies the triangle inequality
+$\|M+M'\|_F\le\|M\|_F+\|M'\|_F$. A flattening only rearranges the coefficients of a tensor, so it
+has the same
+norm. By Object~\ref{lem:identity-blocks} a product of shared labels has $\|Y\|_F^2=Nr$. In
+particular $\|I_r\|_F=\sqrt r$. We measure an error $E$ relative to the target and assume
+$\|E\|_F\le\varepsilon\|Y\|_F$.
+
+\begin{review}{orthonormal lists}
+Vectors $w_1,\dots,w_k$ in $\mathbb R^n$ are \emph{orthonormal} if they have length $1$ and are
+perpendicular to each other. Every subspace has an orthonormal basis, by the Gram--Schmidt process.
+If $w_1,\dots,w_k$ are orthonormal
+and $u$ is any vector, then \emph{Bessel's inequality} says $\sum_l\langle u,w_l\rangle^2\le|u|^2$.
+Indeed, extend the list to an orthonormal basis. The sum over the whole basis is $|u|^2$.
+\end{review}
+
+\begin{bookobject}[Images of orthonormal vectors: classical]
+\objectidentity{lem:orthonormal-images}{ATG.Tensor.RankStability.sum_norm_sq_mulVec_le}
+Let $E$ be an $r\times r$ matrix and let $w_1,\dots,w_k$ be orthonormal vectors in $\mathbb R^r$.
+Then $\sum_l|Ew_l|^2\le\|E\|_F^2$.
+\end{bookobject}
+\begin{proof}
+Let $u_i$ be the $i$th row of $E$. The $i$th coordinate of $Ew_l$ is $\langle u_i,w_l\rangle$. By
+Bessel's inequality,
+\[
+ \sum_l|Ew_l|^2=\sum_i\sum_l\langle u_i,w_l\rangle^2\le\sum_i|u_i|^2=\|E\|_F^2.\qedhere
+\]
+\end{proof}
+
+\subsection*{Every lost dimension has a price}
+
+Where the matrix $I-E$ loses rank, the error $E$ must undo the identity completely. That costs one
+unit of $\|E\|_F^2$ for each dimension.
+
+\begin{bookobject}[Rank of a perturbed identity: classical argument]
+\objectidentity{thm:perturbed-identity}{ATG.Tensor.RankStability.card_sub_frobeniusSq_le_rank}
+For every $r\times r$ matrix $E$ we have $\operatorname{rank}(I_r-E)\ge r-\|E\|_F^2$.
+\end{bookobject}
+\begin{proof}
+Let $w_1,\dots,w_k$ be an orthonormal basis of the kernel of $I_r-E$. Then $Ew_l=w_l$, so $|Ew_l|=1$
+for every $l$. By Object~\ref{lem:orthonormal-images},
+$k=\sum_l|Ew_l|^2\le\|E\|_F^2$. The rank of $I_r-E$ is $r-k$.
+\end{proof}
+
+A flattening has $N$ identity blocks, and the error may be spread unevenly over them. We may choose
+the block where it is small.
+
+\begin{bookobject}[A block with a small error: recent]
+\objectidentity{lem:good-block}{ATG.Tensor.TwoErrors.exists_good_block}
+\draftgap{Lean proof and correspondence review pending}{63}
+Let $Y$ be a product of shared labels, $r$ its rank across a fixed cut, and $E$ a tensor of the same
+shape with $\|E\|_F\le\varepsilon\|Y\|_F$, where $\varepsilon\ge0$. Then the flattening of $Y$ has
+an identity block for which the part $E_0$ of $E$ in the same
+rows and columns satisfies $\|E_0\|_F^2\le\varepsilon^2r$.
+\end{bookobject}
+\begin{proof}
+Different blocks have no entry in common. So the squared norms of the parts of $E$ in the $N$ blocks
+add up to at most $\|E\|_F^2\le\varepsilon^2\|Y\|_F^2=\varepsilon^2Nr$. One of the $N$ numbers is at
+most their average, which is at most $\varepsilon^2r$.
+\end{proof}
+
+\begin{bookobject}[Rank under a small error: recent]
+\objectidentity{thm:small-error}{ATG.Tensor.TwoErrors.rank_ge_of_small}
+\draftgap{Lean proof and correspondence review pending}{63}
+Let $Y$ be a product of shared labels, and let $r$ be its rank across a fixed cut. Suppose that
+$Y=Z+E$ with $\|E\|_F\le\varepsilon\|Y\|_F$ and $\varepsilon\ge0$. Then the rank of $Z$ across the
+cut is at least $(1-\varepsilon^2)r$.
+\end{bookobject}
+\begin{proof}
+On the block of Object~\ref{lem:good-block}, $Z$ is $I_r-E_0$ with $\|E_0\|_F^2\le\varepsilon^2r$.
+Apply Object~\ref{thm:perturbed-identity}.
+\end{proof}
+
+This cannot be improved.
+\begin{bookobject}[Deleting labels]
+\objectidentity{example:deleted-labels}{ATG.Tensor.TwoErrors.deleted_labels}
+\draftgap{Lean proof and correspondence review pending}{63}
+Let $Y=\Delta_n(d)$, and let $Z$ be the tensor that keeps the first $d-k$ labels and has zeros in
+place of the ones for the other $k$, where $0\le k\le d$. Then $\varepsilon^2=k/d$, and across every
+cut with sites on both sides the rank is exactly $d-k=(1-\varepsilon^2)d$.
+\end{bookobject}
+\begin{proof}
+The error has $k$ entries equal to $1$, and $\|Y\|_F^2=d$. The flattening of $Z$ consists of an
+identity matrix of size $d-k$ and zeros.
+\end{proof}
+
+For $\varepsilon\ge1$ the bound says nothing, and nothing can be said, because $Z=0$ is then allowed.
+
+\paragraph{Other ways to measure.} Exercise~\ref{ex:close-network} treated errors for which
+\emph{every entry} is less than $1/d$. Exercise~\ref{ex:entrywise-error} recovers that threshold.
+If every entry of the error in one identity block is at most $c/\sqrt d$ with $c<1$, the theorem
+gives rank at least $(1-c^2)d$. This fraction tends to $0$ as $c$ approaches $1$, and beyond
+$1/\sqrt d$ the bound is empty. Alon proved bounds that remain useful for larger entries. A real
+$d\times d$ matrix whose diagonal entries are at least $\frac12$ in absolute value, and whose other
+entries are at most $\varepsilon$ with $\frac1{2\sqrt d}\le\varepsilon<\frac14$, has rank at least
+$c_0\log d/(\varepsilon^2\log(1/\varepsilon))$ for an absolute constant
+$c_0>0$~\cite[Theorem~1.1]{Alon2009}. We do not use this.
+
+\paragraph{Complex numbers.} The two objects with completed Lean proofs,
+\ref{lem:orthonormal-images} and~\ref{thm:perturbed-identity}, also hold for complex matrices, with
+$|M_{ij}|^2$ in place of $M_{ij}^2$, and Lean covers both cases. In the rest of the chapter nothing
+is gained by allowing
+complex errors. There $Y$ has entries $0$ and $1$, and $Z$ and $G$ will have rational entries, so
+$E=Y-Z-G$ is rational too.
+
+\paragraph{Recap.} The Frobenius norm adds up the squares of all entries. If $I_r-E$ loses $k$
+dimensions, then $E$ fixes $k$ orthonormal vectors, and that requires $\|E\|_F^2\ge k$. Choosing a
+good block turns this into the bound
+$(1-\varepsilon^2)r$ for products of shared labels. Deleting labels shows that it is sharp.
+
+\begin{sectionexercises}
+\begin{exercise}
+\objectidentity{ex:compute-norm}{ATG.Exercises.TwoErrors.compute_norm}
+\draftgap{Lean solution pending}{63}
+(Difficulty 1.) Let
+\[
+E=\begin{pmatrix}\frac12&0&0\\[2pt]\frac12&0&\frac12\\[2pt]0&0&0\end{pmatrix}.
+\]
+Compute $\|E\|_F^2$. What does Object~\ref{thm:perturbed-identity} say about the rank of $I_3-E$?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:allowed-error}{ATG.Exercises.TwoErrors.allowed_error}
+\draftgap{Lean solution pending}{63}
+(Difficulty 1.) Let $Y=\Delta_5(400)$ and suppose $\|Y-Z\|_F\le2$. Which $\varepsilon$ may we use,
+and what is the bound for the cut ranks of $Z$?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:average-matrix}{ATG.Exercises.TwoErrors.average_matrix}
+\draftgap{Lean solution pending}{63}
+(Difficulty 2.) Let $E$ be the $r\times r$ matrix whose entries are all $\frac1r$. Compute $\|E\|_F$
+and the rank of $I_r-E$, and compare with Object~\ref{thm:perturbed-identity}.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:entrywise-error}{ATG.Exercises.TwoErrors.entrywise_error}
+\draftgap{Lean solution pending}{63}
+(Difficulty 2.) Let $E$ be an $r\times r$ matrix with $|E_{ij}|\le\delta$ for all $i$ and $j$.
+\begin{exercisepart}
+\objectidentity{ex:entrywise-error-full}{ATG.Exercises.TwoErrors.entrywise_error_full}
+\draftgap{Lean solution pending}{63}
+Show that $I_r-E$ is invertible if $\delta<\frac1r$, and that this can fail for $\delta=\frac1r$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:entrywise-error-part}{ATG.Exercises.TwoErrors.entrywise_error_part}
+\draftgap{Lean solution pending}{63}
+Show that the rank is at least $\frac34r$ if $\delta\le\frac1{2\sqrt r}$.
+\end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:uneven-blocks}{ATG.Exercises.TwoErrors.uneven_blocks}
+\draftgap{Lean solution pending}{63}
+(Difficulty 2.) A flattening of a product of shared labels has $N=4$ identity blocks of size $r=10$.
+An error $E$ has $\|E\|_F^2=12$.
+\begin{exercisepart}
+\objectidentity{ex:uneven-blocks-good}{ATG.Exercises.TwoErrors.uneven_blocks_good}
+\draftgap{Lean solution pending}{63}
+Show that some block carries at most $3$ of this total, and deduce a bound for the rank of $Y-E$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:uneven-blocks-bad}{ATG.Exercises.TwoErrors.uneven_blocks_bad}
+\draftgap{Lean solution pending}{63}
+Can the error make one block of $Y-E$ zero? Does this contradict the bound?
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:uneven-blocks-sharp}{ATG.Exercises.TwoErrors.uneven_blocks_sharp}
+\draftgap{Lean solution pending}{63}
+Find an error with $\|E\|_F^2=12$ for which the rank of $Y-E$ is exactly $7$.
+\end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:rank-statements}{ATG.Exercises.TwoErrors.rank_statements}
+\draftgap{Lean solution pending}{63}
+(Difficulty 2.) True or false? Here $E$ is a real $r\times r$ matrix.
+\begin{exercisepart}
+\objectidentity{ex:rank-statements-raise}{ATG.Exercises.TwoErrors.rank_statements_raise}
+\draftgap{Lean solution pending}{63}
+A matrix of rank $0$ can turn into a matrix of rank $r$ under an error as small as we like.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:rank-statements-entry}{ATG.Exercises.TwoErrors.rank_statements_entry}
+\draftgap{Lean solution pending}{63}
+If $I_r-E$ is not invertible, then some entry of $E$ has absolute value at least $\frac1r$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:rank-statements-zero}{ATG.Exercises.TwoErrors.rank_statements_zero}
+\draftgap{Lean solution pending}{63}
+If $\|E\|_F=\sqrt r$, then $I_r-E=0$.
+\end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:approximate-path}{ATG.Exercises.TwoErrors.approximate_path}
+\draftgap{Lean solution pending}{63}
+(Difficulty 2.) The contraction $T$ of a network on the path ${1-2-3-4}$ with wires of dimension $D$
+satisfies $\|T-\Delta_4(d)\|_F\le\frac12\sqrt d$. Show that $D\ge\frac34d$. What follows if $T$ is a
+sum of $m$ such contractions?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:equality-case}{ATG.Exercises.TwoErrors.equality_case}
+\draftgap{Lean solution pending}{63}
+(Difficulty 3.) Suppose $\operatorname{rank}(I_r-E)=r-\|E\|_F^2$, and let $K$ be the kernel of
+$I_r-E$. Show that $E$ is the orthogonal projection onto $K$: it fixes every vector in $K$, and
+sends every vector perpendicular to $K$ to zero. Show conversely that every orthogonal projection
+gives equality.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:trace-bound}{ATG.Exercises.TwoErrors.trace_bound}
+\draftgap{Lean solution pending}{63}
+(Difficulty 3.) Multiplying a matrix by a nonzero number does not change its rank. Let $M$ be a
+nonzero real $r\times r$ matrix. Apply Object~\ref{thm:perturbed-identity} to $tM$ and choose the
+best $t$ to show that
+\[\operatorname{rank}M\ge\frac{(\operatorname{tr}M)^2}{\|M\|_F^2}.\]
+What does this give if the diagonal entries of $M$ are $1$ and the others are at most $\varepsilon$
+in absolute value?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:stretching}{ATG.Exercises.TwoErrors.stretching}
+\draftgap{Lean solution pending}{63}
+(Difficulty 3.) Let $A$ be a real $r\times r$ matrix and $\sigma>0$ a number with $|Au|\ge\sigma|u|$
+for every $u\in\mathbb R^r$. Show that $\operatorname{rank}(A-E)\ge r-\|E\|_F^2/\sigma^2$ for every
+$r\times r$ matrix $E$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:weighted-labels}{ATG.Exercises.TwoErrors.weighted_labels}
+\draftgap{Lean solution pending}{63}
+(Difficulty 5.) Let $A$ be a diagonal $r\times r$ matrix with diagonal entries $a_1\ge
+a_2\ge\dots\ge a_r\ge0$, and let $0\le k\le r$. Show that every matrix $E$ with
+$\operatorname{rank}(A-E)\le k$ satisfies $\|E\|_F^2\ge a_{k+1}^2+\dots+a_r^2$, and find an $E$ with
+equality.
+\end{exercise}
+\end{sectionexercises}
+
+\section{Both errors together}
+\label{sec:both-errors}
+
+Back to the display of the opening: $Z$ is the table in the machine, $G$ undoes the multiples of
+$2^q$ that the display dropped, and $E$ is its rounding. A divisible error cannot lower the rank below $r$. A small error can lower it only by the fraction
+$\varepsilon^2$. It is tempting to conclude that a sum of the two is harmless as well.
+
+\subsection*{Together they can do more}
+
+\begin{bookobject}[Two errors that cooperate: arranged for this book]
+\objectidentity{example:two-errors}{ATG.Tensor.TwoErrors.two_errors_example}
+\draftgap{Lean proof and correspondence review pending}{63}
+Let $Y=I_2$, the flattening of a label with two values shared by two sites. Then $Y=Z+G+E$ with
+\[
+ Z=\begin{pmatrix}1&2\\\frac12&1\end{pmatrix},\qquad
+ G=\begin{pmatrix}0&-2\\0&0\end{pmatrix},\qquad
+ E=\begin{pmatrix}0&0\\-\frac12&0\end{pmatrix}.
+\]
+The entries of $G$ are even and $\|E\|_F^2=\frac14=\frac18\|Y\|_F^2$, so $\varepsilon^2=\frac18$.
+The matrix $Z$ has rank $1$.
+\end{bookobject}
+
+With the even error alone, Object~\ref{thm:divisible-error} would give rank $2$. With the small
+error alone, Object~\ref{thm:small-error} would give rank at least $\frac74$, which also means $2$.
+Together they bring the rank down to $1$. Neither proof
+survives. The entry $\frac12$ destroys the parity of the determinant, and the entry $2$ is not small.
+
+How did this happen? The second row of $Z$ is half the first. The factor $\frac12$ makes an entry
+that is small, and its inverse $2$ makes an entry that is divisible. The trick needs numbers with
+digits after the point: $Z$ has entries in $2^{-1}\mathbb Z$. The more digits
+we allow, the more rows we can treat in this way. The example is the case $r=2$, $q=1$ of the
+next family. There $\varepsilon^2=\frac18$, below the bound $\frac13$ that the family promises.
+Exercise~\ref{ex:family-three} writes out the case $r=3$.
+
+\begin{bookobject}[A family of rank one: arranged for this book]
+\objectidentity{prop:rank-one-family}{ATG.Tensor.TwoErrors.rank_one_family}
+\draftgap{Lean proof and correspondence review pending}{63}
+Let $r\ge2$ and $q\ge1$ be whole numbers, and let $Z$ be the $r\times r$ matrix with entries
+$Z_{ij}=2^{q(j-i)}$. Then $Z$ has rank $1$, its entries lie in $2^{-b}\mathbb Z$ for $b=(r-1)q$, and
+$I_r=Z+G+E$ where the entries of $G$ lie in $2^q\mathbb Z$
+and $\|E\|_F^2\le\varepsilon^2r$ with $\varepsilon^2=\frac1{4^q-1}$.
+\end{bookobject}
+\begin{proof}
+Row $i$ is $2^{-q(i-1)}$ times the first row, so the rank is $1$. The smallest exponent is
+$-q(r-1)$. Let $G$ have the entries $-Z_{ij}$ for $i<j$ and zeros elsewhere. These are multiples of
+$2^q$. The diagonal entries of $Z$ are $1$, so $E$ has the entries $-Z_{ij}$ for $i>j$ and zeros
+elsewhere. For
+each $k=1,\dots,r-1$ there are $r-k<r$ of them equal to $-2^{-qk}$, so
+\[
+ \|E\|_F^2\le r\sum_{k\ge1}4^{-qk}=\frac r{4^q-1}.\qedhere
+\]
+\end{proof}
+
+For large $q$ the small error is tiny and the divisible error is divisible by a huge number. Still
+only one dimension is left. What makes this possible is the number $b$ of digits, which is $r-1$
+times as large as $q$. So a theorem about two errors has to compare $b$ with $q$.
+
+\subsection*{A minor cannot be too small}
+
+Let $Z_0$, $G_0$ and $E_0$ be the parts of the three matrices in one identity block, and put
+$B=Z_0+G_0=I_r-E_0$. Section~\ref{sec:small-error} tells us that $B$ has large rank, so it has a
+large nonzero minor $D$. But the rank of $B$ may come from $G_0$, and we want to know the rank of
+$Z_0$. The plan is to bound $|D|$ in two
+ways. If $Z_0$ has small rank, then $D$ consists mostly of contributions of $G_0$, so it is
+divisible by a high power of two and cannot be small. On the other hand, $B$ is close to the
+identity, so $D$ cannot be large.
+
+In the example, write $z_1,z_2$ for the rows of $Z$ and $g_1,g_2$ for those of $G$. The determinant
+is linear in each row, so
+\[
+ \det(Z+G)=\det\binom{z_1}{z_2}+\det\binom{z_1}{g_2}+\det\binom{g_1}{z_2}+\det\binom{g_1}{g_2}=0+0+1+0 .
+\]
+The first term vanishes because $Z$ has rank $1$. The third is
+$\det\left(\begin{smallmatrix}0&-2\\1/2&1\end{smallmatrix}\right)=1$. The row from $G$ contributes a
+factor $2$, and the row from $Z$ contributes a factor $\frac12$.
+
+\begin{bookobject}[A lower bound from divisibility: recent]
+\objectidentity{lem:minor-below}{ATG.Tensor.TwoErrors.minor_ge}
+\draftgap{Lean proof and correspondence review pending}{63}
+Let $b\ge0$ and $q\ge1$ be whole numbers. Let $B=Z_0+G_0$, where the entries of $Z_0$ lie in
+$2^{-b}\mathbb Z$ and those of $G_0$ in $2^q\mathbb Z$. Let $D$ be a nonzero minor of $B$ of order
+$s$, and suppose that $\operatorname{rank}Z_0\le R\le s$ for a whole number $R$. Then
+\[
+ |D|\ge2^{q(s-R)-bR}.
+\]
+\end{bookobject}
+\begin{proof}
+Keep only the rows and columns of the minor. This does not raise the rank of $Z_0$. Expand the
+determinant by linearity in each of the $s$ rows, taking the row from $Z_0$ or from $G_0$. This
+gives $2^s$ terms.
+
+Consider a term with $j$ rows from $Z_0$. If $j>R$, these rows are dependent and the term is $0$. If
+$j\le R$, take a factor $2^{-b}$ out of each row from $Z_0$ and a factor $2^q$ out of each of the
+other $s-j$ rows. What remains is the determinant of a matrix with whole entries. So the term is a
+whole multiple of $2^{e(j)}$ with
+\[
+ e(j)=q(s-j)-bj=qs-(q+b)j .
+\]
+Since $q+b>0$, the exponent $e(j)$ decreases when $j$ grows. Hence $e(j)\ge e(R)$ for all $j\le R$,
+and every term is a whole multiple of $2^{e(R)}$. So is their sum $D$. A nonzero whole multiple of
+$2^{e(R)}$ has absolute value at least $2^{e(R)}$.
+\end{proof}
+
+A row from $G_0$ raises the power of two, and a row from $Z_0$ lowers it. The worst surviving terms
+use as many rows from $Z_0$ as its rank allows.
+
+\subsection*{A minor cannot be too large}
+
+Now we bound $|D|$ from above, using that $B$ is close to the identity. The bound uses singular
+values, which we review first.
+
+\begin{review}{singular values}
+Let $M$ be a real $s\times s$ matrix. The matrix $M^{\mathsf T}M$ is symmetric, and $\langle
+M^{\mathsf T}Mu,u\rangle=|Mu|^2\ge0$. So it has eigenvalues $\lambda_1,\dots,\lambda_s\ge0$, listed
+with multiplicity. The numbers $\sigma_i=\sqrt{\lambda_i}$ are the \emph{singular values} of $M$.
+The
+determinant of $M^{\mathsf T}M$ is the product of its eigenvalues and the trace is their sum. This gives
+\[
+ |\det M|=\sigma_1\cdots\sigma_s,\qquad \|M\|_F^2=\operatorname{tr}(M^{\mathsf
+T}M)=\sigma_1^2+\dots+\sigma_s^2 .
+\]
+The arithmetic--geometric mean inequality says that $(t_1\cdots t_s)^{1/s}\le\frac1s(t_1+\dots+t_s)$
+for numbers $t_i\ge0$.
+\end{review}
+
+\begin{bookobject}[Determinant and norm: classical]
+\objectidentity{lem:det-norm}{ATG.Tensor.TwoErrors.abs_det_le}
+\draftgap{Lean proof and correspondence review pending}{63}
+For every real $s\times s$ matrix $M$ with $s\ge1$ we have $|\det M|\le\bigl(\|M\|_F/\sqrt s\bigr)^s$.
+\end{bookobject}
+\begin{proof}
+Let $\sigma_1,\dots,\sigma_s$ be the singular values. By the inequality of the means for the numbers
+$\sigma_i^2$,
+\[
+ |\det M|^{2/s}=(\sigma_1^2\cdots\sigma_s^2)^{1/s}\le\frac{\sigma_1^2+\dots+\sigma_s^2}s=\frac{\|M\|_F^2}s .
+\]
+Raise both sides to the power $s/2$.
+\end{proof}
+
+\begin{bookobject}[An upper bound from size: recent]
+\objectidentity{lem:minor-above}{ATG.Tensor.TwoErrors.minor_le}
+\draftgap{Lean proof and correspondence review pending}{63}
+Let $E_0$ be a real $r\times r$ matrix with $\|E_0\|_F\le\varepsilon\sqrt r$, where
+$\varepsilon\ge0$. Every minor $D$ of $I_r-E_0$ of order $s\ge1$ satisfies
+$|D|\le\bigl(1+\varepsilon\sqrt{r/s}\bigr)^s$.
+\end{bookobject}
+\begin{proof}
+Let $M$ be the $s\times s$ matrix of the minor. It is a part of $I_r$ minus a part of $E_0$. The
+part of $I_r$ has at most one $1$ in each of its $s$ rows, so its norm is at most $\sqrt s$. The
+part of $E_0$ has norm at most $\varepsilon\sqrt r$. By the triangle inequality
+$\|M\|_F\le\sqrt s+\varepsilon\sqrt r$. Divide by $\sqrt s$ and use Object~\ref{lem:det-norm}.
+\end{proof}
+
+\subsection*{The theorem}
+
+Here is the main term before the full statement. Ignore the small error for a moment. Then $s=r$
+and $|D|$ is about $1$, so the lower bound for $|D|$ gives $q(r-R)-bR\le0$, that is,
+$R\ge\frac q{q+b}\,r$. The theorem says that this survives a small error, at the price of a
+factor $1-\varepsilon^2$ and of a correction $\lambda$ to $q$.
+
+\begin{bookobject}[Rank under a small and a divisible error: recent]
+\objectidentity{thm:two-errors}{ATG.Tensor.TwoErrors.rank_ge_of_two_errors}
+\draftgap{Lean proof and correspondence review pending}{63}
+Let $Y$ be a product of shared labels. Suppose that $Y=Z+G+E$, where
+\begin{itemize}
+\item the entries of $Z$ lie in $2^{-b}\mathbb Z$ for a whole number $b\ge0$,
+\item the entries of $G$ lie in $2^q\mathbb Z$ for a whole number $q\ge1$,
+\item $\|E\|_F\le\varepsilon\|Y\|_F$ with $0\le\varepsilon<1$.
+\end{itemize}
+Fix a cut, and let $r$ and $R$ be the ranks of the flattenings of $Y$ and $Z$. Then
+\[
+ R\ \ge\ (1-\varepsilon^2)\,r\;\frac{q-\log_2\bigl(1+\varepsilon/\sqrt{1-\varepsilon^2}\bigr)}{q+b}
+\]
+This is \cite[Theorem~2.1]{OpenAI2026Arithmetic}.
+\end{bookobject}
+\begin{proof}
+Write $c=1-\varepsilon^2$ and $\lambda=\log_2(1+\varepsilon/\sqrt c)\ge0$. The claim is $R\ge
+cr\,\frac{q-\lambda}{q+b}$.
+
+\emph{Choose a block.} Take the identity block of Object~\ref{lem:good-block}, with parts $Z_0$,
+$G_0$, $E_0$ and $\|E_0\|_F\le\varepsilon\sqrt r$. Put $B=Z_0+G_0=I_r-E_0$ and
+$s=\operatorname{rank}B$. By Object~\ref{thm:perturbed-identity}, $s\ge cr>0$.
+
+\emph{The case $q\le\lambda$.} Then the right side of the claim is not positive, and $R\ge0$.
+
+\emph{The case $q>\lambda$ and $R\ge s$.} The fraction $\frac{q-\lambda}{q+b}$ is at most $1$,
+because $\lambda\ge0$ and $b\ge0$. So the right side is at most $cr\le s\le R$.
+
+\emph{The case $q>\lambda$ and $R<s$.} Choose a nonzero minor $D$ of $B$ of order $s$. The rank of
+$Z_0$ is at most $R$. By Objects~\ref{lem:minor-below} and~\ref{lem:minor-above},
+\[
+ 2^{q(s-R)-bR}\le|D|\le\bigl(1+\varepsilon\sqrt{r/s}\bigr)^s .
+\]
+Since $s\ge cr$, we have $\sqrt{r/s}\le1/\sqrt c$, so the right side is at most $2^{\lambda s}$.
+Taking logarithms gives $qs-(q+b)R\le\lambda s$, that is,
+\[
+ R\ge s\,\frac{q-\lambda}{q+b}.
+\]
+Here $q-\lambda$ is positive, so we may use $s\ge cr$ once more.
+\end{proof}
+
+The bound $s\ge cr$ was used twice: once inside the logarithm, and once at the end. The second use
+needs $q>\lambda$, which is why that case was separated.
+
+\paragraph{Reading the bound.} The factor $1-\varepsilon^2$ is the loss from
+Section~\ref{sec:small-error}. The factor $\frac q{q+b}$ is new. It is close to $1$ when the errors
+are divisible by a much higher power of two than the number of digits after the point, that is, when
+$b$ is small
+compared with $q$. The logarithm is a correction. It is at most $1$ as long as
+$\varepsilon^2\le\frac12$. If $\varepsilon=0$, the bound is $\frac{q}{q+b}r$, which is weaker than
+Object~\ref{thm:divisible-error}. In that case $Z$ has whole entries, and we may take $b=0$.
+
+\begin{bookobject}[The bound is sharp for one family: arranged for this book]
+\objectidentity{prop:sharp-family}{ATG.Tensor.TwoErrors.bound_tendsto_one}
+\draftgap{Lean proof and correspondence review pending}{63}
+Fix $r\ge2$. For each $q\ge1$ take the matrices of Object~\ref{prop:rank-one-family}, with
+$b=(r-1)q$ and $\varepsilon^2=\frac1{4^q-1}$. Then the lower bound of Object~\ref{thm:two-errors}
+tends to $1$ as $q\to\infty$, and the rank of $Z$ is $1$ for every $q$.
+\end{bookobject}
+\begin{proof}
+Here $q+b=rq$, and $\varepsilon^2=\frac1{4^q-1}$ is allowed by Object~\ref{prop:rank-one-family}
+and tends to $0$. So the bound is
+$(1-\varepsilon^2)\bigl(1-\frac\lambda q\bigr)$ with $\lambda\to0$, and it tends to $1$.
+\end{proof}
+
+So the theorem is asymptotically sharp for this family, in the limit $q\to\infty$ with $r$ fixed and
+$b=(r-1)q$. This does not say that it is sharp for every choice of $b$ and $q$. For $r=2$ and the
+smallest $\varepsilon$ that fits these matrices, $\varepsilon^2=4^{-q}/2$, the bound is as follows, rounded to three digits.
+\[
+\begin{array}{r|rrrr}
+q=b&1&2&3&6\\\hline
+\varepsilon&0.354&0.177&0.088&0.011\\
+\text{lower bound}&0.470&0.853&0.952&0.997
+\end{array}
+\]
+A rank is a whole number, so already the first bound shows that $R\ge1$, which is the truth.
+
+\paragraph{When the bound is empty.} The bound is positive only if $q>\lambda$.
+\begin{bookobject}[When the bound is empty]
+\objectidentity{claim:empty-bound}{ATG.Tensor.TwoErrors.bound_nonpos_iff}
+\draftgap{Lean proof pending}{63}
+For $0\le\varepsilon<1$, the right side in Object~\ref{thm:two-errors} is at most $0$ exactly when
+$\varepsilon/\sqrt{1-\varepsilon^2}\ge2^q-1$.
+\end{bookobject}
+For $q=1$ this happens when $\varepsilon^2\ge\frac12$. Even then something remains.
+\begin{bookobject}[The rank is never zero: recent]
+\objectidentity{prop:rank-at-least-one}{ATG.Tensor.TwoErrors.rank_ge_one}
+\draftgap{Lean proof and correspondence review pending}{63}
+Under the assumptions of Object~\ref{thm:two-errors}, $R\ge1$.
+\end{bookobject}
+\begin{proof}
+Suppose $Z=0$. At an entry where $Y$ is $1$ we have $1=G_{ij}+E_{ij}$ with $G_{ij}$ even, so
+$|E_{ij}|=|1-G_{ij}|\ge1$. Summing the squares over all these entries gives
+$\|E\|_F^2\ge\|Y\|_F^2>0$, against $\varepsilon<1$.
+\end{proof}
+
+\subsection*{What this says about networks}
+
+\begin{bookobject}[Networks that are correct up to two errors: arranged for this book]
+\objectidentity{cor:two-error-networks}{ATG.Tensor.TwoErrors.crossing_product_ge}
+\draftgap{Lean proof and correspondence review pending}{63}
+In Object~\ref{thm:two-errors}, suppose that $Z$ is the contraction of a network. Then the product
+$D_S$ of the dimensions of the wires that cross the cut is at least the lower bound given there for
+$R$. If $Z$ is a sum of contractions of several networks, the same holds for the sum of
+their crossing products.
+\end{bookobject}
+\begin{proof}
+By Object~\ref{thm:ch3-cut-bound} the rank of $Z$ across the cut is at most $D_S$. The rank of a sum
+is at most the sum of the ranks.
+\end{proof}
+
+\paragraph{What this does not say.} The theorem is about one cut at a time. For a single network we
+may apply it to every cut and compare the results. For a sum of networks we may not. One summand can
+serve one cut and another summand another cut, and then no single network has to be
+expensive (Exercise~\ref{ex:one-wire-summands}). No bound that looks at one cut at a time can settle
+what a sum of networks must cost. Chapters~12 to~14 use a different tool, a price that sees the
+whole arrangement and tolerates both kinds of error. Prices, which local maps cannot raise and which
+add up over copies, are the subject of Chapter~\ref{ch:price-systems}. This chapter does not need them. Those chapters will assume that such a price
+exists.
+
+\paragraph{Sources.} Object~\ref{thm:two-errors} and its proof are from Section~2
+of~\cite{OpenAI2026Arithmetic}. Object~\ref{prop:rank-at-least-one} is a remark after that proof.
+The other objects marked as recent are steps of the proof. We separated the cases in the last step
+and stated
+the two theorems with one kind of error on their own. The direct proof for a divisible error
+alone, the example and the family of rank one are arranged for this book. We do not claim that they
+are new. The paper is a preprint, and we know of no peer-reviewed version.
+
+\paragraph{Recap.} A small and a divisible error can cooperate, and then the number $b$ of digits
+after the point matters. A nonzero minor of $Z_0+G_0$ is bounded below by a power of two, because
+most rows must come from the divisible part, and above by its closeness to a minor of the identity.
+Comparing the two bounds gives $R\ge(1-\varepsilon^2)r\,\frac{q-\lambda}{q+b}$. For the family
+$Z_{ij}=2^{q(j-i)}$ with $r$ fixed this is asymptotically sharp as $q\to\infty$. So if the display
+shows the identity $I_r$ with rounding errors of relative size $\varepsilon$, the table in the machine
+has rank at least about $\frac q{q+b}r$, and no more can be promised when $b$ is large compared
+with $q$.
+
+\begin{sectionexercises}
+\begin{exercise}
+\objectidentity{ex:second-example}{ATG.Exercises.TwoErrors.second_example}
+\draftgap{Lean solution pending}{63}
+(Difficulty 1.) Let $Z=\left(\begin{smallmatrix}1&9/4\\9/4&81/16\end{smallmatrix}\right)$ and
+$G=\left(\begin{smallmatrix}0&-2\\-2&-4\end{smallmatrix}\right)$.
+\begin{exercisepart}
+\objectidentity{ex:second-example-errors}{ATG.Exercises.TwoErrors.second_example_errors}
+\draftgap{Lean solution pending}{63}
+Find $E=I_2-Z-G$, the rank of $Z$, the value of $\varepsilon^2$, and the smallest $b$ for which the
+entries of $Z$ lie in $2^{-b}\mathbb Z$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:second-example-terms}{ATG.Exercises.TwoErrors.second_example_terms}
+\draftgap{Lean solution pending}{63}
+Expand $\det(Z+G)$ into four terms, as for Object~\ref{example:two-errors}. Which power of two
+divides all of them? Compare with Object~\ref{lem:minor-below} for $q=1$.
+\end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:plug-in}{ATG.Exercises.TwoErrors.plug_in}
+\draftgap{Lean solution pending}{63}
+(Difficulty 1.) Let $r=100$, $\varepsilon=0.6$ and $q=10$. Which lower bound for $R$ does
+Object~\ref{thm:two-errors} give for $b=10$, and which for $b=2$?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:family-three}{ATG.Exercises.TwoErrors.family_three}
+\draftgap{Lean solution pending}{63}
+(Difficulty 1.) Write out $Z$, $G$ and $E$ of Object~\ref{prop:rank-one-family} for $r=3$ and $q=1$.
+What is $b$, and what is the smallest $\varepsilon^2$ that fits?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:surviving-terms}{ATG.Exercises.TwoErrors.surviving_terms}
+\draftgap{Lean solution pending}{63}
+(Difficulty 2.) Expand a minor of $Z_0+G_0$ of order $3$ into eight terms, and let
+$\operatorname{rank}Z_0=1$. Which terms must vanish? What power of two divides each of the others?
+Which of these powers is the smallest?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:empty-threshold}{ATG.Exercises.TwoErrors.empty_threshold}
+\draftgap{Lean solution pending}{63}
+(Difficulty 2.) Prove Object~\ref{claim:empty-bound}. Then find, for $q=1,2,3$, the least
+$\varepsilon^2$ for which the bound of Object~\ref{thm:two-errors} is empty.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:monotone-bound}{ATG.Exercises.TwoErrors.monotone_bound}
+\draftgap{Lean solution pending}{63}
+(Difficulty 2.) Show that the lower bound of Object~\ref{thm:two-errors}, as long as it is positive,
+does not increase when $\varepsilon$ or $b$ increases, and does not decrease when $q$ increases.
+What is its limit as $q\to\infty$ with $b$ and $\varepsilon$ fixed?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:path-two-errors}{ATG.Exercises.TwoErrors.path_two_errors}
+\draftgap{Lean solution pending}{63}
+(Difficulty 2.) A sum of $m$ contractions of networks on the path ${1-2-3-4}$, all with wires of
+dimension $D$, equals $\Delta_4(d)$ up to a small and a divisible error. Its entries lie in
+$2^{-4}\mathbb Z$, $q=20$ and $\varepsilon^2=\frac12$. Show that $mD\ge0.39\,d$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:many-families}{ATG.Exercises.TwoErrors.many_families}
+\draftgap{Lean solution pending}{63}
+(Difficulty 2.) Let $k\ge1$ and $r\ge2$. Use Object~\ref{prop:rank-one-family} to write
+$I_{kr}=Z+G+E$ with $\operatorname{rank}Z=k$ and the same $b$, $q$ and $\varepsilon$ as for size
+$r$. What is the limit of the bound of Object~\ref{thm:two-errors} as $q\to\infty$?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:hadamard}{ATG.Exercises.TwoErrors.hadamard}
+\draftgap{Lean solution pending}{63}
+(Difficulty 2.) Hadamard's inequality says that $|\det M|$ is at most the product of the lengths of
+the rows of $M$.
+\begin{exercisepart}
+\objectidentity{ex:hadamard-deduce}{ATG.Exercises.TwoErrors.hadamard_deduce}
+\draftgap{Lean solution pending}{63}
+Deduce Object~\ref{lem:det-norm} from Hadamard's inequality.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:hadamard-compare}{ATG.Exercises.TwoErrors.hadamard_compare}
+\draftgap{Lean solution pending}{63}
+Compare the two bounds for the diagonal matrix with entries $1$ and $3$.
+\end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:forgotten-digits}{ATG.Exercises.TwoErrors.forgotten_digits}
+\draftgap{Lean solution pending}{63}
+(Difficulty 3.) A student writes: ``Every surviving term of the expansion has at least $s-R$ rows
+from $G_0$, so $D$ is a multiple of $2^{q(s-R)}$. Hence
+$R\ge(1-\varepsilon^2)r\,\frac{q-\lambda}q$.''\ Find the mistake, and show with $r=q=b=2$ in
+Object~\ref{prop:rank-one-family} that the conclusion is false.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:determinant-equality}{ATG.Exercises.TwoErrors.determinant_equality}
+\draftgap{Lean solution pending}{63}
+(Difficulty 3.) Let $M$ be a real $s\times s$ matrix with $|\det M|=(\|M\|_F/\sqrt s)^s$. Show that
+$M^{\mathsf T}M$ is a multiple of $I_s$. You may use that the arithmetic and geometric means agree
+only when all the numbers are equal. What does this say about the columns of $M$?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:base-p}{ATG.Exercises.TwoErrors.base_p}
+\draftgap{Lean solution pending}{63}
+(Difficulty 3.) Let $p\ge2$ be a whole number. State and prove the version of
+Object~\ref{thm:two-errors} in which the entries of $Z$ lie in $p^{-b}\mathbb Z$ and those of $G$ in
+$p^q\mathbb Z$. For $p=3$ and $q=1$, when is the bound empty?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:whole-entries}{ATG.Exercises.TwoErrors.whole_entries}
+\draftgap{Lean solution pending}{63}
+(Difficulty 3.) Suppose $b=0$ in Object~\ref{thm:two-errors}, so $Z$ has whole entries. Show that
+$R\ge(1-\varepsilon^2)r$, without a logarithm. (Hint: how many rows of $E_0$ can be nonzero?)
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:one-wire-summands}{ATG.Exercises.TwoErrors.one_wire_summands}
+\draftgap{Lean solution pending}{63}
+(Difficulty 3.) Three sites $A,B,C$ each output a number from $0$ to $D-1$, where $D\ge2$. Let
+$P_{AB}$ be the tensor that is $1$ when $A$ and $B$ agree and $C$ outputs $0$, and $0$ otherwise.
+Define $P_{AC}$ and $P_{BC}$ in the same way, and let $T=P_{AB}+P_{AC}+P_{BC}$.
+\begin{exercisepart}
+\objectidentity{ex:one-wire-summands-rank}{ATG.Exercises.TwoErrors.one_wire_summands_rank}
+\draftgap{Lean solution pending}{63}
+Show that all three singleton cut ranks of $T$ are $D$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:one-wire-summands-cost}{ATG.Exercises.TwoErrors.one_wire_summands_cost}
+\draftgap{Lean solution pending}{63}
+Show that each summand is the contraction of a network of cost $\log_2D$, while a single network
+with contraction $T$ costs at least $\frac32\log_2D$. Which step of the lower bound for a single
+network fails for a sum?
+\end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:least-error}{ATG.Exercises.TwoErrors.least_error}
+\draftgap{Lean solution pending}{63}
+(Difficulty 4.) Let $I_2=Z+G+E$ with $\operatorname{rank}Z\le1$, where the entries of $Z$ lie in
+$2^{-b}\mathbb Z$ and those of $G$ in $2^q\mathbb Z$, with $b\ge0$ and $q\ge1$.
+\begin{exercisepart}
+\objectidentity{ex:least-error-lower}{ATG.Exercises.TwoErrors.least_error_lower}
+\draftgap{Lean solution pending}{63}
+Show that $\|E\|_F\ge2^{-b}$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:least-error-attained}{ATG.Exercises.TwoErrors.least_error_attained}
+\draftgap{Lean solution pending}{63}
+Show that $\|E\|_F=2^{-b}$ is possible if $b\ge q$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:least-error-few-digits}{ATG.Exercises.TwoErrors.least_error_few_digits}
+\draftgap{Lean solution pending}{63}
+Show that $\|E\|_F\ge2-\sqrt2$ if $b<q$.
+\end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:uneven-digits}{ATG.Exercises.TwoErrors.uneven_digits}
+\draftgap{Lean solution pending}{63}
+(Difficulty 4.) In Object~\ref{lem:minor-below}, suppose that the entries of row $i$ of $Z_0$ lie in
+$2^{-b_i}\mathbb Z$, where $b_i\ge0$ may depend on the row. Let $\beta$ be the sum of the $R$
+largest numbers $b_i$ among the $s$ rows of the minor. Show that $|D|\ge2^{q(s-R)-\beta}$. As a check,
+what does this give for the matrices of Object~\ref{prop:rank-one-family}? Compare with
+Object~\ref{lem:minor-below}.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:least-digits}{ATG.Exercises.TwoErrors.least_digits}
+\draftgap{Lean solution pending}{63}
+(Difficulty 5.) Let $I_r=Z+G+E$ with entries of $Z$ in $2^{-b}\mathbb Z$ and entries of $G$ in
+$2^q\mathbb Z$, where $b\ge0$ and $q\ge1$. Let $\|E\|_F\le\varepsilon\sqrt r$ with
+$(1+\varepsilon)^r<2$, and let $R=\operatorname{rank}Z$.
+\begin{exercisepart}
+\objectidentity{ex:least-digits-lower}{ATG.Exercises.TwoErrors.least_digits_lower}
+\draftgap{Lean solution pending}{63}
+Show that $bR\ge q(r-R)$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:least-digits-attained}{ATG.Exercises.TwoErrors.least_digits_attained}
+\draftgap{Lean solution pending}{63}
+Let $R$ divide $r$ and let $R<r$. Show that equality is possible for every sufficiently large $q$,
+with $\varepsilon$ as small as we like.
+\end{exercisepart}
+\end{exercise}
+\end{sectionexercises}
+
+\section{Optional application: a rank from rounded data}
+\label{sec:rounded-data}
+
+\emph{No later chapter depends on this section. It uses only Section~\ref{sec:small-error}, and
+Exercise~\ref{ex:relative-accuracy-limit} also uses the review of singular values in
+Section~\ref{sec:both-errors}.} An
+experiment records $m$ quantities on $n$ occasions. If all of them are combinations of $k$ hidden
+causes, the table of true values has rank at most $k$. But we only have rounded values. Can we prove
+from them that at least
+$r$ causes are present?
+
+\subsection*{A certificate}
+
+A computed rank is not a proof, since rounding errors usually make every table look as if it had
+full rank. We need a statement about the \emph{true} table. The idea is to compress the table to an
+$r\times r$ matrix that is close to the identity.
+
+\begin{bookobject}[Certificate for a rank: arranged for this book]
+\objectidentity{prop:rank-certificate}{ATG.Tensor.TwoErrors.rank_certificate}
+\draftgap{Lean proof and correspondence review pending}{63}
+Let $A$ be a real $m\times n$ matrix, $X$ a real $r\times m$ matrix and $W$ a real $n\times r$ matrix. Then
+\[
+ \operatorname{rank}A\ \ge\ r-\|I_r-XAW\|_F^2 .
+\]
+\end{bookobject}
+\begin{proof}
+The rank of a product is at most the rank of each factor, so
+$\operatorname{rank}A\ge\operatorname{rank}(XAW)$. Apply Object~\ref{thm:perturbed-identity} to
+$E=I_r-XAW$.
+\end{proof}
+
+The matrices $X$ and $W$ may come from anywhere, even from a guess. A bad choice gives a weak bound,
+but never a false one. To use the certificate for a table that we know only approximately, we need
+to know how the norm behaves under products.
+
+\begin{bookobject}[Norm of a product: classical]
+\objectidentity{lem:norm-product}{ATG.Tensor.TwoErrors.frobeniusNorm_mul_le}
+\draftgap{Lean proof and correspondence review pending}{63}
+If the product $PQ$ is defined, then $\|PQ\|_F\le\|P\|_F\|Q\|_F$.
+\end{bookobject}
+\begin{proof}
+Each entry of $PQ$ is the product of a row $p_i$ of $P$ and a column $c_j$ of $Q$. By the
+Cauchy--Schwarz inequality its square is at most $|p_i|^2|c_j|^2$. Sum over $i$ and $j$.
+\end{proof}
+
+\begin{bookobject}[A rank from rounded data: arranged for this book]
+\objectidentity{thm:rounded-rank}{ATG.Tensor.TwoErrors.rank_ge_of_rounded}
+\draftgap{Lean proof and correspondence review pending}{63}
+Let $A$ and $\hat A$ be real $m\times n$ matrices with $|A_{ij}-\hat A_{ij}|\le\delta$ for all $i$
+and $j$. Let $X$ and $W$ be as in Object~\ref{prop:rank-certificate}, and put
+\[
+ \eta=\|I_r-X\hat AW\|_F+\delta\sqrt{mn}\,\|X\|_F\|W\|_F .
+\]
+Then $\operatorname{rank}A\ge r-\eta^2$. In particular, $\operatorname{rank}A\ge r$ if $\eta<1$.
+\end{bookobject}
+\begin{proof}
+We have $I_r-XAW=(I_r-X\hat AW)-X(A-\hat A)W$, and $\|A-\hat A\|_F\le\delta\sqrt{mn}$. By the
+triangle inequality and Object~\ref{lem:norm-product}, $\|I_r-XAW\|_F\le\eta$. Use
+Object~\ref{prop:rank-certificate}. If $\eta<1$, the rank is a whole number larger than $r-1$.
+\end{proof}
+
+Everything in $\eta$ can be computed from the data. A simple way to find $X$ and $W$ is to select
+$r$ rows and $r$ columns and to invert the matrix where they meet.
+
+\begin{bookobject}[Certificate from a submatrix: arranged for this book]
+\objectidentity{cor:submatrix-certificate}{ATG.Tensor.TwoErrors.submatrix_certificate}
+\draftgap{Lean proof and correspondence review pending}{63}
+Let $|A_{ij}-\hat A_{ij}|\le\delta$ for all $i$ and $j$. Let $M$ be an invertible $r\times r$
+submatrix of $\hat A$ with $r\ge1$. If $\delta r\|M^{-1}\|_F<1$, then $\operatorname{rank}A\ge r$.
+\end{bookobject}
+\begin{proof}
+Let $A'$ be the submatrix of $A$ in the same rows and columns, so
+$\operatorname{rank}A\ge\operatorname{rank}A'$. Since $\|A'-M\|_F\le\delta r$, the matrix
+$I_r-M^{-1}A'=-M^{-1}(A'-M)$ has norm at most $\|M^{-1}\|_F\,\delta r<1$ by
+Object~\ref{lem:norm-product}. Now use Object~\ref{prop:rank-certificate} for $A'$, with $X=M^{-1}$
+and $W=I_r$. The rank is larger than $r-1$.
+\end{proof}
+
+\begin{bookobject}[Worked example: three quantities, two causes]
+\objectidentity{example:rounded-table}{ATG.Tensor.TwoErrors.rounded_table}
+\draftgap{Lean proof and correspondence review pending}{63}
+A table was rounded to one decimal place, so $\delta=0.05$, and reads
+\[
+ \hat A=\begin{pmatrix}2.0&0.1\\0.0&1.0\\1.0&1.1\end{pmatrix}.
+\]
+Take the first two rows. Then
+\[
+ M=\begin{pmatrix}2&0.1\\0&1\end{pmatrix},\qquad
+M^{-1}=\begin{pmatrix}0.5&-0.05\\0&1\end{pmatrix},\qquad \|M^{-1}\|_F^2=1.2525 ,
+\]
+so $\delta r\|M^{-1}\|_F=0.1\cdot\sqrt{1.2525}<0.12$. The true table has rank $2$, whatever the
+unrounded values are.
+\end{bookobject}
+
+\paragraph{What cannot be certified.} The method proves that a rank is \emph{at least} some value.
+No rounded table can prove that a rank is at most some value below $\min(m,n)$, because an
+arbitrarily small change can make the rank as large as possible
+(Exercise~\ref{ex:no-upper-certificate}). And if some matrix of
+rank less than $r$ rounds to the same table, then no choice of $X$ and $W$ will certify $r$.
+
+\paragraph{Recap.} If $XAW$ is close to $I_r$, then $A$ has rank at least $r$. The distance can be
+bounded from rounded data and the size $\delta$ of the rounding. The certificate can be checked
+without knowing how it was found. It gives lower bounds only.
+
+\begin{sectionexercises}
+\begin{exercise}
+\objectidentity{ex:whole-number-table}{ATG.Exercises.TwoErrors.whole_number_table}
+\draftgap{Lean solution pending}{63}
+(Difficulty 1.) The table $\left(\begin{smallmatrix}10&3\\2&8\end{smallmatrix}\right)$ was rounded
+to whole numbers. Show that the true table has rank $2$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:failed-certificate}{ATG.Exercises.TwoErrors.failed_certificate}
+\draftgap{Lean solution pending}{63}
+(Difficulty 1.) The table $\left(\begin{smallmatrix}1.0&1.0\\1.0&1.1\end{smallmatrix}\right)$ is
+accurate to within $\delta=0.05$. Show that Object~\ref{cor:submatrix-certificate} does not certify
+rank $2$. Is there a table of rank $1$ within this accuracy?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:large-certificate}{ATG.Exercises.TwoErrors.large_certificate}
+\draftgap{Lean solution pending}{63}
+(Difficulty 2.) Suppose that $X$ and $W$ for $r=10$ give $\|I_{10}-X\hat AW\|_F=0.5$ and
+$\delta\sqrt{mn}\,\|X\|_F\|W\|_F=1.2$. What does Object~\ref{thm:rounded-rank} certify?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:other-rows}{ATG.Exercises.TwoErrors.other_rows}
+\draftgap{Lean solution pending}{63}
+(Difficulty 2.) In Object~\ref{example:rounded-table}, compute $\delta r\|M^{-1}\|_F$ for the other
+two pairs of rows. Which pair gives the best certificate?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:causes}{ATG.Exercises.TwoErrors.causes}
+\draftgap{Lean solution pending}{63}
+(Difficulty 2.) A table with $5$ rows and $8$ columns has a certificate that its rank is at least
+$3$. Which conclusions are justified?
+\begin{exercisepart}
+\objectidentity{ex:causes-least}{ATG.Exercises.TwoErrors.causes_least}
+\draftgap{Lean solution pending}{63}
+The columns of the true table cannot all be combinations of two columns of numbers.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:causes-exact}{ATG.Exercises.TwoErrors.causes_exact}
+\draftgap{Lean solution pending}{63}
+The true table has rank $3$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:causes-absence}{ATG.Exercises.TwoErrors.causes_absence}
+\draftgap{Lean solution pending}{63}
+A colleague tries several $X$ and $W$ for $r=4$, and always finds $\eta\ge1$. So the rank is $3$.
+\end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:change-units}{ATG.Exercises.TwoErrors.change_units}
+\draftgap{Lean solution pending}{63}
+(Difficulty 2.) The first row of a table is measured to within $5$ and the second to within $0.05$.
+The rounded table is $\left(\begin{smallmatrix}100&0\\0&1\end{smallmatrix}\right)$. Show that
+Object~\ref{cor:submatrix-certificate} with $\delta=5$ fails, but succeeds after the first row is
+expressed in other units.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:no-upper-certificate}{ATG.Exercises.TwoErrors.no_upper_certificate}
+\draftgap{Lean solution pending}{63}
+(Difficulty 3.) Let $A$ be a real $m\times n$ matrix and $\delta>0$. Show that there is a matrix
+$A'$ of rank $\min(m,n)$ with $|A_{ij}-A'_{ij}|\le\delta$ for all $i$ and $j$. Why does this rule
+out a certificate for an upper bound from rounded data?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:relative-accuracy}{ATG.Exercises.TwoErrors.relative_accuracy}
+\draftgap{Lean solution pending}{63}
+(Difficulty 3.) Let $\hat A$ be an invertible $r\times r$ matrix and put $\kappa=\|\hat A\|_F\|\hat A^{-1}\|_F$. Suppose each entry is known up to a factor:
+\[
+|A_{ij}-\hat A_{ij}|\le\rho\,|\hat A_{ij}|\quad\text{for all $i$ and $j$.}
+\]
+\begin{exercisepart}
+\objectidentity{ex:relative-accuracy-certificate}{ATG.Exercises.TwoErrors.relative_accuracy_certificate}
+\draftgap{Lean solution pending}{63}
+Show that $A$ is invertible if $\rho\kappa<1$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:relative-accuracy-limit}{ATG.Exercises.TwoErrors.relative_accuracy_limit}
+\draftgap{Lean solution pending}{63}
+Show that $\kappa\ge r$. (Hint: use the singular values of $\hat A$, reviewed in
+Section~\ref{sec:both-errors}, and the Cauchy--Schwarz inequality.) What accuracy does this method need at least?
+\end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:operator-norm}{ATG.Exercises.TwoErrors.operator_norm}
+\draftgap{Lean solution pending}{63}
+(Difficulty 3.) For a real matrix $P$ let $\|P\|$ be the largest value of $|Pu|$ for vectors $u$ of
+length $1$.
+\begin{exercisepart}
+\objectidentity{ex:operator-norm-product}{ATG.Exercises.TwoErrors.operator_norm_product}
+\draftgap{Lean solution pending}{63}
+Show that $\|PQ\|_F\le\|P\|\,\|Q\|_F$ and $\|PQ\|_F\le\|P\|_F\|Q\|$. You may use $\|Q^{\mathsf
+T}\|=\|Q\|$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:operator-norm-improve}{ATG.Exercises.TwoErrors.operator_norm_improve}
+\draftgap{Lean solution pending}{63}
+Improve the number $\eta$ in Object~\ref{thm:rounded-rank}, and give the resulting condition for an
+invertible $r\times r$ matrix $\hat A$ with $X=\hat A^{-1}$ and $W=I_r$.
+\end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:perpendicular-images}{ATG.Exercises.TwoErrors.perpendicular_images}
+\draftgap{Lean solution pending}{63}
+(Difficulty 4.) Let $\hat A$ be a real $m\times n$ matrix, let $v_1,\dots,v_r$ be orthonormal
+vectors in $\mathbb R^n$ whose images $\hat Av_1,\dots,\hat Av_r$ are perpendicular to each other,
+and suppose $|\hat Av_i|\ge\sigma>0$ for all $i$. Show that every $A$ with $\|A-\hat A\|_F\le\tau$
+has rank at least $r-\tau^2/\sigma^2$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:certificate-always-exists}{ATG.Exercises.TwoErrors.certificate_always_exists}
+\draftgap{Lean solution pending}{63}
+(Difficulty 5.) Let $\hat A$ be a real $r\times r$ matrix with $r\ge1$ and let $\tau>0$. Suppose
+that every matrix $A$ with $\|A-\hat A\|_F\le\tau$ is invertible. Show that a certificate exists:
+$\hat A$ is invertible, and $\tau\|\hat A^{-1}\|<1$ in the notation of
+Exercise~\ref{ex:operator-norm}.
+\end{exercise}
+\end{sectionexercises}
+
+\section*{Looking back}
+\addcontentsline{toc}{section}{Looking back}
+
+\paragraph{Chapter summary.} Across a cut, a product of shared labels is made of copies of an
+identity matrix $I_r$. An even error leaves its determinant odd, so the rank stays at least $r$. A
+small error can remove at most $\|E\|_F^2$ dimensions from a block, which leaves
+$(1-\varepsilon^2)r$.
+Together the two errors can do more, if the approximation has many digits after the point. Then the
+rank is at least about $\frac q{q+b}$ times what the small error alone would leave. This answers the opening question: the table in the machine keeps at least this much rank across
+every cut, and the display of the opening shows that digits after the point are what can take
+the rest away. The proof bounds
+one minor from below by divisibility and from above by size. The result concerns one cut and does
+not settle sums of
+networks.
+
+\paragraph{History.} Eckart and Young asked in 1936 which matrix of a given rank is closest to a
+given matrix, when the distance is measured by the sum of the squares of the
+differences~\cite{EckartYoung1936}. They answered the question with what we now call singular
+values. They note that Frobenius already had
+a name for the sum of the squares, the \emph{Spannung}~\cite[p.~212]{EckartYoung1936}. The two-error
+theorem is from 2026~\cite{OpenAI2026Arithmetic}.
+
+\paragraph{Further reading.} Alon's survey~\cite{Alon2009} studies matrices with large diagonal and
+small off-diagonal entries and applies them to geometry, coding theory and set systems. Section~2
+of~\cite{OpenAI2026Arithmetic} is short and can be read after this chapter. It ends with an
+explanation of
+why averaging this bound over all cuts does not handle sums.
+
+\paragraph{Project: the cheapest cooperation.} For $r=2$ and small $b$ and $q$, write a program that
+runs through matrices $Z$ of rank $1$ with entries in $2^{-b}\mathbb Z$ and of moderate size. For
+each entry choose the multiple of $2^q$ that makes the error smallest, and record the least
+$\varepsilon$ you find. Test your
+program with Exercise~\ref{ex:least-error}. How does the least $\varepsilon$ depend on $b$ when $q$
+is fixed? What happens when $b<q$? Compare with the bound of Object~\ref{thm:two-errors}. Then try
+$r=3$ and rank $2$. If you find a pattern, try to prove it. The proof of the theorem shows where a
+bound could be improved, but we do not know the exact answer.

@@ -1,0 +1,783 @@
+\chapter{Solutions: two kinds of error}
+\label{ch:two-errors-solutions}
+
+These solutions are for the exercises of Sections~\ref{sec:divisible-error}, \ref{sec:small-error},
+\ref{sec:both-errors} and~\ref{sec:rounded-data}.
+
+\begin{solution}[Exercise~\ref{ex:crossing-labels}]
+\objectidentity{sol:crossing-labels}{ATG.Exercises.TwoErrors.crossing_labels}
+\solutionfor{ex:crossing-labels}
+\draftgap{Lean solution and correspondence review pending}{63}
+The parts show that the rank depends on the cut, while the number of ones does not.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:crossing-labels-one}]
+\objectidentity{sol:crossing-labels-one}{ATG.Exercises.TwoErrors.crossing_labels_one}
+\solutionfor{ex:crossing-labels-one}
+\draftgap{Lean solution and correspondence review pending}{63}
+The labels on $\{A,B\}$, $\{A,C\}$ and $\{A,B,C\}$ cross, so $r=2\cdot5\cdot2=20$. The label on
+$\{B,C\}$ does not, so $N=3$. There are $Nr=60$ ones.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:crossing-labels-two}]
+\objectidentity{sol:crossing-labels-two}{ATG.Exercises.TwoErrors.crossing_labels_two}
+\solutionfor{ex:crossing-labels-two}
+\draftgap{Lean solution and correspondence review pending}{63}
+Now $r=3\cdot5\cdot2=30$ and $N=2$, so again $Nr=60$. The product $Nr$ is the product of all the
+$d_\nu$, whichever labels cross. It counts the ways to give every label a value, and each way gives
+one coefficient $1$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:wrapping-register}]
+\objectidentity{sol:wrapping-register}{ATG.Exercises.TwoErrors.wrapping_register}
+\solutionfor{ex:wrapping-register}
+\draftgap{Lean solution and correspondence review pending}{63}
+It stores $1$, $-3$, $2$ and $-3$, since $13+3=16$, $-6-2=-8$ and $101+3=104=13\cdot8$. The errors
+are multiples of $8$, so they lie in $2^q\mathbb Z$ for all $q\le3$. For $q=4$ this fails, because
+$-6-2=-8$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:odd-minor}]
+\objectidentity{sol:odd-minor}{ATG.Exercises.TwoErrors.odd_minor}
+\solutionfor{ex:odd-minor}
+\draftgap{Lean solution and correspondence review pending}{63}
+The off-diagonal entries are even and the diagonal entries are odd. So the determinant is odd and in
+particular not zero. Expanding along the first row gives $3(-5-12)-8(4-60)-2(8+50)=-51+448-116=281$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:rank-can-rise}]
+\objectidentity{sol:rank-can-rise}{ATG.Exercises.TwoErrors.rank_can_rise}
+\solutionfor{ex:rank-can-rise}
+\draftgap{Lean solution and correspondence review pending}{63}
+Give each of the two sites a private label with two values. No label crosses, so $r=1$ and $N=4$,
+and the flattening is $\left(\begin{smallmatrix}1&1\\1&1\end{smallmatrix}\right)$. Let $G$ have the
+entry $-2$ in the lower right corner and zeros elsewhere. Then
+$Y-G=\left(\begin{smallmatrix}1&1\\1&3\end{smallmatrix}\right)$ has determinant $2$ and rank $2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:other-moduli}]
+\objectidentity{sol:other-moduli}{ATG.Exercises.TwoErrors.other_moduli}
+\solutionfor{ex:other-moduli}
+\draftgap{Lean solution and correspondence review pending}{63}
+On an identity block, $Z_0=I_r-G_0$ has whole entries. The determinant is a sum of signed products
+of entries, so changing the entries by multiples of $m$ changes it by a multiple of $m$. Hence $\det
+Z_0-1$ is a multiple of $m$. Since $m\ge2$, $\det Z_0\ne0$. For $m=1$ the determinant may be $0$.
+Indeed $G=Y$ and $Z=0$ are then allowed.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:possible-determinants}]
+\objectidentity{sol:possible-determinants}{ATG.Exercises.TwoErrors.possible_determinants}
+\solutionfor{ex:possible-determinants}
+\draftgap{Lean solution and correspondence review pending}{63}
+Exactly the whole numbers that differ from $1$ by a multiple of $2^q$. The argument of
+Exercise~\ref{ex:other-moduli} with $m=2^q$ shows that no others occur. If $D$ is such a number, the
+diagonal matrix with entries $D,1,\dots,1$ has determinant $D$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:even-networks}]
+\objectidentity{sol:even-networks}{ATG.Exercises.TwoErrors.even_networks}
+\solutionfor{ex:even-networks}
+\draftgap{Lean solution and correspondence review pending}{63}
+Both parts combine the parity bound with the cut bound of Chapter~3.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:even-networks-one}]
+\objectidentity{sol:even-networks-one}{ATG.Exercises.TwoErrors.even_networks_one}
+\solutionfor{ex:even-networks-one}
+\draftgap{Lean solution and correspondence review pending}{63}
+The cut between sites $1$ and $2$ has crossing product $D$. By Object~\ref{thm:ch3-cut-bound} the
+contraction has rank at most $D$ there. By Object~\ref{thm:divisible-error} its rank is at least
+$d$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:even-networks-sum}]
+\objectidentity{sol:even-networks-sum}{ATG.Exercises.TwoErrors.even_networks_sum}
+\solutionfor{ex:even-networks-sum}
+\draftgap{Lean solution and correspondence review pending}{63}
+The rank of the sum at the same cut is at most the sum of the $m$ ranks, so at most $mD$. It is at
+least $d$ by Object~\ref{thm:divisible-error}.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:odd-minor-general}]
+\objectidentity{sol:odd-minor-general}{ATG.Exercises.TwoErrors.odd_minor_general}
+\solutionfor{ex:odd-minor-general}
+\draftgap{Lean solution and correspondence review pending}{63}
+What matters is an odd minor, not the shape of the target.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:odd-minor-general-positive}]
+\objectidentity{sol:odd-minor-general-positive}{ATG.Exercises.TwoErrors.odd_minor_general_positive}
+\solutionfor{ex:odd-minor-general-positive}
+\draftgap{Lean solution and correspondence review pending}{63}
+The matching minor of $Y-G$ differs from the odd minor of $Y$ by an even number. So it is odd, and
+not zero.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:odd-minor-general-negative}]
+\objectidentity{sol:odd-minor-general-negative}{ATG.Exercises.TwoErrors.odd_minor_general_negative}
+\solutionfor{ex:odd-minor-general-negative}
+\draftgap{Lean solution and correspondence review pending}{63}
+Take $Y=2I_2$ and $G=Y$. All minors of $Y$ of order $1$ and $2$ are even.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:rank-mod-two}]
+\objectidentity{sol:rank-mod-two}{ATG.Exercises.TwoErrors.rank_mod_two}
+\solutionfor{ex:rank-mod-two}
+\draftgap{Lean solution and correspondence review pending}{63}
+Reducing modulo two forgets the even error and can only lower the rank.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:rank-mod-two-compare}]
+\objectidentity{sol:rank-mod-two-compare}{ATG.Exercises.TwoErrors.rank_mod_two_compare}
+\solutionfor{ex:rank-mod-two-compare}
+\draftgap{Lean solution and correspondence review pending}{63}
+Suppose $\overline M$ has rank $k$. Then it has a nonzero minor of order $k$. The same minor of $M$
+is a whole number that reduces to it, so it is odd. Hence $M$ has a nonzero minor of order $k$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:rank-mod-two-reprove}]
+\objectidentity{sol:rank-mod-two-reprove}{ATG.Exercises.TwoErrors.rank_mod_two_reprove}
+\solutionfor{ex:rank-mod-two-reprove}
+\draftgap{Lean solution and correspondence review pending}{63}
+The matrix $Z=Y-G$ has whole entries, and $\overline Z=\overline Y$. The matrix $\overline Y$
+contains $I_r$, so its rank is at least $r$. By the first part, $Z$ has rank at least $r$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:mixed-divisors}]
+\objectidentity{sol:mixed-divisors}{ATG.Exercises.TwoErrors.mixed_divisors}
+\solutionfor{ex:mixed-divisors}
+\draftgap{Lean solution and correspondence review pending}{63}
+Let $Z$ be the matrix whose entries are all $3$. Its rank is $1$. The entries of $G=I_r-Z$ are
+$1-3=-2$ on the diagonal, which is a multiple of $2$, and $-3$ elsewhere, which is a multiple of
+$3$. Rank $0$ would need $G=I_r$, but $1$ is a multiple of neither. So it matters that all entries
+of the error share one divisor.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:count-odd-errors}]
+\objectidentity{sol:count-odd-errors}{ATG.Exercises.TwoErrors.count_odd_errors}
+\solutionfor{ex:count-odd-errors}
+\draftgap{Lean solution and correspondence review pending}{63}
+Use the notation of Exercise~\ref{ex:rank-mod-two}. We have $\overline{I_r}=\overline
+Z+\overline{I_r-Z}$, and $\overline Z$ has rank at most $R$. So $\overline{I_r-Z}$ has rank at least
+$r-R$, and hence at least $r-R$ nonzero rows. Each nonzero row contains an odd entry of $I_r-Z$. For
+the diagonal matrix $Z$ with $R$ ones and $r-R$ zeros, $I_r-Z$ has exactly $r-R$ odd entries.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:compute-norm}]
+\objectidentity{sol:compute-norm}{ATG.Exercises.TwoErrors.compute_norm}
+\solutionfor{ex:compute-norm}
+\draftgap{Lean solution and correspondence review pending}{63}
+$\|E\|_F^2=\frac34$. The rank is at least $3-\frac34=2.25$, and it is a whole number, so it is $3$.
+Indeed $\det(I_3-E)=\frac12$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:allowed-error}]
+\objectidentity{sol:allowed-error}{ATG.Exercises.TwoErrors.allowed_error}
+\solutionfor{ex:allowed-error}
+\draftgap{Lean solution and correspondence review pending}{63}
+$\|Y\|_F=\sqrt{400}=20$, so $\varepsilon=\frac1{10}$. Across every cut with sites on both sides
+$r=400$, and the rank of $Z$ is at least $0.99\cdot400=396$. The number of sites plays no role.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:average-matrix}]
+\objectidentity{sol:average-matrix}{ATG.Exercises.TwoErrors.average_matrix}
+\solutionfor{ex:average-matrix}
+\draftgap{Lean solution and correspondence review pending}{63}
+$\|E\|_F^2=r^2\cdot\frac1{r^2}=1$, so the rank is at least $r-1$. The vector $(1,\dots,1)$ is in the
+kernel of $I_r-E$, so the rank is exactly $r-1$. The bound is attained, although every entry of the
+error is small.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:entrywise-error}]
+\objectidentity{sol:entrywise-error}{ATG.Exercises.TwoErrors.entrywise_error}
+\solutionfor{ex:entrywise-error}
+\draftgap{Lean solution and correspondence review pending}{63}
+An error in every entry adds up to $\|E\|_F\le r\delta$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:entrywise-error-full}]
+\objectidentity{sol:entrywise-error-full}{ATG.Exercises.TwoErrors.entrywise_error_full}
+\solutionfor{ex:entrywise-error-full}
+\draftgap{Lean solution and correspondence review pending}{63}
+$\|E\|_F^2\le r^2\delta^2<1$, so the rank is larger than $r-1$. It is $r$.
+Exercise~\ref{ex:average-matrix} gives a singular example with $\delta=\frac1r$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:entrywise-error-part}]
+\objectidentity{sol:entrywise-error-part}{ATG.Exercises.TwoErrors.entrywise_error_part}
+\solutionfor{ex:entrywise-error-part}
+\draftgap{Lean solution and correspondence review pending}{63}
+$\|E\|_F^2\le r^2\cdot\frac1{4r}=\frac r4$, so the rank is at least $r-\frac r4$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:uneven-blocks}]
+\objectidentity{sol:uneven-blocks}{ATG.Exercises.TwoErrors.uneven_blocks}
+\solutionfor{ex:uneven-blocks}
+\draftgap{Lean solution and correspondence review pending}{63}
+The total error can wipe out a block, but not all blocks.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:uneven-blocks-good}]
+\objectidentity{sol:uneven-blocks-good}{ATG.Exercises.TwoErrors.uneven_blocks_good}
+\solutionfor{ex:uneven-blocks-good}
+\draftgap{Lean solution and correspondence review pending}{63}
+The four parts add up to at most $12$, so one is at most $3$. On that block the rank is at least
+$10-3=7$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:uneven-blocks-bad}]
+\objectidentity{sol:uneven-blocks-bad}{ATG.Exercises.TwoErrors.uneven_blocks_bad}
+\solutionfor{ex:uneven-blocks-bad}
+\draftgap{Lean solution and correspondence review pending}{63}
+Yes. Erasing one block costs $10\le12$. The remaining $2$ are too little to lower the rank of the
+other three blocks below $8$, so there is no contradiction.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:uneven-blocks-sharp}]
+\objectidentity{sol:uneven-blocks-sharp}{ATG.Exercises.TwoErrors.uneven_blocks_sharp}
+\solutionfor{ex:uneven-blocks-sharp}
+\draftgap{Lean solution and correspondence review pending}{63}
+Delete the same three crossing values in all four blocks. This removes $3\cdot4=12$ ones and leaves
+copies of an identity matrix of size $7$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:rank-statements}]
+\objectidentity{sol:rank-statements}{ATG.Exercises.TwoErrors.rank_statements}
+\solutionfor{ex:rank-statements}
+\draftgap{Lean solution and correspondence review pending}{63}
+A small error can raise the rank as much as it likes, but it can lower it only a little.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:rank-statements-raise}]
+\objectidentity{sol:rank-statements-raise}{ATG.Exercises.TwoErrors.rank_statements_raise}
+\solutionfor{ex:rank-statements-raise}
+\draftgap{Lean solution and correspondence review pending}{63}
+True. The matrix $\delta I_r$ has rank $r$ for every $\delta\ne0$, and its norm is $|\delta|\sqrt
+r$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:rank-statements-entry}]
+\objectidentity{sol:rank-statements-entry}{ATG.Exercises.TwoErrors.rank_statements_entry}
+\solutionfor{ex:rank-statements-entry}
+\draftgap{Lean solution and correspondence review pending}{63}
+True. If all entries were smaller in absolute value, Exercise~\ref{ex:entrywise-error-full} would
+apply with $\delta$ the largest of them.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:rank-statements-zero}]
+\objectidentity{sol:rank-statements-zero}{ATG.Exercises.TwoErrors.rank_statements_zero}
+\solutionfor{ex:rank-statements-zero}
+\draftgap{Lean solution and correspondence review pending}{63}
+False. For $E=-I_r$ the difference is $2I_r$. The bound is a lower bound, and an error of this size
+\emph{may} destroy the rank but need not.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:approximate-path}]
+\objectidentity{sol:approximate-path}{ATG.Exercises.TwoErrors.approximate_path}
+\solutionfor{ex:approximate-path}
+\draftgap{Lean solution and correspondence review pending}{63}
+Here $\varepsilon=\frac12$, so the rank of $T$ across the cut after site $1$ is at least $\frac34d$.
+By Object~\ref{thm:ch3-cut-bound} it is at most $D$. A sum of $m$ contractions has rank at most
+$mD$, so $mD\ge\frac34d$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:equality-case}]
+\objectidentity{sol:equality-case}{ATG.Exercises.TwoErrors.equality_case}
+\solutionfor{ex:equality-case}
+\draftgap{Lean solution and correspondence review pending}{63}
+Let $w_1,\dots,w_k$ be an orthonormal basis of $K$. Then $E$ fixes every vector in $K$. Equality
+means $\|E\|_F^2=k=\sum_l|Ew_l|^2$. So Bessel's inequality is an equality for every row $u_i$ of
+$E$. Extend the basis of $K$ to an orthonormal basis of $\mathbb R^r$ by vectors $w'$. Equality for
+$u_i$ says $\sum\langle u_i,w'\rangle^2=0$, so $\langle u_i,w'\rangle=0$ for each $w'$ and each $i$.
+This says $Ew'=0$.
+
+Conversely, let $E$ be the orthogonal projection onto a space $K$ of dimension $k$. The kernel of
+$I_r-E$ is $K$, so the rank is $r-k$. In an orthonormal basis of $\mathbb R^r$ adapted to $K$ the
+computation of Object~\ref{lem:orthonormal-images}, with the whole basis, gives
+$\|E\|_F^2=\sum|Ew|^2=k$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:trace-bound}]
+\objectidentity{sol:trace-bound}{ATG.Exercises.TwoErrors.trace_bound}
+\solutionfor{ex:trace-bound}
+\draftgap{Lean solution and correspondence review pending}{63}
+We have $\|I_r-tM\|_F^2=r-2t\operatorname{tr}M+t^2\|M\|_F^2$. So for $t\ne0$ the rank is at least
+$2t\operatorname{tr}M-t^2\|M\|_F^2$. If $\operatorname{tr}M=0$ the claim is trivial. Otherwise take
+$t=\operatorname{tr}M/\|M\|_F^2$, which gives the claim.
+
+In the special case $\operatorname{tr}M=r$ and $\|M\|_F^2\le r+r(r-1)\varepsilon^2$, so the rank is
+at least $\frac r{1+(r-1)\varepsilon^2}$. For symmetric matrices this is \cite[Lemma~2.2]{Alon2009},
+proved there with eigenvalues.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:stretching}]
+\objectidentity{sol:stretching}{ATG.Exercises.TwoErrors.stretching}
+\solutionfor{ex:stretching}
+\draftgap{Lean solution and correspondence review pending}{63}
+Let $w_1,\dots,w_k$ be an orthonormal basis of the kernel of $A-E$. Then $|Ew_l|=|Aw_l|\ge\sigma$.
+By Object~\ref{lem:orthonormal-images}, $k\sigma^2\le\|E\|_F^2$. The rank is $r-k$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:weighted-labels}]
+\objectidentity{sol:weighted-labels}{ATG.Exercises.TwoErrors.weighted_labels}
+\solutionfor{ex:weighted-labels}
+\draftgap{Lean solution and correspondence review pending}{63}
+The kernel of $A-E$ has dimension at least $m=r-k$. Choose orthonormal vectors $w_1,\dots,w_m$ in
+it. By Object~\ref{lem:orthonormal-images},
+\[\|E\|_F^2\ge\sum_l|Ew_l|^2=\sum_l|Aw_l|^2=\sum_{i=1}^ra_i^2p_i,\qquad p_i=\sum_l(w_l)_i^2 .\]
+The number $(w_l)_i$ is the inner product of $w_l$ with the $i$th standard vector, so $p_i\le1$ by
+Bessel's inequality. Also $\sum_ip_i=\sum_l|w_l|^2=m$. We compare the sum with the one where $p_i=1$
+for $i>k$ and $p_i=0$ for $i\le k$. If $m=0$ there is nothing to show. If $k=0$, then $\sum p_i=r$
+forces all $p_i=1$. Otherwise put $a=a_{k+1}$. Then
+\[\begin{aligned}
+\sum_ia_i^2p_i-\sum_{i>k}a_i^2&=\sum_{i\le k}a_i^2p_i-\sum_{i>k}a_i^2(1-p_i)\\
+&\ge a^2\Bigl(\sum_{i\le k}p_i-\sum_{i>k}(1-p_i)\Bigr)=a^2(m-m)=0 .
+\end{aligned}\]
+Equality holds for the diagonal matrix $E$ with entries $0,\dots,0,a_{k+1},\dots,a_r$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:second-example}]
+\objectidentity{sol:second-example}{ATG.Exercises.TwoErrors.second_example}
+\solutionfor{ex:second-example}
+\draftgap{Lean solution and correspondence review pending}{63}
+Here the determinant is again $1$, but three of the four terms contribute.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:second-example-errors}]
+\objectidentity{sol:second-example-errors}{ATG.Exercises.TwoErrors.second_example_errors}
+\solutionfor{ex:second-example-errors}
+\draftgap{Lean solution and correspondence review pending}{63}
+$E=\left(\begin{smallmatrix}0&-1/4\\-1/4&-1/16\end{smallmatrix}\right)$. The second row of $Z$ is
+$\frac94$ times the first, so the rank is $1$. $\|E\|_F^2=\frac18+\frac1{256}=\frac{33}{256}$ and
+$\varepsilon^2=\frac{33}{512}$. The entry $\frac{81}{16}$ needs $b=4$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:second-example-terms}]
+\objectidentity{sol:second-example-terms}{ATG.Exercises.TwoErrors.second_example_terms}
+\solutionfor{ex:second-example-terms}
+\draftgap{Lean solution and correspondence review pending}{63}
+The terms with rows $(z_1,z_2)$, $(z_1,g_2)$, $(g_1,z_2)$, $(g_1,g_2)$ are $0$,
+$-4+\frac92=\frac12$, $\frac92$ and $-4$. The sum is $1$. All are whole multiples of $\frac12$. The
+lemma with $s=2$, $R=1$, $q=1$, $b=4$ promises only multiples of $2^{1-4}=\frac18$. It uses just the
+largest number of digits in any entry.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:plug-in}]
+\objectidentity{sol:plug-in}{ATG.Exercises.TwoErrors.plug_in}
+\solutionfor{ex:plug-in}
+\draftgap{Lean solution and correspondence review pending}{63}
+$1-\varepsilon^2=0.64$ and $\varepsilon/\sqrt{1-\varepsilon^2}=0.75$, so
+$\lambda=\log_21.75\approx0.807$. For $b=10$ the bound is $64\cdot9.193/20\approx29.4$, so $R\ge30$.
+For $b=2$ it is $64\cdot9.193/12\approx49.03$, so $R\ge50$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:family-three}]
+\objectidentity{sol:family-three}{ATG.Exercises.TwoErrors.family_three}
+\solutionfor{ex:family-three}
+\draftgap{Lean solution and correspondence review pending}{63}
+\[Z=\begin{pmatrix}1&2&4\\[2pt]\frac12&1&2\\[2pt]\frac14&\frac12&1\end{pmatrix},\quad G=\begin{pmatrix}0&-2&-4\\0&0&-2\\0&0&0\end{pmatrix},\quad E=\begin{pmatrix}0&0&0\\[2pt]-\frac12&0&0\\[2pt]-\frac14&-\frac12&0\end{pmatrix}.\]
+Here $b=2$ and $\|E\|_F^2=\frac14+\frac14+\frac1{16}=\frac9{16}$, so $\varepsilon^2=\frac3{16}$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:surviving-terms}]
+\objectidentity{sol:surviving-terms}{ATG.Exercises.TwoErrors.surviving_terms}
+\solutionfor{ex:surviving-terms}
+\draftgap{Lean solution and correspondence review pending}{63}
+The terms with two or three rows from $Z_0$ vanish. There are $3+1=4$ of them. The term with no row
+from $Z_0$ is a multiple of $2^{3q}$, and the three terms with one such row are multiples of
+$2^{2q-b}$. The smaller power is $2^{2q-b}$, since $2q-b<3q$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:empty-threshold}]
+\objectidentity{sol:empty-threshold}{ATG.Exercises.TwoErrors.empty_threshold}
+\solutionfor{ex:empty-threshold}
+\draftgap{Lean solution and correspondence review pending}{63}
+The factors $1-\varepsilon^2$, $r$ and $q+b$ are positive. So the bound is at most $0$ exactly when
+$q\le\log_2(1+t)$ with $t=\varepsilon/\sqrt{1-\varepsilon^2}$, that is, when $t\ge2^q-1$. Since
+$t^2=\varepsilon^2/(1-\varepsilon^2)$, we have $\varepsilon^2=t^2/(1+t^2)$, which increases with
+$t$. For $t=1,3,7$ this gives $\varepsilon^2=\frac12,\frac9{10},\frac{49}{50}$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:monotone-bound}]
+\objectidentity{sol:monotone-bound}{ATG.Exercises.TwoErrors.monotone_bound}
+\solutionfor{ex:monotone-bound}
+\draftgap{Lean solution and correspondence review pending}{63}
+When $\varepsilon$ grows, $1-\varepsilon^2$ falls and $\lambda$ grows, so both positive factors
+$1-\varepsilon^2$ and $q-\lambda$ fall. When $b$ grows, the denominator grows. For $q$, write
+$\frac{q-\lambda}{q+b}=1-\frac{b+\lambda}{q+b}$ with $b+\lambda\ge0$. This does not decrease as $q$
+grows, and it tends to $1$. The limit is $(1-\varepsilon^2)r$, the bound for a small error alone.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:path-two-errors}]
+\objectidentity{sol:path-two-errors}{ATG.Exercises.TwoErrors.path_two_errors}
+\solutionfor{ex:path-two-errors}
+\draftgap{Lean solution and correspondence review pending}{63}
+Here $\varepsilon/\sqrt{1-\varepsilon^2}=1$ and $\lambda=1$. The cut after site $1$ gives rank at
+least $\frac12d\cdot\frac{19}{24}=\frac{19}{48}d>0.39\,d$. The crossing products there add up to
+$mD$. Use Object~\ref{cor:two-error-networks}.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:many-families}]
+\objectidentity{sol:many-families}{ATG.Exercises.TwoErrors.many_families}
+\solutionfor{ex:many-families}
+\draftgap{Lean solution and correspondence review pending}{63}
+Put $k$ copies of the matrices of size $r$ along the diagonal, with zeros elsewhere. The rank of $Z$
+is $k$, and $\|E\|_F^2$ is $k$ times as large, as is $kr$. So $\varepsilon$ does not change. The
+bound is $(1-\varepsilon^2)kr\,\frac{q-\lambda}{rq}$ with $\varepsilon,\lambda\to0$, and its limit
+is $k$. So the theorem is asymptotically sharp for this family as well, as $q\to\infty$ with $k$ and
+$r$ fixed.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:hadamard}]
+\objectidentity{sol:hadamard}{ATG.Exercises.TwoErrors.hadamard}
+\solutionfor{ex:hadamard}
+\draftgap{Lean solution and correspondence review pending}{63}
+Hadamard's inequality gives another way to Object~\ref{lem:det-norm}, and is never worse.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:hadamard-deduce}]
+\objectidentity{sol:hadamard-deduce}{ATG.Exercises.TwoErrors.hadamard_deduce}
+\solutionfor{ex:hadamard-deduce}
+\draftgap{Lean solution and correspondence review pending}{63}
+Let $\rho_i$ be the length of row $i$. By the inequality of the means,
+$(\rho_1^2\cdots\rho_s^2)^{1/s}\le\frac1s\sum\rho_i^2=\|M\|_F^2/s$. Raise to the power $s/2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:hadamard-compare}]
+\objectidentity{sol:hadamard-compare}{ATG.Exercises.TwoErrors.hadamard_compare}
+\solutionfor{ex:hadamard-compare}
+\draftgap{Lean solution and correspondence review pending}{63}
+The rows have lengths $1$ and $3$, and Hadamard's inequality gives $3$, the exact value.
+Object~\ref{lem:det-norm} gives $\|M\|_F^2/2=5$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:forgotten-digits}]
+\objectidentity{sol:forgotten-digits}{ATG.Exercises.TwoErrors.forgotten_digits}
+\solutionfor{ex:forgotten-digits}
+\draftgap{Lean solution and correspondence review pending}{63}
+A term with $s-R$ rows from $G_0$ is $2^{q(s-R)}$ times a determinant whose other rows come from
+$Z_0$. Those rows need not have whole entries, so this determinant need not be a whole number. In
+Object~\ref{example:two-errors}, $D=1$ is not a multiple of $2$.
+
+For $r=q=b=2$ the smallest value is $\varepsilon^2=\frac1{16}/2=\frac1{32}$. Then
+$\varepsilon/\sqrt{1-\varepsilon^2}=1/\sqrt{31}\approx0.180$ and $\lambda\approx0.238$. The
+student's bound is $\frac{31}{32}\cdot2\cdot\frac{2-0.238}2>1.7$, but the rank is $1$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:determinant-equality}]
+\objectidentity{sol:determinant-equality}{ATG.Exercises.TwoErrors.determinant_equality}
+\solutionfor{ex:determinant-equality}
+\draftgap{Lean solution and correspondence review pending}{63}
+The means of $\sigma_1^2,\dots,\sigma_s^2$ agree, so these eigenvalues of $M^{\mathsf T}M$ are all
+equal to one number $t$. A symmetric matrix is diagonal in a suitable orthonormal basis, so
+$M^{\mathsf T}M=tI_s$. The entries of $M^{\mathsf T}M$ are the inner products of the columns. So the
+columns are perpendicular to each other and all have length $\sqrt t$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:base-p}]
+\objectidentity{sol:base-p}{ATG.Exercises.TwoErrors.base_p}
+\solutionfor{ex:base-p}
+\draftgap{Lean solution and correspondence review pending}{63}
+The statement is the same with $\log_p$ in place of $\log_2$. In Object~\ref{lem:minor-below} each
+surviving term is a whole multiple of $p^{q(s-j)-bj}$, and the exponent decreases in $j$ as before,
+so $|D|\ge p^{q(s-R)-bR}$. The upper bound does not mention two. Put
+$\lambda=\log_p(1+\varepsilon/\sqrt{1-\varepsilon^2})$, take logarithms to base $p$, and use the
+same three cases. For $p=3$ and $q=1$ the bound is empty when
+$\varepsilon/\sqrt{1-\varepsilon^2}\ge2$, that is, when $\varepsilon^2\ge\frac45$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:whole-entries}]
+\objectidentity{sol:whole-entries}{ATG.Exercises.TwoErrors.whole_entries}
+\solutionfor{ex:whole-entries}
+\draftgap{Lean solution and correspondence review pending}{63}
+Take the block of Object~\ref{lem:good-block}. The entries of $E_0=I_r-Z_0-G_0$ are whole numbers,
+so each nonzero row contributes at least $1$ to $\|E_0\|_F^2\le\varepsilon^2r$. Hence at least
+$(1-\varepsilon^2)r$ rows of $E_0$ are zero. Let $J$ be the set of these rows, and keep only the
+rows and columns of $Z_0$ with index in $J$. There $Z_0=I-G_0$, a matrix with odd determinant. So
+$Z_0$ has rank at least $|J|\ge(1-\varepsilon^2)r$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:one-wire-summands}]
+\objectidentity{sol:one-wire-summands}{ATG.Exercises.TwoErrors.one_wire_summands}
+\solutionfor{ex:one-wire-summands}
+\draftgap{Lean solution and correspondence review pending}{63}
+Each summand serves two of the three cuts. No summand has to serve all of them.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:one-wire-summands-rank}]
+\objectidentity{sol:one-wire-summands-rank}{ATG.Exercises.TwoErrors.one_wire_summands_rank}
+\solutionfor{ex:one-wire-summands-rank}
+\draftgap{Lean solution and correspondence review pending}{63}
+By symmetry consider the cut at $A$. The rank is at most $D$, the number of rows. Look at the
+columns where $B$ outputs $b$ and $C$ outputs $0$. For $b\ge1$ only $P_{AB}$ contributes, and the
+column is the standard vector $e_b$. For $b=0$ all three summands contribute $e_0$, and the column
+is $3e_0$. These $D$ columns are independent.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:one-wire-summands-cost}]
+\objectidentity{sol:one-wire-summands-cost}{ATG.Exercises.TwoErrors.one_wire_summands_cost}
+\solutionfor{ex:one-wire-summands-cost}
+\draftgap{Lean solution and correspondence review pending}{63}
+For $P_{AB}$ use one wire of dimension $D$ between $A$ and $B$. Both ends read its value, and $C$
+always outputs $0$. The cost is $\log_2D$. For a single network with wire dimensions
+$D_{AB},D_{AC},D_{BC}$, the cut bounds give $D_{AB}D_{AC}\ge D$ and the two similar inequalities.
+Their product says $(D_{AB}D_{AC}D_{BC})^2\ge D^3$, which is the claim. For a sum, a cut bound
+limits only the sum of the crossing products. The network for $P_{AB}$ has crossing product $1$ at
+$C$, so the three inequalities do not hold for the same network and cannot be multiplied.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:least-error}]
+\objectidentity{sol:least-error}{ATG.Exercises.TwoErrors.least_error}
+\solutionfor{ex:least-error}
+\draftgap{Lean solution and correspondence review pending}{63}
+The number of digits decides whether a small error is enough.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:least-error-lower}]
+\objectidentity{sol:least-error-lower}{ATG.Exercises.TwoErrors.least_error_lower}
+\solutionfor{ex:least-error-lower}
+\draftgap{Lean solution and correspondence review pending}{63}
+The entries of $E=I_2-Z-G$ lie in $2^{-b}\mathbb Z$. If $E=0$, Object~\ref{thm:divisible-error}
+gives $\operatorname{rank}Z=2$. So some entry of $E$ is not zero, and its absolute value is at least
+$2^{-b}$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:least-error-attained}]
+\objectidentity{sol:least-error-attained}{ATG.Exercises.TwoErrors.least_error_attained}
+\solutionfor{ex:least-error-attained}
+\draftgap{Lean solution and correspondence review pending}{63}
+Take $Z=\left(\begin{smallmatrix}1&2^b\\2^{-b}&1\end{smallmatrix}\right)$, which has rank $1$. Let
+$G$ have the entry $-2^b$ in the upper right corner, a multiple of $2^q$, and let $E$ have the entry
+$-2^{-b}$ in the lower left corner.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:least-error-few-digits}]
+\objectidentity{sol:least-error-few-digits}{ATG.Exercises.TwoErrors.least_error_few_digits}
+\solutionfor{ex:least-error-few-digits}
+\draftgap{Lean solution and correspondence review pending}{63}
+If $\|E\|_F\ge1$ there is nothing to show. Otherwise $Z+G=I_2-E$ is invertible by
+Object~\ref{thm:perturbed-identity}. Its determinant $D$ is a nonzero minor of order $2$, and
+Object~\ref{lem:minor-below} with $s=2$ and $R=1$ gives $|D|\ge2^{q-b}\ge2$. By
+Object~\ref{lem:det-norm} and the triangle inequality, $|D|\le\frac12(\sqrt2+\|E\|_F)^2$. So
+$\sqrt2+\|E\|_F\ge2$, which is the claim.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:uneven-digits}]
+\objectidentity{sol:uneven-digits}{ATG.Exercises.TwoErrors.uneven_digits}
+\solutionfor{ex:uneven-digits}
+\draftgap{Lean solution and correspondence review pending}{63}
+A term of the expansion takes the rows in a set $J$ from $Z_0$, and it vanishes if $|J|>R$.
+Otherwise it is a whole multiple of $2^e$ with $e=q(s-|J|)-\sum_{i\in J}b_i$. Since $|J|\le R$,
+$q>0$ and $b_i\ge0$, we have $q(s-|J|)\ge q(s-R)$ and $\sum_{i\in J}b_i\le\beta$. So $e\ge
+q(s-R)-\beta$, and this holds for the sum $D$ as well.
+
+For the family, row $i$ has $b_i=(i-1)q$, so with $s=r$ and $R=1$ we get $\beta=(r-1)q$ and
+$|D|\ge2^0=1$. This is the same as with one common $b$, since only the largest $b_i$ counts when
+$R=1$. The matrix $Z+G$ is triangular with ones on the diagonal, so $D=1$ and the bound is attained.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:least-digits}]
+\objectidentity{sol:least-digits}{ATG.Exercises.TwoErrors.least_digits}
+\solutionfor{ex:least-digits}
+\draftgap{Lean solution and correspondence review pending}{63}
+For a very small error the trade between digits and rank is exact.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:least-digits-lower}]
+\objectidentity{sol:least-digits-lower}{ATG.Exercises.TwoErrors.least_digits_lower}
+\solutionfor{ex:least-digits-lower}
+\draftgap{Lean solution and correspondence review pending}{63}
+From $1+r\varepsilon\le(1+\varepsilon)^r<2$ we get $r\varepsilon<1$, so
+$\|E\|_F^2\le\varepsilon^2r<1$ and $B=Z+G$ is invertible by Object~\ref{thm:perturbed-identity}. Its
+determinant $D$ is a nonzero minor of order $r$. Objects~\ref{lem:minor-below}
+and~\ref{lem:minor-above} with $s=r$ give $2^{q(r-R)-bR}\le|D|\le(1+\varepsilon)^r<2$. The exponent
+on the left is a whole number less than $1$, so it is at most $0$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:least-digits-attained}]
+\objectidentity{sol:least-digits-attained}{ATG.Exercises.TwoErrors.least_digits_attained}
+\solutionfor{ex:least-digits-attained}
+\draftgap{Lean solution and correspondence review pending}{63}
+Use Exercise~\ref{ex:many-families} with $k=R$ blocks of size $r/R\ge2$. Then $b=(\frac rR-1)q$, so
+$bR=q(r-R)$. By Object~\ref{prop:rank-one-family} we may take $\varepsilon^2=\frac1{4^q-1}$, which
+tends to $0$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:whole-number-table}]
+\objectidentity{sol:whole-number-table}{ATG.Exercises.TwoErrors.whole_number_table}
+\solutionfor{ex:whole-number-table}
+\draftgap{Lean solution and correspondence review pending}{63}
+Here $\delta=\frac12$ and $r=2$. The inverse is
+$\frac1{74}\left(\begin{smallmatrix}8&-3\\-2&10\end{smallmatrix}\right)$, and its squared norm is
+$\frac{64+9+4+100}{74^2}=\frac{177}{5476}<0.0324$. So $\delta r\|M^{-1}\|_F<0.18<1$, and
+Object~\ref{cor:submatrix-certificate} applies.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:failed-certificate}]
+\objectidentity{sol:failed-certificate}{ATG.Exercises.TwoErrors.failed_certificate}
+\solutionfor{ex:failed-certificate}
+\draftgap{Lean solution and correspondence review pending}{63}
+The determinant is $0.1$, and the inverse is
+$\left(\begin{smallmatrix}11&-10\\-10&10\end{smallmatrix}\right)$, with squared norm $421$. So
+$\delta r\|M^{-1}\|_F=0.1\sqrt{421}>2$, and the condition fails. It had to fail: the table with all
+entries $1.05$ has rank $1$, and each entry differs from the given one by exactly $0.05$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:large-certificate}]
+\objectidentity{sol:large-certificate}{ATG.Exercises.TwoErrors.large_certificate}
+\solutionfor{ex:large-certificate}
+\draftgap{Lean solution and correspondence review pending}{63}
+$\eta=1.7$ and $\eta^2=2.89$, so the rank is at least $7.11$. It is a whole number, so it is at
+least $8$. A certificate can be useful even when $\eta>1$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:other-rows}]
+\objectidentity{sol:other-rows}{ATG.Exercises.TwoErrors.other_rows}
+\solutionfor{ex:other-rows}
+\draftgap{Lean solution and correspondence review pending}{63}
+Rows $1$ and $3$: $M=\left(\begin{smallmatrix}2&0.1\\1&1.1\end{smallmatrix}\right)$ has determinant
+$2.1$, and $\|M^{-1}\|_F^2=\frac{4+0.01+1+1.21}{4.41}=\frac{6.22}{4.41}\approx1.410$, so the value
+is about $0.119$. Rows $2$ and $3$: $M=\left(\begin{smallmatrix}0&1\\1&1.1\end{smallmatrix}\right)$
+has determinant $-1$ and $\|M^{-1}\|_F^2=3.21$, so the value is about $0.179$. The first two rows
+give about $0.112$, which is the best. All three pairs certify rank $2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:causes}]
+\objectidentity{sol:causes}{ATG.Exercises.TwoErrors.causes}
+\solutionfor{ex:causes}
+\draftgap{Lean solution and correspondence review pending}{63}
+A certificate supports only the lower bound that it states.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:causes-least}]
+\objectidentity{sol:causes-least}{ATG.Exercises.TwoErrors.causes_least}
+\solutionfor{ex:causes-least}
+\draftgap{Lean solution and correspondence review pending}{63}
+Justified. Otherwise the rank would be at most $2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:causes-exact}]
+\objectidentity{sol:causes-exact}{ATG.Exercises.TwoErrors.causes_exact}
+\solutionfor{ex:causes-exact}
+\draftgap{Lean solution and correspondence review pending}{63}
+Not justified. The rank could be $4$ or $5$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:causes-absence}]
+\objectidentity{sol:causes-absence}{ATG.Exercises.TwoErrors.causes_absence}
+\solutionfor{ex:causes-absence}
+\draftgap{Lean solution and correspondence review pending}{63}
+Not justified. Other $X$ and $W$ might work. Even if none does, the data may simply be too coarse to
+decide.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:change-units}]
+\objectidentity{sol:change-units}{ATG.Exercises.TwoErrors.change_units}
+\solutionfor{ex:change-units}
+\draftgap{Lean solution and correspondence review pending}{63}
+With $\delta=5$ we get $\delta r\|M^{-1}\|_F=10\sqrt{1.0001}>1$. Now divide the first row by $100$.
+This does not change the rank of the true table. The first row is then known to within $0.05$, and
+the rounded table is $I_2$. So $\delta r\|M^{-1}\|_F=0.05\cdot2\cdot\sqrt2<0.15$, and the rank is
+$2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:no-upper-certificate}]
+\objectidentity{sol:no-upper-certificate}{ATG.Exercises.TwoErrors.no_upper_certificate}
+\solutionfor{ex:no-upper-certificate}
+\draftgap{Lean solution and correspondence review pending}{63}
+Let $k=\min(m,n)$, and let $A_0$ be the part of $A$ in the first $k$ rows and columns. Then
+$\det(A_0+tI_k)$ is a polynomial in $t$ with leading term $t^k$. It has finitely many zeros, so it
+is nonzero for some $t$ with $0<t\le\delta$. Add this $t$ to the first $k$ diagonal entries of $A$.
+
+Suppose a table is known only to be within $\delta$ of $\hat A$. Applied to $A=\hat A$, this shows
+that one possible true table has rank $\min(m,n)$. So no smaller upper bound can be proved.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:relative-accuracy}]
+\objectidentity{sol:relative-accuracy}{ATG.Exercises.TwoErrors.relative_accuracy}
+\solutionfor{ex:relative-accuracy}
+\draftgap{Lean solution and correspondence review pending}{63}
+The number $\kappa$ measures how much relative accuracy a certificate needs.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:relative-accuracy-certificate}]
+\objectidentity{sol:relative-accuracy-certificate}{ATG.Exercises.TwoErrors.relative_accuracy_certificate}
+\solutionfor{ex:relative-accuracy-certificate}
+\draftgap{Lean solution and correspondence review pending}{63}
+$\|A-\hat A\|_F\le\rho\|\hat A\|_F$. With $X=\hat A^{-1}$ and $W=I_r$ we have $I_r-XA=-\hat
+A^{-1}(A-\hat A)$, whose norm is at most $\rho\kappa<1$. By Object~\ref{prop:rank-certificate} the
+rank is larger than $r-1$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:relative-accuracy-limit}]
+\objectidentity{sol:relative-accuracy-limit}{ATG.Exercises.TwoErrors.relative_accuracy_limit}
+\solutionfor{ex:relative-accuracy-limit}
+\draftgap{Lean solution and correspondence review pending}{63}
+Let $\sigma_i>0$ be the singular values of $\hat A$. The matrix $(\hat A^{-1})^{\mathsf T}\hat
+A^{-1}=(\hat A\hat A^{\mathsf T})^{-1}$ has trace $\sum\sigma_i^{-2}$, because $\hat A\hat
+A^{\mathsf T}=\hat A(\hat A^{\mathsf T}\hat A)\hat A^{-1}$ has the same eigenvalues $\sigma_i^2$ as
+$\hat A^{\mathsf T}\hat A$. So $\kappa^2=\sum\sigma_i^2\sum\sigma_i^{-2}\ge r^2$ by Cauchy--Schwarz.
+The condition $\rho\kappa<1$ can hold only if $\rho<\frac1r$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:operator-norm}]
+\objectidentity{sol:operator-norm}{ATG.Exercises.TwoErrors.operator_norm}
+\solutionfor{ex:operator-norm}
+\draftgap{Lean solution and correspondence review pending}{63}
+The norm $\|P\|$ is better suited to the outer factors, because $\|I_r\|=1$ while $\|I_r\|_F=\sqrt
+r$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:operator-norm-product}]
+\objectidentity{sol:operator-norm-product}{ATG.Exercises.TwoErrors.operator_norm_product}
+\solutionfor{ex:operator-norm-product}
+\draftgap{Lean solution and correspondence review pending}{63}
+The columns of $PQ$ are $Pc_j$, where $c_j$ are the columns of $Q$. So
+$\|PQ\|_F^2=\sum|Pc_j|^2\le\|P\|^2\sum|c_j|^2=\|P\|^2\|Q\|_F^2$. For the second inequality,
+transpose: $\|PQ\|_F=\|Q^{\mathsf T}P^{\mathsf T}\|_F\le\|Q^{\mathsf T}\|\,\|P^{\mathsf
+T}\|_F=\|Q\|\,\|P\|_F$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:operator-norm-improve}]
+\objectidentity{sol:operator-norm-improve}{ATG.Exercises.TwoErrors.operator_norm_improve}
+\solutionfor{ex:operator-norm-improve}
+\draftgap{Lean solution and correspondence review pending}{63}
+$\|X(A-\hat A)W\|_F\le\|X\|\,\|A-\hat A\|_F\|W\|$, so we may take $\eta=\|I_r-X\hat
+AW\|_F+\delta\sqrt{mn}\,\|X\|\,\|W\|$. In the special case $\eta=\delta r\|\hat A^{-1}\|$, and
+$\delta r\|\hat A^{-1}\|<1$ suffices. This is never worse than
+Object~\ref{cor:submatrix-certificate}, because $\|P\|\le\|P\|_F$: take for $Q$ a single column of
+length $1$ in Object~\ref{lem:norm-product}.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:perpendicular-images}]
+\objectidentity{sol:perpendicular-images}{ATG.Exercises.TwoErrors.perpendicular_images}
+\solutionfor{ex:perpendicular-images}
+\draftgap{Lean solution and correspondence review pending}{63}
+Put $\sigma_i=|\hat Av_i|$ and $u_i=\hat Av_i/\sigma_i$, so $u_1,\dots,u_r$ are orthonormal. Let $W$
+have the columns $v_i$, and let $X$ have the rows $\sigma_i^{-1}u_i^{\mathsf T}$. Then $(X\hat
+AW)_{ij}=\sigma_i^{-1}\langle u_i,\sigma_ju_j\rangle$, which is $1$ for $i=j$ and $0$ otherwise. So
+$X\hat AW=I_r$.
+
+Put $F=\hat A-A$. Then $I_r-XAW=XFW$. Its entries are $\sigma_i^{-1}\langle u_i,Fv_j\rangle$, so
+\[\|XFW\|_F^2\le\sigma^{-2}\sum_j\sum_i\langle u_i,Fv_j\rangle^2\le\sigma^{-2}\sum_j|Fv_j|^2\le\sigma^{-2}\|F\|_F^2\le\frac{\tau^2}{\sigma^2},\]
+by Bessel's inequality twice, once for the $u_i$ and once for the $v_j$ applied to the rows of $F$.
+The second use is the proof of Object~\ref{lem:orthonormal-images}, which works for any
+$m\times n$ matrix in place of $E$.
+Now use Object~\ref{prop:rank-certificate}.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:certificate-always-exists}]
+\objectidentity{sol:certificate-always-exists}{ATG.Exercises.TwoErrors.certificate_always_exists}
+\solutionfor{ex:certificate-always-exists}
+\draftgap{Lean solution and correspondence review pending}{63}
+Taking $A=\hat A$ shows that $\hat A$ is invertible. The function $|\hat Au|$ is continuous on the
+vectors of length $1$, so it has a smallest value $\sigma$ there, say at $u$. Consider $A=\hat
+A-(\hat Au)u^{\mathsf T}$. Then $Au=\hat Au-\hat Au=0$, so $A$ is not invertible. The norm of $(\hat
+Au)u^{\mathsf T}$ is $|\hat Au|\,|u|=\sigma$. By assumption $\sigma>\tau$.
+
+For any $w$ of length $1$, put $u'=\hat A^{-1}w$. Then $1=|\hat Au'|\ge\sigma|u'|$, so $|\hat
+A^{-1}w|\le1/\sigma$. Hence $\|\hat A^{-1}\|\le1/\sigma<1/\tau$. By
+Exercise~\ref{ex:operator-norm-product}, $\|I_r-\hat A^{-1}A\|_F\le\tau\|\hat A^{-1}\|<1$ for every
+$A$ in question. So for square matrices and an error measured in the Frobenius norm, the method
+succeeds whenever the conclusion is true.
+\end{solution}
