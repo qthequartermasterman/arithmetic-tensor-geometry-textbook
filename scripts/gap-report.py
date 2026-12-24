@@ -48,15 +48,16 @@ class Document:
         name, line = source.rsplit(":", 1)
         text = "".join((self.folder / name).read_text(encoding="utf-8")
                        .splitlines(keepends=True)[:int(line)])
-        starts = [match.start() for match in re.finditer(r"\\draftgap\{", text)]
+        # Drop comments, but keep escaped characters such as \%.
+        text = re.sub(r"(\\.)|%[^\n]*", lambda match: match[1] or "", text)
+        starts = [match.end() for match in re.finditer(r"\\draftgap\s*\{", text)]
         if len(starts) < position:
             raise ValueError(f"{source}: could not find the draft notice")
-        start = starts[-position]
-        depth, begin = 0, start + len(r"\draftgap")
-        for index in range(begin, len(text)):
-            depth += {"{": 1, "}": -1}.get(text[index], 0)
+        begin, depth = starts[-position], 1
+        for match in re.finditer(r"\\.|[{}]", text[begin:]):
+            depth += {"{": 1, "}": -1}.get(match[0], 0)
             if depth == 0:
-                return " ".join(text[begin + 1:index].split())
+                return " ".join(text[begin:begin + match.start()].split())
         raise ValueError(f"{source}: could not read the draft notice")
 
 

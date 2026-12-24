@@ -138,6 +138,27 @@ class ReportTests(unittest.TestCase):
                 self.assertEqual(part["added"], [])
                 self.assertEqual([gap["reason"] for gap in part["resolved"]], [gone])
 
+    def test_notice_text_is_read_as_tex(self):
+        for source, reason in (
+            (r"\draftgap {A space}{14}", "A space"),
+            ("\\draftgap\n{A line break}{14}", "A line break"),
+            (r"\draftgap{A set \{1\} and \} alone}{14}", r"A set \{1\} and \} alone"),
+            (r"\draftgap{Nested {\em text}}{14}", r"Nested {\em text}"),
+            (r"\draftgap{The real one, 5\% done}{14} % \draftgap{Commented}{99}",
+             r"The real one, 5\% done"),
+            ("\\draftgap{Split % } a comment\nin two}{14}", "Split in two"),
+        ):
+            with self.subTest(source=source):
+                self.book(CHAPTER)
+                self.write("book/chapters/one.tex", source + "\n" + CHAPTER)
+                line = source.count("\n") + 1
+                aux = self.root / "book/build/main.aux"
+                aux.write_text(aux.read_text(encoding="utf-8")
+                               + rf"\atggap{{}}{{14}}{{chapters/one.tex:{line}}}" + "\n",
+                               encoding="utf-8")
+                gap, = self.report()["manuscript"]["pending"]
+                self.assertEqual(gap["reason"], reason)
+
     def test_report_names_its_base(self):
         self.book(CHAPTER, "base/")
         self.book(CHAPTER)
