@@ -4,6 +4,7 @@ This is one book, not one book per semester. Instructors choose how far to go.
 Expect a class to cover between half a chapter and one and a half chapters a
 week, so fourteen weeks reach somewhere from chapter 7 to chapter 21. The plan
 therefore puts a substantial result every few chapters, the first by chapter 7.
+The route past chapter 15 is provisional.
 
 This is a working draft. Chapter boundaries, order and pacing will change as
 chapters are written and taught. The [source survey](source-survey.md) records
@@ -21,9 +22,9 @@ The three people stand at the corners of a triangle with sides of length one.
 | 1 | A path of two cables costs 2 per bit. No single exact network costs less than 3/2 per bit. |
 | 2–3 | The reason is general: a cut limits what any network can carry. |
 | 4 | For very long messages, networks come as close to 3/2 as we like. |
-| 5 | Could adding many networks together beat 3/2? Cuts alone do not settle it, so we need a better notion of price. |
+| 5 | Could adding networks together beat 3/2? With enough of them, yes: a label with q values is a sum of q tensors that need no cable at all. Cuts do not tell us how many it takes, so we need a better notion of price. |
 | 6 | 3/2 is half the perimeter of the triangle. |
-| 7 | That is no accident. Any price system with suitable geometric properties must charge exactly half the perimeter. |
+| 7 | That is no accident. Any price system with suitable geometric properties must charge exactly half the perimeter per bit. So a sum of fewer than exponentially many networks cannot beat 3/2 in the long run. |
 
 Each tool should arrive because the previous one was not enough. Chapters 1–6
 should never read as a list of prerequisites.
@@ -40,12 +41,12 @@ Applications marked ★ are the ones to write first.
 | 4 | Many copies | Triangle networks approach 3/2 per bit | From one 2 × 2 identity to a fast algorithm for large matrices |
 | 5 | Price systems | Strassen's axioms, and the price of a sum of networks | ★ Cap sets |
 | 6 | Perimeter and mean width | Half-perimeter formula in the plane | Measuring length with random lines, and wire-length estimates in chip design |
-| 7 | Geometry forces the price | **Every planar shared label costs half the perimeter of its convex hull** | The long-run cost for the three people, even with sums of networks |
+| 7 | Geometry forces the price | **In the plane, a shared label costs half the perimeter of its convex hull per bit** | The long-run cost for the three people, for sums of subexponentially many networks |
 | 8 | Higher dimensions | The same theorem with mean width | Four people at the corners of a tetrahedron |
 | 9 | From set families to shared labels | Comparison of independent and shared labels | Sunflowers in small families |
 | 10 | Testing equality cheaply | ★ **Sunflower theorem for a fixed number of petals** | The chapter is itself an application |
-| 11 | Two kinds of error | **Rank bound with a small error and a divisible error** (Theorem 2.1 of the arithmetic paper) | Recovering an exact rank from rounded data |
-| 12–14 | Prices that tolerate errors | **Two-error bound for sums of networks** | One worked approximation, improved in each chapter |
+| 11 | Two kinds of error | **Rank bound with a small error and a divisible error** (Theorem 2.1 of the arithmetic paper) | Certifying a lower bound on rank from rounded data |
+| 12–14 | Prices that tolerate errors | **Two-error bound for sums of subexponentially many networks** | One worked approximation, improved in each chapter |
 | 15 | Number fields and traces | Limits on simultaneous approximation | Why algebraic numbers resist good rational approximation |
 | 16+ | Independent topics | One per chapter | Matrix multiplication exponent, circuit lower bounds, why price systems exist, the road to the Riemann hypothesis |
 
@@ -86,6 +87,15 @@ flowchart TD
   C12 --> C15[15 Number fields]
 ```
 
+The same information in words:
+
+- Chapters 1 to 7 each need the one before.
+- Chapters 8 and 9 each need chapter 7, and chapter 10 needs chapter 9.
+- Chapter 11 needs chapter 3.
+- Chapters 12–14 need chapter 7, and chapter 15 needs them. Chapter 11 motivates
+  chapter 12 but is not required.
+- The independent topics from chapter 16 on will state their own needs.
+
 Two consequences help with pacing. Chapter 11 can be taught any time after
 chapter 3. Chapter 8 can be skipped on the way to sunflowers, whose proof for a
 fixed number of petals uses only the plane. The needs of chapters 12–15 are
@@ -97,7 +107,7 @@ provisional.
 | --- | --- | --- |
 | Half a chapter a week | Chapter 7 | Geometry forces the price |
 | One chapter a week | Chapter 14 | The two-error bound |
-| One and a half a week | Chapter 21 | Several independent topics |
+| One and a half a week | Chapter 15, then up to six chapters of independent topics (provisional) | Limits on simultaneous approximation |
 
 A class that wants to end on sunflowers can take chapters 1–7, 9 and 10. A second
 course can begin with a recap of whichever main results the first one reached.
@@ -108,13 +118,13 @@ Slower classes end here, so this chapter was checked against the source first.
 
 **Assumed without proof.** The plane carries a compatible system of prices in
 which a wire costs its length, and each price is a convex function when all sites
-move at once. This follows from `OpenAI2026Euclidean`,
-[Theorem 1.1](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/intro.tex#L39-L58)
-and the [seminorm property noted after it](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/intro.tex#L94-L98).
-Its proof is far too long for this course. That theorem also states the price of
-a shared label. The chapter must not assume that part, because it is what we
-prove. Nothing needs to be assumed about scaling, and translation is a step of
-the proof.
+move at once. This is the existence of a *spectral flat*, from
+`OpenAI2026Euclidean`: [Theorem 1.2](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/intro.tex#L168-L177)
+gives the flat, and the [lemma on homogeneous flat prices](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/ew.tex#L12-L36)
+gives convexity. Its proof is far too long for this course. The paper's main
+theorem would be the wrong thing to assume, because it already states the price
+of a shared label. Nothing needs to be assumed about scaling, and translation is
+a step of the proof.
 
 **Proof in the plane.** Write δ(V) for the price per bit of a label shared at a
 finite set V, and let K be a convex polygon with corners V.
@@ -140,11 +150,17 @@ Hahn–Banach theorem. Applying steps 5 and 6 to the polygon itself avoids it in
 the plane.
 
 **Checked.** The six steps are proved in Lean as
-`ATG.Geometry.PlanarPrice.price_eq_half_perimeter`, in a separate pull request. A
+`price_eq_half_perimeter` in
+[ATG.Geometry.PlanarPrice](../lean/README.md#prices-in-the-plane). A
 second Claude reviewer, given only the claim and the argument, also found it
 correct. No person has reviewed it. The Lean theorem starts from five rules for
 prices of point sets. The book must still derive the monotonicity, copying and
 triangle rules from the tensor axioms.
+
+**From one network to a sum.** For m networks on the unit triangle that add up to
+a label of n bits, the sum rule from chapter 5 gives a largest cost of at least
+(3/2)(n − log₂ m). The bound per bit tends to 3/2 when log₂ m is small compared
+with n. It says nothing when m reaches 2ⁿ, where cable-free sums exist.
 
 **For the exercises.** The reviewer also found examples showing that two of the
 rules cannot be dropped.
@@ -167,10 +183,16 @@ or prove it in an optional section.
 
 The first section has a draft notice asking how close triangle networks come to
 3/2 per bit. The same paper section [sketches the answer](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/ew.tex#L119-L138),
-citing Strassen (1987) and Behrend (1946). Give each side of the triangle a wire
-of size n, and let each site keep only pairs whose difference lies in a set with no
-three-term progression (doubled for one site). The surviving patterns share a
-label with n^(2−o(1)) values. The cost is 3 log₂ n, which tends to 3/2 per bit.
+citing Strassen (1987) and Behrend (1946). Give each side of the triangle a wire of size n. Choose a set B of whole numbers
+from 1 to n/3 with no three-term progression and at least n^(1−o(1)) members, which
+Behrend's theorem provides. Two sites keep only pairs whose difference lies in B,
+and the third keeps differences in 2B. The two differences must then be equal, so
+any one pair determines the whole pattern. At least ⌊n/3⌋·|B| patterns survive, so
+the sites share a label with q = n^(2−o(1)) values. The wires cost 3 log₂ n in
+total and the label carries log₂ q = (2 − o(1)) log₂ n bits. The cost per bit
+therefore tends to 3/2.
+
+The size of B matters. A set with one member would give at most n patterns.
 
 A brute-force check confirmed the construction for n = 9, 30, 81 and 243. At those
 sizes it costs more than 2 per bit, so the plain path is still cheaper. The
@@ -224,12 +246,21 @@ of the book. The cap set theorem has a published Lean formalization,
   from chapter 4.
 - **Chapter 11.** The proof divides into a case with only divisible errors, a case
   with only small errors, and the combination. The first two are complete
-  theorems, so a class can stop after either. The [proof map](core-proof-map.md#theorem-21-as-the-first-arithmetic-result)
+  theorems, so a class can stop after either. The application certifies that a rank
+  is at least some value. It cannot recover the exact rank, since a tiny change can
+  raise it. The [proof map](core-proof-map.md#theorem-21-as-the-first-arithmetic-result)
   has the steps.
-- **Chapters 12–14.** Theorem 8.1 of the arithmetic paper assumes a price system
-  that tolerates errors and derives the two-error bound. This matches chapter 7:
-  assume that the system exists and prove what it forces. Read the full proof
-  before fixing the number of chapters.
+- **Chapters 12–14.** Three results are involved, and the first is assumed.
+  1. [Theorem 5.8](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex#L1276-L1295) says that a price system tolerating both errors
+     exists, a *modular spectral flat*. It is a separate assumption. Chapter 7's
+     price system does not provide it.
+  2. [Theorem 8.1](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex#L2000-L2064) assumes such a system and bounds the price of an
+     approximation. Its [specialization](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex#L2461-L2484) leads to Theorem 1.1.
+  3. [Corollary 1.2](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex#L278-L300) turns that into a bound on wires. It uses the
+     additivity of prices on direct sums, and needs subexponentially many networks.
+
+  This matches chapter 7: assume that the system exists and prove what it forces.
+  Read the full proofs before fixing the number of chapters.
 - **Chapters 16+.** The Riemann hypothesis should be a map of the argument that
   shows where tensor geometry enters, not a proof.
 

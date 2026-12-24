@@ -8,6 +8,7 @@ and recognize how the theory enters recent results. Plan **one book that
 instructors can stop at several points**. A class covers between half a chapter
 and one and a half chapters a week, so fourteen weeks must end on a substantial
 result at any of those speeds. The [chapter plan](chapter-plan.md) sets the order.
+Its route for the fastest classes is still provisional.
 
 Develop the theory through questions that give students a reason to want the next
 idea. Spread applications through the book, each as soon as its tools are
