@@ -6,8 +6,57 @@
 \newtheorem{bookobject}{Object}[section]
 \newtheorem{exercise}{Exercise}[section]
 \newtheorem{solution}{Solution}[section]
+% LaTeX reads the auxiliary file again for references. The build script
+% consumes these records from the final pass.
+\newcommand{\atgentry}[6]{}
+\newcommand{\atg@kind}{}
+\newcommand{\atg@open}[1]{%
+  \def\atg@kind{#1}%
+  \let\atg@id\@empty
+  \let\atg@issue\@empty
+  \let\atg@exercise\@empty
+}
+\newcommand{\atg@close}{%
+  \ifx\atg@id\@empty
+    \PackageError{atg}{Missing objectidentity in \atg@kind}%
+      {Give every numbered object a stable ID and a Lean declaration.}%
+  \else
+    \immediate\write\@auxout{\string\atgentry
+      {\atg@id}{\atg@decl}{\atg@kind}{\atg@number}{\atg@issue}{\atg@exercise}}%
+  \fi
+}
+\AddToHook{env/bookobject/begin}{\atg@open{object}}
+\AddToHook{env/bookobject/end}{\atg@close}
+\AddToHook{env/exercise/begin}{\atg@open{exercise}}
+\AddToHook{env/exercise/end}{\atg@close}
+\AddToHook{env/solution/begin}{\atg@open{solution}}
+\AddToHook{env/solution/end}{\atg@close}
 % IDs and names are displayed in monochrome and may wrap at punctuation.
-\newcommand{\objectidentity}[2]{\par\begingroup\normalfont\raggedright\noindent\textbf{ID:} \nolinkurl{#1}\quad\textbf{Lean:} \nolinkurl{#2}\par\endgroup}
-\newcommand{\draftgap}[2]{\par\noindent\textbf{DRAFT -- pending:} #1 (tracking issue: #2).\par\typeout{DRAFT PENDING: #1 (tracking issue: #2)}}
+\newcommand{\objectidentity}[2]{%
+  \ifx\atg@kind\@empty
+    \PackageError{atg}{objectidentity needs a numbered object}%
+      {Place it directly in a bookobject, exercise or solution.}%
+  \else
+    \ifx\atg@id\@empty
+      \edef\atg@id{\detokenize{#1}}%
+      \edef\atg@decl{\detokenize{#2}}%
+      \protected@edef\atg@number{\@currentlabel}%
+      \label{#1}%
+    \else
+      \PackageError{atg}{Repeated objectidentity in \atg@kind}%
+        {Give each numbered object exactly one stable ID.}%
+    \fi
+  \fi
+  \par\begingroup\normalfont\raggedright\noindent
+  \textbf{ID:} \nolinkurl{#1}\quad\textbf{Lean:} \nolinkurl{#2}\par\endgroup
+}
+\newcommand{\solutionfor}[1]{%
+  \edef\atg@exercise{\detokenize{#1}}%
+}
+\newcommand{\draftgap}[2]{%
+  \edef\atg@issue{\detokenize{#2}}%
+  \par\noindent\textbf{DRAFT -- pending:} #1 (tracking issue: \##2).\par
+  \typeout{DRAFT PENDING: #1 (tracking issue: #2)}%
+}
 \newenvironment{review}[1]{\subsection*{Optional review: #1}\noindent\textit{Skip this review if you already know the stated prerequisites.}\par}{\par}
 \newenvironment{sectionexercises}{\subsection*{Exercises}}{\par}

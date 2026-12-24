@@ -4,7 +4,7 @@ root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$root/book"
 mkdir -p build
 # A clean output directory prevents stale auxiliary files masking errors.
-rm -f build/scaffold.{aux,bbl,blg,log,out,pdf,toc}
+rm -f build/scaffold.{aux,bbl,blg,log,out,pdf,toc} build/lean-names.txt
 tectonic -Z search-path=. --keep-intermediates --keep-logs --outdir build fixtures/scaffold.tex
 log=build/scaffold.log
 if grep -Ei 'LaTeX Warning: (There were undefined references|Reference .* undefined|Citation .* undefined|There were multiply-defined labels|Label .* multiply defined)|Package .* Warning:.*(undefined references|undefined citations)|undefined citations' "$log"; then
@@ -17,4 +17,5 @@ if [[ -f build/scaffold.blg ]] && grep -Ei "(Warning--I didn't find a database e
 fi
 echo 'Draft gaps reported in the log:'
 grep -F 'DRAFT PENDING:' "$log" || true
+python3 "$root/scripts/check-correspondence.py" build/scaffold.aux build/lean-names.txt
 echo "Built $root/book/build/scaffold.pdf"

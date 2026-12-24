@@ -40,8 +40,12 @@ its use in the course has been reviewed. [OpenAI's Lean scope for Euclidean
 tensor geometry][scope379].
 
 The arithmetic target is the dyadic planar wire-cost lower bound in
-[Arithmetic tensor geometry][atg]. Before committing the last three weeks to a
-specific proof, locate the exact intermediate lemmas and verify their
+[Arithmetic tensor geometry][atg]. The paper's Theorem 2.1 gives a possible
+intermediate lesson. It follows the two errors through a matrix minor using
+divisibility and a singular-value bound. The [core proof map](core-proof-map.md)
+records its hypotheses and the additional work needed to go from one cut to
+the planar result. Before committing the last three weeks to a specific proof,
+verify the intermediate lemmas and their
 dependencies. The catalogue's formalized application endpoints do not by
 themselves settle the status of the general estimates. If the full argument
 needs more time, teach a substantial checked special case, state the remaining

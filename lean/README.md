@@ -25,9 +25,27 @@ temporary, unimported `ATG/Exercises/BuildCheck.lean` containing
 `def broken : Nat := "wrong"` made the build fail with a type mismatch.
 The clean rebuild passed after removing that module. Lean reported no axiom
 dependencies for `ATG.Fixture.injective_comp`. Issue [#6](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/6)
-tracks automated coverage and transitive axiom checks.
+tracks extending the checks to the manuscript.
 
-## Upstream evaluation pending
+## Audit the companion
+
+Run from the repository root.
+
+```sh
+lean/check-axioms.sh
+bash scripts/build-book.sh
+lean/check-axioms.sh book/build/lean-names.txt
+```
+
+The first command compiles and audits every declaration defined in an `ATG`
+module, including unimported exercise modules and declarations outside the
+`ATG` namespace. With a name list it also checks that each exact manuscript
+name resolves and audits the declaration, including names from imports.
+Lean computes transitive axiom dependencies. The accepted foundational axioms
+are `propext`, `Classical.choice`, and `Quot.sound`. Any other axiom,
+including `sorryAx`, fails the check. GitHub Actions runs the same audit.
+
+## Focused upstream import
 
 The [openai/math repository](https://github.com/openai/math) was inspected at
 commit [`25d68c071b4859f800ddbe07a3d51f37830104d2`](https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2).
@@ -35,17 +53,67 @@ Its [license](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f
 is Apache 2.0. Check its terms and any third-party dependency licenses before
 redistribution. No upstream material is copied into this scaffold.
 
-At that revision, its [Lean toolchain](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/lean-toolchain)
-selects Lean 4.34.1, while its [Lake configuration](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/lakefile.lean)
-sets a fixed toolchain and declares many pinned dependencies, including Mathlib.
-Its [README](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/README.md)
-recommends compiling small portions. These facts do not establish that the
-package is compatible with this scaffold or that any particular declaration is
-usable. The upstream dependency and a relevant import have not been built or
-audited; their evaluation remains pending. A direct sandboxed `git ls-remote` attempt was
-blocked by DNS resolution. With network access approved, a temporary Lake package
-requiring the exact Git revision and `lean` subdirectory ran `lake update` for
-45 seconds. It fetched the repository and began checkout before reaching the
-time limit. Dependency resolution, a relevant import and the expected
-resource cost still need testing. Check specific declarations, transitive
-axioms and proof correspondence before using upstream results.
+The upstream [Lake configuration](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/lakefile.lean)
+sets a fixed Lean 4.34.1 toolchain and declares dependencies for its whole
+research library. The textbook fixture uses Lean 4.36.0 and has no upstream
+dependencies. An earlier attempt to add OpenAI's whole package reached checkout
+and timed out. A smaller experiment built the exact import closure of
+`OAI.LinearAlgebra.SpectralBooks.SpectralFlatLaw` successfully.
+
+### Reproduce the focused experiment
+
+1. Check out the OpenAI revision above. In a fresh directory copy the 179
+   upstream modules reachable from `OAI.LinearAlgebra.SpectralBooks.SpectralFlatLaw`
+   by following `OAI.` imports. Keep the directory paths under `OAI/` and
+   copy the upstream `lean/lean-toolchain`. In this closure the remaining
+   imports come from Mathlib and Lean.
+2. Give the fresh directory this Lake configuration. The resolved Mathlib and
+   its eight dependencies matched the corresponding revisions in OpenAI's
+   pinned manifest.
+
+   ```lean
+   import Lake
+   open Lake DSL
+
+   package "atg-mean-width-probe" where
+     leanOptions := #[⟨`autoImplicit, false⟩]
+
+   require mathlib from git
+     "https://github.com/leanprover-community/mathlib4.git" @ "d13f23b723b8a846827a245b89c10fc7d3f11612"
+
+   lean_lib OAI where
+     globs := #[.submodules `OAI]
+   ```
+
+3. In that directory run the dependency, cache and build commands.
+
+   ```sh
+   MATHLIB_NO_CACHE_ON_UPDATE=1 lake update
+   lake exe cache get Mathlib
+   lake build OAI.LinearAlgebra.SpectralBooks.SpectralFlatLaw
+   ```
+
+4. Run `lake env lean Probe.lean` with this probe.
+
+   ```lean
+   import OAI.LinearAlgebra.SpectralBooks.SpectralFlatLaw
+   import OAI.LinearAlgebra.SpectralBooks.TriangleWidth
+
+   #print axioms OAI.LinearAlgebra.SpectralBooks.SpectralPlacementPrices.flatDiagonalLaw_chart
+   #print axioms OAI.LinearAlgebra.SpectralBooks.meanWidth_triangle
+   ```
+
+The build used the Mathlib cache and completed 9,102 Lake jobs on arm64 macOS.
+The probe directory occupied about 8.3 GiB after the build. The separate sparse
+upstream checkout occupied 3.2 GiB. Both declarations reported only
+`propext`, `Classical.choice` and `Quot.sound`. This establishes import and
+axiom evidence for those declarations under the tested pins. The [core proof
+map](../docs/core-proof-map.md) gives their actual hypotheses and identifies
+which arithmetic statements still need formal counterparts.
+
+A textbook dependency decision remains open in
+[issue #4](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/4).
+The focused probe is local, outside the normal CI build, and did not validate
+the whole upstream package. Before incorporating upstream source into this
+repository or a release, verify the Apache 2.0 notices and the licenses of
+its dependencies.

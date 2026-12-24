@@ -2,6 +2,9 @@
 
 **Initial survey.** Follow-up is tracked in issue [#1](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/1). The survey records preprint claims and the Lean statements inspected so far. Full proof review, a local Lean build and an axiom audit of these results remain open.
 
+The [core proof map](core-proof-map.md) records the precise planar estimates and
+selected proof dependencies from the later pinned source inspection.
+
 ## Editions and evidence
 
 The principal snapshot is OpenAI's repository at commit [`0a7d702ba75db81ba09de7600adeefcd637588c1`](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1), which contains the November 24 and December 11 editions and the formalization notes cited below. These sources record a historical snapshot. A later snapshot [`82134501e62799757b9ca899d24403885c3dd1bf`](https://github.com/openai/math/tree/82134501e62799757b9ca899d24403885c3dd1bf) records a December 14 companion. OpenAI describes its collection as [research outputs at different stages of verification](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/README.md). Bibliography keys below are in `book/references.bib`.
@@ -15,7 +18,14 @@ The principal snapshot is OpenAI's repository at commit [`0a7d702ba75db81ba09de7
 | `OpenAI2026ERH`, [December 11 paper](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026/paper.pdf); [family 384 scope](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/384.md) | Application overview: the paper claims a critical-line result for Dedekind zeta functions. Analytic continuation, zeta functions, explicit estimates and the comparison argument require major additional work. The application statement is not the construction of ATG itself. | Family 384 links the `ExtendedRiemannHypothesis.lean` Comparator statement. A [separate reported kernel and Comparator check](https://github.com/mrubinst/openai-erh-lean-check/blob/main/index.html) is evidence about the checked formal endpoint, not an independent review of every paper proof or of all textbook correspondences. Exact declaration, imports, assumptions and identification with the textbook statement remain pending. |
 | `OpenAI2026Matrix`, Theorem 1.1 and §1.3; [paper](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/paper.pdf); [family 379](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/docs/379.md) | The claimed 9/4 exponent involves the tripod geometry and additional compression arguments, not simply the planar triangle price. Teach matrix multiplication tensors, local restrictions and basic rank bounds as the core application; present the claimed exact exponent as an overview. | Upstream describes a formal square exponent endpoint, for division-free formal polynomial identities over each field, and a division result; it says the finite-size nonscalar gate bound is unformalized. Compare the model and hypotheses before identifying the formal and written claims. The separately inspected declaration appears below. |
 
-The [independent reading notes by Bai](https://www.cs.columbia.edu/~baitian/writing/asymptotic-spectrum/2026-12-16-diary-01.html) provide a competing exposition of spectral points and their background; they are not an independent correctness certification of the long arguments. [Euclidean Tensor Geometry and Diversity Theory](https://arxiv.org/abs/2612.34058) is a subsequent preprint offering another perspective; check its version and dependencies before relying on it. The [independent arithmetic survey](https://github.com/bmryggdrasil/goldbach-research/blob/main/literature/classic-survey/digests/openai-2026-arithmetic-tensor-geometry.md) reports selected checks, not a complete proof review. No exhaustive corrections search or comparison with current upstream has been completed.
+Bai's [independent reading notes](https://www.cs.columbia.edu/~baitian/writing/asymptotic-spectrum/2026-12-16-diary-01.html)
+provide another exposition of spectral points. Bryant and Tupper's December 21
+preprint reformulates key geometric notions in terms of spectral diversities
+and gives a three-point expression for the matrix multiplication exponent.
+Compare its proof with the manuscript and formal statements before adopting it
+as a separate route. [`BryantTupper2026SpectralDiversities`](https://arxiv.org/abs/2612.34058v1).
+The [independent arithmetic survey](https://github.com/bmryggdrasil/goldbach-research/blob/main/literature/classic-survey/digests/openai-2026-arithmetic-tensor-geometry.md)
+reports selected checks. A complete corrections search remains open.
 
 ## Earlier foundations
 
