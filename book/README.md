@@ -96,3 +96,12 @@ The checker validates marked records. Inspect the manuscript for unmarked
 claims and parts during review. The registry checks name syntax and
 `lean/check-axioms.sh` resolves the names and audits their axioms. Reviewers
 compare the written statements and proof steps with their Lean counterparts.
+
+### Integrating chapter drafts
+
+PRs #32 and #36 also edit `main.tex`. When integrating them with this build,
+use `\input` for their chapter and solution files as well, preserving Chapter 2
+before Chapter 3 and the corresponding solution order. Do not restore the
+chapter-level `\include` calls: they cause Tectonic to run BibTeX on incomplete
+auxiliary files. Preserve the existing stable IDs and Lean names, then rebuild
+and run the bibliography and correspondence checks on the combined manuscript.

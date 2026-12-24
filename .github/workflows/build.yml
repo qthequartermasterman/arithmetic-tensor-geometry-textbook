@@ -31,12 +31,13 @@ jobs:
           tar -xzf "$archive" -C "$RUNNER_TEMP/tectonic-bin" tectonic
           printf '%s\n' "$RUNNER_TEMP/tectonic-bin" >> "$GITHUB_PATH"
       - name: Build PDF and check references
+        run: bash scripts/build-book.sh
+      - name: Run build regression tests
         run: |
           python3 scripts/test-correspondence.py
           python3 scripts/test-preview-release.py
           python3 scripts/test-bibliography.py
           python3 scripts/test-build-diagnostics.py
-          bash scripts/build-book.sh
       - name: Upload manuscript declaration list
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

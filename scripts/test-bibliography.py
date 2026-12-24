@@ -66,6 +66,8 @@ class BibliographyBuildTest(unittest.TestCase):
                     self.assertTrue(log_path.exists(), result.stdout)
                     log = log_path.read_text()
                     self.assertIn("didn't find a database entry", log)
+                    self.assertIn("Warning--I didn't find a database entry for \"missing-bib-entry\"", result.stdout)
+                    self.assertIn(f"bibliography errors in build/{document}.blg", result.stdout)
                 finally:
                     path.write_text(original)
 
