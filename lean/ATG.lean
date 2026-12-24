@@ -1,4 +1,7 @@
 import ATG.Fixture
+import ATG.Geometry.GaussianWidth
+import ATG.Geometry.MeanWidth
+import ATG.Geometry.NetworkCost
 import ATG.Geometry.PlanarPrice
 import ATG.Tensor.Cuts
 import ATG.Tensor.Cuts.Examples
@@ -6,6 +9,7 @@ import ATG.Tensor.Cuts.GHZW
 import ATG.Tensor.ExactNetwork
 import ATG.Tensor.LocalMaps
 import ATG.Tensor.ManyCopies
+import ATG.Tensor.ManyCopies.FastMultiplication
 import ATG.Tensor.ManyCopies.NeverAttained
 import ATG.Tensor.ManyCopies.SphereSets
 import ATG.Tensor.ManyCopies.TriangleRate

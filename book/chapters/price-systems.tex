@@ -244,7 +244,8 @@ $\Delta_3(d)$ when $d$ is large.
 \objectidentity{claim:cuts-one-per-bit}{ATG.Tensor.PriceSystems.cut_data_one_per_bit}
 For every $d\ge2$ there are three networks of cost $\log_2(d-1)$ each whose crossing products
 satisfy all three inequalities of Object~\ref{thm:cuts-for-sums} for $q=2d-1$, and
-$\log_2(d-1)/\log_2(2d-1)\to1$ as $d\to\infty$.
+$\log_2(d-1)/\log_2(2d-1)\to1$ as $d\to\infty$. The limit holds because $d-1\le2d-1\le3(d-1)$
+for $d\ge2$, so the two logarithms differ by at most $\log_23$.
 \draftgap{Lean proof pending}{46}
 \end{proseassertion}
 
@@ -783,8 +784,8 @@ of~\cite[Corollary~1.2]{OpenAI2026Arithmetic}: ``additivity before taking logari
 value on that sum by the largest value on a summand plus $\Delta(S)\log m$ for $m$ summands''.
 Section~2 of that paper states it in a more general setting, and Section~1.1 of~\cite{OpenAI2026Euclidean} gives it for Euclidean prices. The lemma that a sum is a
 restriction of a direct sum is stated in both papers. The OpenAI Lean companion at revision \texttt{25d68c0} (Apache License~2.0) proves the matching
-facts in the folder \texttt{OAI/LinearAlgebra/SpectralBooks}. This book's companion will adapt them;
-none is imported yet.
+facts in the folder \texttt{OAI/LinearAlgebra/SpectralBooks}. This book's companion adapts them as
+its own proofs are written. The Lean name shown with each object is always the companion's.
 \begin{itemize}
 \item The axioms: \texttt{normalizedSpectrum} in \texttt{Spectrum.lean}.
 \item Flattening ranks: \texttt{cutSpectrum} in \texttt{CutSpectrum.lean}.
