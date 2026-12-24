@@ -310,6 +310,13 @@ network can no longer recover its label?
 \end{exercise}
 
 \begin{exercise}
+\objectidentity{ex:whole-group}{ATG.Exercises.ManyCopies.whole_group}
+\draftgap{Lean solution pending}{33}
+(Difficulty 2.) Let $G$ be a finite abelian group with more than one element. Show that
+$G$ itself is not progression-free.
+\end{exercise}
+
+\begin{exercise}
 \objectidentity{ex:modulo-seven}{ATG.Exercises.ManyCopies.modulo_seven}
 \draftgap{Lean solution pending}{33}
 (Difficulty 2.) Check that $\{0,1,3\}$ is progression-free modulo $7$. How many labels
@@ -321,13 +328,6 @@ does the network share, and does it beat the path?
 \draftgap{Lean solution pending}{33}
 (Difficulty 3.) Show that no progression-free set modulo $5$ has three members, and
 that a two-member set does not beat the path.
-\end{exercise}
-
-\begin{exercise}
-\objectidentity{ex:whole-group}{ATG.Exercises.ManyCopies.whole_group}
-\draftgap{Lean solution pending}{33}
-(Difficulty 2.) Let $G$ be a finite abelian group with more than one element. Show that
-$G$ itself is not progression-free.
 \end{exercise}
 
 \begin{exercise}
@@ -474,7 +474,7 @@ The six-label network has rate less than $1.84$ with wires that carry $\log_23<1
 bits. The bounds from spheres drop below that only at $d=9$. They come from one
 convenient choice of $M$, and better networks may exist at every size.
 
-\paragraph{Is $\frac32$ ever attained?} Chapter~1 left this open. Equality in the cost
+\paragraph{Is $\frac32$ ever attained?} The cuts of Chapter~1 do not settle this by themselves. Equality in the cost
 bound would force every cut inequality to be an equality. That leaves so little
 freedom that we can compare the two tensors directly.
 
@@ -495,10 +495,10 @@ The product of the right sides is $(d_{AB}d_{AC}d_{BC})^2=q^3$, so all three are
 equalities. Dividing them in pairs shows that the dimensions are equal. Call them
 $n$. Then $n^2=q$, and $n\ge2$.
 
-\emph{The site matrices are invertible.} Each of $a$, $b$ and $c$ is a $q\times q$
-matrix. By Object~\ref{lem:cut-factor}, the flattening of $\Delta_3(q)$ at $A$ is $a$
-times another matrix. It has rank $q$, so $a$ has rank $q$. The same argument at $B$
-and $C$ applies to $b$ and $c$.
+\emph{The matrices $b$ and $c$ are invertible.} Both are $q\times q$ matrices. Redraw the network
+with $B$ in the first position, as in Chapter~1. By Object~\ref{lem:cut-factor}, the flattening of
+$\Delta_3(q)$ at $B$ is then $b$ times another matrix. It has rank $q$, so $b$ has rank $q$. The same
+argument at $C$ applies to $c$.
 
 \emph{Look at one label of $A$.} Fix $i=1$. In $\Delta_3(q)$, the matrix with entries
 $\Delta_3(q)_{1jk}$ has a single nonzero entry, so its rank is $1$. In the network, the
@@ -508,13 +508,20 @@ same matrix is $b\,Z\,c^{\mathsf T}$, where
 \]
 Sort the rows and columns of $Z$ by $z$ and $z'$. Then $Z$ consists of $n$ copies of the
 $n\times n$ matrix $X=(a_{1,(x,y)})_{x,y}$ along the diagonal, and zeros elsewhere. Its
-rank is $n\operatorname{rank}X$. The first row of the invertible matrix $a$ is not
-zero, so $X\ne0$ and the rank is at least $n\ge2$. Multiplying by the invertible
-matrices $b$ and $c^{\mathsf T}$ does not change the rank. So the matrix has rank $1$ and
-rank at least $2$, a contradiction.
+rank is $n\operatorname{rank}X$. Multiplying by the invertible matrices $b$ and
+$c^{\mathsf T}$ does not change the rank, so $n\operatorname{rank}X=1$. This is impossible,
+because $n\ge2$.
 \end{proof}
 
-So $\frac32$ is a limit that long messages approach and no message reaches.
+So $\frac32$ is a limit that long messages approach and no message reaches. Much more is known.
+Kopparty, Moshkovitz and Zuiddam proved a stronger limit on the number of labels, which implies the theorem.
+\begin{proseassertion}
+\objectidentity{claim:three-quarter-labels}{ATG.Tensor.ManyCopies.three_quarter_labels}
+If a network with three wires of dimension $n\ge1$ realizes $\Delta_3(q)$, then
+$q\le\lceil\frac34n^2\rceil$~\cite[Theorem~6.1 and Remark~6.2]{KoppartyMoshkovitzZuiddam2023}.
+\draftgap{Cited without proof. A checked Lean statement is pending}{33}
+\end{proseassertion}
+For $n\ge2$ the right side is less than $n^2$, the number of labels that the cuts allow.
 
 \paragraph{A look ahead.} The choice of group matters. If $G$ consists of vectors with entries modulo~$3$,
 progression-free sets are called \emph{cap sets}. Ellenberg and Gijswijt proved that
@@ -527,11 +534,21 @@ open: can a \emph{sum} of networks beat $\frac32$?
 
 \paragraph{Sources.} The use of progression-free sets to extract a shared label from
 three wires is described in the subsection ``The incremental cost of a common label''
-of~\cite{OpenAI2026Euclidean}, which credits Strassen~\cite{Strassen1987} and
+of~\cite{OpenAI2026Euclidean}, which credits, among others, Strassen~\cite{Strassen1987} and
 Behrend~\cite{Behrend1946}. That account keeps wire values from $1$ to $n$. We use a
 group instead, which makes the count exact and gives the six-label example. Behrend's
-paper chooses the parameters more carefully and obtains larger sets. The proof that
-the bound is never attained is arranged for this book. We do not claim that the result is new.
+paper chooses the parameters more carefully and obtains larger sets. That the bound is never attained follows from the work of Kopparty, Moshkovitz and
+Zuiddam~\cite{KoppartyMoshkovitzZuiddam2023}. They ask for the largest shared label that can be obtained
+from the tensor of $n\times n$ matrix multiplication by local maps, which they call its \emph{subrank}.
+Exercise~\ref{ex:labels-from-multiplication} explains why this is the same question as ours. They work
+over an algebraically closed field. This covers every field $K$, because a network over $K$ is also a
+network over a larger field. Their result is stronger and uses algebraic geometry. The short proof
+given here is arranged for this book.
+
+Two parts of the argument also exist in Lean elsewhere. The OpenAI library uses the pattern
+$(g,g+b,g+2b)$ with whole numbers in place of a group, in the lemma
+\nolinkurl{OAI.NumberTheory.ExtendedRiemannHypothesis.TensorRate.Triple.pull}. Mathlib proves a version of Behrend's
+theorem, also with spheres and digits, in \nolinkurl{Mathlib.Combinatorics.Additive.AP.Three.Behrend}.
 
 \paragraph{Recap.} Spheres of whole-number vectors give progression-free sets that are
 nearly as large as the group on the logarithmic scale. They provide blocks with
@@ -878,4 +895,9 @@ many copies of a tensor systematically. It leads to the price systems of Chapter
 \paragraph{Project: search for good blocks.} Write a short program that finds the largest progression-free
 set modulo $m$ for each $m$ up to about $30$, and computes the resulting bound on the rate. Which $m$ give a
 bound below $2$? Does any of them beat the six-label network? Compare your best sets with those
-that come from spheres.
+that come from spheres. You can test your program on two values.
+\begin{proseassertion}
+\objectidentity{claim:block-search-check}{ATG.Exercises.ManyCopies.block_search_check}
+The largest progression-free sets modulo $9$ and modulo $27$ have $4$ and $8$ members.
+\draftgap{Lean proof pending}{33}
+\end{proseassertion}

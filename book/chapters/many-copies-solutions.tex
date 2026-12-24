@@ -48,6 +48,13 @@ $w=1$, so $B$ is not progression-free. Site $B$ sees $z-x=2b=0$ for both values 
 tell $(g,0)$ from $(g,1)$.
 \end{solution}
 
+\begin{solution}[Exercise~\ref{ex:whole-group}]
+\objectidentity{sol:whole-group}{ATG.Exercises.ManyCopies.whole_group}
+\solutionfor{ex:whole-group}
+\draftgap{Lean solution and correspondence review pending}{33}
+Choose $g\ne0$ and any $w$. Then $u=w+g$ and $v=w-g$ satisfy $u+v=2w$, and $u\ne w$.
+\end{solution}
+
 \begin{solution}[Exercise~\ref{ex:modulo-seven}]
 \objectidentity{sol:modulo-seven}{ATG.Exercises.ManyCopies.modulo_seven}
 \solutionfor{ex:modulo-seven}
@@ -67,13 +74,6 @@ $u+v=2w$ true or false, so we may assume that $0$ and $1$ are in $B$. The third 
 $4$. In these cases $0+2=2\cdot1$, $0+1=2\cdot3$ and $1+4=2\cdot0$ modulo $5$. So $B$ is not
 progression-free. With two members the network shares $10$ labels at cost $\log_2125$, and the
 path costs only $\log_2100$.
-\end{solution}
-
-\begin{solution}[Exercise~\ref{ex:whole-group}]
-\objectidentity{sol:whole-group}{ATG.Exercises.ManyCopies.whole_group}
-\solutionfor{ex:whole-group}
-\draftgap{Lean solution and correspondence review pending}{33}
-Choose $g\ne0$ and any $w$. Then $u=w+g$ and $v=w-g$ satisfy $u+v=2w$, and $u\ne w$.
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:ternary-digits}]
@@ -209,7 +209,8 @@ $\log_2q=N$. The number $q$ exceeds $Q$ once $N$ is large.
 \solutionfor{ex:fixed-digit}
 \draftgap{Lean solution and correspondence review pending}{33}
 Write $L=\log_2M$. As $d\to\infty$, $\frac1d\log_2m\to\log_2(2M)=1+L$. The lower bound for
-$\frac1d\log_2|B|$ is $\frac{(d-2)L-\log_2d}d$, which tends to $L$. Divide the numerator and the
+$\frac1d\log_2|B|$ is $\frac{(d-2)L-\log_2d}d$, which tends to $L$. The sets cannot do better: there are only
+$M^d$ vectors, so $\frac1d\log_2|B|\le L$. Hence $\frac1d\log_2|B|\to L$ for the true sizes too. Divide the numerator and the
 denominator of the bound by $d$ to get the limit $\frac{3(1+L)}{(1+L)+L}$. Since
 \[
  \frac{3(1+L)}{1+2L}-\frac32=\frac{3}{2(1+2L)}>0,
@@ -247,8 +248,8 @@ use the lengths, so repeating the block handles every long message as before.
 The matrices $b$ and $c$ have $n^2$ columns, so rank $n^2$ means that their columns are independent.
 Fix a label $i$ and define $X$ and $Z$ as in the proof of Object~\ref{thm:never-attained}, with $i$ in
 place of $1$. Suppose $b$ and $c$ have independent columns. Then $bZc^{\mathsf T}$ has the same rank as $Z$,
-which is $n\operatorname{rank}X$. This is $0$ or at least $n\ge2$. But the matrix
-$\Delta_3(q)_{ijk}$ with $i$ fixed has rank $1$, a contradiction.
+which is $n\operatorname{rank}X$. But the matrix $\Delta_3(q)_{ijk}$ with $i$ fixed has rank $1$, and
+$1$ is not a multiple of $n\ge2$. This is a contradiction.
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:eight-by-eight}]
