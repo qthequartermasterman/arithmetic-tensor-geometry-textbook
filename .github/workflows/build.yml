@@ -38,7 +38,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: manuscript-lean-names
-          path: book/build/lean-names.txt
+          path: |
+            book/build/lean-names.txt
+            book/build/lean-names-sources.tsv
           if-no-files-found: error
       - name: Upload PDF
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
