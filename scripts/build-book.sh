@@ -7,6 +7,8 @@ mkdir -p build
 # A clean output directory prevents stale auxiliary files masking errors.
 rm -f build/{main,scaffold}.{aux,bbl,blg,log,out,pdf,toc} build/{main,scaffold}-names{,-sources}.t{xt,sv}
 rm -f build/lean-names.txt build/lean-names-sources.tsv
+# Remove auxiliary files from earlier builds that used chapter-level \include.
+rm -rf build/chapters
 
 # Build one document and run every check on it before failing: the registry
 # check locates duplicate IDs that LaTeX reports only as multiply defined labels.
@@ -18,8 +20,13 @@ build() {
     echo "Build of $source failed: resolve the references, citations or duplicate labels above." >&2
     status=1
   fi
-  if [[ -f build/$name.blg ]] && grep -Ei "(Warning--I didn't find a database entry|I couldn't open database file|error message)" "build/$name.blg"; then
-    echo "Build of $source failed: resolve the bibliography diagnostics above." >&2
+  # BibTeX can report errors in its final log while Tectonic exits successfully.
+  # A missing final log is also a failure, not evidence of a clean bibliography.
+  if [[ ! -f build/$name.blg ]]; then
+    echo "Build of $source failed: missing bibliography log build/$name.blg." >&2
+    status=1
+  elif grep -Ein "(^Warning--I didn't find a database entry|^\(There (was|were) [0-9]+ error messages?\))" "build/$name.blg"; then
+    echo "Build of $source failed: bibliography errors in build/$name.blg." >&2
     status=1
   fi
   echo "Draft gaps reported in $name.log:"
