@@ -147,3 +147,132 @@ $M_\Sigma=|\Sigma|$ it says $|\mathcal F|\le(e|U|)^k$, weaker than the trivial c
 of all $k$-subsets of $U$. A useful bound must hold with one base for all alphabets, so that the
 ground set drops out.
 \end{solution}
+
+\begin{solution}[Exercise~\ref{ex:diagonal-product}]
+\objectidentity{sol:diagonal-product}{ATG.Exercises.Sunflowers.diagonal_product}
+\solutionfor{ex:diagonal-product}
+\draftgap{Lean solution and correspondence review pending}{70}
+$G_S(2)=e_1\otimes e_1+e_2\otimes e_2$ and $G_S(3)=\sum_{j'=1}^3e_{j'}\otimes e_{j'}$. Grouping by site,
+$G_S(2)\boxtimes G_S(3)=\sum_{j=1}^2\sum_{j'=1}^3(e_j\otimes e_{j'})\otimes(e_j\otimes e_{j'})$, where each
+bracket is the vector held by one site. Rename the pair $(j,j')$ as $3(j-1)+j'$ at both sites. The six
+summands become $e_l\otimes e_l$ for $l=1,\dots,6$, which is $G_S(6)$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:net-cost-nonnegative}]
+\objectidentity{sol:net-cost-nonnegative}{ATG.Exercises.Sunflowers.net_cost_nonnegative}
+\solutionfor{ex:net-cost-nonnegative}
+\draftgap{Lean solution and correspondence review pending}{70}
+For a constant assignment $f$, $Q=R_f$ is a restriction of $R$, so $F(Q)\le F(R)$ and
+$h(R)-h(Q)\ge0$; both prices are finite because $Q\ne0$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:three-labels}]
+\objectidentity{sol:three-labels}{ATG.Exercises.Sunflowers.three_labels}
+\solutionfor{ex:three-labels}
+\draftgap{Lean solution and correspondence review pending}{70}
+From $2^{15}<3^{10}<2^{16}$, monotonicity and multiplicativity,
+$f(2)^{15}=f(2^{15})\le f(3^{10})=f(3)^{10}\le f(2^{16})=f(2)^{16}$. Taking $\log_2$ gives
+$15\,w(P)\le10\,h(G_P(3))\le16\,w(P)$; divide by $10$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:controlled-composition}]
+\objectidentity{sol:controlled-composition}{ATG.Exercises.Sunflowers.controlled_composition}
+\solutionfor{ex:controlled-composition}
+\draftgap{Lean solution and correspondence review pending}{70}
+The composite sends $e_x\otimes u$ to $e_x\otimes M_xu$ and then to $e_x\otimes M'_xM_xu$. By the
+uniqueness in Object~\ref{lem:controlled-map} it is the controlled map of $(M'_xM_x)$. If every $M_x$ is
+$M$, then $\mathrm{id}\otimes M$ has the values $e_x\otimes Mu$, so it is the controlled map.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:subadditive-weights}]
+\objectidentity{sol:subadditive-weights}{ATG.Exercises.Sunflowers.subadditive_weights}
+\solutionfor{ex:subadditive-weights}
+\draftgap{Lean solution and correspondence review pending}{70}
+The two parts are solved below.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:subadditive-weights-overlap}]
+\objectidentity{sol:subadditive-weights-overlap}{ATG.Exercises.Sunflowers.subadditive_weights_overlap}
+\solutionfor{ex:subadditive-weights-overlap}
+\draftgap{Lean solution and correspondence review pending}{70}
+Fix $s\in P\cap P'$. In $G_P(2)\boxtimes G_{P'}(2)$ the summand for $(j,j')$ holds $e_j\otimes e_{j'}$ at
+the sites of $P\cap P'$, $e_j$ at those of $P\setminus P'$, $e_{j'}$ at those of $P'\setminus P$ and $1$
+elsewhere. At $s$ apply $e_j\otimes e_{j'}\mapsto[j=j']\,e_j$; at the other sites of $P\cap P'$ apply
+$e_j\otimes e_{j'}\mapsto e_j$. The summands with $j\ne j'$ vanish, and the one with $j=j'$ becomes
+$E_{P\cup P'}(j)$. So $G_{P\cup P'}(2)\le G_P(2)\boxtimes G_{P'}(2)$, and taking prices gives
+$w(P\cup P')\le w(P)+w(P')$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:subadditive-weights-disjoint}]
+\objectidentity{sol:subadditive-weights-disjoint}{ATG.Exercises.Sunflowers.subadditive_weights_disjoint}
+\solutionfor{ex:subadditive-weights-disjoint}
+\draftgap{Lean solution and correspondence review pending}{70}
+Take $c\in C$ and $d\notin C$, and the flattening rank $F_C$. By
+Object~\ref{example:flattening-weights}, $w(\{c\})=w(\{d\})=0$ but $w(\{c,d\})=1$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:flattening-surplus}]
+\objectidentity{sol:flattening-surplus}{ATG.Exercises.Sunflowers.flattening_surplus}
+\solutionfor{ex:flattening-surplus}
+\draftgap{Lean solution and correspondence review pending}{70}
+By Object~\ref{example:flattening-weights}, a group on one side of the cut has weight $0$ and a group
+meeting both sides has weight $1$. If every group lies on one side, $\rho=1-0=1$. Otherwise one term of
+the sum is $1$, and $\rho\le0$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:three-rules}]
+\objectidentity{sol:three-rules}{ATG.Exercises.Sunflowers.three_rules}
+\solutionfor{ex:three-rules}
+\draftgap{Lean solution and correspondence review pending}{70}
+Without $(A,B)\to Z$, take $f(A)=f(B)=1$ and $f(Z)=2$: the other two rules hold because their
+antecedents $f(A)=f(Z)$ and $f(B)=f(Z)$ fail, but $f$ is neither constant nor injective. Without
+$(A,Z)\to B$, take $f(A)=f(Z)=1$, $f(B)=2$; without $(B,Z)\to A$, take $f(B)=f(Z)=1$, $f(A)=2$. In each
+case the remaining two rules have false antecedents.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:four-groups}]
+\objectidentity{sol:four-groups}{ATG.Exercises.Sunflowers.four_groups}
+\solutionfor{ex:four-groups}
+\draftgap{Lean solution and correspondence review pending}{70}
+There are $3(r-2)$ rules with a satellite $Z_i$ and $\binom{r-2}2$ rules $(Z_i,Z_j)\to A$, in all
+$3(r-2)+\frac{(r-2)(r-3)}2=\frac{(r-2)(r+3)}2$. For $r=4$ this is $7$. Take $f(Z_1)=f(Z_2)=1$,
+$f(A)=2$, $f(B)=3$. Every other rule has antecedent pair $(A,B)$, $(A,Z_i)$ or $(B,Z_i)$, whose
+symbols differ, so it holds; but $f$ is neither constant nor injective.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:comparison-length-one}]
+\objectidentity{sol:comparison-length-one}{ATG.Exercises.Sunflowers.comparison_length_one}
+\solutionfor{ex:comparison-length-one}
+\draftgap{Lean solution and correspondence review pending}{70}
+A word of length $1$ is a letter, and an array of $r$ letters has one column. If $W$ had $r$ distinct
+letters, they would form an array with an admissible column that is not one repeated word. Conversely,
+if $|W|\le r-1$, any $r$ letters from $W$ repeat one, so an admissible column is constant. Hence the
+sunflower-free families are those with at most $r-1$ letters. Object~\ref{prop:comparison} gives
+$\rho\log_2|W|\le\sum_jc_j$, a weaker bound in general. Its value is that it holds for every alphabet with
+the same right side, and that it grows only linearly in $k$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:naive-flattening}]
+\objectidentity{sol:naive-flattening}{ATG.Exercises.Sunflowers.naive_flattening}
+\solutionfor{ex:naive-flattening}
+\draftgap{Lean solution and correspondence review pending}{70}
+A naive test reads one site from an antecedent group and one from the target, and costs
+$w(\{u,z\})\log_2m$, which is $0$ if the two sites are on the same side of the cut and $\log_2m$
+otherwise. For $(A,Z)\to B$ read a site of $A$ and one of $B$, and for $(B,Z)\to A$ a site of $B$ and
+one of $A$: both cost $0$. For $(A,B)\to Z$ the target $Z$ is on the other side from both antecedents,
+so the cheapest naive test costs $\log_2m$. Every group lies on one side, so $\rho=1$ by
+Exercise~\ref{ex:flattening-surplus}, and the proposition gives $\log_2|W|\le k\log_2m$, that is
+$|W|\le m^k=|\Sigma^k|$, which says nothing.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:two-groups}]
+\objectidentity{sol:two-groups}{ATG.Exercises.Sunflowers.two_groups}
+\solutionfor{ex:two-groups}
+\draftgap{Lean solution and correspondence review pending}{70}
+Use the flattening rank $F_A$. By Object~\ref{example:flattening-weights}, $w(A)=w(B)=0$, so
+$F_A(G_A(N)\boxtimes G_B(N))=1$, while $F_A(G_S(N))=N\ge2$. Monotonicity rules out the restriction. With
+two groups, every assignment is constant or injective, so the empty list of rules forces admissibility,
+and the proof of Object~\ref{prop:comparison} with no tests would give exactly this restriction from any
+family $W$ of $N$ words that is $2$-sunflower-free. So such a family has one word, as
+Exercise~\ref{ex:two-petals} shows directly.
+\end{solution}

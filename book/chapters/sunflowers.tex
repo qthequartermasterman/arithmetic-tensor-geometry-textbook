@@ -349,3 +349,382 @@ ground set $U$ as its alphabet. Explain why a bound $M_\Sigma^k$ for words that 
 the alphabet $\Sigma$, such as $M_\Sigma=|\Sigma|$, gives no useful bound for sets.
 \end{exercise}
 \end{sectionexercises}
+
+\section{Independent and shared labels}
+\label{sec:shared-labels}
+
+Let a sunflower-free word family $W$ have $N$ members, and split the sites into $r$ groups. If each
+group chooses a word of $W$ independently, the sites hold a product of $r$ labels, each shared
+within one group. If the groups could check, column by column, that their words form an array with
+admissible columns, only the arrays with one repeated word would survive, and the sites would hold
+one label shared by all. A good price system charges more for the second tensor than for the
+first, by an amount proportional to $\log_2N$. If the checks are cheap, $N$ must be small. This
+section makes the argument precise.
+
+\subsection*{Tensors on a set of sites}
+
+Let $S$ be a finite set of at least two \emph{sites}. A tensor on $S$ is an element of
+$\bigotimes_{s\in S}V_s$ for finite-dimensional complex spaces $V_s$, and, as in Chapter~5, we write
+$T\le R$ when $T$ is a restriction of $R$ in the sense of Object~\ref{def:ch2-restriction}: one
+linear map at each site. The direct sum $R\oplus T$ and the product grouped by site $R\boxtimes T$
+are defined exactly as in Objects~\ref{def:direct-sum} and~\ref{def:site-product}, with the sites
+of $S$ in place of $A$, $B$ and $C$, and Object~\ref{lem:sum-restriction} holds with the same proof.
+The \emph{unit} $\mathbf 1_S$ has $V_s=\mathbb C$ at every site and coefficient $1$; for three sites
+it is $\Delta_3(1)$.
+
+\begin{bookobject}[Spectral point on a set of sites]
+\objectidentity{def:spectral-point-sites}{ATG.Tensor.PriceSystems.IsSpectralPoint}
+\draftgap{Lean definition, to be generalized from three sites, and correspondence review pending}{70}
+A \emph{spectral point} on $S$ assigns to every tensor $T$ on $S$ a real number $F(T)\ge0$ such that
+$F(\mathbf 1_S)=1$, $F(T)\le F(R)$ whenever $T\le R$, $F(R\oplus T)=F(R)+F(T)$ and
+$F(R\boxtimes T)=F(R)\,F(T)$. The \emph{price} of $T$ is $h(T)=\log_2F(T)$.
+\end{bookobject}
+
+For $|S|=3$ this is Object~\ref{def:spectral-point}. The proof of Object~\ref{prop:spectral-basics}
+applies word for word: $F$ vanishes on zero tensors and $F(T)\ge1$, so $h(T)\ge0$, for every nonzero
+$T$. Also, if $T\le R$ and $R\le T$, then $F(T)=F(R)$; this applies when $T$ is $R$ with its basis
+labels renamed at each site.
+
+\begin{bookobject}[Flattening ranks on a set of sites]
+\objectidentity{example:flattening-sites}{ATG.Tensor.PriceSystems.flatten_rank_isSpectralPoint}
+\draftgap{Lean proof, to be generalized from three sites, and correspondence review pending}{70}
+Let $C$ be a nonempty proper subset of $S$, a \emph{cut}. Grouping the sites of $C$ against the
+others makes every tensor on $S$ a matrix, its flattening at $C$. Its rank $F_C(T)$ is a spectral
+point on $S$: the proof of Object~\ref{thm:rank-spectral}, which treats the cut $\{A\}$ of three
+sites, uses only that a restriction multiplies the flattening by matrices on both sides, that a
+direct sum gives a block diagonal flattening, and that a product gives a Kronecker product
+(Object~\ref{lem:kronecker-rank}).
+\end{bookobject}
+
+\subsection*{Labels shared on part of the sites}
+
+For a nonempty set $P\subseteq S$ of sites and a label $j$, write $E_P(j)$ for the tensor that holds
+the basis vector $e_j$ at every site of $P$ and the scalar $1$ at every other site.
+
+\begin{bookobject}[Partial diagonal, recent]
+\objectidentity{def:partial-diagonal}{ATG.Combinatorics.Sunflower.groupTensor}
+\draftgap{Lean definition, to be adapted from the upstream companion, and correspondence review pending}{70}
+For a nonempty $P\subseteq S$ and $L\ge1$ let
+\[
+ G_P(L)=\sum_{j=1}^LE_P(j),
+\]
+with $V_s=\mathbb C^L$ for $s\in P$ and $V_s=\mathbb C$ otherwise. It shares one of $L$ labels on $P$.
+The labels may be indexed by any set of $L$ elements, for instance by a word family. For $P=S$,
+$G_S(L)$ is the shared label of Object~\ref{def:ch3-shared-label}. Given a spectral point $F$, the
+\emph{weight} of $P$ is $w(P)=h(G_P(2))$, the price of one bit shared on $P$.
+\end{bookobject}
+
+The source is~\cite[Section~2.2]{OpenAI2026Sunflower}. The next lemma is its equation for the price
+of a partial diagonal, with the proof written out.
+
+\begin{bookobject}[Price of a partial diagonal, recent]
+\objectidentity{lem:partial-diagonal-price}{ATG.Combinatorics.Sunflower.logb_groupTensor}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{70}
+Let $F$ be a spectral point on $S$ and $\varnothing\ne P\subseteq S$. Then
+$h(G_P(L))=w(P)\log_2L$ for every $L\ge1$. Moreover $w(S)=1$, $w(\{s\})=0$ for every site $s$, and
+$w(P)\le w(P')$ whenever $P\subseteq P'$, so $0\le w(P)\le1$.
+\end{bookobject}
+
+\begin{proof}
+Put $f(L)=F(G_P(L))$. We collect four facts.
+\begin{itemize}
+\item $G_P(1)$ is $\mathbf 1_S$ once $\mathbb C^1$ is identified with $\mathbb C$, so $f(1)=1$.
+\item $G_P(L)\boxtimes G_P(L')$ holds the pair $(j,j')$ at every site of $P$ in its summand for
+$(j,j')$. Renaming the pairs as $1,\dots,LL'$ at each site gives $G_P(LL')$, so $f(LL')=f(L)f(L')$.
+\item If $L\le L'$, then $G_P(L)\le G_P(L')$: at each site of $P$, keep the labels $1,\dots,L$ and send
+the others to $0$. So $f$ is nondecreasing.
+\item These are the three facts used in the proof of Object~\ref{prop:wire-exponent}.
+\end{itemize}
+The rounding argument of that proof now applies verbatim: for $L\ge2$ and $k\ge1$, choose $a$ with
+$2^a\le L^k<2^{a+1}$; then $f(2)^a\le f(L)^k\le f(2)^{a+1}$, and letting $k\to\infty$ gives
+$\log_2f(L)=w(P)\log_2L$.
+
+For the other statements: $G_S(2)=E_S(1)+E_S(2)$ is the direct sum of two copies of $\mathbf 1_S$,
+so $F(G_S(2))=2$ and $w(S)=1$. For $P=\{s\}$, $G_P(2)$ holds the vector $e_1+e_2$ at $s$ and $1$
+elsewhere. The map $\mathbb C^2\to\mathbb C$ sending $e_1\mapsto1$, $e_2\mapsto0$ turns it into
+$\mathbf 1_S$, and the map $1\mapsto e_1+e_2$ turns $\mathbf 1_S$ back into it, so $F(G_P(2))=1$ and
+$w(\{s\})=0$. Finally, if $P\subseteq P'$, the map $\mathbb C^2\to\mathbb C$ with $e_1,e_2\mapsto1$
+at every site of $P'\setminus P$ turns $G_{P'}(2)$ into $G_P(2)$, so $w(P)\le w(P')$. Since $P$
+contains a site and lies in $S$, $0\le w(P)\le1$.
+\end{proof}
+
+\begin{bookobject}[Weights of a flattening rank]
+\objectidentity{example:flattening-weights}{ATG.Combinatorics.Sunflower.flatten_rank_weight}
+\draftgap{Lean proof pending}{70}
+For the spectral point $F_C$ of Object~\ref{example:flattening-sites}, $w(P)=1$ if $P$ meets both $C$
+and $S\setminus C$, and $w(P)=0$ if $P$ lies on one side of the cut.
+\end{bookobject}
+
+\begin{proof}
+If $P\subseteq C$, then $G_P(2)=\bigl(\sum_j\bigotimes_{s\in P}e_j\bigr)\otimes1$ is a product of a
+tensor at the sites of $C$ and the scalar $1$ on the other side, so its flattening has rank $1$; the
+same holds if $P\cap C=\varnothing$. If $P$ meets both sides, the flattening is
+$u_1v_1^{\mathsf T}+u_2v_2^{\mathsf T}$, where $u_j$ and $v_j$ hold $e_j$ at the sites of $P$ on each
+side. The vectors $u_1,u_2$ are independent, and so are $v_1,v_2$, so the rank is $2$.
+\end{proof}
+
+\subsection*{Reading a label and checking a rule}
+
+A site that holds a basis label can use it to decide what to do next.
+
+\begin{bookobject}[Controlled map, recent]
+\objectidentity{lem:controlled-map}{ATG.Combinatorics.Sunflower.Control.controlled}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{70}
+Let $X$ be a finite set and $M_x:U\to U'$ a linear map for each $x\in X$. There is exactly one linear
+map $\Phi:\mathbb C^X\otimes U\to\mathbb C^X\otimes U'$ with $\Phi(e_x\otimes u)=e_x\otimes M_xu$ for all
+$x$ and $u$.
+\end{bookobject}
+
+\begin{proof}
+The space $\mathbb C^X\otimes U$ is the direct sum of the subspaces $e_x\otimes U$, and
+$e_x\otimes U\to e_x\otimes U'$, $e_x\otimes u\mapsto e_x\otimes M_xu$, is linear. Take $\Phi$ equal to
+this map on each summand: in a basis it is the block diagonal matrix with blocks $M_x$. Any $\Phi$ with
+the stated values agrees with this one on a spanning set.
+\end{proof}
+
+So a site can read its label $x$, keep it, and apply $M_x$ to its other factors; on a sum of tensors
+it does so term by term. We say the site \emph{is controlled by} $x$.
+
+Now fix a partition of $S$ into $r\ge3$ nonempty \emph{groups} $J_1,\dots,J_r$, and let each group hold
+a symbol.
+
+\begin{bookobject}[Rules, recent]
+\objectidentity{def:rule}{ATG.Combinatorics.Sunflower.Rule.Holds}
+\draftgap{Lean definition, to be adapted from the upstream companion, and correspondence review pending}{70}
+An \emph{assignment} is a map $f$ from the groups to an alphabet $\Sigma$. For three distinct groups
+$U$, $V$, $Z$, the \emph{rule} $(U,V)\to Z$ \emph{holds} for $f$ if $f(U)=f(V)$ implies $f(Z)=f(U)$, and
+is \emph{violated} otherwise. A list of rules \emph{forces admissibility} if every assignment for which
+all the rules hold is constant or injective.
+\end{bookobject}
+
+An assignment is one column of an array whose rows are indexed by the groups, so forcing
+admissibility means that the rules rule out every inadmissible column.
+
+\begin{bookobject}[Anchor rules force admissibility, recent]
+\objectidentity{lem:anchor-rules}{ATG.Combinatorics.Sunflower.admissible_of_anchorRules}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{70}
+Name the groups $A$, $B$, $Z_1,\dots,Z_{r-2}$. The rules
+\[
+ (A,B)\to Z_i,\qquad(A,Z_i)\to B,\qquad(B,Z_i)\to A\qquad(1\le i\le r-2),\qquad
+ (Z_i,Z_j)\to A\qquad(i<j)
+\]
+force admissibility.
+\end{bookobject}
+
+\begin{proof}
+Let all the rules hold for $f$, and suppose two groups have the same symbol; we show that $f$ is
+constant. If $f(A)=f(B)$, the rules $(A,B)\to Z_i$ give every $Z_i$ the same symbol. If
+$f(A)=f(Z_i)$, the rule $(A,Z_i)\to B$ gives $f(B)=f(A)$, and we are in the first case; similarly if
+$f(B)=f(Z_i)$, using $(B,Z_i)\to A$. If $f(Z_i)=f(Z_j)$, the rule $(Z_i,Z_j)\to A$ gives
+$f(A)=f(Z_i)$, the second case. So either no two groups agree, and $f$ is injective, or $f$ is
+constant.
+\end{proof}
+
+The lemma rewrites the case analysis of~\cite[Section~3.2]{OpenAI2026Sunflower}. To use a rule, the
+groups need a tensor device that destroys everything when the rule is violated.
+
+\begin{bookobject}[Test and net cost, recent]
+\objectidentity{def:test}{ATG.Combinatorics.Sunflower.Device}
+\draftgap{Lean definition, to be adapted from the upstream companion, and correspondence review pending}{70}
+Fix a spectral point on $S$, a rule $(U,V)\to Z$ and a finite alphabet $\Sigma$. A \emph{test} consists
+of a tensor $R$ on $S$, a nonzero tensor $Q$ on $S$, and for every site $s$ and every $\sigma\in\Sigma$
+a linear map $M_{s,\sigma}$ from the space of $R$ at $s$ to the space of $Q$ at $s$. For an assignment
+$f$, let $R_f$ be the restriction of $R$ that applies $M_{s,f(J)}$ at each site $s$, where $J$ is the
+group of $s$. The test must satisfy
+\[
+ R_f=Q\text{ if $f$ is constant},\qquad R_f=0\text{ if $f$ violates the rule}.
+\]
+Its \emph{net cost} is $h(R)-h(Q)$.
+\end{bookobject}
+
+The tensors $R$ and $Q$ and the spaces do not depend on $f$; only the maps do. Nothing is required
+for other assignments. A site whose maps do not depend on $\sigma$ does not read its symbol.
+
+\begin{bookobject}[The naive test]
+\objectidentity{example:naive-test}{ATG.Combinatorics.Sunflower.naive_test}
+\draftgap{Lean proof pending}{70}
+Choose a site $u$ in $U$ or in $V$, and a site $z\in Z$. Let $R=G_{\{u,z\}}(m)$ with labels indexed by $\Sigma$,
+$m=|\Sigma|$, and $Q=\mathbf 1_S$. At $u$ and at $z$ let $M_{s,\sigma}$ send $e_\tau$ to $1$ if $\tau=\sigma$
+and to $0$ otherwise; elsewhere use the identity of $\mathbb C$. Then
+$R_f=\sum_\tau[\tau=f(J)][\tau=f(Z)]\,\mathbf 1_S$, where $J$ is the group of $u$; this is $\mathbf 1_S$ if $f(J)=f(Z)$ and $0$
+otherwise. This is a test of net cost $w(\{u,z\})\log_2m$.
+\end{bookobject}
+
+If $f$ violates $(U,V)\to Z$, then $f(U)=f(V)\ne f(Z)$, so the naive test returns $0$, as required. Its cost
+grows with the alphabet, which is what Exercise~\ref{ex:reduction-constant} warns against.
+
+\subsection*{The comparison}
+
+\begin{bookobject}[Comparison of independent and shared labels, recent]
+\objectidentity{prop:comparison}{ATG.Combinatorics.Sunflower.Comparison.wordComparison}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{70}
+Fix a spectral point on $S$ and a partition of $S$ into groups $J_1,\dots,J_r$ with
+\[
+ \rho=1-\sum_{i=1}^rw(J_i)>0 .
+\]
+Let a list of rules $q_1,\dots,q_n$ force admissibility, and suppose that for each $j$ and every finite
+alphabet there is a test for $q_j$ of net cost at most $c_j$. Then every nonempty $r$-sunflower-free
+family $W$ of words of length $k$ over a finite alphabet satisfies
+\[
+ \rho\log_2|W|\le k\sum_{j=1}^nc_j .
+\]
+\end{bookobject}
+
+The number $\rho$ is the \emph{surplus}: by Object~\ref{lem:partial-diagonal-price}, sharing a label on
+all of $S$ costs $1$ per bit and sharing it within each group separately costs $\sum_iw(J_i)$ per bit.
+The proposition and its proof follow~\cite[Section~2.3]{OpenAI2026Sunflower}, where it has the same name; we have written out the bookkeeping of the tests.
+
+\begin{proof}
+Let $\Sigma$ be the alphabet, $N=|W|$, and index labels by $W$. For $x\in W$ write $E_S(x)$ for the
+tensor holding $e_x$ at every site.
+
+\emph{The input.} Put $T_0=G_{J_1}(N)\boxtimes\dots\boxtimes G_{J_r}(N)$. At a site of $J_i$ only the
+$i$th factor has a label, so the space there is $\mathbb C^W$, and
+\[
+ T_0=\sum_{(x^1,\dots,x^r)\in W^r}\;\bigotimes_{i=1}^r\bigotimes_{s\in J_i}e_{x^i}:
+\]
+each group holds its own word. For each column $c$ and each rule $j$ take a test for $q_j$ over $\Sigma$,
+with tensors $R^{c,j}$, $Q^{c,j}$ and maps $M^{c,j}_{s,\sigma}$. Let $R$ and $Q$ be the products of all
+the $R^{c,j}$ and of all the $Q^{c,j}$, grouped by site.
+
+\emph{The restriction.} At a site $s$ of $J_i$ the space of $T_0\boxtimes R$ is $\mathbb C^W$ tensored
+with the spaces of the $R^{c,j}$. Let $s$ be controlled by its word label $x$, applying
+$\bigotimes_{c,j}M^{c,j}_{s,x_c}$ to the other factors (Object~\ref{lem:controlled-map}). In the summand of
+$T_0\boxtimes R$ for $(x^1,\dots,x^r)$, a site of $J_i$ reads $x^i$, so test $(c,j)$ sees the assignment
+$f_c$ with $f_c(J_i)=x^i_c$: column $c$ of the array of the words. The summand becomes
+\[
+ \Bigl(\bigotimes_{i}\bigotimes_{s\in J_i}e_{x^i}\Bigr)\boxtimes\mathop{\boxtimes}_{c,j}R^{c,j}_{f_c}.
+\]
+If all $x^i$ equal one word $x$, every $f_c$ is constant, every test returns $Q^{c,j}$, and the summand
+becomes $E_S(x)\boxtimes Q$. Otherwise, as $W$ is $r$-sunflower-free, some column $c$ is inadmissible.
+Then $f_c$ is neither constant nor injective, so it violates some rule $q_j$ of a list that forces
+admissibility, and the factor $R^{c,j}_{f_c}$ is $0$. The whole summand vanishes. Adding up,
+\[
+ G_S(N)\boxtimes Q\le T_0\boxtimes R .
+\]
+
+\emph{The prices.} By monotonicity, multiplicativity and Object~\ref{lem:partial-diagonal-price},
+\[
+ N\cdot\prod_{c,j}F(Q^{c,j})\le\prod_{i=1}^rN^{w(J_i)}\cdot\prod_{c,j}F(R^{c,j}) .
+\]
+Each $Q^{c,j}$ is nonzero and is a restriction of $R^{c,j}$ (take a constant $f$), so all these values
+are at least $1$. Taking $\log_2$,
+\[
+ \rho\log_2N\le\sum_{c=1}^k\sum_{j=1}^n\bigl(h(R^{c,j})-h(Q^{c,j})\bigr)\le k\sum_jc_j .\qedhere
+\]
+\end{proof}
+
+\paragraph{A hand calculation.} Take $r=3$ groups $A$, $B$, $Z$, the three rules of
+Object~\ref{lem:anchor-rules}, and $W=\{1,2\}^2$ from Section~\ref{sec:sunflowers-words}. The input
+$T_0$ has $4^3=64$ summands, one for each choice of words $(x^A,x^B,x^Z)$. The four repeated words
+survive. Consider $(11,12,21)$: column~$1$ reads $1,1,2$, so $f_1(A)=f_1(B)=1\ne f_1(Z)$ violates
+$(A,B)\to Z$, and the test for that rule in column~$1$ kills the summand. For $(11,22,12)$, column~$1$
+reads $1,2,1$; now $f_1(A)=f_1(Z)\ne f_1(B)$ violates $(A,Z)\to B$. Every one of the $60$ other
+summands has such a column. What remains is $G_S(4)\boxtimes Q$.
+
+With naive tests, $c_j=w(P_j)\log_2m$ for the pair $P_j$ of sites read, and the proposition gives
+$|W|\le m^{k\sum_jw(P_j)/\rho}$, a bound that grows with the alphabet. The rest of the argument, in
+Section~\ref{sec:planar-placement} and Chapter~10, chooses the spectral point so that $\rho>0$ and the
+tests cost a bounded amount for every alphabet.
+
+\paragraph{Recap.} A spectral point on a set of sites prices a label shared on $P$ at $w(P)$ per bit.
+Sharing a word among all groups costs $1$ per bit, among the groups separately $\sum_iw(J_i)$. Sites
+can read labels and act on them. Rules force the columns of an array to be admissible, and a test
+for a rule kills every summand in which the rule fails. If the surplus is positive and each test has
+net cost at most $c_j$, a sunflower-free family of words satisfies $\rho\log_2|W|\le k\sum_jc_j$.
+
+\begin{sectionexercises}
+Difficulty runs from 1 (direct practice) to 5 (extended challenge). Solutions are in
+Appendix~\ref{ch:sunflowers-solutions}.
+
+\begin{exercise}
+\objectidentity{ex:diagonal-product}{ATG.Exercises.Sunflowers.diagonal_product}
+\draftgap{Lean solution pending}{70}
+(Difficulty 1.) Let $S=\{s,t\}$. Write out $G_S(2)\boxtimes G_S(3)$ as a sum of products of basis
+vectors, and rename the labels to obtain $G_S(6)$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:net-cost-nonnegative}{ATG.Exercises.Sunflowers.net_cost_nonnegative}
+\draftgap{Lean solution pending}{70}
+(Difficulty 1.) Show that every test has net cost at least $0$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:three-labels}{ATG.Exercises.Sunflowers.three_labels}
+\draftgap{Lean solution pending}{70}
+(Difficulty 2.) Using only that $f(L)=F(G_P(L))$ is multiplicative and nondecreasing, and that
+$2^{15}<3^{10}<2^{16}$, show that $1.5\,w(P)\le h(G_P(3))\le1.6\,w(P)$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:controlled-composition}{ATG.Exercises.Sunflowers.controlled_composition}
+\draftgap{Lean solution pending}{70}
+(Difficulty 2.) Show that applying the controlled map of $(M_x)$ and then that of $(M'_x)$ is the
+controlled map of $(M'_xM_x)$. Show also that if all $M_x$ equal one map $M$, the controlled map is
+$\mathrm{id}\otimes M$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:subadditive-weights}{ATG.Exercises.Sunflowers.subadditive_weights}
+\draftgap{Lean solution pending}{70}
+(Difficulty 3.) Weights of overlapping and of disjoint sets.
+\begin{exercisepart}
+\objectidentity{ex:subadditive-weights-overlap}{ATG.Exercises.Sunflowers.subadditive_weights_overlap}
+\draftgap{Lean solution pending}{70}
+Show that $w(P\cup P')\le w(P)+w(P')$ when $P\cap P'\ne\varnothing$. \emph{Hint:} at a common site,
+compare the two labels.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:subadditive-weights-disjoint}{ATG.Exercises.Sunflowers.subadditive_weights_disjoint}
+\draftgap{Lean solution pending}{70}
+Using Object~\ref{example:flattening-weights}, show that the inequality can fail for disjoint $P$ and $P'$.
+\end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:flattening-surplus}{ATG.Exercises.Sunflowers.flattening_surplus}
+\draftgap{Lean solution pending}{70}
+(Difficulty 2.) For the flattening rank $F_C$, show that the surplus of a partition into groups is $1$
+if every group lies on one side of the cut, and at most $0$ otherwise.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:three-rules}{ATG.Exercises.Sunflowers.three_rules}
+\draftgap{Lean solution pending}{70}
+(Difficulty 2.) For $r=3$ the list of Object~\ref{lem:anchor-rules} is $(A,B)\to Z$, $(A,Z)\to B$,
+$(B,Z)\to A$. Show that no two of these three rules force admissibility.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:four-groups}{ATG.Exercises.Sunflowers.four_groups}
+\draftgap{Lean solution pending}{70}
+(Difficulty 2.) Show that the list of Object~\ref{lem:anchor-rules} has $(r-2)(r+3)/2$ rules. For
+$r=4$, show that without the rule $(Z_1,Z_2)\to A$ the list no longer forces admissibility.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:comparison-length-one}{ATG.Exercises.Sunflowers.comparison_length_one}
+\draftgap{Lean solution pending}{70}
+(Difficulty 2.) What are the $r$-sunflower-free families of words of length $1$, and how large can they
+be? What does Object~\ref{prop:comparison} say about them, and in what sense is that weaker but more
+useful than the truth?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:naive-flattening}{ATG.Exercises.Sunflowers.naive_flattening}
+\draftgap{Lean solution pending}{70}
+(Difficulty 3.) Let $r=3$, let $A$ and $B$ lie in the cut $C$ and $Z=S\setminus C$, and use the
+flattening rank $F_C$. Find, for each rule of Object~\ref{lem:anchor-rules}, the cheapest naive test,
+and show that Object~\ref{prop:comparison} then gives only $|W|\le m^k$, where $m$ is the size of the
+alphabet.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:two-groups}{ATG.Exercises.Sunflowers.two_groups}
+\draftgap{Lean solution pending}{70}
+(Difficulty 3.) Let $S=A\sqcup B$ with $A$ and $B$ nonempty, and $N\ge2$. Show that $G_S(N)$ is not a
+restriction of $G_A(N)\boxtimes G_B(N)$. Relate this to Object~\ref{prop:comparison} with two groups
+and no rules, and to Exercise~\ref{ex:two-petals}.
+\end{exercise}
+\end{sectionexercises}
