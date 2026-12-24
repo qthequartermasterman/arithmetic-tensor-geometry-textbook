@@ -16,6 +16,10 @@ build() {
   local source=$1 name extension status=0
   name=$(basename "$source" .tex)
   tectonic -Z search-path=. --keep-intermediates --keep-logs --outdir build "$source"
+  # Draft notices come first so that the reasons for a failure end the output.
+  echo "Draft gaps reported in $name.log:"
+  grep -F 'DRAFT PENDING:' "build/$name.log" || true
+  python3 "$root/scripts/check-correspondence.py" "build/$name.aux" "build/$name-names.txt" || status=1
   # Tectonic can exit successfully without writing everything the checks read.
   # Outputs of earlier builds were removed above, so these are current.
   for extension in aux blg log pdf; do
@@ -24,10 +28,6 @@ build() {
       status=1
     fi
   done
-  # Draft notices come first so that the reasons for a failure end the output.
-  echo "Draft gaps reported in $name.log:"
-  grep -F 'DRAFT PENDING:' "build/$name.log" || true
-  python3 "$root/scripts/check-correspondence.py" "build/$name.aux" "build/$name-names.txt" || status=1
   if grep -Ei 'LaTeX Warning: (There were undefined references|Reference .* undefined|Citation .* undefined|There were multiply-defined labels|Label .* multiply defined)|Package .* Warning:.*(undefined references|undefined citations)|undefined citations' "build/$name.log"; then
     echo "Build of $source failed: resolve the references, citations or duplicate labels above." >&2
     status=1

@@ -107,14 +107,15 @@ for extension in aux blg log pdf; do
     printf '%s\n' '\atgentry{def:wire}{ATG.Wire}{object}{1.2.3}{}{a.tex:3}' > "build/$output"
   else
     echo "clean $extension" > "build/$output"
+    if [[ $extension == log ]]; then printf '%s' "$NOTICES" >> "build/$output"; fi
   fi
 done
 """)
         stub.chmod(0o755)
 
-    def stub_build(self, skip="", empty=""):
+    def stub_build(self, skip="", empty="", notices=""):
         path = f"{self.root / 'bin'}{os.pathsep}{os.environ['PATH']}"
-        return self.build(PATH=path, SKIP=skip, EMPTY=empty)
+        return self.build(PATH=path, SKIP=skip, EMPTY=empty, NOTICES=notices)
 
     def test_complete_outputs_pass(self):
         result = self.stub_build()
@@ -131,6 +132,14 @@ done
                         result = self.stub_build(**case)
                         self.assert_failed(result, document)
                         self.assertIn(f"missing or empty output build/{output}.", result.stdout)
+
+    def test_draft_notices_do_not_hide_a_missing_output(self):
+        # The release preview shows only the last 30 lines of a failed build.
+        result = self.stub_build(skip="main.pdf", notices="DRAFT PENDING: gap\n" * 40)
+        self.assert_failed(result, "main")
+        self.assertEqual(result.stdout.count("DRAFT PENDING:"), 40)
+        excerpt = "\n".join(result.stdout.splitlines()[-30:])
+        self.assertIn("missing or empty output build/main.pdf.", excerpt)
 
 
 if __name__ == "__main__":
