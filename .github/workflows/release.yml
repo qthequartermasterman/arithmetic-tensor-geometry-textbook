@@ -17,6 +17,7 @@ on:
       - lean/*
       - scripts/build-book.sh
       - scripts/check-correspondence.py
+      - scripts/check-lean-scope.py
       - scripts/preview-release.py
       - scripts/publish-release.py
       - scripts/test-preview-release.py
@@ -37,6 +38,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Check that the Lean audit covers every file
+        run: python3 scripts/check-lean-scope.py
       - name: Test the release rules
         run: |
           python3 scripts/test-preview-release.py
