@@ -529,7 +529,8 @@ theorem cost_mul {x y z x' y' z' : ℕ} (hx : 0 < x) (hy : 0 < y) (hz : 0 < z) (
   ring
 
 /-- **Costs add.** Two networks laid on top of each other contract to the product grouped
-by site. The wire dimensions are multiplied, so the costs are added. -/
+by site. The wire dimensions are multiplied, so the costs are added. The wires must be nonempty
+for this, because Lean sets `log₂ 0 = 0`. The equation of tensors does not need it. -/
 theorem contract_product [Nonempty AB] [Nonempty AC] [Nonempty BC] [Nonempty AB'] [Nonempty AC']
     [Nonempty BC'] (a : Matrix A (AB × AC) K) (b : Matrix B (AB × BC) K)
     (c : Matrix C (AC × BC) K) (a' : Matrix A' (AB' × AC') K) (b' : Matrix B' (AB' × BC') K)

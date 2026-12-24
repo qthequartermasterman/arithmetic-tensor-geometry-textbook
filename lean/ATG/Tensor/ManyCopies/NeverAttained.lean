@@ -17,7 +17,10 @@ argument follows chapter 4:
 
 ## Sources
 
-The argument is arranged for this book and no upstream code is copied. As in
+The argument is arranged for this book. The chapter credits Kopparty, Moshkovitz and Zuiddam
+with a stronger bound, `q ≤ ⌈3n²/4⌉`, which implies the result. It is not formalized here.
+
+No upstream code is copied. As in
 `OAI/LinearAlgebra/SpectralBooks/BlockDiagRank.lean` of openai/math (Apache-2.0, revision
 `25d68c071b4859f800ddbe07a3d51f37830104d2`), which treats two blocks,
 `rank_diagonalCopies` computes a rank from the product of the ranges of the blocks.
