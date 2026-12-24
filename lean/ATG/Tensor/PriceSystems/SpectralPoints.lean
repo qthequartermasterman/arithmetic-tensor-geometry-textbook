@@ -150,7 +150,8 @@ theorem directSums_succ {m : ℕ} {A B C : Type} [Fintype A] [Fintype B] [Fintyp
         (directSums T) := by
   classical
   let split (X : Type) : Fin (m + 1) × X → (Fin m × X) ⊕ X :=
-    fun p => Fin.lastCases (motive := fun _ => (Fin m × X) ⊕ X) (.inr p.2) (fun r => .inl (r, p.2)) p.1
+    fun p => Fin.lastCases (motive := fun _ => (Fin m × X) ⊕ X) (.inr p.2)
+      (fun r => .inl (r, p.2)) p.1
   let join (X : Type) : (Fin m × X) ⊕ X → Fin (m + 1) × X :=
     Sum.elim (fun p => (Fin.castSucc p.1, p.2)) (fun x => (Fin.last m, x))
   have joined : ∀ i j k, directSums T (join A i) (join B j) (join C k) =
