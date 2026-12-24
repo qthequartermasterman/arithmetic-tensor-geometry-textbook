@@ -8,12 +8,12 @@ argument follows chapter 4:
 
 1. At that cost all three cut bounds are equalities, so the three wires have one common
    dimension `n`, with `n² = q`.
-2. Each flattening of the shared label factors through a site matrix, so each site
-   matrix has rank `q`. It is square once the pairs of wire values are numbered, and
-   therefore invertible.
+2. The flattenings of the shared label at `B` and `C` factor through the site matrices `b`
+   and `c`, so these have rank `q`. They are square once the pairs of wire values are
+   numbered, and therefore invertible.
 3. Fix one label of `A`. The slice of the shared label has rank `1`. In the network it is
-   `b Z cᵀ`, where `Z` consists of `n` copies of a nonzero matrix `X`. Its rank is
-   `n · rank X ≥ n ≥ 2`, a contradiction.
+   `b Z cᵀ`, where `Z` consists of `n` copies of a matrix `X`. So `1 = n · rank X`, which is
+   impossible for `n ≥ 2`.
 
 ## Sources
 
@@ -99,16 +99,6 @@ theorem rank_diagonalCopies {AB AC BC : Type} [Fintype AC] [Fintype AB] [Fintype
   rw [Matrix.rank, range, LinearMap.finrank_range_of_inj injective, Module.finrank_pi_fintype]
   simp [Matrix.rank]
 
-/-- A matrix that is not zero has positive rank. -/
-theorem one_le_rank_of_ne_zero {m n : Type} [Fintype n] [Finite m] {X : Matrix m n K}
-    (nonzero : X ≠ 0) : 1 ≤ X.rank := by
-  classical
-  refine Nat.one_le_iff_ne_zero.mpr fun zero => nonzero ?_
-  have trivial : LinearMap.range X.mulVecLin = ⊥ := Submodule.finrank_eq_zero.mp zero
-  have vanish := LinearMap.range_eq_bot.mp trivial
-  ext x y
-  simpa using congrFun (LinearMap.congr_fun vanish (Pi.single y 1)) x
-
 /-! ## Site matrices of full rank -/
 
 /-- A square matrix of full rank is invertible. -/
@@ -143,16 +133,8 @@ variable {q : ℕ} {AB AC BC : Type} [Fintype AB] [Fintype AC] [Fintype BC]
   {a : Matrix (Fin q) (AB × AC) K} {b : Matrix (Fin q) (AB × BC) K}
   {c : Matrix (Fin q) (AC × BC) K}
 
-/-- The flattening at `A` is `a` times another matrix and has rank `q`, so the `q` rows of
-`a` are independent. -/
-theorem rank_siteA (h : contract a b c = sharedLabel q) : a.rank = q := by
-  refine le_antisymm (by simpa using a.rank_le_card_height) ?_
-  have factor := flattenA_contract_eq_mul a b c
-  rw [h] at factor
-  calc q = (flattenA (sharedLabel (K := K) q)).rank := (rank_flattenA_sharedLabel q).symm
-    _ ≤ a.rank := factor ▸ Matrix.rank_mul_le_left _ _
-
-/-- The same argument at `B`, after redrawing the network. -/
+/-- The flattening at `B` is `b` times another matrix, once the network is redrawn with `B`
+first. It has rank `q`, so `b` has rank `q`. -/
 theorem rank_siteB (h : contract a b c = sharedLabel q) : b.rank = q := by
   refine le_antisymm (by simpa using b.rank_le_card_height) ?_
   have factor := (flattenB_contract_eq a b c).trans (flattenA_contract_eq_mul _ _ _)
@@ -184,12 +166,12 @@ theorem rank_sliceA_sharedLabel (i : Fin q) :
     (fun _ : Unit => i) (fun _ : Unit => i)
   rwa [entry, Matrix.rank_one, Fintype.card_unit] at bound
 
-/-- If every pair of wires has exactly `q` pairs of values, then the wire `BC` has
-dimension at most one. The slice at a label of `A` has rank `1`. In the network its rank is
-`|BC| · rank X`, and `X` is not zero because it is a row of the invertible matrix `a`. -/
-theorem card_le_one_of_square (hq : 1 ≤ q) (h : contract a b c = sharedLabel q)
-    (hA : Fintype.card AB * Fintype.card AC = q) (hB : Fintype.card AB * Fintype.card BC = q)
-    (hC : Fintype.card AC * Fintype.card BC = q) : Fintype.card BC ≤ 1 := by
+/-- If the wires at `B` and at `C` have exactly `q` pairs of values, then the wire `BC` has
+dimension one. The slice at a label of `A` has rank `1`, and in the network its rank is
+`|BC| · rank X`. -/
+theorem card_eq_one_of_square (hq : 1 ≤ q) (h : contract a b c = sharedLabel q)
+    (hB : Fintype.card AB * Fintype.card BC = q) (hC : Fintype.card AC * Fintype.card BC = q) :
+    Fintype.card BC = 1 := by
   classical
   let i : Fin q := ⟨0, hq⟩
   let X : Matrix AB AC K := fun x y => a i (x, y)
@@ -205,19 +187,7 @@ theorem card_le_one_of_square (hq : 1 ≤ q) (h : contract a b c = sharedLabel q
           rw [rank_mul_eq_of_full_rank c (rank_siteC h) (by rw [Fintype.card_prod, hC]),
             Matrix.rank_transpose]
       _ = Fintype.card BC * X.rank := rank_diagonalCopies X
-  have nonzero : X ≠ 0 := by
-    intro zero
-    let e : Fin q ≃ AB × AC := (Fintype.equivFinOfCardEq (by rw [Fintype.card_prod, hA])).symm
-    have unit : IsUnit (a.submatrix id e) := by
-      apply isUnit_of_rank_eq_card
-      rw [show a.submatrix id e = a.submatrix (Equiv.refl _) e from rfl, Matrix.rank_submatrix,
-        rank_siteA h, Fintype.card_fin]
-    refine ((Matrix.isUnit_iff_isUnit_det _).mp unit).ne_zero
-      (Matrix.det_eq_zero_of_row_eq_zero i fun t => ?_)
-    exact congrFun (congrFun zero (e t).1) (e t).2
-  calc Fintype.card BC ≤ Fintype.card BC * X.rank :=
-        Nat.le_mul_of_pos_right _ (one_le_rank_of_ne_zero nonzero)
-    _ = 1 := ranks.symm
+  exact Nat.eq_one_of_mul_eq_one_right ranks.symm
 
 end Square
 
@@ -264,7 +234,7 @@ theorem wires_equal {q x y z : ℕ} (hq : 1 ≤ q) (hA : x * y = q) (hB : x * z 
   exact ⟨hxy, rfl, by rw [pow_two]; exact hC⟩
 
 /-- **The bound is never attained.** A cheapest network at rate `3/2` would have three
-wires of dimension `n` with `n² = q ≥ 2`, but its slice allows only `n ≤ 1`. -/
+wires of dimension `n` with `n² = q ≥ 2`, but its slice allows only `n = 1`. -/
 theorem rate_gt (K : Type) [Field K] {q : ℕ} (hq : 2 ≤ q) : 3 / 2 < rate K q := by
   refine lt_of_le_of_ne (rate_range K hq).1 fun equal => ?_
   obtain ⟨x, y, z, h, value⟩ := exists_cheapest K (q := q) (by omega)
@@ -273,10 +243,9 @@ theorem rate_gt (K : Type) [Field K] {q : ℕ} (hq : 2 ≤ q) : 3 / 2 < rate K q
   obtain ⟨hA, hB, hC⟩ := cuts_tight (by omega) h exact_cost
   obtain ⟨_, _, square⟩ := wires_equal (by omega) hA hB hC
   obtain ⟨a, b, c, h⟩ := h
-  have small : z ≤ 1 := by
-    simpa using card_le_one_of_square (by omega) h (by simpa using hA) (by simpa using hB)
-      (by simpa using hC)
-  have : z ^ 2 ≤ 1 := by simpa using Nat.pow_le_pow_left small 2
+  have one : z = 1 := by
+    simpa using card_eq_one_of_square (by omega) h (by simpa using hB) (by simpa using hC)
+  rw [one, one_pow] at square
   omega
 
 end Slice

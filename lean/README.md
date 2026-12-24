@@ -272,8 +272,8 @@ part 1), over an arbitrary field. They use `contract` and `sharedLabel` from
 | `lem:fewer-labels`, and its restatement as a chapter 2 restriction | `Realizes.mono`, `leastCost_mono`, `sharedLabel_restriction` |
 | `thm:repeat-block`, `claim:six-label-blocks` | `leastCost_pow_le`, `rate_le_of_block`, `six_label_blocks` |
 | `thm:never-attained`: the wires are equal | `cuts_tight`, `wires_equal` |
-| The site matrices have rank `q` and are invertible | `rank_siteA`, `rank_siteB`, `rank_siteC`, `isUnit_of_rank_eq_card`, `rank_mul_eq_of_full_rank` |
-| One slice, its rank on both sides, and the contradiction | `sliceA_contract`, `rank_sliceA_sharedLabel`, `rank_diagonalCopies`, `card_le_one_of_square`, `rate_gt` |
+| The site matrices `b` and `c` have rank `q` and are invertible | `rank_siteB`, `rank_siteC`, `isUnit_of_rank_eq_card`, `rank_mul_eq_of_full_rank` |
+| One slice, its rank on both sides, and the contradiction | `sliceA_contract`, `rank_sliceA_sharedLabel`, `rank_diagonalCopies`, `card_eq_one_of_square`, `rate_gt` |
 
 `leastCost` is defined as an infimum, and `leastCost_isLeast` shows that it is a
 minimum for `q ≥ 1`. Lean sets `log₂ 0 = 0`, so the costs in `contract_product`
