@@ -122,6 +122,27 @@ class ReportTests(unittest.TestCase):
         self.book(NOTICE + CHAPTER + NOTICE)
         self.assertEqual(len(self.report("--base", "base")["manuscript"]["added"]), 1)
 
+    def test_notices_on_one_line_keep_their_own_text(self):
+        first, second = r"\draftgap{First}{14}", r"\draftgap{Second}{14}"
+        self.book(first + second + "\n" + CHAPTER, "base/")
+        for kept, gone in ((second, "First"), (first, "Second")):
+            with self.subTest(gone=gone):
+                self.book(kept + "\n" + CHAPTER)
+                part = self.report("--base", "base")["manuscript"]
+                self.assertEqual(part["added"], [])
+                self.assertEqual([gap["reason"] for gap in part["resolved"]], [gone])
+
+    def test_report_names_its_base_or_says_there_is_none(self):
+        self.book(CHAPTER, "base/")
+        self.book(CHAPTER)
+        page = self.root / "book/build/gap-report.md"
+        report = self.report("--base", "base", "--base-commit", "abc123")
+        self.assertEqual(report["base"], "abc123")
+        self.assertIn("Compared with abc123.", page.read_text(encoding="utf-8"))
+        report = self.report()
+        self.assertEqual((report["base"], report["manuscript"]["added"]), (None, None))
+        self.assertIn("Not compared with a base", page.read_text(encoding="utf-8"))
+
     def test_deleting_an_object_does_not_resolve_its_gap(self):
         pending = CHAPTER.replace("A cut bound.\n", "A cut bound.\n\\draftgap{No proof}{14}\n")
         self.book(pending, "base/")

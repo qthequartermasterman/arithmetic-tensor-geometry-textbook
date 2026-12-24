@@ -60,7 +60,9 @@ For a publishable manuscript, add `--release` when invoking
 
 ### Gap report
 
-CI compares the draft gaps with those of the base branch. It writes
+CI compares the draft gaps with those of the parent commit, which for a pull
+request is the tip of the base branch. The report names that commit. If its book
+does not build, the report says that no comparison was made. CI writes
 `gap-report.md` and `gap-report.json`, which are attached to the run as
 `gap-report` and shown on its summary page. To make the report locally after
 building the book:

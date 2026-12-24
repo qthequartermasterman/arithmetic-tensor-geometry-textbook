@@ -32,17 +32,26 @@ class Document:
         self.folder = root / folder
         self.entries, gaps = registry.read_registry(root / f"book/build/{name}.aux")
         self.ids = {entry.stable_id for entry in self.entries}
-        self.gaps = [{"id": gap.stable_id, "issue": int(gap.issue), "source": gap.source,
-                      "reason": self.reason(gap.source)} for gap in gaps]
+        left = Counter(gap.source for gap in gaps)
+        self.gaps = []
+        for gap in gaps:
+            self.gaps.append({"id": gap.stable_id, "issue": int(gap.issue), "source": gap.source,
+                              "reason": self.reason(gap.source, left[gap.source])})
+            left[gap.source] -= 1
 
-    def reason(self, source):
-        """Read a notice's text. LaTeX reports the line where the notice ends."""
+    def reason(self, source, position):
+        """Read the text of a notice, given its position from the end of its line.
+
+        LaTeX reports the line where a notice ends, or where a command ends that
+        has the notice in its argument. So several notices can share a line.
+        """
         name, line = source.rsplit(":", 1)
         text = "".join((self.folder / name).read_text(encoding="utf-8")
                        .splitlines(keepends=True)[:int(line)])
-        start = text.rfind(r"\draftgap{")
-        if start < 0:
+        starts = [match.start() for match in re.finditer(r"\\draftgap\{", text)]
+        if len(starts) < position:
             raise ValueError(f"{source}: could not find the draft notice")
+        start = starts[-position]
         depth, begin = 0, start + len(r"\draftgap")
         for index in range(begin, len(text)):
             depth += {"{": 1, "}": -1}.get(text[index], 0)
@@ -118,7 +127,8 @@ def statuses(document, audited):
 
 
 def markdown(report):
-    lines = ["# Draft gaps", ""]
+    lines = ["# Draft gaps", "", f"Compared with {report['base']}." if report["base"] else
+             "Not compared with a base. In CI, this means that the base book did not build.", ""]
 
     def section(title, items, empty="None."):
         lines.extend([f"## {title}", "", *([f"- {item}" for item in items] or [empty]), ""])
@@ -135,9 +145,7 @@ def markdown(report):
     lines.extend(["A checked declaration has not necessarily been compared with the text.", ""])
     for name in ("manuscript", "fixture"):
         part = report[name]
-        if part["added"] is None:
-            lines.extend([f"The {name} was not compared with a base.", ""])
-        else:
+        if part["added"] is not None:
             for change in ("added", "resolved"):
                 section(f"Gaps {change} in the {name}", map(describe, part[change]))
             section(f"Objects removed from the {name}", part["removed"])
@@ -150,6 +158,8 @@ def main():
     parser.add_argument("--audit", type=Path, required=True,
                         help="saved output of lean/check-axioms.sh book/build/lean-names.txt")
     parser.add_argument("--base", type=Path, help="copy of the base repository with a built book")
+    parser.add_argument("--base-commit", default="the given base",
+                        help="how to name the base in the report")
     parser.add_argument("--check-issues", action="store_true",
                         help="look up each tracking issue with the gh command")
     args = parser.parse_args()
@@ -172,6 +182,7 @@ def main():
         return 1
     report = {
         "schema": 1,
+        "base": args.base_commit if args.base else None,
         "issues_checked": args.check_issues,
         "problems": problems,
         "manuscript": compare(manuscript, bases[0]),

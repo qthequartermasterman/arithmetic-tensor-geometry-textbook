@@ -35,11 +35,15 @@ jobs:
       - name: Build PDF and check references
         run: bash scripts/build-book.sh
       - name: Build the base manuscript for the gap report
+        # A broken base must not block the change that repairs it.
+        continue-on-error: true
         shell: bash
         run: |
           mkdir book/build/base
           git archive HEAD^1 | tar -x -C book/build/base
           bash book/build/base/scripts/build-book.sh
+          # The report uses the base only if this file exists.
+          git rev-parse HEAD^1 > book/build/base/built-commit.txt
       - name: Run build regression tests
         run: |
           python3 scripts/test-correspondence.py
@@ -54,6 +58,7 @@ jobs:
             book/build/lean-names.txt
             book/build/lean-names-sources.tsv
             book/build/*.aux
+            book/build/base/built-commit.txt
             book/build/base/book/**/*.tex
             book/build/base/book/build/*.aux
           if-no-files-found: error
@@ -130,7 +135,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 scripts/test-gap-report.py
-          python3 scripts/gap-report.py --audit book/build/lean-audit.txt --base book/build/base --check-issues
+          base=()
+          if [[ -f book/build/base/built-commit.txt ]]; then
+            base=(--base book/build/base --base-commit "$(< book/build/base/built-commit.txt)")
+          fi
+          python3 scripts/gap-report.py --audit book/build/lean-audit.txt --check-issues "${base[@]}"
       - name: Upload gap report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
