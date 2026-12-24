@@ -302,33 +302,40 @@ sections of the chapter 4 draft
 ([#50](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/50),
 parts 1 and 2), over an arbitrary field. `SphereSets` constructs large
 progression-free sets, `TriangleRate` proves that the rate tends to 3/2, and
-`NeverAttained` proves that no network costs exactly 3/2 per bit. They use `contract` and `sharedLabel` from
-`ATG.Tensor.ExactNetwork`. All names below are in the namespace
-`ATG.Tensor.ManyCopies`.
+`NeverAttained` proves that no network costs exactly 3/2 per bit. They use
+`contract` and `sharedLabel` from `ATG.Tensor.ExactNetwork`. All names below are in
+the namespace `ATG.Tensor.ManyCopies`.
 
 | Stable ID and step | Declarations |
 | --- | --- |
 | A network with given dimensions, and its cost | `Realizes`, `cost` |
 | `def:least-cost`, `def:rate` | `leastCost`, `rate` |
-| `claim:least-cost-exists` | `leastCost_isLeast` |
-| `claim:rate-range` | `rate_range` |
-| A network read from a table of patterns | `acceptMap`, `contract_accept`, `table_realizes` |
-| `example:six-labels`: each site's list, equal differences, the columns, the costs | `six_list_A`, `six_list_B`, `six_list_C`, `six_differences`, `six_columns`, `six_agree`, `six_labels` |
+| `claim:least-cost-exists`: the minimum is attained | `leastCost_isLeast`, `exists_cheapest` |
+| `claim:rate-range`: the bounds and the path of chapter 1 | `Realizes.cut_bounds`, `Realizes.cost_ge`, `path_realizes`, `path_cost`, `rate_range` |
+| Labels and wire values from any finite sets | `contract_rename`, `realizes_of_labels` |
+| A network read from a table: the sites' matrices, the coefficients, the condition for a shared label | `acceptMap`, `contract_accept`, `table_realizes` |
+| `example:six-labels`: the table and each site's list | `sixX`, `sixY`, `sixZ`, `six_list_A`, `six_list_B`, `six_list_C` |
+| Equal differences, so an accepted pattern is a column | `six_differences`, `six_columns` |
+| Each site recovers its label from its pair, so the three labels agree | `six_pairs_injective`, `six_agree` |
+| The network and its costs | `six_labels_realizes`, `six_labels` |
 | `claim:six-label-rate` | `six_labels_rate` |
 | `def:progression-free`, and its agreement with Mathlib | `ProgressionFree`, `progressionFree_iff_threeAPFree` |
 | `thm:progression-network`, `claim:progression-rate` | `progression_agree`, `progression_network`, `progression_rate` |
 | `def:site-product`, `def:site-power` | `siteProduct`, `sitePower`, `sitePower_succ` |
 | `lem:labels-multiply` | `sharedLabel_product` |
-| `lem:network-product` | `layer`, `contract_layer`, `cost_mul`, `contract_product` |
+| `lem:network-product`: the layered matrices, the contraction, the costs | `layer`, `contract_layer`, `cost_mul`, `contract_product` |
 | `lem:fewer-labels`, and its restatement as a chapter 2 restriction | `Realizes.mono`, `leastCost_mono`, `sharedLabel_restriction` |
-| `thm:repeat-block`, `claim:six-label-blocks` | `leastCost_pow_le`, `rate_le_of_block`, `six_label_blocks` |
+| `thm:repeat-block`: put cheapest networks in layers, repeat a block, compare with a power of `p` | `Realizes.mul`, `leastCost_mul_le`, `leastCost_pow_le`, `rate_le_of_block` |
+| `claim:six-label-blocks` | `six_label_blocks` |
 | `thm:behrend-sets`: a large sphere, with no progression | Mathlib's `Behrend.exists_large_sphere`; `sphere_no_progression` |
 | Vectors as digits in base `2M`, then remainders | `digits_add`, `two_mul_digits_lt`, `sphereSet`, `card_sphereSet`, `sphereSet_progressionFree`, `behrend_sets` |
-| `prop:sphere-block`: the bits of a block, its rate, and the limit of the bound | `four_le_sphereBits`, `sphere_block`, `sphere_bound_tendsto` |
+| `prop:sphere-block`: the bits of a block, its rate, and the limit of the bound | `sphereBits`, `four_le_sphereBits`, `sphere_block`, `sphere_bound_tendsto` |
 | `thm:triangle-rate`: choose a block for `ε/2`, keep it fixed, then choose `Q` | `exists_good_block`, `rate_within`, `rate_tendsto` |
 | `thm:never-attained`: the wires are equal | `cuts_tight`, `wires_equal` |
 | The site matrices `b` and `c` have rank `q` and are invertible | `rank_siteB`, `rank_siteC`, `isUnit_of_rank_eq_card`, `rank_mul_eq_of_full_rank` |
-| One slice, its rank on both sides, and the contradiction | `sliceA_contract`, `rank_sliceA_sharedLabel`, `rank_diagonalCopies`, `card_eq_one_of_square`, `rate_gt` |
+| One slice: it is `b Z cᵀ`, where `Z` is copies of one matrix | `sliceA`, `diagonalCopies`, `sliceA_contract` |
+| The rank of the slice on both sides | `rank_sliceA_sharedLabel`, `rank_diagonalCopies` |
+| `1 = n · rank X`, so `n = 1`, which contradicts `q ≥ 2` | `card_eq_one_of_square`, `rate_gt` |
 
 `leastCost` is defined as an infimum, and `leastCost_isLeast` shows that it is a
 minimum for `q ≥ 1`. Lean sets `log₂ 0 = 0`, so the costs in `contract_product`
@@ -347,7 +354,8 @@ on [#54](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-text
 Part 2 had one on
 [#50](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/50#issuecomment-8044853285).
 The proof of `thm:never-attained` was shortened after the review of part 1, and the
-new version has not been reviewed.
+new version was reviewed on
+[#58](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/58#issuecomment-8045034698).
 
 ## Prices in the plane
 
