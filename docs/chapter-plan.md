@@ -101,16 +101,83 @@ chapter 3. Chapter 8 can be skipped on the way to sunflowers, whose proof for a
 fixed number of petals uses only the plane. The needs of chapters 12–15 are
 provisional.
 
-## Pacing
+## Pacing for instructors
 
-| Pace | Fourteen weeks reach | Natural ending |
-| --- | --- | --- |
-| Half a chapter a week | Chapter 7 | Geometry forces the price |
-| One chapter a week | Chapter 14 | The two-error bound |
-| One and a half a week | Chapter 15, then up to six chapters of independent topics (provisional) | Limits on simultaneous approximation |
+These are **provisional estimates**, based on a fourteen-week semester. Chapter
+lengths and the later route will change as the material is written and taught.
+The routes below aim for a substantial result at each stopping point, rather
+than covering every chapter. They assume the mature-undergraduate baseline in
+the [project specification](project-specification.md#readers-and-prerequisites),
+but no experience with Lean.
 
-A class that wants to end on sunflowers can take chapters 1–7, 9 and 10. A second
-course can begin with a recap of whichever main results the first one reached.
+Start by checking the class's proof-writing, linear algebra, algebra, analysis
+and algorithms background. Use the book's marked review material for gaps, and
+skip a review only when students can already use the ideas it rehearses. With
+less preparation or mathematical maturity, spend longer on chapters 1–3 and
+the proofs in 4–7; omit marked applications before omitting a dependency or a
+main argument. With stronger preparation, shorten those reviews and use the
+optional branches below, but keep the motivating examples and core proofs.
+
+### One semester
+
+For a mixed-background class, take chapters 1–7, allowing about two weeks per
+chapter. This route ends at **Geometry forces the price**: the target is the
+planar half-perimeter theorem and its consequence for the long-run cost of
+sums of subexponentially many networks. Chapter 7 assumes the existence of a
+compatible Euclidean spectral flat, with wire-length normalization and joint
+convexity; it does not prove that existence. The chapter plan also calls for
+deriving the monotonicity, copying and triangle rules from the tensor axioms
+before using them. See [Chapter 7 in detail](#chapter-7-in-detail) for the
+exact assumed properties and proof outline. This route leaves out the
+higher-dimensional, sunflower and arithmetic results.
+
+A faster, proof-ready class can instead take chapters 1–7, 9 and 10, skipping
+chapter 8. The target stopping point is the fixed-petal sunflower theorem.
+Chapters 9–10 need chapter 7 but not chapter 8, as the dependency chart shows.
+This route still assumes the chapter 7 spectral flat and leaves chapters 8
+and 11–15, including the higher-dimensional and arithmetic results, for later.
+
+### Two semesters
+
+In the first semester, take chapters 1–7 and end at the planar theorem. Use the
+first week of semester two to revisit the summaries and dependencies for
+chapters 1–7: the cut-rank bound, the passage to many copies, the price axioms
+and the planar formula. Then take chapters 8–14, moving chapter 11 to any point
+after chapter 3 and before chapter 12. Chapter 8 is optional; chapters 9–10
+are also a branch that can be skipped if the class wants to focus on the
+arithmetic line. The planned endpoint is the two-error bound in chapter 14.
+
+This route assumes the chapter 7 spectral flat and, separately, the existence
+of a **modular spectral flat** in chapters 12–14. The latter is not a
+consequence of chapter 7; see the [chapter notes](#notes-for-particular-chapters)
+for the source statements. Chapter 11 can be treated as a self-contained
+stopping result on rank with small and divisible errors. Chapters 15 and 16+
+are left out: chapter 15 applies the arithmetic results to number fields and
+traces, and later chapters are independent topics.
+
+### Three semesters
+
+Take chapters 1–7 in semester one. At the start of semester two, use a review
+week to reconstruct the planar argument and its assumptions; then take
+chapters 8–11. Chapter 8 extends the geometry to higher dimensions; chapters
+9–10 give the sunflower branch, which can skip chapter 8; chapter 11 needs
+only chapter 3 among the earlier chapters. End with whichever of the higher-
+dimensional theorem, sunflower theorem or chapter 11's rank bound best fits
+the class.
+
+At the start of semester three, review the chosen endpoint and distinguish the
+exact price system of chapter 7 from the modular price system still to be
+assumed. Then take chapters 12–15, ending with limits on simultaneous
+approximation. Chapters 12–14 assume the existence of a modular spectral flat
+and derive bounds from it; chapter 15 also needs number-field and trace
+background, to be reviewed or cited as appropriate. The route through these
+later chapters is especially provisional. Independent topics in chapter 16
+onward are optional additions only when their stated prerequisites and proofs
+are ready; the Riemann-hypothesis material is an overview, not a proof.
+
+For every route, the applications are skippable sections and no later chapter
+depends on them. Keep the chapter dependency chart as the authority when
+choosing a branch. Revisit these estimates after the book has been taught.
 
 ## Chapter 7 in detail
 
