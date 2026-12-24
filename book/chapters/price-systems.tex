@@ -20,12 +20,10 @@ Chapter~2 we need restriction by local maps (Object~\ref{def:ch2-restriction}) a
 (Object~\ref{thm:ch2-restriction-trans}). From Chapter~3 we need cut rank, the general cut bound
 (Object~\ref{thm:ch3-cut-bound}), the fact that local maps do not raise cut rank
 (Object~\ref{thm:ch3-restriction-rank}) and tensor rank (Object~\ref{def:ch3-tensor-rank}). From
-Chapter~4 we need the product grouped by site, $S\boxtimes T$ (\texttt{def:site-product}),
-and the theorem that the rate $\rho(q)$ tends to $\frac32$ (\texttt{thm:triangle-rate}).
+Chapter~4 we need the product grouped by site, $S\boxtimes T$ (Object~\ref{def:site-product}),
+and the theorem that the rate $\rho(q)$ tends to $\frac32$ (Object~\ref{thm:triangle-rate}).
 Section~\ref{sec:cap-sets} is optional, and no later chapter depends on it. It uses
 arithmetic modulo~$3$.
-\draftgap{Chapter 4 is still in review as pull request 45, so its objects are named here by
-stable ID without links}{46}
 
 \begin{figure}[ht]
 \centering
@@ -103,11 +101,11 @@ summands are needed, and more generally that few summands must carry a lot.
 \objectidentity{thm:cuts-for-sums}{ATG.Tensor.PriceSystems.rank_flattenA_sum_le}
 \draftgap{Lean proof and correspondence review pending}{46}
 Let $T=T^{(1)}+\dots+T^{(m)}$ be a sum of $m$ networks. Then
-\[
+\begin{gather*}
   \operatorname{rank}T_A\le\sum_{r=1}^m d^{(r)}_{AB}d^{(r)}_{AC},\qquad
-  \operatorname{rank}T_B\le\sum_{r=1}^m d^{(r)}_{AB}d^{(r)}_{BC},\qquad
+  \operatorname{rank}T_B\le\sum_{r=1}^m d^{(r)}_{AB}d^{(r)}_{BC},\\
   \operatorname{rank}T_C\le\sum_{r=1}^m d^{(r)}_{AC}d^{(r)}_{BC}.
-\]
+\end{gather*}
 \end{bookobject}
 \begin{proof}
 Flattening is linear, so $T_A=T^{(1)}_A+\dots+T^{(m)}_A$. The rank of a sum of matrices is
@@ -163,8 +161,10 @@ All three flattenings of $U_3$ have rank $3$, like those of $\Delta_3(3)$. Moreo
 a sum of three networks, each with a single cable of dimension $2$ and cost $1$.
 \end{bookobject}
 \begin{proof}
-Order the columns of the flattening at $A$ as $11,12,13,21,22,23,31,32,33$. Row $i$ records
+Order the columns of the flattening at $A$ as $11$, $12$, $13$, $21$, $22$, $23$, $31$, $32$, $33$,
+where the first digit is the label at $B$. Row $i$ records
 the terms whose first factor is $e_i$:
+\setlength{\arraycolsep}{3pt}
 \[
   (U_3)_A=\begin{pmatrix}
   0&0&0&0&1&0&0&0&1\\
@@ -399,7 +399,7 @@ $S\le T$ when $S$ is a restriction of $T$.
 
 \begin{bookobject}[A sum is a restriction of a direct sum: classical]
 \objectidentity{lem:sum-restriction}{ATG.Tensor.PriceSystems.add_restricts_directSum}
-\draftgap{Lean proof, adapted from the upstream lemma OAI.LinearAlgebra.SpectralBooks.SiteTensor.ordinary_add_restricts, and correspondence review pending}{46}
+\draftgap{Lean proof, to be adapted from the upstream companion (see the sources below), and correspondence review pending}{46}
 If $T^{(1)},\dots,T^{(m)}$ have the same index sets, then
 $T^{(1)}+\dots+T^{(m)}\le T^{(1)}\oplus\dots\oplus T^{(m)}$. Moreover, if $S\le S'$ and $T\le T'$
 then $S\oplus T\le S'\oplus T'$.
@@ -420,7 +420,7 @@ block diagonal matrix at each site.
 
 \begin{bookobject}[Spectral point: classical]
 \objectidentity{def:spectral-point}{ATG.Tensor.PriceSystems.IsSpectralPoint}
-\draftgap{Lean definition, adapted from OAI.LinearAlgebra.SpectralBooks.normalizedSpectrum, and correspondence review pending}{46}
+\draftgap{Lean definition, to be adapted from the upstream companion (see the sources below), and correspondence review pending}{46}
 Fix a field $K$. A \emph{spectral point} assigns to every three-site tensor $T$ over $K$ a
 real number $F(T)\ge0$ such that the following hold for all tensors $S$ and $T$.
 \begin{enumerate}
@@ -486,7 +486,7 @@ The second shows that it is at least $rr'$.
 
 \begin{bookobject}[Flattening ranks are spectral points: classical]
 \objectidentity{thm:rank-spectral}{ATG.Tensor.PriceSystems.flattenA_rank_isSpectralPoint}
-\draftgap{Lean proof, adapted from OAI.LinearAlgebra.SpectralBooks.SiteTensor.cutSpectrum, and correspondence review pending}{46}
+\draftgap{Lean proof, to be adapted from the upstream companion (see the sources below), and correspondence review pending}{46}
 For each site $v\in\{A,B,C\}$, the function $F_v(T)=\operatorname{rank}T_v$ is a spectral point.
 \end{bookobject}
 \begin{proof}
@@ -549,7 +549,7 @@ $(\lambda_{AB},\lambda_{AC},\lambda_{BC})=(1,1,0)$. A cut sees only the sides it
 
 Every network is assembled from its wires. Taking one wire on each side and the product grouped
 by site gives the network in which the sites do nothing but read their cables. Chapter~4 met it
-as the matrix multiplication tensor (\texttt{claim:multiplication-triangle}).
+as the matrix multiplication tensor (Object~\ref{claim:multiplication-triangle}).
 
 \begin{bookobject}[A network is a restriction of its wires: classical]
 \objectidentity{lem:network-wires}{ATG.Tensor.PriceSystems.contract_le_wires}
@@ -594,7 +594,7 @@ their direct sum. That is all we need.
 
 \begin{bookobject}[Price of a sum of networks: classical idea, arranged for this book]
 \objectidentity{thm:sum-price}{ATG.Tensor.PriceSystems.sum_of_networks_price}
-\draftgap{Lean proof, adapted from OAI.LinearAlgebra.SpectralBooks.SiteTensor.ordinary_sum_logb_le, and correspondence review pending}{46}
+\draftgap{Lean proof, to be adapted from the upstream companion (see the sources below), and correspondence review pending}{46}
 Let $F$ be a spectral point with lengths $\lambda_{AB},\lambda_{AC},\lambda_{BC}$. If a sum of $m$
 networks realizes $\Delta_3(q)$ with $q\ge1$, then
 \[
@@ -605,10 +605,10 @@ networks realizes $\Delta_3(q)$ with $q\ge1$, then
 \begin{proof}
 Let $T^{(r)}$ be the contraction of the $r$th network. By Object~\ref{prop:spectral-basics},
 Object~\ref{lem:sum-restriction}, monotonicity and additivity,
-\[
-  q=F(\Delta_3(q))=F\Bigl(\sum_rT^{(r)}\Bigr)\le F\Bigl(\bigoplus_rT^{(r)}\Bigr)
-  =\sum_rF(T^{(r)})\le m\max_rF(T^{(r)}).
-\]
+\begin{align*}
+  q=F(\Delta_3(q))&=F\Bigl(\sum_rT^{(r)}\Bigr)\le F\Bigl(\bigoplus_rT^{(r)}\Bigr)\\
+  &=\sum_rF(T^{(r)})\le m\max_rF(T^{(r)}).
+\end{align*}
 So some $F(T^{(r)})$ is at least $q/m>0$. Take logarithms and apply
 Object~\ref{thm:network-price} to that summand.
 \end{proof}
@@ -635,9 +635,9 @@ $\log_2q\le(\lambda_{AB}+\lambda_{BC})\log_2q$. Take $q=2$. The other two paths 
 two inequalities.
 
 For the second part, let $q\ge2$ and take a network of least cost $\kappa(q)$ realizing
-$\Delta_3(q)$ (\texttt{def:least-cost} in Chapter~4), so that $\rho(q)=\kappa(q)/\log_2q$ (\texttt{def:rate}). Object~\ref{thm:network-price} gives
+$\Delta_3(q)$ (Object~\ref{def:least-cost} in Chapter~4), so that $\rho(q)=\kappa(q)/\log_2q$ (Object~\ref{def:rate}). Object~\ref{thm:network-price} gives
 $\log_2q\le\lambda\kappa(q)$, that is $1/\lambda\le\rho(q)$ for every $q\ge2$. By Chapter~4
-(\texttt{thm:triangle-rate}), $\rho(q)$ tends to $\frac32$. So $1/\lambda\le\frac32$.
+(Object~\ref{thm:triangle-rate}), $\rho(q)$ tends to $\frac32$. So $1/\lambda\le\frac32$.
 \end{proof}
 
 With equal lengths $\lambda$, Object~\ref{thm:sum-price} gives a largest cost of at least
@@ -694,6 +694,21 @@ theorem on Euclidean prices~\cite[Theorem~1.1]{OpenAI2026Euclidean}. Chapter~7 s
 weaker form of that theorem and shows that the geometry of the plane forces the value $\frac32$
 per bit.
 
+\paragraph{Proved, cited and assumed.} Here is the status of every result in this chapter.
+\begin{itemize}
+\item \emph{Proved here.} Every object in Sections~\ref{sec:adding-networks} and~\ref{sec:cap-sets},
+and every object of this section up to Object~\ref{claim:inequalities-suffice}. Part~2 of
+Object~\ref{prop:price-limits} also uses Object~\ref{thm:triangle-rate}, which Chapter~4 proves.
+\item \emph{Cited without proof, from Strassen~(1991)~\cite{Strassen1991Degeneration}.} The
+definition of $\zeta^\theta$, equations (2.4) and (2.5) on p.~134; the bounds
+$1\le\zeta^\theta(T)\le m^{\theta_A}n^{\theta_B}p^{\theta_C}$ on p.~135; monotonicity, Lemma~2.4 on
+p.~138; additivity on direct sums, Lemma~2.6 on p.~139; and submultiplicativity, Lemma~2.7 on
+p.~141.
+\item \emph{Assumed.} Object~\ref{assume:support-functional}, which is exactly what these
+citations give. Only Object~\ref{cor:three-halves-sum} and Exercise~\ref{ex:cw-excluded} depend on
+it.
+\end{itemize}
+
 \begin{bookobject}[Three halves for sums: classical, given the assumption]
 \objectidentity{cor:three-halves-sum}{ATG.Tensor.PriceSystems.sum_cost_ge_three_halves}
 \draftgap{Depends on the assumption above. Lean proof and correspondence review pending}{46}
@@ -726,7 +741,12 @@ of~\cite[Corollary~1.2]{OpenAI2026Arithmetic}: ``additivity before taking logari
 value on that sum by the largest value on a summand plus $\Delta(S)\log m$ for $m$ summands''.
 The subsection ``Points and distances'' of Section~2 of that paper states it for compatible systems
 of functionals, and Section~1.1 of~\cite{OpenAI2026Euclidean} gives it for Euclidean prices. The lemma that a sum is a
-restriction of a direct sum is stated in both papers. The lengths of wires, the bounds of
+restriction of a direct sum is stated in both papers. The OpenAI Lean companion at revision \texttt{25d68c0} (Apache License~2.0) proves the matching
+facts in the folder \texttt{OAI/LinearAlgebra/SpectralBooks}: the axioms are
+\texttt{normalizedSpectrum} in \texttt{Spectrum.lean}, the flattening ranks are \texttt{cutSpectrum} in
+\texttt{CutSpectrum.lean}, and the sum lemmas are \texttt{ordinary\_add\_restricts} and
+\texttt{ordinary\_sum\_logb\_le} in \texttt{PriceOrdinary.lean}. This book's companion will adapt them;
+none is imported yet. The lengths of wires, the bounds of
 Object~\ref{prop:price-limits} and the reading of a cut as a price with lengths $(1,1,0)$ are
 arranged for this book.
 
@@ -814,7 +834,7 @@ and compare with this bound for the rank at $A$.
 \objectidentity{ex:six-label-length}{ATG.Exercises.PriceSystems.six_label_length}
 \draftgap{Lean solution pending}{46}
 (Difficulty 3.) Suppose all three lengths of $F$ equal $\lambda$. Use the six-label network of
-Chapter~4 (\texttt{example:six-labels}) to show, without the limit theorem, that
+Chapter~4 (Object~\ref{example:six-labels}) to show, without the limit theorem, that
 $\lambda\ge\log_26/(3\log_23)>0.54$.
 \end{exercise}
 
@@ -831,8 +851,8 @@ the smallest $d$ for which the argument works?
 \draftgap{Lean solution pending}{46}
 (Difficulty 4.) Show that every spectral point satisfies
 $\lambda_{AB}+\lambda_{AC}+\lambda_{BC}\ge2$. \emph{Hint:} use the networks of
-\texttt{thm:progression-network} with the large progression-free sets of
-\texttt{thm:behrend-sets}, both in Chapter~4, whose three sides have the same dimension.
+Object~\ref{thm:progression-network} with the large progression-free sets of
+Object~\ref{thm:behrend-sets}, both in Chapter~4, whose three sides have the same dimension.
 \end{exercise}
 
 \begin{exercise}
@@ -863,10 +883,10 @@ when $x=y=z$.
 \end{bookobject}
 
 Since $2=-1$ in $\mathbb F_3$, the condition $x+y+z=0$ says $x+y=2z$. So cap sets are the
-progression-free sets of Chapter~4 (\texttt{def:progression-free}) in the group $\mathbb F_3^n$, and
+progression-free sets of Chapter~4 (Object~\ref{def:progression-free}) in the group $\mathbb F_3^n$, and
 a cap set $A$ gives a triangle network with three sides of dimension $3^n$ that shares $3^n|A|$
-labels (\texttt{thm:progression-network}). The set of vectors with all entries $0$ or $1$ is a cap
-set with $2^n$ members (\texttt{ex:ternary-digits} in Chapter~4). Could cap sets be nearly as
+labels (Object~\ref{thm:progression-network}). The set of vectors with all entries $0$ or $1$ is a cap
+set with $2^n$ members (Object~\ref{ex:ternary-digits} in Chapter~4). Could cap sets be nearly as
 large as $\mathbb F_3^n$? Then these networks would approach $\frac32$ per bit. Ellenberg and
 Gijswijt proved that they cannot. The proof counts summands, like Section~\ref{sec:adding-networks},
 but with a different kind of summand.
@@ -1025,7 +1045,7 @@ Object~\ref{lem:count-small-sum}.
 The bound is better than the trivial $3^n$ from $n=4$ on (Exercise~\ref{ex:small-n}). For the
 networks of Chapter~4 it means that cap sets give a cost per bit of at least
 $3\log_23/(\log_23+\log_22.756)>1.56$ for large $n$. So they cannot reach $\frac32$, while the sets of
-Behrend in the cyclic groups can (\texttt{thm:triangle-rate}).
+Behrend in the cyclic groups can (Object~\ref{thm:triangle-rate}).
 
 \subsection*{Slice rank is not a price}
 
@@ -1122,7 +1142,7 @@ Show that the slice rank of $D$ is the number of nonzero $c_i$.
 \begin{exercise}
 \objectidentity{ex:cap-rate}{ATG.Exercises.PriceSystems.cap_rate}
 \draftgap{Lean solution pending}{46}
-(Difficulty 2.) Use Object~\ref{thm:cap-set} and \texttt{thm:progression-network} of Chapter~4 to show
+(Difficulty 2.) Use Object~\ref{thm:cap-set} and Object~\ref{thm:progression-network} of Chapter~4 to show
 that for all large $n$, the network built from a cap set in
 $\mathbb F_3^n$ costs more than $1.56$ per bit.
 \end{exercise}

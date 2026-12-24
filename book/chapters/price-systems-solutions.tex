@@ -129,10 +129,10 @@ contraction of $N^{(r)}$. So the contraction is $\sum_rT^{(r)}$.
 \solutionfor{ex:one-network-bound}
 \draftgap{Lean solution and correspondence review pending}{46}
 By Object~\ref{thm:cost-bound} applied to the network of the first part,
-\[
-  \tfrac32\log_2q\le\sum_e\log_2\Bigl(\sum_rd^{(r)}_e\Bigr)\le\sum_e\log_2\Bigl(m\max_rd^{(r)}_e\Bigr)
-  =3\log_2m+\sum_e\max_r\log_2d^{(r)}_e .
-\]
+\begin{align*}
+  \tfrac32\log_2q&\le\sum_e\log_2\Bigl(\sum_rd^{(r)}_e\Bigr)\le\sum_e\log_2\Bigl(m\max_rd^{(r)}_e\Bigr)\\
+  &=3\log_2m+\sum_e\max_r\log_2d^{(r)}_e .
+\end{align*}
 For the three networks of Object~\ref{prop:cuts-cannot-see} the largest dimension on each side belongs to a
 different network, so $\sum_e\max_r\log_2d^{(r)}_e=3\log_2(d-1)$, three times the largest cost. In general
 $\sum_e\max_r\log_2d^{(r)}_e\le3c$ for largest cost $c$, and the bound only yields
@@ -265,10 +265,9 @@ $d\ge4$, without any assumption.
 \objectidentity{sol:lengths-sum-two}{ATG.Exercises.PriceSystems.lengths_sum_ge_two}
 \solutionfor{ex:lengths-sum-two}
 \draftgap{Lean solution and correspondence review pending}{46}
-Let $B$ be a progression-free subset of a finite abelian group $G$. By \texttt{thm:progression-network} of
-Chapter~4, $\Delta_3(|G||B|)$ is realized with three sides of dimension $|G|$, so
+Let $B$ be a progression-free subset of a finite abelian group $G$. By Object~\ref{thm:progression-network}, $\Delta_3(|G||B|)$ is realized with three sides of dimension $|G|$, so
 $\log_2|G|+\log_2|B|\le(\lambda_{AB}+\lambda_{AC}+\lambda_{BC})\log_2|G|$. In the proof of
-\texttt{prop:sphere-block} in Chapter~4, the group has $m=2^{d(d+1)}-1$ elements and
+Object~\ref{prop:sphere-block} in Chapter~4, the group has $m=2^{d(d+1)}-1$ elements and
 $\log_2(m|B|)\ge2d^2-d-1-\log_2d$, while $\log_2m<d(d+1)$. Dividing,
 $\lambda_{AB}+\lambda_{AC}+\lambda_{BC}\ge(2d^2-d-1-\log_2d)/(d^2+d)$ for every $d\ge2$. The right side
 tends to $2$.
