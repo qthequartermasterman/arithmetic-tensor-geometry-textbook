@@ -110,13 +110,25 @@ than covering every chapter. They assume the mature-undergraduate baseline in
 the [project specification](project-specification.md#readers-and-prerequisites),
 but no experience with Lean.
 
-Start by checking the class's proof-writing, linear algebra, algebra, analysis
-and algorithms background. Use the book's marked review material for gaps, and
-skip a review only when students can already use the ideas it rehearses. With
-less preparation or mathematical maturity, spend longer on chapters 1–3 and
-the proofs in 4–7; omit marked applications before omitting a dependency or a
-main argument. With stronger preparation, shorten those reviews and use the
-optional branches below, but keep the motivating examples and core proofs.
+The manuscript does not yet mark prerequisite-review sections; the review
+environment in the fixture is only an example. Until book reviews are written,
+use this topic list to plan a short instructor-led review or assign refreshers
+from students' prior courses. Skip a topic only when students can already use
+it.
+
+| If students need review in... | Review before... | Refresh... |
+| --- | --- | --- |
+| Proof writing and linear algebra | Chapters 1–3 | Reading definitions and quantifiers; direct proof, induction and contradiction; finite-dimensional vector spaces, bases, linear maps, kernels, images and rank. |
+| Algebra | Chapter 2; the cap-set application in 5; chapter 15 | Groups, rings and fields for the algebraic examples; finite-field arithmetic for cap sets; number fields, embeddings and traces for chapter 15. |
+| Analysis and Euclidean geometry | Chapter 4; chapters 6–8 | Convergence and asymptotic estimates; Euclidean distance, convex hulls, perimeter and convexity. |
+| Discrete mathematics and algorithms | The applications in chapters 2 and 4; selected topics in 16+ | Asymptotic notation, basic complexity classes and the cost of matrix multiplication. |
+
+These are reviews of prerequisites, not extra chapters in the route. With less
+preparation or mathematical maturity, spend longer on chapters 1–3 and the
+proofs in 4–7; omit marked applications before omitting a dependency or a main
+argument. With stronger preparation, shorten or skip reviews after a diagnostic
+exercise, and use the optional branches below, but keep the motivating examples
+and core proofs.
 
 ### One semester
 
