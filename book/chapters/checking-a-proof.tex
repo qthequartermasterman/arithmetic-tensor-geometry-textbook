@@ -1,0 +1,97 @@
+\chapter*{Checking a proof in Lean}
+\addcontentsline{toc}{chapter}{Checking a proof in Lean}
+\markboth{CHECKING A PROOF IN LEAN}{CHECKING A PROOF IN LEAN}
+
+You can read this whole book, and solve every exercise, without opening Lean.
+This note is for readers who want to see that a proof has been checked by a
+computer. It assumes no experience with Lean.
+
+Lean is a programming language in which one can state theorems and write proofs.
+A small program inside Lean, called the kernel, checks every step. The book comes
+with a companion library that restates its definitions, theorems and exercises
+in Lean and proves them.
+
+\subsection*{Finding a proof}
+
+Two names appear beside each numbered statement, exercise and solution.
+Object~\ref{thm:cut-bound}, for example, shows:
+\begin{itemize}\raggedright
+\item the \emph{stable ID} \nolinkurl{thm:cut-bound}. It stays the same when
+the printed number changes.
+\item the \emph{Lean name} \nolinkurl{ATG.Tensor.ExactNetwork.rank_flattenA_contract_le}.
+\end{itemize}
+Claims made within a paragraph show the same two names in brackets.
+
+The Lean name leads to the proof. Its last part,
+\nolinkurl{rank_flattenA_contract_le}, is the name of the theorem. The parts
+before it say where the theorem lives. Here the file is
+\nolinkurl{lean/ATG/Tensor/ExactNetwork.lean}. If you are unsure of the file,
+search the \nolinkurl{lean/ATG} folder for the last part of the name.
+
+Exercises work in the same way. Exercise~\ref{ex:half-perimeter} has the stable ID
+\nolinkurl{ex:half-perimeter}, and its solution has the stable ID
+\nolinkurl{sol:half-perimeter}. Both show the Lean name
+\nolinkurl{ATG.Exercises.ExactNetwork.half_perimeter}. The statement of that
+theorem is the exercise. The proof below it is the solution.
+
+Use the companion that matches your copy of the book. Names can change between
+editions, while a stable ID keeps pointing to the same result.
+
+\subsection*{Running the check yourself}
+
+You need Git, a terminal, about 8~GB of free disk space and an internet
+connection. First install \nolinkurl{elan}, the Lean version manager, from
+\url{https://github.com/leanprover/elan}. It fetches the right version of Lean for
+you. Then download the book's repository and go to the companion:
+{\footnotesize
+\begin{verbatim}
+git clone \
+https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook
+cd arithmetic-tensor-geometry-textbook/lean
+\end{verbatim}
+}
+\noindent The backslash continues the command on the next line. In the Windows command
+prompt, leave it out and type the command on one line. Next, download the
+compiled mathematics library, and build the companion:
+\begin{verbatim}
+lake exe cache get
+lake build
+\end{verbatim}
+The build has succeeded if it ends with \texttt{Build completed successfully}.
+
+To look at one theorem, save these lines in the \nolinkurl{lean} folder as a file
+named \nolinkurl{Look.lean}:
+\begin{verbatim}
+import ATG
+open ATG.Tensor.ExactNetwork
+#check @rank_flattenA_contract_le
+#print axioms rank_flattenA_contract_le
+\end{verbatim}
+Then run \texttt{lake env lean Look.lean}. The first command prints the exact
+statement. The second prints the axioms on which the proof rests. For this theorem
+they are \nolinkurl{propext}, \nolinkurl{Classical.choice} and
+\nolinkurl{Quot.sound}, the usual axioms of mathematics in Lean. For
+Exercise~\ref{ex:half-perimeter}, the file reads:
+\begin{verbatim}
+import ATG.Exercises.ExactNetwork
+open ATG.Exercises.ExactNetwork
+#check @half_perimeter
+#print axioms half_perimeter
+\end{verbatim}
+
+To check every theorem and every name printed in the book at once, follow the
+instructions in the repository's \nolinkurl{README.md}. That check also builds the
+book, so it needs the Tectonic typesetting program.
+
+\subsection*{What a successful build tells you}
+
+It tells you that every proof in the companion follows from its stated
+hypotheses by valid steps. It does \emph{not} tell you that
+\begin{itemize}
+\item the Lean statement says the same thing as the sentence in the book;
+\item the Lean proof follows the same argument as the written proof;
+\item the definitions are the right ones for the question we care about.
+\end{itemize}
+Those judgments need a person who reads both versions. In draft editions, that
+review may not have happened yet. When a proof or a reference is known to be
+missing, the book prints a notice that begins \textbf{DRAFT -- pending}.
