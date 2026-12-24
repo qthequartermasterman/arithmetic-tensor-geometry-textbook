@@ -1,7 +1,7 @@
 # Review fixture
 
 This sample is intentionally flawed. It tests the five review skills in
-[`.github/skills`](../../.github/skills) and is excluded from the textbook and
+[`.agents/skills`](../../.agents/skills) and is excluded from the textbook and
 companion builds.
 
 Give `review-sample.tex` and `ReviewFixture.lean` to five fresh reviewers, one per

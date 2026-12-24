@@ -83,12 +83,17 @@ marked verification gaps are permitted in drafts and block publication.
 Ask a skill-enabled agent for one pass at a time, for example: “Use
 `review-lean-correspondence` to review this PR against its base. Include
 affected manuscript IDs, Lean declarations, and any unverified checks.”
-The [repository skills](.github/skills) cover mathematics and source fidelity,
+The [repository skills](.agents/skills) cover mathematics and source fidelity,
 Lean correspondence, undergraduate accessibility, exercises, and typesetting.
 Give each reviewer the diff and relevant sources; for typesetting, also
 provide the PDF and logs for the reviewed revision. Keep the reports separate.
 These passes supplement the LaTeX, Lean, and correspondence jobs in CI;
 they do not replace them.
+
+Codex and GitHub Copilot look for skills in `.agents/skills`. Claude Code looks
+in `.claude/skills`, which holds a symlink to each one. Edit the files in
+`.agents/skills`, and add a matching symlink with each new skill. On Windows,
+enable Git's symlink support before cloning.
 
 The [review fixture](tests/review-fixture/README.md) is a deliberately flawed sample for
 testing the skills.
