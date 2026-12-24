@@ -531,7 +531,8 @@ It says nothing about prices of tensors. All names below are in the namespace
 `claim:lines-invariant` is not formalized yet.
 
 `ATG.Exercises.MeanWidth` proves the exercises of all three sections, following the
-written solutions.
+written solutions. They had an independent correspondence review on
+[#74](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/74#issuecomment-8046028731).
 
 | Exercise | Remark |
 | --- | --- |
