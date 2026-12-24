@@ -356,8 +356,8 @@ theorem two_wires_second (e : ∀ r, Module.Basis (Fin 2) K (V r)) :
 theorem two_wires_sum (e : ∀ r, Module.Basis (Fin 2) K (V r)) :
     labelTerm e ![0, 0] (twoWires e) = 6 ∧ labelTerm e ![0, 1] (twoWires e) = -3 ∧
       labelTerm e ![1, 0] (twoWires e) = 5 ∧ labelTerm e ![1, 1] (twoWires e) = -2 ∧
-      ∀ o, contractInOrder o V (twoWires e) = (6 + -3) + (5 + -2) ∧
-        (6 + -3) + (5 + -2) = (6 : K) := by
+      (∀ o, contractInOrder o V (twoWires e) = (6 + -3) + (5 + -2)) ∧
+      (6 + -3) + (5 + -2) = (6 : K) := by
   -- The term with labels `i`, `j` multiplies four coordinates in each summand.
   have term : ∀ i j, labelTerm e ![i, j] (twoWires e) =
       (e 0).dualBasis i (e 0 0 + (2 : K) • e 0 1) *
@@ -390,7 +390,7 @@ theorem two_wires_sum (e : ∀ r, Module.Basis (Fin 2) K (V r)) :
     simp only [LinearMap.add_apply, LinearMap.smul_apply, map_add, map_sub, map_smul,
       dualBasis_basis, smul_eq_mul]
     norm_num
-  refine ⟨one, two, three, four, fun o => ⟨?_, by norm_num⟩⟩
+  refine ⟨one, two, three, four, fun o => ?_, by norm_num⟩
   rw [contractInOrder_eq_sum o e, ← (finTwoArrowEquiv (Fin 2)).symm.sum_comp,
     Fintype.sum_prod_type, Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two]
   simp only [finTwoArrowEquiv_symm_apply]
@@ -403,8 +403,8 @@ theorem two_wires (e : ∀ r, Module.Basis (Fin 2) K (V r)) :
       ∑ i : Fin 2 → Fin 2, labelTerm e i (twoWires e) = 6 := by
   refine ⟨(two_wires_first e).2, (two_wires_second e).2, ?_⟩
   rw [← contractInOrder_eq_sum (.next 0 (.next 0 .done)) e]
-  obtain ⟨-, -, -, -, sum⟩ := two_wires_sum e
-  exact (sum _).1.trans (sum (.next 0 (.next 0 .done))).2
+  obtain ⟨-, -, -, -, sum, value⟩ := two_wires_sum e
+  exact (sum _).trans value
 
 end TwoWires
 
@@ -430,14 +430,19 @@ theorem tail_only_error {V : Type*} [AddCommGroup V] [Module ℚ V] (e : Module.
     simp only [φ, v, LinearMap.sub_apply, LinearMap.smul_apply, map_add, map_smul,
       dualBasis_basis, smul_eq_mul]
     norm_num
-  refine ⟨vector, value, ?_, ?_, ?_⟩
+  have covector : φ = (2 : ℚ) • f.dualBasis 0 - f.dualBasis 1 := by
+    simp only [φ, f, d₀, d₁]
+    module
+  refine ⟨vector, value, ?_, covector, ?_⟩
   · rw [Fin.sum_univ_two, vector]
     simp only [φ, LinearMap.sub_apply, LinearMap.smul_apply, map_sub, map_smul, dualBasis_basis,
       smul_eq_mul]
     norm_num
-  · simp only [φ, f, d₀, d₁]
-    module
-  · rw [dual_basis_sum, value]
+  · -- The new coordinates of both give `2 · 2 + (-1) · (-1)`.
+    rw [Fin.sum_univ_two, vector, covector]
+    simp only [LinearMap.sub_apply, LinearMap.smul_apply, map_sub, map_smul, dualBasis_basis,
+      smul_eq_mul]
+    norm_num
 
 /-! ## Contraction and composition -/
 

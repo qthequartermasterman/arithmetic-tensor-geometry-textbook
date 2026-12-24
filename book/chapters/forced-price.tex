@@ -1,0 +1,1209 @@
+\chapter{Geometry forces the price}
+\label{ch:forced-price}
+
+\paragraph{Question.} Three people at the corners of the unit triangle want to share $n$ random
+bits. Chapter~4 built single networks that need only a little more than $\frac32n$ bits of cable
+(Object~\ref{thm:triangle-rate}), and Chapter~6 recognized $\frac32$ as half the perimeter of the
+triangle. Chapter~5 showed that a \emph{sum} of networks can escape every cut, and it needed a price
+that sees the whole triangle at once. There we assumed such a price, Strassen's support functional
+(Object~\ref{assume:support-functional}). Suppose instead that we only know a price which charges
+every wire its length and which changes convexly when the people move. Must it charge a shared label
+half the perimeter per bit? If so, a sum of fewer than exponentially many networks cannot beat
+$\frac32$.
+
+\paragraph{Learning objectives.} After this chapter you should be able to state exactly what is
+assumed about prices in the plane and what is proved from it. You should be able to derive the five
+rules for the price of a shared label from the rules for spectral points, including the copying rule,
+which uses interpolation and weights. You should be able to explain the six steps that force the
+price to be half the perimeter, say where each rule is used, and apply the result to sums of
+networks.
+
+\paragraph{What we use.} From Chapter~2 we need restrictions (Object~\ref{def:ch2-restriction}). From
+Chapter~4 we need progression-free sets (Object~\ref{def:progression-free}), the networks built from
+them (Object~\ref{thm:progression-network}) and Behrend's sets (Object~\ref{thm:behrend-sets}). From
+Chapter~5 we need spectral points (Object~\ref{def:spectral-point}), direct sums
+(Object~\ref{def:direct-sum}) and the price of a sum of networks (Object~\ref{thm:sum-price}). From
+Chapter~6 we need mean width (Object~\ref{def:mean-width}), convex circuits
+(Object~\ref{def:convex-circuit}), the formula for their mean width
+(Object~\ref{thm:half-perimeter}) and the five rules (Object~\ref{prop:mean-width-rules}). We also
+use Lagrange interpolation, which we review. The optional Section~\ref{sec:sums-many-sites} uses
+both earlier sections.
+
+\paragraph{Notation.} Points of the plane are written $a,b,\dots$ and $|a-b|$ is their distance. A
+finite set of points is written $V$. Logarithms are to base two. Throughout the chapter $K$ is an
+\emph{infinite} field, for instance $\mathbb R$ or $\mathbb C$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[box/.style={draw,rounded corners,align=center,font=\small,minimum height=9mm},>=stealth]
+\node[box] (flat) at (0,0) {Assumption:\\a convex price\\in the plane};
+\node[box] (rules) at (4,0) {Five rules for\\the price $\delta$\\(Section~\ref{sec:flat-prices})};
+\node[box] (steps) at (8,0) {Six steps:\\$\delta=$ half the\\perimeter};
+\node[box] (sums) at (8,-2.1) {Sums of networks\\on the triangle};
+\node[box] (ch4) at (4,1.9) {Progression\\networks (Ch.~4)};
+\node[box] (ch6) at (8,1.9) {Mean width\\(Ch.~6)};
+\node[box,dashed] (many) at (4,-2.1) {Optional: sums\\at many sites};
+\draw[->] (flat) -- (rules);
+\draw[->] (ch4) -- (rules);
+\draw[->] (rules) -- (steps);
+\draw[->] (ch6) -- (steps);
+\draw[->] (steps) -- (sums);
+\draw[->,dashed] (steps) -- (many);
+\end{tikzpicture}
+\caption{How the ideas of this chapter depend on each other. Nothing later needs the dashed box.}
+\label{fig:forced-price-dependencies}
+\end{figure}
+
+\section{Prices in the plane}
+\label{sec:flat-prices}
+
+Chapter~6 listed five rules that a price for shared labels might obey, and checked that mean width
+obeys them. Here we make the hope precise. We state one assumption about tensors placed in the plane,
+and we derive the five rules from it. The assumption says nothing about labels shared by three or
+more people. All of that is proved.
+
+\subsection*{Tensors on a set of sites}
+
+Chapter~5 treated three sites. Now there may be more. Let $S$ be a finite set of at least two
+\emph{sites}. A tensor on $S$ has a finite-dimensional space $V_s$ over $K$ at each site $s$, and we
+write $T\le R$ if local linear maps, one at each site, take $R$ to $T$, as in
+Object~\ref{def:ch2-restriction}. The direct sum $R\oplus T$ and the product grouped by site
+$R\boxtimes T$ are defined as in Objects~\ref{def:direct-sum} and~\ref{def:site-product}, with the
+sites of $S$ in place of $A$, $B$ and~$C$. Object~\ref{lem:sum-restriction} holds with the same
+proof: a sum of tensors with the same spaces is a restriction of their direct sum. The \emph{unit}
+$\mathbf 1_S$ has the space $K$ at every site and coefficient $1$.
+
+\begin{bookobject}[Spectral point on a set of sites]
+\objectidentity{def:spectral-point-sites}{ATG.Tensor.PriceSystems.IsSpectralPoint}
+\draftgap{Lean definition, to be generalized from three sites, and correspondence review pending}{48}
+A \emph{spectral point} on $S$ assigns to every tensor $T$ on $S$ a real number $F(T)\ge0$ such that
+$F(\mathbf 1_S)=1$, $F(T)\le F(R)$ whenever $T\le R$, $F(R\oplus T)=F(R)+F(T)$ and
+$F(R\boxtimes T)=F(R)\,F(T)$.
+\end{bookobject}
+
+For three sites this is Object~\ref{def:spectral-point}. The proof of
+Object~\ref{prop:spectral-basics} applies word for word, so $F$ vanishes on zero tensors and
+$F(T)\ge1$ for every nonzero $T$. If $T\le R$ and $R\le T$, then $F(T)=F(R)$. We then call $T$ and $R$
+\emph{equivalent}.
+
+\subsection*{Labels on part of the sites}
+
+For a nonempty set $P\subseteq S$ and a label $j$, write $E_P(j)$ for the tensor that holds the basis
+vector $e_j$ at every site of $P$ and the scalar $1$ at every other site.
+
+\begin{bookobject}[Partial diagonal: recent]
+\objectidentity{def:partial-diagonal}{ATG.Tensor.PriceSystems.partialDiagonal}
+\draftgap{Lean definition and correspondence review pending}{48}
+For a nonempty $P\subseteq S$ and $L\ge1$ let
+\[
+ G_P(L)=\sum_{j=1}^LE_P(j),
+\]
+with $V_s=K^L$ for $s\in P$ and $V_s=K$ otherwise. It shares one of $L$ labels on $P$. Given a
+spectral point $F$ on $S$, the \emph{weight} of $P$ is $w(P)=\log F(G_P(2))$.
+\end{bookobject}
+
+The labels may be numbered in any way, for instance from $0$ to $L-1$. For $P=S$ this is the
+shared label of Chapter~3, and for two sites it is a wire. A singleton $P=\{s\}$ gives the vector
+$e_1+\dots+e_L$ at $s$.
+
+\begin{bookobject}[Price of a partial diagonal: recent]
+\objectidentity{lem:partial-diagonal-price}{ATG.Tensor.PriceSystems.logb_partialDiagonal}
+\draftgap{Lean proof and correspondence review pending}{48}
+Let $F$ be a spectral point on $S$ and $\varnothing\ne P\subseteq S$. Then
+$\log F(G_P(L))=w(P)\log L$ for every $L\ge1$. Moreover $w(S)=1$, $w(\{s\})=0$ for every site $s$,
+and $w(P)\le w(P')$ whenever $P\subseteq P'$, so $0\le w(P)\le1$.
+\end{bookobject}
+
+\begin{proof}
+Put $f(L)=F(G_P(L))$. First, $G_P(1)$ is $\mathbf 1_S$, so $f(1)=1$. Second, $G_P(L)\boxtimes
+G_P(L')$ holds the pair $(j,j')$ at every site of $P$ in its summand for $(j,j')$. Renaming the pairs
+as $1,\dots,LL'$ gives $G_P(LL')$, so $f(LL')=f(L)f(L')$. Third, if $L\le L'$, then $G_P(L)\le
+G_P(L')$: at each site of $P$ keep the labels $1,\dots,L$ and send the others to $0$. So $f$ is
+nondecreasing. These are the facts used in the proof of Object~\ref{prop:wire-exponent}, and its
+argument applies. For $L\ge2$ and $k\ge1$ choose $a$ with $2^a\le L^k<2^{a+1}$. Then $f(2)^a\le
+f(L)^k\le f(2)^{a+1}$. Take logarithms, divide by $k$, and let $k\to\infty$. This gives $\log
+f(L)=w(P)\log L$.
+
+The tensor $G_S(2)=E_S(1)+E_S(2)$ is the direct sum of two copies of $\mathbf 1_S$, so $F(G_S(2))=2$
+and $w(S)=1$. For $P=\{s\}$, the map $K^2\to K$ with $e_1\mapsto1$, $e_2\mapsto0$ at $s$ turns
+$G_P(2)$ into $\mathbf 1_S$, and the map $1\mapsto e_1+e_2$ turns it back, so $w(\{s\})=0$. If
+$P\subseteq P'$, the maps $K^2\to K$ with $e_1,e_2\mapsto1$ at the sites of $P'\setminus P$ turn
+$G_{P'}(2)$ into $G_P(2)$, so $w(P)\le w(P')$.
+\end{proof}
+
+\subsection*{The assumption}
+
+Now the sites are points of the plane. A tensor $T$ with $r$ legs has a space $V_i$ for each leg
+$i$, and a \emph{placement} $x=(x_1,\dots,x_r)$ puts leg $i$ at the point $x_i$. Several legs may
+share a point. For a finite set $S$ of points that contains every $x_i$, let $T_x$ be the tensor on
+$S$ obtained by grouping the legs at each point and putting the space $K$ at the points of $S$ that
+no leg uses. A \emph{binary wire} is the tensor $e_1\otimes e_1+e_2\otimes e_2$ with two legs.
+
+\begin{bookobject}[A convex price in the plane: recent]
+\objectidentity{assume:planar-flat}{ATG.Geometry.ForcedPrice.PlanarFlat}
+\draftgap{Assumed from OpenAI2026Euclidean without proof in this book. No Lean statement yet}{48}
+There is a real number $H(T;x)$ for every nonzero tensor $T$ over $K$ and every placement $x$ of its
+legs in the plane, with the following properties.
+\begin{enumerate}
+\item \emph{Spectral.} For every finite set $S$ of at least two points there are a spectral point
+$F_S$ on $S$ and a number $c_S>0$ such that $H(T;x)=c_S\log F_S(T_x)$ for every nonzero $T$ placed
+in $S$.
+\item \emph{Wires.} A binary wire with its legs at $u$ and $v$ costs $|u-v|$.
+\item \emph{Convexity.} For every nonzero $T$ with $r$ legs, all placements $x$ and $y$ and
+$0\le t\le1$,
+\[
+ H\bigl(T;(1-t)x+ty\bigr)\le(1-t)\,H(T;x)+t\,H(T;y).
+\]
+\end{enumerate}
+\end{bookobject}
+
+We call $H(T;x)$ the \emph{price} of $T$ at $x$. Property~1 says that on each finite set of points
+the prices are those of one spectral point, up to a common factor. One function $H$ serves all the
+sets $S$ at once, so the price of $T$ does not depend on which unused points we add. Property~3 moves
+all the legs at once, each along a straight line at constant speed.
+
+\paragraph{What is assumed and what is not.} The assumption fixes the price of a wire, that is, of a
+label shared by \emph{two} points. It says nothing about a label shared by three or more points. In
+particular it does not contain the answer, half the perimeter. The paper behind this chapter proves
+more: in its main theorem the price of every shared label is the mean width~\cite[Theorem~1.1]{OpenAI2026Euclidean}.
+Assuming that theorem would make this chapter empty, so we assume only what its proof starts from.
+\begin{itemize}
+\item Theorem~1.2 of~\cite{OpenAI2026Euclidean}, ``Existence of spectral flats'', gives over every
+field a copy of the plane with prices of the form in Property~1 whose wires cost their lengths. The
+paper calls it a spectral flat of dimension~$2$.
+\item The lemma ``Homogeneous flat prices'' at the start of~\cite[Section~5]{OpenAI2026Euclidean}
+replaces these prices by prices with the same wire lengths that are also convex in the placement,
+as in Property~3. It gives more, which we do not need.
+\end{itemize}
+The proofs of these two results take most of the paper and are far beyond this course. Everything
+else in this chapter is proved here. The assumption also makes no claim about scaling or about moving
+all the points together. Both will be consequences.
+
+\subsection*{The price of a shared label}
+
+For a finite nonempty set $V$ of points and $q\ge1$, place the partial diagonal of
+Object~\ref{def:partial-diagonal} with one leg at each point of $V$. We write $G_V(q)$ for this placed
+tensor, and
+\[
+ \delta(V)=H(G_V(2))
+\]
+for the price of one shared bit. A binary wire between $u\ne v$ is $G_{\{u,v\}}(2)$, so Property~2
+says that $\delta(\{u,v\})=|u-v|$.
+
+\begin{bookobject}[Prices of shared labels: recent]
+\objectidentity{prop:flat-label-price}{ATG.Geometry.ForcedPrice.price_partialDiagonal}
+\draftgap{Lean proof and correspondence review pending}{48}
+Assume Object~\ref{assume:planar-flat}. For every finite nonempty set $V$ of points and every $q\ge1$,
+$H(G_V(q))=\delta(V)\log q$. Moreover $\delta(\{a\})=0$ for every point $a$, and for every finite set
+$S$ of at least two points, $c_S=\delta(S)$.
+\end{bookobject}
+
+\begin{proof}
+Choose a finite set $S\supseteq V$ of at least two points. By Property~1,
+$H(G_V(q))=c_S\log F_S(G_V(q))$, and by Object~\ref{lem:partial-diagonal-price} this is
+$c_S\,w(V)\log q$, where $w$ is the weight for $F_S$. For $q=2$ it says $\delta(V)=c_S\,w(V)$, which
+gives the first statement. For $V=\{a\}$ the weight is $0$. For $V=S$ it is $1$, so $c_S=\delta(S)$.
+\end{proof}
+
+\subsection*{Four of the five rules}
+
+Here are the five rules of Chapter~6 again, for a function $\delta$ on finite nonempty sets of points.
+\begin{enumerate}
+\item \emph{Monotone.} If $V\subseteq V'$, then $\delta(V)\le\delta(V')$.
+\item \emph{Pairs.} $\delta(\{a,b\})=|a-b|$.
+\item \emph{Copying.} If $V$ and $V'$ have a common point, then
+$\delta(V\cup V')+\delta(V\cap V')\le\delta(V)+\delta(V')$.
+\item \emph{Convex.} If points $x_i$ move along straight lines to $y_i$, for $i$ in a finite nonempty
+set, then $\delta(\{(1-t)x_i+ty_i\})\le(1-t)\,\delta(\{x_i\})+t\,\delta(\{y_i\})$ for $0\le t\le1$.
+\item \emph{Triangle.} $\delta(\{a,b,c\})\le\frac12(|a-b|+|b-c|+|c-a|)$.
+\end{enumerate}
+In rule~4 the points may collide, and then the set has fewer elements. These are the hypotheses of
+the Lean structure \texttt{IsLabelPrice} in the module \texttt{ATG.Geometry.PlanarPrice}.
+
+\begin{bookobject}[The price of a shared label obeys the rules: recent]
+\objectidentity{thm:rules-from-flat}{ATG.Geometry.ForcedPrice.isLabelPrice}
+\draftgap{Lean proof and correspondence review pending}{48}
+Assume Object~\ref{assume:planar-flat}. Then $\delta$ satisfies rules 1 to 5.
+\end{bookobject}
+
+\begin{proof}[Proof of rules 1, 2 and 4]
+Rule~2 is Property~2, and for $a=b$ both sides are $0$ by Object~\ref{prop:flat-label-price}.
+
+For rule~1, choose a finite set $S\supseteq V'$ of at least two points. In the notation of
+Object~\ref{lem:partial-diagonal-price}, $\delta(V)=c_S\,w(V)\le c_S\,w(V')=\delta(V')$.
+
+For rule~4, index the moving points by a finite set $I$, and let $G$ be the tensor
+$\sum_{j=1}^2\bigotimes_{i\in I}e_j$ with one leg for each $i$. Placed at $x=(x_i)$, it holds
+$e_j\otimes\dots\otimes e_j$ at a point where several legs meet. At such a point the map that sends
+$e_j\otimes\dots\otimes e_j$ to $e_j$, and every other basis vector to $0$, and the map back from
+$e_j$ to $e_j\otimes\dots\otimes e_j$, show that $G_x$ is equivalent to the partial diagonal on the
+set $\{x_i\}$. So $H(G;x)=\delta(\{x_i\})$, and the same holds at $y$ and at $(1-t)x+ty$. Now rule~4
+is Property~3 for $G$.
+\end{proof}
+
+The triangle rule is where tensors do real work. It uses the networks of Chapter~4.
+
+\begin{proof}[Proof of rule 5]
+If two of the points coincide, say $a=b$, then the left side is $\delta(\{a,c\})=|a-c|$ and the right
+side is $\frac12(0+2|a-c|)$. So let $a,b,c$ be distinct and put $S=\{a,b,c\}$. Write $p$ for the
+perimeter $|a-b|+|b-c|+|c-a|$.
+
+Let $\Gamma$ be a finite abelian group and $B\subseteq\Gamma$ progression-free. By
+Object~\ref{thm:progression-network} there is a network with sites $a$, $b$, $c$ whose three wires
+have dimension $|\Gamma|$ and which realizes the shared label with $q=|\Gamma|\,|B|$ values. By
+Object~\ref{lem:network-wires}, the label is a restriction of the product of the three wires, placed
+at their ends. Prices do not increase under restriction, and they add over products, because $F_S$ is
+monotone and multiplicative. A wire of dimension $|\Gamma|$ between $u$ and $v$ costs
+$|u-v|\log|\Gamma|$ by Object~\ref{prop:flat-label-price}. Therefore
+\[
+ \delta(S)\bigl(\log|\Gamma|+\log|B|\bigr)\le p\log|\Gamma|.
+\]
+Now take Behrend's sets of Object~\ref{thm:behrend-sets}: for whole numbers $d\ge3$ and $M\ge2$ there
+are $\Gamma$ with $|\Gamma|=(2M)^d-1$ and $B$ with $|B|\ge M^{d-2}/d$. Then $\log|\Gamma|\le
+d(1+\log M)$ and $\log|B|\ge(d-2)\log M-\log d$. For $M$ so large that the second bound is positive,
+\[
+ \delta(S)\le\frac{p}{1+\log|B|/\log|\Gamma|}
+ \le\frac{p}{1+\dfrac{(d-2)\log M-\log d}{d(1+\log M)}} .
+\]
+As $M\to\infty$ the right side tends to $p/(1+\frac{d-2}d)=\frac{d}{2d-2}\,p$. So
+$\delta(S)\le\frac d{2d-2}\,p$ for every $d\ge3$, and letting $d\to\infty$ gives $\delta(S)\le\frac
+p2$.
+\end{proof}
+
+\subsection*{Copying a label}
+
+Rule~3 needs a new tool. Its proof builds the tensor it wants in two stages. A restriction first
+produces a tensor with too many terms, and then the unwanted terms are removed by a limit. The limit is
+replaced by interpolation, which we review.
+
+\begin{review}{Lagrange interpolation}
+Let $t_0,\dots,t_D$ be distinct elements of $K$. For every list of values $y_0,\dots,y_D$ there is
+exactly one polynomial $p$ of degree at most $D$ with $p(t_k)=y_k$ for all $k$, namely
+\[
+ p(t)=\sum_{k=0}^Dy_k\prod_{l\ne k}\frac{t-t_l}{t_k-t_l}.
+\]
+Consequently each coefficient of a polynomial of degree at most $D$ is a fixed linear combination of
+its values at $t_0,\dots,t_D$: for each $N\le D$ there are numbers $c_0,\dots,c_D$ such that
+$\sum_kc_kp(t_k)$ is the coefficient of $t^N$ in $p$, for every such $p$. For instance $p(0)=\sum_k
+c_kp(t_k)$ with $c_k=\prod_{l\ne k}t_l/(t_l-t_k)$. Since $K$ is infinite, we can always choose as
+many distinct elements as we need, and we can avoid $0$.
+\end{review}
+
+\begin{bookobject}[Dropping the terms of positive weight: arranged for this book]
+\objectidentity{lem:zero-weight}{ATG.Geometry.ForcedPrice.le_of_zero_weight}
+\draftgap{Lean proof and correspondence review pending}{48}
+Let $F$ be a spectral point on $S$ and $U$ a tensor on $S$, written in a basis at each site. Give each
+basis vector $b$ at each site $s$ an integer \emph{weight} $\omega_s(b)$, and give each coefficient of
+$U$ the sum of the weights of its basis vectors. Suppose that every nonzero coefficient has weight at
+least $0$. Let $U^\circ$ keep the coefficients of weight $0$ and replace the others by $0$. Then
+$F(U^\circ)\le F(U)$.
+\end{bookobject}
+
+\begin{proof}
+We may assume $U\ne0$. Let $D$ be the largest weight of a nonzero coefficient. For $t\ne0$ in $K$,
+multiply each basis vector $b$ at each site $s$ by $t^{\omega_s(b)}$. This is an invertible linear map
+at each site, and it multiplies each coefficient of $U$ by $t$ to the power of its weight. Call the
+result $U_t$. Then $U_t\le U$, and each coefficient of $U_t$ is a polynomial in $t$ of degree at
+most $D$ whose constant term is the coefficient of $U^\circ$.
+
+Choose distinct nonzero $t_0,\dots,t_D$ in $K$ and the numbers $c_k$ of the review with
+$p(0)=\sum_kc_kp(t_k)$. Applied to each coefficient, this gives $U^\circ=\sum_kc_kU_{t_k}$. Each term
+$c_kU_{t_k}$ is a restriction of $U$, because the factor $c_k$ can be applied at one site. By
+Object~\ref{lem:sum-restriction}, $U^\circ$ is a restriction of the direct sum of $D+1$ copies of
+$U$. So $F(U^\circ)\le(D+1)F(U)$.
+
+This bound is too weak by the factor $D+1$, and tensor powers remove it. Let $m\ge1$. The product
+$U^{\boxtimes m}$ has at each site the products of $m$ basis vectors, and we give such a product the
+sum of their weights. A coefficient of $U^{\boxtimes m}$ is a product of $m$ coefficients of $U$, and
+its weight is the sum of their weights. So its nonzero coefficients have weights between $0$ and $mD$.
+Since all the weights are at least $0$, a product has weight $0$ exactly when every factor has weight
+$0$, so the part of weight $0$ is $(U^\circ)^{\boxtimes m}$. The first part of the proof and
+multiplicativity give
+\[
+ F(U^\circ)^m=F\bigl((U^\circ)^{\boxtimes m}\bigr)\le(mD+1)\,F(U)^m .
+\]
+Take $m$th roots. Since $(mD+1)^{1/m}\to1$ as $m\to\infty$, we get $F(U^\circ)\le F(U)$.
+\end{proof}
+
+The hypothesis that all weights are at least $0$ cannot be dropped
+(Exercise~\ref{ex:negative-weight}). The next proposition is the heart of rule~3. It says that
+extending a label from $A$ to one more point costs at most what the same extension costs for a
+smaller set $I\subseteq A$.
+
+\begin{bookobject}[Copying a shared label: recent]
+\objectidentity{prop:copying}{ATG.Geometry.ForcedPrice.price_insert_sub_le}
+\draftgap{Lean proof and correspondence review pending}{48}
+Assume Object~\ref{assume:planar-flat}. Let $I\subseteq A$ be finite sets of points with $I$
+nonempty, and let $z$ be a point not in $A$. Then
+\[
+ \delta(A\cup\{z\})-\delta(A)\le\delta(I\cup\{z\})-\delta(I).
+\]
+\end{bookobject}
+
+\begin{proof}
+Put $S=A\cup\{z\}$ and $F=F_S$. Every tensor below is placed in $S$, so its price is $c_S\log F$ of
+it, and by Object~\ref{prop:flat-label-price} the shared labels have $\log F(G_P(q))=\delta(P)\log
+q/c_S$.
+
+\emph{One point.} Suppose $I=\{a\}$. Multiply $G_A(q)$ by the wire $G_{\{a,z\}}(q)$. At $a$ the product
+holds $e_h\otimes e_j$. The map that sends $e_h\otimes e_j$ to $e_h$ if $h=j$ and to $0$ otherwise
+turns the product into $G_{A\cup\{z\}}(q)$. So $\delta(A\cup\{z\})\le\delta(A)+|a-z|$, which is the
+claim, because $\delta(\{a,z\})=|a-z|$ and $\delta(\{a\})=0$.
+
+\emph{Several points.} Let $I=\{s_1,\dots,s_r\}$ with $r\ge2$. Fix $q\ge2$, number the labels of
+$G_A(q)$ from $0$ to $q-1$, and put $L=2r(q-1)+1$. We start from $R=G_A(q)\boxtimes
+G_{I\cup\{z\}}(L)$ and reach $G_{A\cup\{z\}}(q)\boxtimes G_I(q)$ in three stages: one restriction
+and two uses of Object~\ref{lem:zero-weight}.
+
+Here $h$ is the existing label on $A$, $g$ is the label we want to copy to $z$, and the $v_j$ are
+auxiliary labels at the sites of $I$. Interpolation first selects a linear relation among them.
+Two nonnegative square weights then retain $g=h$ and $v_1=\dots=v_r$. Their common auxiliary label
+remains independent of $h$, supplying the shared factor subtracted in the price inequality.
+For example, with $r=q=2$ the relation is $g=h+v_2-v_1$. The choice
+$(h,v_1,v_2,g)=(0,0,1,1)$ obeys it but is discarded because $g\ne h$. The choices
+$(0,1,1,0)$ and $(0,0,0,0)$ survive, so the common auxiliary label can vary while $h=0$.
+
+The symbols $h,g,v_j$ are integer labels from $0$ to $q-1$. All equations, inequalities and
+squares used to select labels and define weights are evaluated in the integers, not in $K$.
+For instance, in characteristic two the labels $0$ and $2$ are distinct, even though their images
+in $K$ agree. The coefficients extracted by interpolation are the elements $0$ and $1$ of $K$.
+
+\emph{Stage 1: a restriction.} At each site $s_j$ of $I$ the tensor $R$ holds $e_h\otimes e_\ell$,
+where $h$ is the label of $G_A(q)$ and $\ell$ that of $G_{I\cup\{z\}}(L)$. At $z$ it holds $e_\ell$,
+and at the other points of $A$ it holds $e_h$. Choose distinct $t_1,\dots,t_L$ in $K$ and numbers
+$c_\ell$ such that $\sum_\ell c_\ell p(t_\ell)$ is the coefficient of $t^{r(q-1)}$ in $p$, for every
+polynomial $p$ of degree less than $L$. Apply the following maps, where $v$ and $g$ run from $0$ to
+$q-1$:
+\begin{align*}
+ \text{at }s_1:&\quad e_h\otimes e_\ell\mapsto c_\ell\sum_vt_\ell^{\,q-1-h+(r-1)v}\,e_h\otimes e_v,\\
+ \text{at }s_j,\ j\ge2:&\quad e_h\otimes e_\ell\mapsto\sum_vt_\ell^{\,q-1-v}\,e_h\otimes e_v,\\
+ \text{at }z:&\quad e_\ell\mapsto\sum_gt_\ell^{\,g}\,e_g,
+\end{align*}
+and the identity elsewhere. The result is a sum over $h$, over labels $v_1,\dots,v_r$ at the sites
+of $I$ and over $g$ at $z$. The term holds $e_h$ at the points of $A\setminus I$, $e_h\otimes e_{v_j}$
+at $s_j$ and $e_g$ at $z$, and its coefficient is $\sum_\ell c_\ell t_\ell^N$ with
+\[
+ N=r(q-1)+g-h-\sum_{j\ge2}v_j+(r-1)v_1 .
+\]
+The exponents in the maps are at least $0$. The one at $s_1$ is at most $r(q-1)$, and the others are at
+most $q-1$. So $0\le N\le2r(q-1)<L$, and the coefficient is $1$ if $N=r(q-1)$ and $0$ otherwise. So we have reached the tensor $U$ whose terms are
+those with
+\[
+ g=h+\sum_{j\ge2}v_j-(r-1)v_1 ,
+\]
+each with coefficient~$1$, and $U\le R$.
+
+\emph{Stage 2: forcing $g=h$.} Give $e_g$ at $z$ the weight $g^2$, give $e_h\otimes e_v$ at $s_1$ the
+weight $-h^2+2(r-1)hv$, give $e_h\otimes e_v$ at $s_j$ the weight $-2hv$ for $j\ge2$, and give weight
+$0$ elsewhere. On a term of $U$ the total is
+\[
+ g^2-h^2-2h\Bigl(\sum_{j\ge2}v_j-(r-1)v_1\Bigr)=g^2-h^2-2h(g-h)=(g-h)^2\ge0 .
+\]
+The terms of weight $0$ are those with $g=h$, that is, with $\sum_{j\ge2}v_j=(r-1)v_1$. They form a
+tensor $U_1$, and $F(U_1)\le F(U)$ by Object~\ref{lem:zero-weight}.
+
+\emph{Stage 3: forcing equal $v_j$.} Give $e_h\otimes e_v$ at $s_1$ the weight $-(r-1)v^2$, at $s_j$
+the weight $v^2$ for $j\ge2$, and give weight $0$ elsewhere. On a term of $U_1$ the total is
+\[
+ \sum_{j\ge2}v_j^2-(r-1)v_1^2=\sum_{j\ge2}(v_j-v_1)^2\ge0 ,
+\]
+where the equality uses $\sum_{j\ge2}v_j=(r-1)v_1$. The total is $0$ exactly when all the $v_j$ equal
+$v_1$. The terms that remain hold $e_h$ at every point of $A\cup\{z\}$ and $e_h\otimes e_v$ at the
+sites of $I$, for all $h$ and $v$. This is $G_{A\cup\{z\}}(q)\boxtimes G_I(q)$, and its value is at
+most $F(U_1)$.
+
+\emph{Prices.} Altogether $F(G_{A\cup\{z\}}(q))\,F(G_I(q))\le F(G_A(q))\,F(G_{I\cup\{z\}}(L))$. Take
+logarithms and multiply by $c_S$:
+\[
+ \delta(A\cup\{z\})\log q+\delta(I)\log q\le\delta(A)\log q+\delta(I\cup\{z\})\log L .
+\]
+Divide by $\log q$. Since $L<2rq$, the factor $\log L/\log q$ tends to $1$ as $q\to\infty$, and
+$\delta(I\cup\{z\})\ge0$. This gives the claim.
+\end{proof}
+
+\begin{proof}[Proof of rule 3]
+Let $V$ and $V'$ have a common point, and list the points of $V'\setminus V$ as $z_1,\dots,z_k$. For
+$i=1,\dots,k$ apply Object~\ref{prop:copying} with $A=V\cup\{z_1,\dots,z_{i-1}\}$,
+$I=(V\cap V')\cup\{z_1,\dots,z_{i-1}\}$ and $z=z_i$. Adding the $k$ inequalities, the sums telescope to
+\[
+ \delta(V\cup V')-\delta(V)\le\delta(V')-\delta(V\cap V').
+\]
+This is rule~3. If $V'\subseteq V$, both sides are $0$.
+\end{proof}
+
+\paragraph{Sources.} The objects marked recent come from~\cite{OpenAI2026Euclidean}. The
+definitions are from its Section~2.1, ``Spectral points and prices'', and Section~2.2,
+``Placement'', where Object~\ref{lem:partial-diagonal-price} is stated with a one-line proof. The
+assumption combines Theorem~1.2 with the lemma ``Homogeneous flat prices'' of Section~5.
+Object~\ref{prop:copying} is the proposition ``Copying a common label'' of Section~5.1, and its proof
+is the paper's construction for a shared label. The paper removes the unwanted terms with its lemma
+``Closure at a fixed placement'' of Section~2.2, which uses tensor powers in the same way. We
+replaced that lemma by the more elementary Object~\ref{lem:zero-weight}, which suffices here because
+both stages only scale basis vectors. The proof of the triangle rule follows the paragraph after
+that proposition. The paper is a preprint, and we know of no peer-reviewed version.
+
+\paragraph{Recap.} We assume one thing: in the plane there are prices of the spectral form whose wires
+cost their lengths and which are convex when all the legs move at once. From this the price
+$\delta(V)$ of a bit shared at $V$ obeys the five rules. Monotonicity and pairs are immediate, and
+convexity is the assumption for a shared label. The triangle rule comes from the networks of
+Chapter~4. The copying rule comes from a restriction followed by two steps that drop the terms of
+positive weight.
+
+\begin{sectionexercises}
+Difficulty runs from 1 (direct practice) to 5 (extended challenge). Solutions are in
+Appendix~\ref{ch:forced-price-solutions}. Assume Object~\ref{assume:planar-flat} throughout.
+
+\begin{exercise}
+\objectidentity{ex:wire-price-numbers}{ATG.Exercises.ForcedPrice.wire_price_numbers}
+\draftgap{Lean solution pending}{48}
+(Difficulty 1.) A wire with $1000$ values joins two points at distance $2$. What is its price? What is
+the price of a label with $1000$ values that sits at a single point?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:one-point-tensor}{ATG.Exercises.ForcedPrice.one_point_tensor}
+\draftgap{Lean solution pending}{48}
+(Difficulty 1.) Show that a nonzero tensor whose legs all lie at one point has price $0$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:midpoint-free}{ATG.Exercises.ForcedPrice.midpoint_free}
+\draftgap{Lean solution pending}{48}
+(Difficulty 2.) Let $z$ be a point of the segment from $a$ to $b$. Using only rules 1, 2 and 4, show
+that $\delta(\{a,b,z\})=|a-b|$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:collinear-three}{ATG.Exercises.ForcedPrice.collinear_three}
+\draftgap{Lean solution pending}{48}
+(Difficulty 2.) Prove the result of Exercise~\ref{ex:midpoint-free} again, this time using rules 1,
+2 and 5 instead of rule 4.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:wire-convex}{ATG.Exercises.ForcedPrice.wire_convex}
+\draftgap{Lean solution pending}{48}
+(Difficulty 2.) Write out what Property~3 of Object~\ref{assume:planar-flat} says for a binary wire
+whose legs move from $a$ to $c$ and from $b$ to $d$. Check the inequality directly.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:path-bound}{ATG.Exercises.ForcedPrice.path_bound}
+\draftgap{Lean solution pending}{48}
+(Difficulty 2.) Let $V$ be a finite nonempty set of points and $v_1,\dots,v_k$ a list of its points in which
+every point of $V$ occurs. Using rules 1 to 3, show that
+\[
+ \max_{a,b\in V}|a-b|\le\delta(V)\le\sum_{i=1}^{k-1}|v_i-v_{i+1}| .
+\]
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:interpolation-coefficients}{ATG.Exercises.ForcedPrice.interpolation_coefficients}
+\draftgap{Lean solution pending}{48}
+(Difficulty 2.) Over $\mathbb Q$, find numbers $c_1,c_2,c_3$ such that $c_1p(1)+c_2p(2)+c_3p(3)$ is
+the coefficient of $t$ in $p$, for every polynomial $p$ of degree at most $2$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:copying-two}{ATG.Exercises.ForcedPrice.copying_two}
+\draftgap{Lean solution pending}{48}
+(Difficulty 2.) Follow the proof of Object~\ref{prop:copying} for $r=2$. Write the equation that
+Stage~1 imposes, check that the weights of Stage~2 add up to $(g-h)^2$, and explain why Stage~3 is not
+needed.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:negative-weight}{ATG.Exercises.ForcedPrice.negative_weight}
+\draftgap{Lean solution pending}{48}
+(Difficulty 3.) Show that Object~\ref{lem:zero-weight} fails without the hypothesis that all weights
+are at least $0$. \emph{Hint.} Take $U=(e_1+e_2)\otimes(e_1+e_2)\otimes e_1$ on three sites and the
+flattening rank at the first site, which is a spectral point by Object~\ref{thm:rank-spectral}.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:moving-legs}{ATG.Exercises.ForcedPrice.moving_legs}
+\draftgap{Lean solution pending}{48}
+(Difficulty 3.) Let $T$ be a nonzero tensor whose leg $i$ has dimension $q_i$. Show that
+\[
+ |H(T;x)-H(T;y)|\le\sum_i|x_i-y_i|\log q_i
+\]
+for all placements $x$ and $y$. \emph{Hint.} Carry each leg along a wire.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:behrend-numbers}{ATG.Exercises.ForcedPrice.behrend_numbers}
+\draftgap{Lean solution pending}{48}
+(Difficulty 3.) For the unit triangle, the perimeter is $p=3$. What upper bound for $\delta$ does the
+proof of rule~5 give with $d=10$ and $M=2^{10}$? How large must $d$ be for the bound
+$\frac d{2d-2}\,p$, obtained as $M\to\infty$, to be less than $1.51$?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:point-on-segment}{ATG.Exercises.ForcedPrice.point_on_segment}
+\draftgap{Lean solution pending}{48}
+(Difficulty 3.) Let $a,b\in V$ and let $z\notin V$ be a point of the segment from $a$ to $b$. Using
+rules 1 to 4, show that $\delta(V\cup\{z\})=\delta(V)$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:powers-needed}{ATG.Exercises.ForcedPrice.powers_needed}
+\draftgap{Lean solution pending}{48}
+(Difficulty 4.) Suppose we had only the first bound $F(U^\circ)\le(D+1)F(U)$ in the proof of
+Object~\ref{lem:zero-weight}. For $r=2$, bound $D$ in Stage~2 of the proof of
+Object~\ref{prop:copying}. What inequality for $\delta$ would the proof then give, and why is it of no
+use?
+\end{exercise}
+\end{sectionexercises}
+
+\section{The price is half the perimeter}
+\label{sec:forced}
+
+We now forget tensors. In this section $\delta$ is \emph{any} function on finite nonempty sets of
+points of the plane that satisfies rules 1 to 5. Chapter~6 showed that mean width is one such
+function (Object~\ref{prop:mean-width-rules}). We show that it is the only one. By
+Object~\ref{thm:rules-from-flat}, this applies to the price of a shared label.
+
+Two consequences of the rules are used throughout. Rule~2 with $a=b$ gives $\delta(\{a\})=0$, and then
+rule~1 gives $\delta(V)\ge0$. For a set $V$ and a vector $w$ we write $V+w$ for the set of the points
+$v+w$ with $v\in V$, and $-V$ for the set of the points $-v$.
+
+\subsection*{A hand calculation}
+
+Before the general argument, here it is for the corners $K$ of the unit square, with perimeter $4$.
+Each line is one of the six steps below.
+\begin{itemize}
+\item Walking around the square and adding one corner at a time gives $\delta(K)\le2$ (step~2).
+\item The mirror image $-K$ is the square moved by $(-1,-1)$, so $\delta(-K)=\delta(K)$ (step~3).
+\item The halves of the differences $\frac12(v-v')$ of corners are the nine points of the grid
+$\{-\frac12,0,\frac12\}^2$. Call this set $M$. Moving each corner $v$ of one copy of $K$ halfway to
+each corner $-v'$ of $-K$ gives $M$, so rule~4 with $t=\frac12$ gives $\delta(M)\le\frac12\delta(K)+
+\frac12\delta(-K)=\delta(K)$.
+\item The half edges $(\frac12,0)$, $(0,\frac12)$, $(-\frac12,0)$, $(0,-\frac12)$ have length $\frac12$
+each. All sums of some of them again form $M$ (step~5). Adding them one at a time as segments gives
+$\delta(M)\ge4\cdot\frac12=2$ (step~4).
+\end{itemize}
+Together, $2\le\delta(M)\le\delta(K)\le2$. So $\delta(K)=2$, half the perimeter, whatever $\delta$ is.
+The square was lucky, because its mirror image is a translate. A triangle is not, and then we need
+both upper bounds, for $K$ and for $-K$.
+
+\subsection*{Six steps}
+
+\begin{bookobject}[Step 1: points in the hull are free: recent]
+\objectidentity{lem:hull-free}{ATG.Geometry.PlanarPrice.price_le_of_subset_hull}
+\draftgap{Correspondence review pending}{48}
+Let $V$ and $V'$ be finite sets with $V'$ nonempty. If every point of $V'$ lies in the convex hull of
+$V$, then $\delta(V')\le\delta(V)$.
+\end{bookobject}
+
+\begin{proof}
+First let $V'$ be one point $z$. The set $C$ of points $w$ with $\delta(V\cup\{w\})\le\delta(V)$
+is convex. Indeed, if $x,y\in C$, move the points of $V$ nowhere and one more point from $x$ to $y$.
+Rule~4 gives $\delta(V\cup\{(1-t)x+ty\})\le(1-t)\delta(V\cup\{x\})+t\,\delta(V\cup\{y\})\le\delta(V)$.
+Every point of $V$ lies in $C$. The convex hull is the smallest convex set containing $V$, so it lies
+in $C$, and $z\in C$.
+
+In general, add the points of $V'$ to $V$ one at a time. Each lies in the hull of $V$, hence in the
+hull of the larger set reached so far, so no step raises $\delta$. This gives $\delta(V\cup V')\le
+\delta(V)$, and rule~1 gives $\delta(V')\le\delta(V\cup V')$.
+\end{proof}
+
+\begin{bookobject}[Step 2: one corner at a time: recent]
+\objectidentity{lem:tour-upper}{ATG.Geometry.PlanarPrice.price_le_half_path}
+\draftgap{Correspondence review pending}{48}
+For any points $v_0,\dots,v_m$, in any order,
+\[
+ \delta(\{v_0,\dots,v_m\})\le\frac12\Bigl(\sum_{i=0}^{m-1}|v_i-v_{i+1}|+|v_m-v_0|\Bigr).
+\]
+\end{bookobject}
+
+\begin{proof}
+The right side is half the length of the closed tour $v_0,v_1,\dots,v_m,v_0$. For $m=0$ both sides
+are $0$. Suppose the bound holds for $V=\{v_0,\dots,v_m\}$, and add $v_{m+1}$. Apply rule~3 to $V$ and
+$V'=\{v_m,v_{m+1},v_0\}$. Their union is $\{v_0,\dots,v_{m+1}\}$, and their intersection contains
+$v_m$ and $v_0$, so by rules 1 and 2 its price is at least $|v_m-v_0|$. With rule~5 for $V'$,
+\[
+ \delta(V\cup V')\le\delta(V)+\tfrac12\bigl(|v_m-v_{m+1}|+|v_{m+1}-v_0|+|v_0-v_m|\bigr)-|v_m-v_0| .
+\]
+By the induction hypothesis the right side is at most half the length of the tour through
+$v_{m+1}$: the edge from $v_m$ back to $v_0$ is replaced by the detour through $v_{m+1}$.
+\end{proof}
+
+In words, inserting a corner $z$ between two neighbours $a$ and $b$ of a tour costs at most
+$\frac12(|a-z|+|z-b|-|a-b|)$.
+
+\begin{bookobject}[Step 3: moving everything: recent]
+\objectidentity{lem:translation}{ATG.Geometry.PlanarPrice.price_translate}
+\draftgap{Correspondence review pending}{48}
+For every finite nonempty $V$ and every vector $w$, $\delta(V+w)=\delta(V)$.
+\end{bookobject}
+
+\begin{proof}
+\emph{A bound.} There is a number $C$ with $\delta(V+w)\le C$ for all $w$. Indeed, list the points of
+$V$ as $v_1,\dots,v_k$ and add the points $v_i+w$ one at a time. Rule~3, applied to the set reached so
+far and to $\{v_i+w,v_{i+1}+w\}$, shows that adding $v_{i+1}+w$ raises the price by at most
+$|v_i-v_{i+1}|$, since the price of the intersection is at least $0$. So we may take
+$C=\sum_{i<k}|v_i-v_{i+1}|$, which does not depend on $w$.
+
+\emph{Convexity.} Suppose $\delta(V+w)>\delta(V)$, and let $N\ge1$. Move every point $v$ of $V$ to
+$v+(N+1)w$. At time $t=\frac1{N+1}$ the set is $V+w$, so rule~4 gives
+\begin{align*}
+ \delta(V+w)&\le\Bigl(1-\frac1{N+1}\Bigr)\delta(V)+\frac1{N+1}\,\delta\bigl(V+(N+1)w\bigr)\\
+ &\le\frac N{N+1}\,\delta(V)+\frac C{N+1} .
+\end{align*}
+Hence $(N+1)\bigl(\delta(V+w)-\delta(V)\bigr)\le C-\delta(V)$ for every $N$, which is impossible for
+large $N$. So $\delta(V+w)\le\delta(V)$. Applied to $V+w$ and $-w$ this gives the reverse inequality.
+\end{proof}
+
+The proof shows that a convex function on a line that is bounded above is constant
+(Exercise~\ref{ex:bounded-convex}). Here the function is $s\mapsto\delta(V+sw)$.
+
+\begin{bookobject}[Step 4: a segment costs its length: recent]
+\objectidentity{lem:segment-price}{ATG.Geometry.PlanarPrice.price_add_segment}
+\draftgap{Correspondence review pending}{48}
+For every finite nonempty $V$ and every vector $w$, $\delta(V)+|w|\le\delta\bigl(V\cup(V+w)\bigr)$.
+\end{bookobject}
+
+\begin{proof}
+Put $D=\delta(V\cup(V+w))$, and for $m\ge0$ let $U_m$ be the union of the sets $V+jw$ for
+$j=0,1,\dots,m$, a row of $m+1$ copies of $V$.
+
+\emph{Upper bound.} We show $\delta(U_m)\le\delta(V)+m\bigl(D-\delta(V)\bigr)$ by induction. For
+$m=0$ it is an equality. The set $U_{m+1}$ is the union of $U_m$ and $B=(V\cup(V+w))+mw$. Both
+contain $V+mw$. By rule~3, rule~1 and step~3,
+\[
+ \delta(U_{m+1})\le\delta(U_m)+\delta(B)-\delta(V+mw)=\delta(U_m)+D-\delta(V).
+\]
+
+\emph{Lower bound.} For a point $a$ of $V$, the set $U_m$ contains $a$ and $a+mw$, so rules 1 and 2
+give $m|w|\le\delta(U_m)$.
+
+Together, $m|w|\le\delta(V)+m(D-\delta(V))$. Divide by $m$ and let $m\to\infty$. This gives
+$|w|\le D-\delta(V)$.
+\end{proof}
+
+Adding several segments one after the other gives the form we use.
+
+\begin{bookobject}[Sums of segments: recent]
+\objectidentity{cor:segment-sums}{ATG.Geometry.PlanarPrice.sum_norm_le_price}
+\draftgap{Correspondence review pending}{48}
+Let $e_0,\dots,e_{m-1}$ be vectors, and let $Q$ be the set of all sums $\sum_{i\in P}e_i$ over
+subsets $P\subseteq\{0,\dots,m-1\}$, including the empty sum $0$. Then $\sum_i|e_i|\le\delta(Q)$.
+\end{bookobject}
+
+\begin{proof}
+For $m=0$, $Q=\{0\}$ and both sides are $0$. Let $Q'$ be the set for $e_0,\dots,e_{m-1}$, and add
+$e_m$. The new set contains $Q'\cup(Q'+e_m)$. By step~4 and rule~1,
+$\delta(Q')+|e_m|\le\delta(Q'\cup(Q'+e_m))$, which is at most the price of the new set. Induction
+completes the proof.
+\end{proof}
+
+The fifth step is pure geometry, and it is the only place where the polygon must be convex. We need
+one fact about convex hulls.
+
+\begin{review}{separating a point from a hull}
+Let $D$ be a finite set of points and $p$ a point outside its convex hull. Then there is a linear
+function $f$ with $f(p)>f(d)$ for every $d\in D$. To see this, note that the hull is closed and
+bounded, so it has a point $c$ nearest to $p$. Put $f(x)=\langle p-c,x\rangle$. For $d\in D$ and
+$0<s\le1$ the point $c+s(d-c)$ lies in the hull, so it is no nearer to $p$ than $c$:
+\[
+ |p-c|^2\le|p-c-s(d-c)|^2=|p-c|^2-2s\langle p-c,d-c\rangle+s^2|d-c|^2 .
+\]
+Divide by $s$ and let $s\to0$. This gives $\langle p-c,d-c\rangle\le0$, that is, $f(d)\le
+f(c)<f(c)+|p-c|^2=f(p)$.
+\end{review}
+
+\begin{bookobject}[Step 5: sums of edges: arranged for this book]
+\objectidentity{lem:edge-sums}{ATG.Geometry.PlanarPrice.edge_sum_mem_hull}
+\draftgap{Correspondence review pending}{48}
+Let $v_0,\dots,v_{n-1}$ be a convex circuit with $n\ge3$, put $v_n=v_0$, and let $e_i=v_{i+1}-v_i$.
+For every subset $P\subseteq\{0,\dots,n-1\}$, the sum $\sum_{i\in P}e_i$ lies in the convex hull of
+the differences $v_i-v_j$.
+\end{bookobject}
+
+\begin{proof}
+Let $D$ be the set of differences, and suppose $p=\sum_{i\in P}e_i$ lies outside its hull. By the
+review there is a linear $f$ with $f(p)>f(v_i-v_j)$ for all $i,j$, that is,
+$f(p)>\max_if(v_i)-\min_if(v_i)$. On the other hand $f(p)=\sum_{i\in P}\bigl(f(v_{i+1})-f(v_i)\bigr)$.
+This is at most the sum of the positive increments $f(v_{i+1})-f(v_i)$ around the circuit. Around a
+closed circuit the increments add up to $0$, so the positive ones add up to half the sum of all
+$|f(v_{i+1})-f(v_i)|$. By Object~\ref{lem:up-and-down} that is $\max_if(v_i)-\min_if(v_i)$. This is a
+contradiction.
+\end{proof}
+
+Exercise~\ref{ex:crossing-tour} shows that the order of the corners matters.
+
+\begin{bookobject}[Step 6: geometry forces the price: arranged for this book]
+\objectidentity{thm:forced-polygon}{ATG.Geometry.PlanarPrice.price_eq_half_perimeter}
+\draftgap{Correspondence review pending}{48}
+Let $\delta$ satisfy rules 1 to 5, and let $v_0,\dots,v_{n-1}$ be a convex circuit with $n\ge3$. Then
+\[
+ \delta(\{v_0,\dots,v_{n-1}\})=\frac12\sum_{i=0}^{n-1}|v_i-v_{i+1}| ,
+\]
+where $v_n=v_0$. In words, the corners of a convex polygon cost exactly half its perimeter.
+\end{bookobject}
+
+\begin{proof}
+Let $K=\{v_0,\dots,v_{n-1}\}$ and let $p$ be the perimeter. By step~2, $\delta(K)\le\frac p2$. The
+mirror image $-K$ has a tour $-v_0,\dots,-v_{n-1}$ of the same length, so also $\delta(-K)\le\frac p2$.
+
+\emph{The middle.} Let $M$ be the set of the points $\frac12(v_i-v_j)$. Index moving points by the
+pairs $(i,j)$, and move the point $(i,j)$ from $v_i$ to $-v_j$. At the start the set is $K$, at the
+end it is $-K$, and halfway it is $M$. Rule~4 with $t=\frac12$ gives
+\[
+ \delta(M)\le\tfrac12\delta(K)+\tfrac12\delta(-K)\le\tfrac12\delta(K)+\tfrac p4 .
+\]
+
+\emph{A lower bound for the middle.} Apply Object~\ref{cor:segment-sums} to the half edges
+$\frac12e_0,\dots,\frac12e_{n-1}$, whose lengths add up to $\frac p2$. By step~5 every sum of some of
+them lies in half the hull of the differences, which is the hull of $M$. By step~1, $\frac
+p2\le\delta(M)$.
+
+Together, $\frac p2\le\frac12\delta(K)+\frac p4$, so $\delta(K)\ge\frac p2$. With step~2 this gives
+equality.
+\end{proof}
+
+Equality holds throughout the proof. In particular $\delta(-K)=\delta(K)$, and the middle set $M$ also
+costs $\frac p2$.
+
+\subsection*{Every finite set}
+
+To reach every finite set we need its corners.
+
+\begin{bookobject}[The corners of the hull: classical]
+\objectidentity{lem:hull-corners}{ATG.Geometry.ForcedPrice.exists_hull_circuit}
+\draftgap{Lean proof and correspondence review pending}{48}
+Let $V$ be a finite set of at least two points. There are points $c_0,\dots,c_{n-1}$ of $V$ with
+$n\ge2$ that form a convex circuit and whose convex hull contains $V$. If the points of $V$ do not all
+lie on a line, then $n\ge3$.
+\end{bookobject}
+
+\begin{proof}
+Choose a subset $C\subseteq V$ of least size whose hull contains $V$. By this choice no point of $C$
+lies in the hull of the others. If $V$ lies on a line, $C$ consists of the two extreme points, and two
+points always form a convex circuit. Otherwise $C$ has at least three points.
+
+Let $c_0$ be the lowest point of $C$, the leftmost one if there is a tie. Every other point $c$ of $C$
+lies above $c_0$ or to its right on the same height, so the direction of $c-c_0$ has an angle in
+$[0,\pi)$. Two points cannot have the same angle, because then the nearer one would lie on the
+segment from $c_0$ to the other. Number the others $c_1,\dots,c_{n-1}$ by increasing angle.
+
+We check $[c_i,c_j,c_k]>0$ for $i<j<k$. For $i=0$ this holds because the angle of $c_k-c_0$ is larger
+than that of $c_j-c_0$ and both lie in $[0,\pi)$. For $0<i<j<k$, suppose $[c_i,c_j,c_k]\le0$. The
+angle of $c_j-c_0$ lies strictly between those of $c_i-c_0$ and $c_k-c_0$, which differ by less than
+$\pi$. So $c_j-c_0$ lies in the angle spanned by the other two vectors, and we can write
+$c_j-c_0=\alpha(c_i-c_0)+\beta(c_k-c_0)$ with $\alpha,\beta\ge0$. Then
+$c_j-c_i=(1-\alpha-\beta)(c_0-c_i)+\beta(c_k-c_i)$. The bracket $[c_i,c_j,c_k]$ is the determinant of
+$c_j-c_i$ and $c_k-c_i$, and swapping two points changes its sign, so
+\[
+ [c_i,c_j,c_k]=(1-\alpha-\beta)[c_i,c_0,c_k]=-(1-\alpha-\beta)[c_0,c_i,c_k].
+\]
+Since $[c_0,c_i,c_k]>0$, the assumption gives $\alpha+\beta\le1$. Then
+$c_j=(1-\alpha-\beta)c_0+\alpha c_i+\beta c_k$ lies in the hull of three other points of $C$, against
+the choice of $C$.
+\end{proof}
+
+\begin{bookobject}[Geometry forces the price: recent]
+\objectidentity{thm:forced-price}{ATG.Geometry.ForcedPrice.price_eq_meanWidth}
+\draftgap{Lean proof and correspondence review pending}{48}
+Let $\delta$ satisfy rules 1 to 5. Then $\delta(V)=W(V)$ for every finite nonempty set $V$ of points.
+In particular, under Object~\ref{assume:planar-flat}, a label with $q$ values shared at $V$ costs
+\[
+ H(G_V(q))=W(V)\log q .
+\]
+For the corners of a convex polygon this is half the perimeter per bit.
+\end{bookobject}
+
+\begin{proof}
+For a single point both sides are $0$. Otherwise take the circuit $c_0,\dots,c_{n-1}$ of
+Object~\ref{lem:hull-corners} and let $C$ be its set of points. Every point of $V$ lies in the hull of
+$C$ and $C\subseteq V$. So $\delta(V)=\delta(C)$ by step~1 and rule~1, and $W(V)=W(C)$ by
+Object~\ref{claim:mean-width-hull}, used in both directions. If $n=2$, then $\delta(C)=W(C)$ is the
+distance of the two points, by rule~2 and Object~\ref{claim:mean-width-segment}. If $n\ge3$, step~6
+and Object~\ref{thm:half-perimeter} both give half the perimeter. The second statement follows from
+Objects~\ref{thm:rules-from-flat} and~\ref{prop:flat-label-price}.
+\end{proof}
+
+Neither scaling nor moving were assumed, but both now follow: $\delta(tV)=t\,\delta(V)$ for $t\ge0$,
+and $\delta$ is unchanged by every rotation and translation, because mean width is. Rules 3 and 5
+cannot be dropped (Exercises~\ref{ex:diameter-rules} and~\ref{ex:cos-price}).
+
+\paragraph{Which rule is used where.} Rule~1 is used everywhere. Rule~2 enters through the lower
+bounds in steps 2 and 4. Rule~3 drives steps 2 and 4. Rule~4 gives steps 1 and 3 and the middle of
+step~6. Rule~5 gives step~2, and so it is the only source of the upper bound $\frac p2$. Steps 2 and
+4 together are the two sides of the answer: step~2 says that a label is cheap, and step~4 that it is
+expensive. Step~6 compares them through the middle set.
+
+\subsection*{One spectral point for every subset}
+
+Chapter~9 needs more than the price of one label. It needs one spectral point that prices the labels
+on all subsets of a fixed set at once.
+
+\begin{bookobject}[One spectral point for each finite planar set: recent]
+\objectidentity{thm:planar-spectral-point}{ATG.Geometry.ForcedPrice.exists_planar_point}
+\draftgap{Depends on Object~\ref{assume:planar-flat}. Lean proof and correspondence review pending}{48}
+Assume Object~\ref{assume:planar-flat}. Let $S$ be a finite set of at least two points in the plane,
+used as sites. There is a spectral point on $S$ whose weights are
+\[
+ w(P)=\frac{W(P)}{W(S)}\qquad(\varnothing\ne P\subseteq S).
+\]
+\end{bookobject}
+
+\begin{proof}
+Take the spectral point $F_S$ of the assumption. By Object~\ref{prop:flat-label-price},
+$\delta(P)=c_S\,w(P)$ for its weights, and $c_S=\delta(S)$. By Object~\ref{thm:forced-price},
+$\delta(P)=W(P)$ and $\delta(S)=W(S)$. Here $W(S)\ge|a-b|>0$ for any two points $a\ne b$ of $S$, so
+we may divide.
+\end{proof}
+
+\subsection*{Sums of networks on the triangle}
+
+Now we can answer the question of the chapter. Chapter~5 reduced it to the existence of a spectral
+point with lengths $\frac23$ (Objects~\ref{thm:sum-price} and~\ref{cor:three-halves-sum}). The
+assumption of this chapter provides one.
+
+\begin{bookobject}[A sum of few networks cannot beat three halves: recent]
+\objectidentity{cor:forced-sums}{ATG.Geometry.ForcedPrice.sum_cost_ge_three_halves}
+\draftgap{Depends on Object~\ref{assume:planar-flat}. Lean proof and correspondence review pending}{48}
+Assume Object~\ref{assume:planar-flat}. Suppose a sum of $m$ networks on the triangle with sides of
+length one realizes $\Delta_3(q)$, with $q\ge1$. Then its largest cost is at least
+$\frac32(\log q-\log m)$. In particular, if $m_q$ networks realize $\Delta_3(q)$ for each $q$ and
+$\log m_q/\log q\to0$, then the largest cost divided by $\log q$ has every limit point at least
+$\frac32$.
+\end{bookobject}
+
+\begin{proof}
+Let $S$ be the three corners. The spectral point $F_S$ of the assumption is a spectral point in the
+sense of Object~\ref{def:spectral-point}. Its length for a side $e$ is $\lambda_e=\log
+F_S(W_e(2))=|e|/c_S$, and $c_S=W(S)=\frac32$ by Objects~\ref{thm:forced-price}
+and~\ref{example:unit-triangle-width}. So all three lengths are $\frac23$, and
+Object~\ref{thm:sum-price} gives $\log q-\log m\le\frac23\max_r\mathrm{cost}_r$. The last statement
+follows by dividing by $\log q$.
+\end{proof}
+
+Here $\log m$ cannot be dropped: a sum of $q$ networks without cables realizes $\Delta_3(q)$
+(Object~\ref{prop:cable-free-sum}). The corollary says that sums help only when there are
+exponentially many summands. It is the same conclusion as Object~\ref{cor:three-halves-sum}, but
+with a different assumption. There we assumed a spectral point with the right lengths on one
+triangle. Here we assumed only wire lengths and convexity in the whole plane, and the lengths
+$\frac23$ were forced.
+
+\paragraph{Sources.} Steps 1 to 4 and the theorem for all finite sets are from the proof of
+Theorem~5.3, ``Mean width of a shared label'', in Section~5.2 of~\cite{OpenAI2026Euclidean}, where
+they are stated in every dimension. Object~\ref{thm:planar-spectral-point} is the planar case of
+part~2 of Theorem~1.1 there. The paper uses the mirror image only for triangles, and reaches other
+convex sets by approximating them with sums of triangles. That approximation uses signed measures
+and the Hahn--Banach theorem. Steps 5 and 6 apply the mirror image to the polygon itself, which avoids
+the approximation in the plane. This route was arranged for this book, and its six steps are proved
+in Lean as \texttt{ATG.Geometry.PlanarPrice.price\_eq\_half\_perimeter}, starting from the five
+rules. Object~\ref{lem:hull-corners} is classical; see~\cite{Schneider2013} for convex polytopes.
+We do not claim that any of the arrangement is new.
+
+\paragraph{Recap.} Any function obeying the five rules equals the mean width. A label is cheap by
+step~2, which adds corners one at a time with the triangle rule. It is expensive by step~4, which
+uses copying to show that a segment costs its length. Step~6 compares the polygon with its mirror
+image through the set of half differences, which contains all sums of half edges because the polygon
+is convex. Under the assumption, prices of shared labels are mean widths. So one spectral point prices
+all subsets of a planar set, and a sum of fewer than exponentially many networks on the unit triangle
+cannot beat $\frac32$ per bit.
+
+\begin{sectionexercises}
+In these exercises $\delta$ satisfies rules 1 to 5, unless the exercise says otherwise.
+
+\begin{exercise}
+\objectidentity{ex:square-hexagon}{ATG.Exercises.ForcedPrice.square_hexagon}
+\draftgap{Lean solution pending}{48}
+(Difficulty 1.) Find $\delta$ for the corners of the unit square and for the corners of a regular
+hexagon with sides of length $s$. Under Object~\ref{assume:planar-flat}, what does a label with
+$2^{10}$ values cost at the corners of the unit square?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:extra-points}{ATG.Exercises.ForcedPrice.extra_points}
+\draftgap{Lean solution pending}{48}
+(Difficulty 1.) Let $K$ be the corners $(0,0)$, $(1,0)$, $(\frac12,\frac{\sqrt3}2)$ of the unit
+triangle. Find $\delta$ of $K$ together with its centroid, and of $K$ together with the point $(2,0)$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:collinear-set}{ATG.Exercises.ForcedPrice.collinear_set}
+\draftgap{Lean solution pending}{48}
+(Difficulty 2.) Let $V$ be a finite set of points on a line, with extreme points $a$ and $b$. Show
+directly from step~1 and rules 1 and 2 that $\delta(V)=|a-b|$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:bounded-convex}{ATG.Exercises.ForcedPrice.bounded_convex}
+\draftgap{Lean solution pending}{48}
+(Difficulty 2.) Let $f$ be a convex function on $\mathbb R$ with $f(s)\le C$ for all $s$. Show that
+$f$ is constant.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:edge-sums-triangle}{ATG.Exercises.ForcedPrice.edge_sums_triangle}
+\draftgap{Lean solution pending}{48}
+(Difficulty 2.) For a triangle $v_0,v_1,v_2$ with edges $e_i=v_{i+1}-v_i$ and $v_3=v_0$, list the
+eight sums of some of the edges. Check that each is a difference $v_i-v_j$, so that step~5 holds
+without taking hulls.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:triangle-middle}{ATG.Exercises.ForcedPrice.triangle_middle}
+\draftgap{Lean solution pending}{48}
+(Difficulty 2.) For the corners $K$ of the unit triangle, describe the set $M$ of the points
+$\frac12(v_i-v_j)$ and its convex hull. Compute $W(M)$ and compare with the proof of step~6.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:scaling}{ATG.Exercises.ForcedPrice.scaling}
+\draftgap{Lean solution pending}{48}
+(Difficulty 2.) Show that $\delta(tV)=t\,\delta(V)$ for $t\ge0$, and that $\delta(V)=\delta(V')$
+whenever a rotation followed by a translation takes $V$ to $V'$. Which of these did
+Object~\ref{assume:planar-flat} assume?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:crossing-tour}{ATG.Exercises.ForcedPrice.crossing_tour}
+\draftgap{Lean solution pending}{48}
+(Difficulty 3.) Visit the corners of the unit square in the order $(0,0),(1,1),(1,0),(0,1)$ and back.
+Find a sum of edges of this tour that lies outside the hull of the differences of corners. What would
+the argument of step~6 claim for this tour, and why would that be false?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:weights-right-triangle}{ATG.Exercises.ForcedPrice.weights_right_triangle}
+\draftgap{Lean solution pending}{48}
+(Difficulty 3.) Let $S=\{(0,0),(1,0),(0,1)\}$. Find all weights $w(P)$ of the spectral point of
+Object~\ref{thm:planar-spectral-point}. Check that $w(P\cup P')+w(P\cap P')\le w(P)+w(P')$ for any two
+sets with a common point.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:sum-numbers}{ATG.Exercises.ForcedPrice.sum_numbers}
+\draftgap{Lean solution pending}{48}
+(Difficulty 3.) Let $n$ be a nonnegative integer divisible by $10$. Under Object~\ref{assume:planar-flat}, a sum of $m=2^{n/10}$ networks on the unit
+triangle realizes $\Delta_3(2^n)$. What does Object~\ref{cor:forced-sums} say about its largest cost?
+What does it say if $m=2^n$, and why can it not say more?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:diameter-rules}{ATG.Exercises.ForcedPrice.diameter_rules}
+\draftgap{Lean solution pending}{48}
+(Difficulty 3.) Let $\delta(V)$ be the largest distance between two points of $V$. Show that it
+satisfies rules 1, 2, 4 and 5 but not rule~3. \emph{Hint.} Use two equilateral triangles with a common
+side. Conclude that rule~3 cannot be dropped from Object~\ref{thm:forced-price}.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:copying-cases}{ATG.Exercises.ForcedPrice.copying_cases}
+\draftgap{Lean solution pending}{48}
+(Difficulty 3.) Find sets $V$ and $V'$ with a common point for which rule~3 is an equality, and sets
+for which it is strict.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:cos-price}{ATG.Exercises.ForcedPrice.cos_price}
+\draftgap{Lean solution pending}{48}
+(Difficulty 5.) For a finite nonempty $V$ and an angle $\theta$, let $h_V(\theta)$ be the largest value
+of $\langle u_\theta,x\rangle$ for $x\in V$, where $u_\theta=(\cos\theta,\sin\theta)$. Put
+\[
+ \delta(V)=\frac12\int_0^{2\pi}h_V(\theta)\,(1+\cos3\theta)\,d\theta .
+\]
+\begin{exercisepart}
+\objectidentity{ex:cos-price-rules}{ATG.Exercises.ForcedPrice.cos_price_rules}
+\draftgap{Lean solution pending}{48}
+Show that $\delta$ satisfies rules 1, 3 and 4, and that $\delta(V+w)=\delta(V)$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:cos-price-pairs}{ATG.Exercises.ForcedPrice.cos_price_pairs}
+\draftgap{Lean solution pending}{48}
+Show that $\delta$ satisfies rule~2. You may use $\int_0^{2\pi}\max(\cos\psi,0)\cos3\psi\,d\psi=0$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:cos-price-triangle}{ATG.Exercises.ForcedPrice.cos_price_triangle}
+\draftgap{Lean solution pending}{48}
+Let $V$ be the corners of the equilateral triangle at the angles $0$, $\frac{2\pi}3$ and $\frac{4\pi}3$
+on the unit circle. Show that $\delta(V)=\frac{3\sqrt3}2+\frac{3\sqrt3}{16}\approx2.92$ and
+$\delta(-V)=\frac{3\sqrt3}2-\frac{3\sqrt3}{16}\approx2.27$, while half the perimeter is
+$\frac{3\sqrt3}2\approx2.60$. Conclude that rule~5 cannot be dropped.
+\end{exercisepart}
+\end{exercise}
+\end{sectionexercises}
+
+\section{Optional application: sums of networks at many sites}
+\label{sec:sums-many-sites}
+
+\emph{No later chapter depends on this section.} Chapter~6 bounded the cost of an \emph{exact}
+network that shares a label at a finite set $V$ of people, with relays allowed, by averaging the cut
+inequalities over all lines (Object~\ref{thm:averaging-cuts}). For sums of networks the cut
+inequalities say too little (Object~\ref{prop:cuts-cannot-see}). Under the assumption of this
+chapter we can treat sums at any finite set of people.
+
+Let $V$ be a finite set of at least two points, the \emph{people}. A network in the sense of
+Object~\ref{def:ch3-network} has its sites at distinct points of the plane, among them the people;
+the other sites are \emph{relays}. Its contraction \emph{realizes} $G_V(q)$ if each person has $q$
+output values, each relay has one, and the contraction equals $G_V(q)$ with the space $K$ at the
+relays. The \emph{cost} of the network is $\sum_e|e|\log d_e$, where $|e|$ is the length of the wire
+$e$ and $d_e$ its dimension.
+
+\begin{bookobject}[Networks are restrictions of their wires: classical]
+\objectidentity{lem:plane-network-wires}{ATG.Geometry.ForcedPrice.contract_le_wires}
+\draftgap{Lean proof and correspondence review pending}{48}
+The contraction of a network is a restriction of the product of its wires, each placed at its two
+ends. Under Object~\ref{assume:planar-flat}, the price of a nonzero contraction is at most the cost
+of the network.
+\end{bookobject}
+
+\begin{proof}
+In the product of the wires, a site $v$ holds the basis vector $e_{x|_v}$ for each way $x$ of giving
+the wires values, where $x|_v$ lists the values on the wires at $v$. Apply at $v$ the linear map that
+sends $e_{x|_v}$ to $\sum_{i_v}t^{(v)}_{i_v,x|_v}\,e_{i_v}$. The result has coefficient
+$\sum_x\prod_vt^{(v)}_{i_v,x|_v}$, which is the contraction. This is the proof of
+Object~\ref{lem:network-wires} for any graph. For a nonzero contraction, prices do not increase under
+restriction and add over products, and a wire costs $|e|\log d_e$ by
+Object~\ref{prop:flat-label-price}.
+\end{proof}
+
+\begin{bookobject}[Sums of networks at many sites: recent]
+\objectidentity{thm:sums-many-sites}{ATG.Geometry.ForcedPrice.sum_cost_ge_meanWidth}
+\draftgap{Depends on Object~\ref{assume:planar-flat}. Lean proof and correspondence review pending}{48}
+Assume Object~\ref{assume:planar-flat}. Suppose a sum of $m$ networks realizes $G_V(q)$, and all
+their sites lie in a finite set $S$ of points. Then
+\[
+ W(V)\log q\le\max_r\mathrm{cost}_r+W(S)\log m .
+\]
+If every relay lies in the convex hull of $V$, the largest cost is at least $W(V)(\log q-\log m)$.
+\end{bookobject}
+
+\begin{proof}
+Let $T_1,\dots,T_m$ be the contractions, placed in $S$, and let $F=F_S$ and $c=c_S=W(S)$, using
+Objects~\ref{prop:flat-label-price} and~\ref{thm:forced-price}. They have the same spaces as
+$G_V(q)$, so by Object~\ref{lem:sum-restriction} their sum is a restriction of their direct sum. Hence
+\[
+ F(G_V(q))\le\sum_rF(T_r)\le m\max_rF(T_r)\le m\max_r2^{\mathrm{cost}_r/c},
+\]
+where the last step follows from Object~\ref{lem:plane-network-wires} for each nonzero $T_r$.
+For a zero contraction, $F(T_r)=0\le 2^{\mathrm{cost}_r/c}$, so the same bound holds without
+assigning it a price. Take logarithms and multiply by $c$. The
+left side becomes $H(G_V(q))=W(V)\log q$. If the relays lie in the hull of $V$, then $W(S)=W(V)$ by
+Object~\ref{claim:mean-width-hull}.
+\end{proof}
+
+For the unit triangle without relays this is Object~\ref{cor:forced-sums}. For a single network,
+$m=1$, it is the bound of Chapter~6, and then relays may be anywhere. For example, a sum of $m$
+networks at the corners of the unit square that realizes a label with $q$ values has a summand of cost
+at least $2(\log q-\log m)$, even with relays inside the square.
+
+\paragraph{Sources.} The bound for ordinary sums is in the paragraph ``Ordinary sums'' of Section~2.2 of~\cite{OpenAI2026Euclidean},
+and the paper uses it with the formula for shared labels, as here. The statement with relays and the
+examples are arranged for this book.
+
+\paragraph{Recap.} Under the assumption, a sum of $m$ networks that shares a label at $V$ needs a
+summand whose wires, weighted by their lengths, carry at least $W(V)(\log q-\log m)$ bits, as long
+as its relays stay in the hull of $V$. The correction $\log m$ is needed, because $q$ networks
+without wires realize the label.
+
+\begin{sectionexercises}
+\begin{exercise}
+\objectidentity{ex:square-sums}{ATG.Exercises.ForcedPrice.square_sums}
+\draftgap{Lean solution pending}{48}
+(Difficulty 1.) Let $n$ be a nonnegative integer divisible by $4$. A sum of $m=2^{n/4}$ networks at the corners of the unit square, without relays,
+realizes a label with $2^n$ values. Bound its largest cost from below.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:hexagon-sums}{ATG.Exercises.ForcedPrice.hexagon_sums}
+\draftgap{Lean solution pending}{48}
+(Difficulty 1.) Eight networks at the corners of a regular hexagon with sides $1$ add up to a label
+with $2^{30}$ values. Bound the largest cost from below.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:cable-free-many}{ATG.Exercises.ForcedPrice.cable_free_many}
+\draftgap{Lean solution pending}{48}
+(Difficulty 2.) For any finite set $V$ of at least two points, show that $G_V(q)$ is a sum of $q$
+networks without wires. Check that Object~\ref{thm:sums-many-sites} is an equality for this sum.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:star-sums}{ATG.Exercises.ForcedPrice.star_sums}
+\draftgap{Lean solution pending}{48}
+(Difficulty 2.) Exercise~\ref{ex:relay-star} joined a relay at the centre of the unit triangle to the
+three corners. What is the cost per bit of that network? What does
+Object~\ref{thm:sums-many-sites} say about sums of $m$ networks with relays inside the triangle?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:far-relay}{ATG.Exercises.ForcedPrice.far_relay}
+\draftgap{Lean solution pending}{48}
+(Difficulty 2.) Let $V=\{(0,0),(1,0)\}$ and allow one relay at $(0,h)$ with $h>0$. Suppose a sum of
+$m$ networks realizes $G_V(q)$, where $q\ge1$ is an integer, and all its sites lie in
+$S=V\cup\{(0,h)\}$. Compute $W(S)$. What does Object~\ref{thm:sums-many-sites} give for $m=1$ and for $m=2$?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:two-labels}{ATG.Exercises.ForcedPrice.two_labels}
+\draftgap{Lean solution pending}{48}
+(Difficulty 2.) Under Object~\ref{assume:planar-flat}, find the price of the product, grouped by
+site, of a label with $q$ values shared at $V$ and a label with $q'$ values shared at $V'$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:ordinary-sum}{ATG.Exercises.ForcedPrice.ordinary_sum}
+\draftgap{Lean solution pending}{48}
+(Difficulty 3.) Let $T_1,\dots,T_m$ be nonzero tensors with the same spaces, placed in a finite set
+$S$ of at least two points, and suppose $T=\sum_rT_r\ne0$. Show that
+\[
+ H(T)\le c_S\log\sum_r2^{H(T_r)/c_S}\le\max_rH(T_r)+c_S\log m .
+\]
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:triangle-345}{ATG.Exercises.ForcedPrice.triangle_345}
+\draftgap{Lean solution pending}{48}
+(Difficulty 3.) The people stand at the corners of a triangle with sides $3$, $4$ and $5$. A sum of $m$
+networks without relays realizes a label with $q$ values. Show that some summand has
+$3\log d_3+4\log d_4+5\log d_5\ge6(\log q-\log m)$, where $d_\ell$ is the dimension of the side of
+length $\ell$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:regular-polygon}{ATG.Exercises.ForcedPrice.regular_polygon}
+\draftgap{Lean solution pending}{48}
+(Difficulty 3.) Place $n\ge3$ people at the corners of a regular polygon inscribed in the unit circle.
+Find $W(V)$ and its limit as $n\to\infty$. Compare it with the cost per bit of the network that joins
+the people along $n-1$ sides of the polygon, each wire with the dimension $q$ of the label.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:prices-beat-cuts}{ATG.Exercises.ForcedPrice.prices_beat_cuts}
+\draftgap{Lean solution pending}{48}
+(Difficulty 4.) In Object~\ref{prop:cuts-cannot-see}, three networks on the unit triangle, each with a
+single cable of dimension $d-1$, satisfy the cut inequalities for a shared label with $2d-1$ values.
+Under Object~\ref{assume:planar-flat}, show that for $d\ge3$ no sum of three networks with these costs
+realizes $\Delta_3(2d-1)$.
+\end{exercise}
+\end{sectionexercises}
+
+\section*{Looking back}
+\addcontentsline{toc}{section}{Looking back}
+
+\paragraph{Chapter summary.} We assumed one thing about tensors placed in the plane: their prices
+come from spectral points, a wire costs its length, and prices are convex when all the legs move at
+once. From this the price per bit of a shared label obeys five rules. The triangle rule comes from
+the networks of Chapter~4, and the copying rule from a restriction followed by two steps that drop
+the terms of positive weight. Any function obeying the five rules is the mean width. So a label shared
+at the corners of a convex polygon costs half its perimeter per bit, one spectral point prices all
+subsets of a finite planar set, and a sum of fewer than exponentially many networks on the unit
+triangle cannot beat $\frac32$ per bit.
+
+\paragraph{History and further reading.} Strassen introduced spectral points to study large tensor
+powers~\cite{Strassen1988Spectrum}, and Chapter~5 used his support functional. The idea of placing
+the sites of a tensor in a geometric space, and of asking that wires cost their lengths, is from the
+recent preprint~\cite{OpenAI2026Euclidean}. Its main theorem gives the mean width in every
+dimension, and even in infinite-dimensional Hilbert spaces. Most of the paper proves that the
+spectral flats we assumed exist. The formula for the mean width of a convex polygon goes back at
+least to Crofton~\cite{Crofton1868}, and Chapter~6 gives its history.
+
+\paragraph{Where this leads.} Chapter~9 uses Object~\ref{thm:planar-spectral-point} for the sunflower
+problem. Chapter~8 treats other dimensions, where the polygon argument of this chapter no longer
+applies and the paper's approximation by triangles is needed.
