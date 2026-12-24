@@ -169,9 +169,11 @@ labels. All names below are in the namespace `ATG.Tensor.ExactNetwork`.
 `ATG.Tensor.ExactNetwork` treats one exact network at a time. It does not show that
 any network attains `(3/2) log₂ q`. The pilot section in
 `book/chapters/sharing-a-label.tex` follows these steps. Its worked example and
-exercise solutions are in `ATG.Exercises.ExactNetwork`, which goes further only in
-these cases:
+exercise solutions are in `ATG.Exercises.ExactNetwork`, which also goes further in
+these directions:
 
+- **Side lengths:** `half_perimeter` extends the cost bound from the unit triangle
+  to any side lengths that satisfy the triangle inequalities (`ex:half-perimeter`).
 - **Sums of networks:** in `sum_rank_larger`, two networks of flattening rank one
   add up to a tensor of flattening rank two (`example:sum-of-networks`).
   `sum_of_two_networks` bounds `q` for a sum of two networks, using the cut at `A`

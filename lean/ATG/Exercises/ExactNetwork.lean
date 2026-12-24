@@ -57,7 +57,8 @@ theorem two_label_product (h : contract a b c = sharedLabel 2) :
       _ ≤ (1 * y) * (1 * z) := Nat.mul_le_mul hB hA
       _ = 1 * y * z := by ring
 
-/-- So every network for two labels costs at least as much as the path. -/
+/-- So every network that realizes the shared label for `q = 2` costs at least as
+much as the path. -/
 theorem two_label_cost (h : contract a b c = sharedLabel 2) :
     2 * Real.logb 2 2 ≤ Real.logb 2 (Fintype.card AB) + Real.logb 2 (Fintype.card BC) +
       Real.logb 2 (Fintype.card AC) := by
