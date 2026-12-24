@@ -292,8 +292,22 @@ All names below are in the namespace `ATG.Tensor.LocalMaps`.
 infinite-dimensional spaces, which the manuscript excludes. A `Fintype` index
 makes `V` finite dimensional in the contraction results.
 
-The coordinate construction of tensor products (`def:ch2-coordinate-tensor`),
-Strassen's calculation and the chapter 2 exercises are not formalized here. The
+`ATG.Exercises.ChapterTwo` has the exercises of the first section. Each theorem has
+the name that the manuscript gives, and its proof follows the written solution. Some
+need a comment:
+
+| Exercise | Remark |
+| --- | --- |
+| `ex:ch2-5`, `ex:ch2-6`, `ex:ch2-tail-only` | `newBasis` is the basis `f₁ = e₁ + e₂`, `f₂ = e₂`, built from any basis `e` |
+| `ex:ch2-7` | The types of the maps give the direction. The theorem adds that the composites send `s` to `r` |
+| `ex:ch2-9` | The sum with the old covectors is right for all `v` and `φ` only if the basis did not change |
+| `ex:ch2-two-wires` | `twoWires` is the tensor `X`, with `W = K`. The parts use `contractPair` and `labelTerm` from the text |
+| `ex:ch2-composition` | `toMap` turns a tensor into a map, and `contractInner` contracts the inner pair |
+| `ex:ch2-shared-label-order` | `flattenFirst` flattens at the first site. The rank of a sum is `rank_add_le` from chapter 1 |
+
+These exercises have not had a correspondence review. The coordinate construction of
+tensor products (`def:ch2-coordinate-tensor`), Strassen's calculation and the exercises
+of the optional second section are not formalized here. The
 declarations in `LocalMaps` had an independent correspondence review on
 [#38](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/38#issuecomment-8043934592).
 Those in `SeveralWires` had one on
@@ -405,8 +419,7 @@ new version was reviewed on
 `ATG.Tensor.Cuts` and its two submodules formalize the definitions, examples and
 results in the text of chapter 3
 ([#49](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/49)),
-over an arbitrary field. The chapter's exercises are not formalized yet. All names below
-are in the namespace `ATG.Tensor.Cuts`.
+over an arbitrary field. All names below are in the namespace `ATG.Tensor.Cuts`.
 
 | Stable ID and step | Declarations |
 | --- | --- |
@@ -421,6 +434,7 @@ are in the namespace `ATG.Tensor.Cuts`.
 | `def:ch3-shared-label`, `cor:ch3-shared-label-cuts` | `sharedLabel`, `flattening_sharedLabel_submatrix`, `le_cutRank_sharedLabel`, `sharedLabel_le_crossing_product` |
 | `thm:ch3-restriction-rank`: `M' = A_S M A_{V∖S}ᵀ`, then the inverse maps | `coefficients_map`, `flattening_localMatrices`, `rank_map_le`, `exists_inverse_maps`, `rank_restriction_le` |
 | `example:ch3-ghz-w` | `ghz`, `w`, `coefficients_ghz`, `coefficients_w`, `ghz_w` |
+| `claim:ch3-two-site-rank`: factor the matrix through its rank | `exists_factorization`, `cutRank_eq_pairMatrix`, `tensorRank_two_sites` |
 | `def:ch3-tensor-rank`; it cannot rise under local maps | `IsSumOfSimple`, `tensorRank`, `tensorRank_zero`, `tensorRank_map_le` |
 | `thm:ch3-ghz-w-rank`: the slices, the determinant, the contradiction | `IsSumOfSimple.cutRank_le`, `sliceW`, `det_slices`, `not_isSumOfSimple_w`, `tensorRank_ghz_w` |
 | `thm:ch3-ghz-w-restriction` | `bijective_of_cutRank`, `ghz_w_incomparable` |
@@ -430,6 +444,37 @@ values, a case the text excludes. The manuscript states the last section over `�
 The definitions and results in the table had an independent correspondence review on
 [#61](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/61#issuecomment-8045004518).
 The proof of `thm:ch3-ghz-w-rank` was then reworded to match Lean.
+The claim `claim:ch3-two-site-rank` was proved later and has not been reviewed.
+
+### Chapter 3 exercises
+
+`ATG.Exercises.ChapterThree` and the modules below it solve all exercises of the chapter,
+parts included. Each theorem has the name registered in the manuscript, and its proof
+follows the written solution.
+
+| Module | Exercises |
+| --- | --- |
+| `ChapterThree` | Direct uses of the cut bound, the worked example, sums of networks, uncrossing |
+| `Constructions` | Connected graphs, trees, attaining the bound, cycles, complete graphs |
+| `GHZW` | Slices and local maps of `G` and `W`, a path network for `W`, tensor rank as a restriction |
+| `TwoSites` | Equal cut rank on two sites, and why the argument fails on three |
+| `Slices` | The slice test |
+| `Limits` | `W` as a limit, and cut rank in a limit |
+| `ManySites` | The cut ranks and the tensor rank of `W_n` |
+
+The solutions hold over every field, with these exceptions:
+
+- The worked example has rational entries, and its exercises stay over `ℚ`. So does
+  `rank_equals_error`.
+- `even_tensor` and the example in `slice_test` assume `2 ≠ 0`.
+- `exercise20` is about characteristic two.
+- The exercises on limits need a normed field, such as `ℂ`.
+
+A tree is a connected graph in which no wire has a second route between its ends. The number
+of its wires comes from Mathlib's theorem on trees. `rank_le_iff_minors` proves the fact about
+minors that `ex:ch3-cut-limit` lets the reader use. No upstream code is copied.
+
+No independent correspondence review of the exercises has taken place.
 
 ## Price systems
 
@@ -528,7 +573,28 @@ It says nothing about prices of tensors. All names below are in the namespace
 | `def:bounding-box`, `prop:box-above`, `prop:box-below` | `boxHalfPerimeter`, `meanWidth_le_box`, `box_le_mirrored`, `box_le_sqrt_two_mul` |
 | `claim:box-rectangle`, `claim:box-diagonal` | `box_rectangle`, `box_diagonal` |
 
-`claim:lines-invariant` and the exercises are not formalized yet.
+`claim:lines-invariant` is not formalized yet.
+
+`ATG.Exercises.MeanWidth` proves the exercises of all three sections, following the
+written solutions. They had an independent correspondence review on
+[#74](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/74#issuecomment-8046028731).
+
+| Exercise | Remark |
+| --- | --- |
+| `ex:points-on-a-line` | It also shows that leaving out an end point changes the mean width. |
+| `ex:mean-width-rotate` | `turned` is the rotation about the origin. |
+| `ex:disc-width` | The shadow of a disc is a set, and its length is its Lebesgue measure, because `width` is defined for finite sets. |
+| `ex:sum-of-sets` | `V + W` is the set of all sums. |
+| `ex:right-triangle` | The bound is stated for any wires whose cuts all have capacity at least `n`. |
+| `ex:hexagon` | The center is the origin and one corner is on the first axis. |
+| `ex:adding-a-corner` | `insertCorner` is the circuit with the new corner. The upper bounds of rules 3 and 5 meet the growth, so both are equalities. |
+| `ex:separating-lines` | `separating` leaves out the lines through a corner, as the measure does not see them. |
+| `ex:three-summands` | `sent` is the capacity of one wire across the cut around one corner. |
+| `ex:estimate-length` | The average number of crossings is the measure of the lines counted with their crossings, divided by the measure of the lines that meet the square. |
+| `ex:random-slope` | The last part says that lines meeting a disc have equal measure for equal ranges of directions. |
+| `ex:tour-by-lines` | `two_crossings` counts the steps that a line crosses, and `double_cover` integrates the count in one direction. The proof uses `integral_steps` and `integral_width`, the integrands of `crossings_path` (`claim:crossings-path`) and `linesMeeting_hull` (`thm:lines-meeting-hull`). |
+| `ex:chip-lower-bound`, `ex:chip-three-pins`, `ex:chip-four-pins` | `Connects` says that some connected part of the union of the segments contains all the pins. |
+| `ex:chip-four-pins` | The four cases of the proof are the four quarters that no wire enters. |
 
 ## Rank under a small error
 
