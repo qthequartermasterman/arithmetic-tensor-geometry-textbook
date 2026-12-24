@@ -65,7 +65,8 @@ Before the course commits to it, two conditions should hold:
 - The written proof is reviewed and every step has a checked Lean counterpart.
 - By the end of week 9, students can compute a small flattening, separate the
   crossing labels from the internal ones, find an identity block and use
-  rank–nullity with the Frobenius norm.
+  rank–nullity. Introduce the Frobenius norm at the start of week 10, and check
+  that students can use it before starting the divisibility step.
 
 Review determinants and minors just before they are used, and singular values
 only if the paper's version of the size estimate is kept.
