@@ -1,0 +1,355 @@
+\chapter{Solutions: many copies}
+\label{ch:many-copies-solutions}
+
+These solutions are for the exercises of Sections~\ref{sec:third-cable},
+\ref{sec:three-halves} and~\ref{sec:fast-multiplication}.
+
+\begin{solution}[Exercise~\ref{ex:read-six-labels}]
+\objectidentity{sol:read-six-labels}{ATG.Exercises.ManyCopies.read_six_labels}
+\solutionfor{ex:read-six-labels}
+\draftgap{Lean solution and correspondence review pending}{33}
+Here $y-x=0-2=1$ modulo $3$, so the pattern is $(2,0,1)$, which is label $6$. Site $B$ sees
+$x=2$ and $z=1$, and site $C$ sees $y=0$ and $z=1$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:two-six-blocks}]
+\objectidentity{sol:two-six-blocks}{ATG.Exercises.ManyCopies.two_six_blocks}
+\solutionfor{ex:two-six-blocks}
+\draftgap{Lean solution and correspondence review pending}{33}
+The result shares $36$ labels. Every wire has dimension $9$, so the cost is
+$3\log_29=6\log_23<9.52$. The path costs $2\log_236>10.33$. Both numbers are twice those for one
+copy.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:mixed-blocks}]
+\objectidentity{sol:mixed-blocks}{ATG.Exercises.ManyCopies.mixed_blocks}
+\solutionfor{ex:mixed-blocks}
+\draftgap{Lean solution and correspondence review pending}{33}
+The path for two labels has dimensions $2,1,2$ on $AB,AC,BC$. The products are $6,3,6$. The
+cost is $\log_2108<6.76$, while the path for twelve labels costs $2\log_212=\log_2144>7.16$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:bad-difference-set}]
+\objectidentity{sol:bad-difference-set}{ATG.Exercises.ManyCopies.bad_difference_set}
+\solutionfor{ex:bad-difference-set}
+\draftgap{Lean solution and correspondence review pending}{33}
+Use $0+2=2\cdot1$. Take $x=0$, $y=0$ and $z=2$. Site $A$ sees $y-x=0$ and reads the label
+$(0,0)$. Site $B$ sees $z-x=2=2\cdot1$ and reads $(0,1)$. Site $C$ sees $z-y=2$ and reads
+$(y-2,2)=(1,2)$. These three labels are different, so the contraction has a nonzero coefficient
+where $\Delta_3(9)$ has a zero.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:modulo-two}]
+\objectidentity{sol:modulo-two}{ATG.Exercises.ManyCopies.modulo_two}
+\solutionfor{ex:modulo-two}
+\draftgap{Lean solution and correspondence review pending}{33}
+Modulo $2$ we have $2w=0$, so $u+v=2w$ says $u=-v=v$. But $0+0=2\cdot1$ holds with $u=v=0$ and
+$w=1$, so $B$ is not progression-free. Site $B$ sees $z-x=2b=0$ for both values of $b$. It cannot
+tell $(g,0)$ from $(g,1)$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:modulo-seven}]
+\objectidentity{sol:modulo-seven}{ATG.Exercises.ManyCopies.modulo_seven}
+\solutionfor{ex:modulo-seven}
+\draftgap{Lean solution and correspondence review pending}{33}
+Modulo $7$, division by $2$ is multiplication by $4$. The averages of two different members are
+$4(0+1)=4$, $4(0+3)=5$ and $4(1+3)=2$, and none of them is in the set. If $u=v$, then $2w=2u$ gives
+$w=u$. The network shares $7\cdot3=21$ labels at cost $\log_27^3=\log_2343$. The path costs
+$\log_221^2=\log_2441$, so the network beats it.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:modulo-five}]
+\objectidentity{sol:modulo-five}{ATG.Exercises.ManyCopies.modulo_five}
+\solutionfor{ex:modulo-five}
+\draftgap{Lean solution and correspondence review pending}{33}
+Let $B$ have three members. Replacing every member $u$ by $su+t$ with $s\ne0$ keeps the equation
+$u+v=2w$ true or false, so we may assume that $0$ and $1$ are in $B$. The third member is $2$, $3$ or
+$4$. In these cases $0+2=2\cdot1$, $0+1=2\cdot3$ and $1+4=2\cdot0$ modulo $5$. So $B$ is not
+progression-free. With two members the network shares $10$ labels at cost $\log_2125$, and the
+path costs only $\log_2100$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:whole-group}]
+\objectidentity{sol:whole-group}{ATG.Exercises.ManyCopies.whole_group}
+\solutionfor{ex:whole-group}
+\draftgap{Lean solution and correspondence review pending}{33}
+Choose $g\ne0$ and any $w$. Then $u=w+g$ and $v=w-g$ satisfy $u+v=2w$, and $u\ne w$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ternary-digits}]
+\objectidentity{sol:ternary-digits}{ATG.Exercises.ManyCopies.ternary_digits}
+\solutionfor{ex:ternary-digits}
+\draftgap{Lean solution and correspondence review pending}{33}
+Let $u+v=2w$ with $u,v,w\in B$. In each position, the whole number $u_t+v_t$ is $0$, $1$ or $2$ and
+$2w_t$ is $0$ or $2$. They agree modulo $3$, so they are equal, which forces $u_t=v_t=w_t$. Here
+$|G|=3^k$ and $|B|=2^k$. The bound is
+\[
+ \frac{3k\log_23}{k\log_23+k}=\frac{3\log_23}{\log_26}<1.84 .
+\]
+The factor $k$ cancels because the network has the same number of labels and the same wires as $k$
+copies of the six-label network.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:rate-limit}]
+\objectidentity{sol:rate-limit}{ATG.Exercises.ManyCopies.rate_limit}
+\solutionfor{ex:rate-limit}
+\draftgap{Lean solution and correspondence review pending}{33}
+Let $\lambda$ be the greatest lower bound of the rates, which exists because every rate is at least
+$\frac32$. Given $\varepsilon>0$, choose $p$ with $\rho(p)<\lambda+\varepsilon$. By
+Object~\ref{thm:repeat-block}, $\rho(q)\le\rho(p)(1+\log_2p/\log_2q)$. The right side tends to
+$\rho(p)$ as $q\to\infty$, so $\lambda\le\rho(q)<\lambda+\varepsilon$ for all sufficiently large $q$.
+Thus $\rho(q)\to\lambda$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:second-sphere}]
+\objectidentity{sol:second-sphere}{ATG.Exercises.ManyCopies.second_sphere}
+\solutionfor{ex:second-sphere}
+\draftgap{Lean solution and correspondence review pending}{33}
+The vectors are $(1,1,0)$, $(1,0,1)$ and $(0,1,1)$. In base $4$, with the units first, they are $5$,
+$17$ and $20$. Sums of two different members are $22$, $25$ and $37$. Doubles of members are $10$, $34$
+and $40$. All these numbers lie between $0$ and $62$ and are different, so no sum of two different
+members is a double modulo $63$. If $u=v$, then $2w=2u$ gives $w=u$, because the doubles are
+different.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:all-spheres}]
+\objectidentity{sol:all-spheres}{ATG.Exercises.ManyCopies.all_spheres}
+\solutionfor{ex:all-spheres}
+\draftgap{Lean solution and correspondence review pending}{33}
+The values are
+\[
+\begin{array}{c|l}
+|v|^2&\text{vectors}\\\hline
+0&(0,0)\\
+1&(1,0),(0,1)\\
+2&(1,1)\\
+4&(2,0),(0,2)\\
+5&(1,2),(2,1)\\
+8&(2,2)
+\end{array}
+\]
+The largest set has two members. The value $5$, for example, gives $1+2\cdot6=13$ and $2+1\cdot6=8$
+modulo $35$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:block-ten}]
+\objectidentity{sol:block-ten}{ATG.Exercises.ManyCopies.block_ten}
+\solutionfor{ex:block-ten}
+\draftgap{Lean solution and correspondence review pending}{33}
+The bound is $330/(189-\log_210)$. Since $\log_210<3.33$, it is less than $330/185.67$. This is less
+than $1.78$, because $1.78\cdot185.67>330.4$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:carrying}]
+\objectidentity{sol:carrying}{ATG.Exercises.ManyCopies.carrying}
+\solutionfor{ex:carrying}
+\draftgap{Lean solution and correspondence review pending}{33}
+The vectors with two entries equal to $1$ become the numbers $3,5,6,9,10,12$. Among them $3$, $6$ and
+$9$ are equally spaced. The addition $3+9=12$ involves carrying in base $2$, so it does not correspond
+to an addition of vectors. In base $2M$ no carrying occurs.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:need-sphere}]
+\objectidentity{sol:need-sphere}{ATG.Exercises.ManyCopies.need_sphere}
+\solutionfor{ex:need-sphere}
+\draftgap{Lean solution and correspondence review pending}{33}
+The two parts show that a sphere becomes necessary as soon as an entry can lie strictly between two
+others.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:need-sphere-two}]
+\objectidentity{sol:need-sphere-two}{ATG.Exercises.ManyCopies.need_sphere_two}
+\solutionfor{ex:need-sphere-two}
+\draftgap{Lean solution and correspondence review pending}{33}
+In each position $u_t+v_t=2w_t$ is $0$ or $2$. If it is $0$, all three entries are $0$. If it is $2$,
+all three are $1$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:need-sphere-three}]
+\objectidentity{sol:need-sphere-three}{ATG.Exercises.ManyCopies.need_sphere_three}
+\solutionfor{ex:need-sphere-three}
+\draftgap{Lean solution and correspondence review pending}{33}
+Take $u=(0,\dots,0)$, $v=(2,\dots,2)$ and $w=(1,\dots,1)$. The entries are allowed because
+$M\ge3$, and $u+v=2w$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:quantifiers}]
+\objectidentity{sol:quantifiers}{ATG.Exercises.ManyCopies.quantifiers}
+\solutionfor{ex:quantifiers}
+\draftgap{Lean solution and correspondence review pending}{33}
+The first two statements are false and the third is true. The parts give the reasons.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:quantifiers-all}]
+\objectidentity{sol:quantifiers-all}{ATG.Exercises.ManyCopies.quantifiers_all}
+\solutionfor{ex:quantifiers-all}
+\draftgap{Lean solution and correspondence review pending}{33}
+False. For $q=2$ every network costs at least $2=2\log_22$ by \ref{claim:two-label-cost} in Chapter~1.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:quantifiers-one}]
+\objectidentity{sol:quantifiers-one}{ATG.Exercises.ManyCopies.quantifiers_one}
+\solutionfor{ex:quantifiers-one}
+\draftgap{Lean solution and correspondence review pending}{33}
+False. If $\rho(q)\le\frac32+\varepsilon$ for every $\varepsilon>0$, then $\rho(q)\le\frac32$. This
+contradicts Object~\ref{thm:never-attained}. In Object~\ref{thm:triangle-rate}, $Q$ depends on
+$\varepsilon$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:quantifiers-bits}]
+\objectidentity{sol:quantifiers-bits}{ATG.Exercises.ManyCopies.quantifiers_bits}
+\solutionfor{ex:quantifiers-bits}
+\draftgap{Lean solution and correspondence review pending}{33}
+True. Use Object~\ref{thm:triangle-rate} with $\varepsilon=0.01$ and $q=2^N$, for which
+$\log_2q=N$. The number $q$ exceeds $Q$ once $N$ is large.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:fixed-digit}]
+\objectidentity{sol:fixed-digit}{ATG.Exercises.ManyCopies.fixed_digit}
+\solutionfor{ex:fixed-digit}
+\draftgap{Lean solution and correspondence review pending}{33}
+Write $L=\log_2M$. As $d\to\infty$, $\frac1d\log_2m\to\log_2(2M)=1+L$. The lower bound for
+$\frac1d\log_2|B|$ is $\frac{(d-2)L-\log_2d}d$, which tends to $L$. Divide the numerator and the
+denominator of the bound by $d$ to get the limit $\frac{3(1+L)}{(1+L)+L}$. Since
+\[
+ \frac{3(1+L)}{1+2L}-\frac32=\frac{3}{2(1+2L)}>0,
+\]
+the limit is larger than $\frac32$ for each fixed $M$. It approaches $\frac32$ only as $L\to\infty$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:four-labels}]
+\objectidentity{sol:four-labels}{ATG.Exercises.ManyCopies.four_labels}
+\solutionfor{ex:four-labels}
+\draftgap{Lean solution and correspondence review pending}{33}
+Let $D$ be the product of the three dimensions. Object~\ref{thm:never-attained} gives
+$\log_2D>\frac32\log_24=3$, so $D\ge9$. The cut inequalities say that any two dimensions have product
+at least $4$. Let $s$ be the smallest dimension. If $s=1$, the other two are at least $4$ and
+$D\ge16$. If $s\ge3$, then $D\ge27$. If $s=2$, then $D$ is even and $D/2$ is a product of two
+numbers that are at least $2$. This rules out $D=10$, since $5$ is prime. So $D\ge12$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:any-triangle}]
+\objectidentity{sol:any-triangle}{ATG.Exercises.ManyCopies.any_triangle}
+\solutionfor{ex:any-triangle}
+\draftgap{Lean solution and correspondence review pending}{33}
+The lower bound is Exercise~\ref{ex:half-perimeter}. For the upper bound, the block from
+Object~\ref{prop:sphere-block} has three wires of the same dimension $m$. With the new lengths it costs
+$(r+s+t)\log_2m$, which is $\frac{r+s+t}3$ times its cost with sides of length one. Its cost per bit is therefore at most
+$\frac{r+s+t}3$ times the bound given there, and this tends to $\frac{r+s+t}2$ as $d\to\infty$. The
+proofs of Objects~\ref{lem:network-product}, \ref{lem:fewer-labels} and~\ref{thm:repeat-block} do not
+use the lengths, so repeating the block handles every long message as before.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:slice-rank-one}]
+\objectidentity{sol:slice-rank-one}{ATG.Exercises.ManyCopies.slice_rank_one}
+\solutionfor{ex:slice-rank-one}
+\draftgap{Lean solution and correspondence review pending}{33}
+The matrices $b$ and $c$ have $n^2$ columns, so rank $n^2$ means that their columns are independent.
+Fix a label $i$ and define $X$ and $Z$ as in the proof of Object~\ref{thm:never-attained}, with $i$ in
+place of $1$. Suppose $b$ and $c$ have independent columns. Then $bZc^{\mathsf T}$ has the same rank as $Z$,
+which is $n\operatorname{rank}X$. This is $0$ or at least $n\ge2$. But the matrix
+$\Delta_3(q)_{ijk}$ with $i$ fixed has rank $1$, a contradiction.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:eight-by-eight}]
+\objectidentity{sol:eight-by-eight}{ATG.Exercises.ManyCopies.eight_by_eight}
+\solutionfor{ex:eight-by-eight}
+\draftgap{Lean solution and correspondence review pending}{33}
+It uses $7^3=343$ multiplications. The definition uses $8^3=512$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:four-total}]
+\objectidentity{sol:four-total}{ATG.Exercises.ManyCopies.four_total}
+\solutionfor{ex:four-total}
+\draftgap{Lean solution and correspondence review pending}{33}
+$F(2)=7\cdot49-6\cdot16=247$. The ordinary method uses $64$ multiplications and $48$ additions, $112$
+operations in all. For such small matrices the additions outweigh the saving.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:order-matters}]
+\objectidentity{sol:order-matters}{ATG.Exercises.ManyCopies.order_matters}
+\solutionfor{ex:order-matters}
+\draftgap{Lean solution and correspondence review pending}{33}
+$p_2+p_4=(c+d)e+d(g-e)=ce+de+dg-de=ce+dg$, with every factor from the first matrix on the left. For the
+second part, $(a+b)(a-b)=a^2-ab+ba-b^2$, so we need $ab\ne ba$. Take
+$a=\left(\begin{smallmatrix}0&1\\0&0\end{smallmatrix}\right)$ and
+$b=\left(\begin{smallmatrix}0&0\\1&0\end{smallmatrix}\right)$. Then
+$ab=\left(\begin{smallmatrix}1&0\\0&0\end{smallmatrix}\right)$ and
+$ba=\left(\begin{smallmatrix}0&0\\0&1\end{smallmatrix}\right)$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:padding}]
+\objectidentity{sol:padding}{ATG.Exercises.ManyCopies.padding}
+\solutionfor{ex:padding}
+\draftgap{Lean solution and correspondence review pending}{33}
+The next power of two is $8$, so the method counts $7^3=343$ multiplications. The definition needs only
+$5^3=125$. It is a bad idea here. The bound $49\,n^{\log_27}$ is useful only when $n$ is large.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:fewer-additions}]
+\objectidentity{sol:fewer-additions}{ATG.Exercises.ManyCopies.fewer_additions}
+\solutionfor{ex:fewer-additions}
+\draftgap{Lean solution and correspondence review pending}{33}
+The recurrence is $F(k)=7F(k-1)+s\,4^{k-1}$ with $F(0)=1$. The formula gives $1$ for $k=0$. If it holds for $k-1$,
+then
+\[
+ F(k)=\Bigl(1+\frac s3\Bigr)7^k-\frac{7s}3\,4^{k-1}+s\,4^{k-1}
+ =\Bigl(1+\frac s3\Bigr)7^k-\frac{4s}3\,4^{k-1},
+\]
+which is the formula for $k$. A smaller $s$ improves the constant factor. The exponent $\log_27$ comes from the
+number of products and does not change.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:crossover}]
+\objectidentity{sol:crossover}{ATG.Exercises.ManyCopies.crossover}
+\solutionfor{ex:crossover}
+\draftgap{Lean solution and correspondence review pending}{33}
+The ordinary method uses $2\cdot8^k-4^k$ operations. For $k=9$ the counts are $F(9)=280{,}902{,}385$ and
+$268{,}173{,}312$, so the ordinary method is better. For $k=10$ they are $F(10)=1{,}971{,}035{,}287$ and
+$2{,}146{,}435{,}072$, so Strassen's method is better. For $k\ge10$ we have
+$(8/7)^k\ge(8/7)^{10}>3.8>\frac72$, so $7\cdot7^k<2\cdot8^k$. Subtracting $6\cdot4^k$ on the left and only $4^k$
+on the right keeps the inequality. For the smaller sizes, the difference
+$F(k)-(2\cdot8^k-4^k)$ is $0$, $13$, $135$, $1{,}057$, $7{,}335$, $46{,}993$, $278{,}775$, $1{,}488{,}577$ and $6{,}471{,}495$ for $k=0,1,\dots,8$, so the ordinary method is never worse there.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:general-identity}]
+\objectidentity{sol:general-identity}{ATG.Exercises.ManyCopies.general_identity}
+\solutionfor{ex:general-identity}
+\draftgap{Lean solution and correspondence review pending}{33}
+As in Object~\ref{thm:strassen-powers}, divide $m^k\times m^k$ matrices into $m^2$ blocks of size
+$m^{k-1}\times m^{k-1}$. The identity asks for $r$ products of blocks. By induction the total is $r^k$
+multiplications, and $r^k=(m^{\log_mr})^k=(m^k)^{\log_mr}$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:multiplication-rank}]
+\objectidentity{sol:multiplication-rank}{ATG.Exercises.ManyCopies.multiplication_rank}
+\solutionfor{ex:multiplication-rank}
+\draftgap{Lean solution and correspondence review pending}{33}
+The row of the flattening indexed by $E^{ij}$ has its nonzero entries, all equal to $1$, in the columns
+$(E^{jk},E_{ik})$ for $k=1,\dots,n$. Such a column determines $i$ and $j$, so different rows have their nonzero entries in
+different columns. The $n^2$ rows are not zero, so they are independent and the rank is $n^2$. If local maps send
+$\Delta_3(r)$ to $\mu_n$, the flattening of $\mu_n$ is a product with the flattening of $\Delta_3(r)$ as one factor.
+The latter has rank $r$, so $n^2\le r$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:labels-from-multiplication}]
+\objectidentity{sol:labels-from-multiplication}{ATG.Exercises.ManyCopies.labels_from_multiplication}
+\solutionfor{ex:labels-from-multiplication}
+\draftgap{Lean solution and correspondence review pending}{33}
+By \ref{claim:multiplication-triangle}, $\mu_n$ is the contraction with identity matrices at the sites.
+Applying local maps with matrices $a$, $b$ and $c$ to it replaces the identity matrices by $a$, $b$ and $c$. So the
+restrictions of $\mu_n$ are exactly the contractions of networks with three wires of dimension $n$. If
+$\Delta_3(n^2)$ were a restriction of $\mu_n$, such a network would realize it at cost
+$3\log_2n=\frac32\log_2n^2$. Object~\ref{thm:never-attained} excludes this when $n\ge2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:label-inequality}]
+\objectidentity{sol:label-inequality}{ATG.Exercises.ManyCopies.label_inequality}
+\solutionfor{ex:label-inequality}
+\draftgap{Lean solution and correspondence review pending}{33}
+Local maps multiply the flattening at $A$ on both sides by matrices, so they cannot increase its rank. By
+Object~\ref{lem:shared-label-rank} the ranks are $q$ and $r$, so $q\le r$. Now $k$ copies of the six-label network show
+that $\Delta_3(6^k)$ is a restriction of $\mu_{3^k}$. When $3^k\le2^l$, sending the unused matrix units to zero makes
+$\mu_{3^k}$ a restriction of $\mu_{2^l}$, which is a restriction of $\Delta_3(7^l)$. Restrictions compose, so
+$6^k\le7^l$.
+\end{solution}
