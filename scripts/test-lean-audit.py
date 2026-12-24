@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -80,6 +81,34 @@ class LeanAuditRegression(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn("Requested auditControl:", result.stdout)
         self.assertIn("0 forbidden axiom dependencies", result.stdout)
+
+    def list_declarations(self):
+        output = self.lean / "names.tsv"
+        output.unlink(missing_ok=True)
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts/lean-declarations.py"), str(self.lean), str(output)],
+            env=self.env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            timeout=120, check=False)
+        return result, output.read_text().splitlines() if output.exists() else None
+
+    def test_declarations_are_listed_as_written(self):
+        self.hidden_module(
+            "/-- theorem inAComment : False -/\nstructure Wire where\n  size : Nat\n"
+            "namespace ATG\nprivate theorem secret : True := trivial\n"
+            "theorem _root_.outside : True := trivial\n"
+            "def length : Nat → Nat\n  | 0 => 0\n  | n + 1 => length n\nend ATG\n")
+        result, lines = self.list_declarations()
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertEqual([line for line in lines if line.startswith("module")],
+                         ["module\tATG", "module\tATG.Control", "module\tATG.Exercises.Solutions"])
+        self.assertEqual({line.split("\t")[1] for line in lines if line.startswith("declaration")},
+                         {"auditControl", "Wire", "Wire.mk", "Wire.size", "outside", "ATG.length"})
+
+    def test_broken_companion_is_not_listed(self):
+        self.hidden_module("theorem brokenProof : False := True.intro\n")
+        result, lines = self.list_declarations()
+        self.assertEqual((result.returncode, lines), (1, None))
+        self.assertIn("lake build failed", result.stdout)
 
     def test_broken_proof_in_unimported_module_fails_build(self):
         self.hidden_module("theorem brokenProof : False := True.intro\n")

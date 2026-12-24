@@ -185,6 +185,39 @@ class ReportTests(unittest.TestCase):
         # The marker must come last, so that it proves the build succeeded.
         self.assertTrue(step.rstrip().endswith("> book/build/base/built-commit.txt"))
 
+    def test_removed_lean_modules_and_declarations_are_listed(self):
+        self.book(CHAPTER)
+        self.write("base.tsv", "module\tATG\nmodule\tATG.Old\nmodule\tATG.Moved\n"
+                   "declaration\tATG.wire\ndeclaration\tATG.gone\n")
+        self.write("now.tsv", "module\tATG\nmodule\tATG.Moved\nmodule\tATG.New\n"
+                   "declaration\tATG.wire\ndeclaration\tATG.new\n")
+        options = ("--lean", "now.tsv", "--lean-base", "base.tsv")
+        self.assertEqual(self.report(*options)["lean"]["removed"],
+                         {"modules": ["ATG.Old"], "declarations": ["ATG.gone"]})
+        self.assertIn("## Lean modules removed\n\n- `ATG.Old`\n", self.page())
+        self.assertIn("## Lean declarations removed\n\n- `ATG.gone`\n", self.page())
+        self.assertEqual(self.report("--lean", "now.tsv", "--lean-base", "now.tsv")["lean"]["removed"],
+                         {"modules": [], "declarations": []})
+
+    def test_unavailable_lean_base_is_not_an_empty_comparison(self):
+        self.book(CHAPTER)
+        self.write("now.tsv", "module\tATG\ndeclaration\tATG.wire\n")
+        self.assertIsNone(self.report("--lean", "now.tsv", "--lean-base", "absent")["lean"]["removed"])
+        self.assertIn("## Removed from the Lean companion\n\nBase unavailable", self.page())
+        # An empty or damaged list would hide a removal or invent one.
+        for contents in ("", "module\tATG\n", "module\tATG\nATG.wire\n"):
+            with self.subTest(contents=contents):
+                self.write("base.tsv", contents)
+                self.assertIsNone(self.report("--lean", "now.tsv", "--lean-base", "base.tsv", code=1))
+                self.assertIn("base.tsv: ", self.output)
+
+    def test_workflow_continues_without_the_lean_base(self):
+        text = (ROOT / ".github/workflows/build.yml").read_text(encoding="utf-8")
+        step = text.split("- name: List the Lean declarations of the base\n")[1].split("- name:")[0]
+        self.assertIn("continue-on-error: true\n", step)
+        # The list must come last, so that it proves the checks before it passed.
+        self.assertTrue(step.rstrip().endswith("book/build/base-lean-declarations.tsv"))
+
     def test_deleting_an_object_does_not_resolve_its_gap(self):
         pending = CHAPTER.replace("A cut bound.\n", "A cut bound.\n\\draftgap{No proof}{14}\n")
         self.book(pending, "base/")
