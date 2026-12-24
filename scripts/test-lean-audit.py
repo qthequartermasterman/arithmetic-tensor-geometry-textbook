@@ -91,14 +91,21 @@ class LeanAuditRegression(unittest.TestCase):
         self.assert_audit_failure(result, "Missing exact declaration: ATG.DoesNotExist")
 
     def test_transitive_forbidden_axiom_in_unimported_module_fails(self):
-        self.hidden_module("axiom inventedFact : False\ntheorem reliesOnInvented : False := inventedFact\n")
+        # The intermediate theorem makes the dependency indirect, so an audit that
+        # looks only at constants used directly by each proof would miss it.
+        self.hidden_module(
+            "axiom inventedFact : False\n"
+            "theorem intermediateStep : False := inventedFact\n"
+            "theorem reliesOnInvented : False := intermediateStep\n"
+        )
         result = self.audit()
         self.assert_audit_failure(result, "reliesOnInvented depends on forbidden axiom inventedFact")
 
     def test_requested_external_declaration_with_forbidden_axiom_fails(self):
         (self.lean / "External.lean").write_text(
             "namespace External\naxiom forbidden : False\n"
-            "theorem bad : False := forbidden\nend External\n"
+            "theorem intermediate : False := forbidden\n"
+            "theorem bad : False := intermediate\nend External\n"
         )
         output = self.lean / ".lake" / "build" / "lib" / "lean" / "External.olean"
         output.parent.mkdir(parents=True, exist_ok=True)
