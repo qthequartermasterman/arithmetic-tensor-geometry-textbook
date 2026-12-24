@@ -8,12 +8,13 @@
 \newtheorem{solution}{Solution}[section]
 % LaTeX reads the auxiliary file again for references. The build script
 % consumes these records from the final pass.
-\newcommand{\atgentry}[6]{}
+\newcommand{\atgentry}[5]{}
+\newcommand{\atggap}[2]{}
 \newcommand{\atg@kind}{}
+\newcommand{\atg@id}{}
 \newcommand{\atg@open}[1]{%
   \def\atg@kind{#1}%
   \let\atg@id\@empty
-  \let\atg@issue\@empty
   \let\atg@exercise\@empty
 }
 \newcommand{\atg@close}{%
@@ -22,7 +23,7 @@
       {Give every numbered object a stable ID and a Lean declaration.}%
   \else
     \immediate\write\@auxout{\string\atgentry
-      {\atg@id}{\atg@decl}{\atg@kind}{\atg@number}{\atg@issue}{\atg@exercise}}%
+      {\atg@id}{\atg@decl}{\atg@kind}{\atg@number}{\atg@exercise}}%
   \fi
 }
 \AddToHook{env/bookobject/begin}{\atg@open{object}}
@@ -54,7 +55,15 @@
   \edef\atg@exercise{\detokenize{#1}}%
 }
 \newcommand{\draftgap}[2]{%
-  \edef\atg@issue{\detokenize{#2}}%
+  \ifx\atg@kind\@empty
+  \else
+    \ifx\atg@id\@empty
+      \PackageError{atg}{draftgap needs the object's identity first}%
+        {Place objectidentity before the draft gap in a numbered object.}%
+    \fi
+  \fi
+  % Write at the notice itself so a TeX group cannot hide a gap at object exit.
+  \immediate\write\@auxout{\string\atggap{\atg@id}{\detokenize{#2}}}%
   \par\noindent\textbf{DRAFT -- pending:} #1 (tracking issue: \##2).\par
   \typeout{DRAFT PENDING: #1 (tracking issue: #2)}%
 }
