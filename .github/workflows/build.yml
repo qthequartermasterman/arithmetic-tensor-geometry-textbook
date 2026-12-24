@@ -82,6 +82,8 @@ jobs:
           python3 scripts/test-lean-scope.py
       - name: Build and audit the companion
         run: lean/check-axioms.sh
+      - name: Test Lean audit failures
+        run: python3 scripts/test-lean-audit.py
 
   correspondence:
     name: Correspondence
