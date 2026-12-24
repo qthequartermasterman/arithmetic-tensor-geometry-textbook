@@ -33,6 +33,7 @@ jobs:
       - name: Build PDF and check references
         run: |
           python3 scripts/test-correspondence.py
+          python3 scripts/test-preview-release.py
           bash scripts/build-book.sh
       - name: Upload manuscript declaration list
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
