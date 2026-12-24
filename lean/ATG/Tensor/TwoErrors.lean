@@ -280,6 +280,7 @@ def block (T : (∀ v, P.Output v) → ℝ) (g : Inner P S) (h : Outer P S) :
     Matrix (Cross P S) (Cross P S) ℝ :=
   (flattening S T).submatrix (fun x => row g x) (fun y => col h y)
 
+omit [DecidableEq L] in
 /-- Every block of the product of shared labels is an identity matrix. -/
 theorem block_labelProduct (g : Inner P S) (h : Outer P S) : block (labelProduct P) g h = 1 := by
   ext x y
@@ -334,7 +335,8 @@ theorem tensorNorm_labelProduct_sq :
       Fintype.card (Inner P S) * Fintype.card (Outer P S) * Fintype.card (Cross P S) := by
   rw [← frobeniusNorm_flattening S, frobeniusNorm_sq]
   -- The entries are `0` and `1`, so their squares are the entries.
-  have square : ∀ a b, flattening S (labelProduct P) a b ^ 2 = flattening S (labelProduct P) a b := by
+  have square : ∀ a b,
+      flattening S (labelProduct P) a b ^ 2 = flattening S (labelProduct P) a b := by
     intro a b
     unfold flattening labelProduct
     split_ifs <;> norm_num
@@ -513,5 +515,392 @@ theorem rank_ge_of_small (P : Labels V L) (S : Finset V) (Z E : (∀ v, P.Output
   linarith
 
 end Small
+
+/-- A rank of at least one: a matrix with a nonzero entry. -/
+theorem one_le_rank_of_entry {m n : Type} [Fintype m] [Fintype n] (M : Matrix m n ℝ) (i : m) (j : n)
+    (h : M i j = 1) : 1 ≤ M.rank := by
+  have bound := Matrix.rank_submatrix_le M (fun _ : Unit => i) (fun _ : Unit => j)
+  have one : M.submatrix (fun _ : Unit => i) (fun _ : Unit => j) = 1 := by
+    ext; simp [h]
+  rwa [one, Matrix.rank_one, Fintype.card_unit] at bound
+
+/-! ### Deleting labels -/
+
+section Deleted
+
+variable {d k : ℕ}
+
+/-- The constant pattern with label `l`. -/
+def constant {W : Type} (l : Fin d) : W → Fin d := fun _ => l
+
+omit [Fintype V] in
+theorem constant_injective {W : Type} [Nonempty W] :
+    Function.Injective (constant (d := d) (W := W)) := fun _ _ e =>
+  congrFun e (Classical.arbitrary W)
+
+omit [Fintype V] [DecidableEq V] in
+/-- The patterns in which all sites agree are the constant ones. -/
+theorem all_equal_iff (i : V → Fin d) (v₀ : V) :
+    (∀ v w, i v = i w) ↔ i = constant (i v₀) :=
+  ⟨fun h => funext fun v => h v v₀, fun h v w => by rw [h]; rfl⟩
+
+/-- The labels that are kept, as labels with `d - k` values. -/
+def kept (_hk : k ≤ d) (l : Fin (d - k)) : Fin d := Fin.castLE (Nat.sub_le d k) l
+
+/-- The tensor that keeps the first `d - k` labels of the shared label. -/
+noncomputable def deleted (d k : ℕ) : (V → Fin d) → ℝ :=
+  open Classical in fun i => if (∀ v w, i v = i w) ∧ ∀ v, (i v : ℕ) < d - k then 1 else 0
+
+/-- The constant patterns of the kept labels. -/
+noncomputable def keptRows (hk : k ≤ d) (S : Finset V) (a : {v // v ∈ S} → Fin d)
+    (l : Fin (d - k)) : ℝ :=
+  open Classical in if a = constant (kept hk l) then 1 else 0
+
+/-- The same for the columns. -/
+noncomputable def keptCols (hk : k ≤ d) (S : Finset V) (b : {v // v ∉ S} → Fin d)
+    (l : Fin (d - k)) : ℝ :=
+  open Classical in if b = constant (kept hk l) then 1 else 0
+
+theorem kept_injective (hk : k ≤ d) : Function.Injective (kept hk) :=
+  Fin.castLE_injective (Nat.sub_le d k)
+
+/-- An entry of the flattening of the kept labels. -/
+theorem flattening_deleted (hk : k ≤ d) {S : Finset V} (inside : S.Nonempty)
+    (outside : ∃ v, v ∉ S) (a : {v // v ∈ S} → Fin d) (b : {v // v ∉ S} → Fin d) :
+    flattening S (deleted d k) a b =
+      if ∃ l, a = constant (kept hk l) ∧ b = constant (kept hk l) then 1 else 0 := by
+  obtain ⟨s, hs⟩ := inside
+  obtain ⟨u, hu⟩ := outside
+  unfold flattening deleted
+  congr 1
+  apply propext
+  constructor
+  · rintro ⟨equal, small⟩
+    let l : Fin (d - k) := ⟨(joinLabels (O := fun _ : V => Fin d) S a b s : ℕ), small s⟩
+    refine ⟨l, funext fun v => ?_, funext fun v => ?_⟩
+    · have := equal v s
+      rw [joinLabels_mem (O := fun _ : V => Fin d) S a b v] at this
+      exact this.trans (Fin.ext rfl)
+    · have := equal v s
+      rw [joinLabels_notMem (O := fun _ : V => Fin d) S a b v] at this
+      exact this.trans (Fin.ext rfl)
+  · rintro ⟨l, rfl, rfl⟩
+    have value : ∀ v, joinLabels (O := fun _ : V => Fin d) S (constant (kept hk l))
+        (constant (kept hk l)) v = kept hk l := by
+      intro v
+      by_cases hv : v ∈ S
+      · exact joinLabels_mem (O := fun _ : V => Fin d) S _ _ ⟨v, hv⟩
+      · exact joinLabels_notMem (O := fun _ : V => Fin d) S _ _ ⟨v, hv⟩
+    refine ⟨fun v w => by rw [value, value], fun v => ?_⟩
+    rw [value]
+    exact l.2
+
+/-- **Deleting labels.** Keep the first `d - k` labels of `Δ_n(d)`. Then `‖Y - Z‖² = k` and
+`‖Y‖² = d`, so `ε² = k/d`, and across every cut with sites on both sides the rank of `Z` is
+`d - k = (1 - ε²) d`. -/
+theorem deleted_labels (hk : k ≤ d) {S : Finset V} (inside : S.Nonempty)
+    (outside : ∃ v, v ∉ S) :
+    tensorNorm (fun i => sharedLabel V ℝ d i - deleted d k i) ^ 2 = k ∧
+      tensorNorm (sharedLabel V ℝ d) ^ 2 = d ∧
+      tensorNorm (fun i => sharedLabel V ℝ d i - deleted d k i) ^ 2 =
+        (k / d : ℝ) * tensorNorm (sharedLabel V ℝ d) ^ 2 ∧
+      cutRank S (deleted (V := V) d k) = d - k ∧
+      ((cutRank S (deleted (V := V) d k) : ℕ) : ℝ) = (1 - k / d) * d := by
+  classical
+  obtain ⟨s, hs⟩ := inside
+  have : Nonempty V := ⟨s⟩
+  -- Count the constant patterns.
+  have count : ∀ p : Fin d → Prop, [DecidablePred p] →
+      ∑ i : V → Fin d, (if ∃ l, p l ∧ i = constant l then (1 : ℝ) else 0) =
+        (Finset.univ.filter p).card := by
+    intro p _
+    rw [Finset.sum_boole]
+    congr 1
+    rw [show (Finset.univ.filter fun i : V → Fin d => ∃ l, p l ∧ i = constant l) =
+      (Finset.univ.filter p).image constant by ext; simp [eq_comm]]
+    exact Finset.card_image_of_injective _ constant_injective
+  have shared : ∀ i : V → Fin d,
+      sharedLabel V ℝ d i = if ∃ l, True ∧ i = constant l then 1 else 0 := by
+    intro i
+    unfold sharedLabel
+    congr 1
+    exact propext ⟨fun h => ⟨i s, trivial, (all_equal_iff i s).mp h⟩,
+      fun ⟨l, _, e⟩ v w => by rw [e]; rfl⟩
+  have difference : ∀ i : V → Fin d, sharedLabel V ℝ d i - deleted d k i =
+      if ∃ l : Fin d, d - k ≤ (l : ℕ) ∧ i = constant l then 1 else 0 := by
+    intro i
+    simp only [sharedLabel, deleted]
+    by_cases h : ∀ v w, i v = i w
+    · have e := (all_equal_iff i s).mp h
+      by_cases small : (i s : ℕ) < d - k
+      · rw [ite_eq_left h, ite_eq_left ⟨h, fun v => by rw [e]; exact small⟩, ite_eq_right]
+        · norm_num
+        rintro ⟨l, large, rfl⟩
+        exact absurd small (by simp [constant]; omega)
+      · rw [ite_eq_left h, ite_eq_right fun hz => small (hz.2 s), ite_eq_left ⟨i s, by omega, e⟩]
+        norm_num
+    · rw [ite_eq_right h, ite_eq_right fun hz => h hz.1, ite_eq_right]
+      · norm_num
+      rintro ⟨l, -, rfl⟩
+      exact h fun v w => rfl
+  have square : ∀ x : ℝ, (x = 0 ∨ x = 1) → x ^ 2 = x := by
+    rintro x (rfl | rfl) <;> norm_num
+  have normY : tensorNorm (sharedLabel V ℝ d) ^ 2 = d := by
+    rw [tensorNorm_sq]
+    calc ∑ i, sharedLabel V ℝ d i ^ 2
+        = ∑ i : V → Fin d, (if ∃ l, True ∧ i = constant l then (1 : ℝ) else 0) :=
+          Finset.sum_congr rfl fun i _ => by
+            rw [square _ (by rw [shared i]; split_ifs <;> simp), shared]
+      _ = d := (count fun _ => True).trans (by simp)
+  have large : (Finset.univ.filter fun l : Fin d => d - k ≤ (l : ℕ)).card = k := by
+    rw [← Finset.card_map Fin.valEmbedding]
+    rw [show (Finset.univ.filter fun l : Fin d => d - k ≤ (l : ℕ)).map Fin.valEmbedding =
+      Finset.Ico (d - k) d by
+        ext m
+        simp only [Finset.mem_map, Finset.mem_filter, Finset.mem_univ, true_and,
+          Fin.valEmbedding_apply, Finset.mem_Ico]
+        constructor
+        · rintro ⟨l, hl, rfl⟩; exact ⟨hl, l.2⟩
+        · rintro ⟨h₁, h₂⟩; exact ⟨⟨m, h₂⟩, h₁, rfl⟩]
+    rw [Nat.card_Ico]
+    omega
+  have normE : tensorNorm (fun i => sharedLabel V ℝ d i - deleted d k i) ^ 2 = k := by
+    rw [tensorNorm_sq]
+    calc ∑ i, (sharedLabel V ℝ d i - deleted d k i) ^ 2
+        = ∑ i : V → Fin d,
+            (if ∃ l : Fin d, d - k ≤ (l : ℕ) ∧ i = constant l then (1 : ℝ) else 0) :=
+          Finset.sum_congr rfl fun i _ => by
+            rw [square _ (by rw [difference i]; split_ifs <;> simp), difference]
+      _ = k := (count fun l : Fin d => d - k ≤ (l : ℕ)).trans (by rw [large])
+  -- The rank: the flattening factors through the kept labels and contains an identity matrix.
+  have factor : flattening S (deleted (V := V) d k) =
+      Matrix.of (fun a l => keptRows hk S a l) *
+        (Matrix.of fun b l => keptCols hk S b l).transpose := by
+    ext a b
+    rw [flattening_deleted hk ⟨s, hs⟩ outside, Matrix.mul_apply]
+    simp only [Matrix.of_apply, Matrix.transpose_apply, keptRows, keptCols, ite_mul, one_mul,
+      zero_mul]
+    split_ifs with h
+    · obtain ⟨l, rfl, rfl⟩ := h
+      rw [Finset.sum_eq_single l]
+      · simp
+      · intro m _ ne
+        rw [ite_eq_right]
+        intro e
+        exact ne (kept_injective hk (congrFun e ⟨s, hs⟩)).symm
+      · simp
+    · refine (Finset.sum_eq_zero fun l _ => ?_).symm
+      split_ifs with ha hb
+      · exact absurd ⟨l, ha, hb⟩ h
+      · rfl
+      · rfl
+  have rank : cutRank S (deleted (V := V) d k) = d - k := by
+    apply le_antisymm
+    · rw [cutRank, factor]
+      exact (Matrix.rank_mul_le_left _ _).trans ((Matrix.rank_le_card_width _).trans_eq (by simp))
+    · have bound := Matrix.rank_submatrix_le (flattening S (deleted (V := V) d k))
+        (fun l : Fin (d - k) => (constant (kept hk l) : ∀ v : {v // v ∈ S}, Fin d))
+        (fun l : Fin (d - k) => (constant (kept hk l) : ∀ v : {v // v ∉ S}, Fin d))
+      have one : (flattening S (deleted (V := V) d k)).submatrix
+          (fun l : Fin (d - k) => (constant (kept hk l) : ∀ v : {v // v ∈ S}, Fin d))
+          (fun l : Fin (d - k) => (constant (kept hk l) : ∀ v : {v // v ∉ S}, Fin d)) = 1 := by
+        ext l m
+        rw [Matrix.submatrix_apply, flattening_deleted hk ⟨s, hs⟩ outside, Matrix.one_apply]
+        congr 1
+        apply propext
+        constructor
+        · rintro ⟨n, e₁, e₂⟩
+          exact (kept_injective hk (congrFun e₁ ⟨s, hs⟩)).trans
+            (kept_injective hk (congrFun e₂ ⟨outside.choose, outside.choose_spec⟩)).symm
+        · rintro rfl
+          exact ⟨l, rfl, rfl⟩
+      rwa [one, Matrix.rank_one, Fintype.card_fin] at bound
+  refine ⟨normE, normY, ?_, rank, ?_⟩
+  · rw [normE, normY]
+    rcases Nat.eq_zero_or_pos d with rfl | hd
+    · obtain rfl : k = 0 := by omega
+      simp
+    · field_simp
+  · rw [rank]
+    rcases Nat.eq_zero_or_pos d with rfl | hd
+    · simp
+    · rw [Nat.cast_sub hk]
+      field_simp
+
+end Deleted
+
+/-! ## Both errors -/
+
+section BothErrors
+
+/-- **Two errors that cooperate.** `I₂ = Z + G + E`, where `G` is even, `Z` has entries in
+`2^(-1) ℤ`, and `‖E‖² = 1/4 = (1/8) ‖I₂‖²`. Yet `Z` has rank `1`. -/
+theorem two_errors_example :
+    (1 : Matrix (Fin 2) (Fin 2) ℝ) = !![1, 2; 1 / 2, 1] + !![0, -2; 0, 0] + !![0, 0; -1 / 2, 0] ∧
+      (∀ i j, ∃ n : ℤ, (!![0, -2; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ) i j = 2 ^ 1 * n) ∧
+      (∀ i j, ∃ n : ℤ, (!![1, 2; 1 / 2, 1] : Matrix (Fin 2) (Fin 2) ℝ) i j = n / 2 ^ 1) ∧
+      frobeniusNorm (!![0, 0; -1 / 2, 0] : Matrix (Fin 2) (Fin 2) ℝ) ^ 2 = 1 / 4 ∧
+      frobeniusNorm (!![0, 0; -1 / 2, 0] : Matrix (Fin 2) (Fin 2) ℝ) ^ 2 =
+        1 / 8 * frobeniusNorm (1 : Matrix (Fin 2) (Fin 2) ℝ) ^ 2 ∧
+      (!![1, 2; 1 / 2, 1] : Matrix (Fin 2) (Fin 2) ℝ).rank = 1 := by
+  have normE : frobeniusNorm (!![0, 0; -1 / 2, 0] : Matrix (Fin 2) (Fin 2) ℝ) ^ 2 = 1 / 4 := by
+    rw [frobeniusNorm_sq]
+    simp [Fin.sum_univ_two]
+    norm_num
+  have normI : frobeniusNorm (1 : Matrix (Fin 2) (Fin 2) ℝ) ^ 2 = 2 := by
+    rw [frobeniusNorm_sq]
+    norm_num [Fin.sum_univ_two, Matrix.one_apply]
+  refine ⟨?_, fun i j => ?_, fun i j => ?_, normE, by rw [normE, normI]; norm_num, ?_⟩
+  · ext i j
+    fin_cases i <;> fin_cases j <;> norm_num
+  · fin_cases i <;> fin_cases j
+    · exact ⟨0, by simp⟩
+    · exact ⟨-1, by simp⟩
+    · exact ⟨0, by simp⟩
+    · exact ⟨0, by simp⟩
+  · fin_cases i <;> fin_cases j
+    · exact ⟨2, by norm_num⟩
+    · exact ⟨4, by norm_num⟩
+    · exact ⟨1, by norm_num⟩
+    · exact ⟨2, by norm_num⟩
+  · -- The second row is half the first.
+    have product : (!![1, 2; 1 / 2, 1] : Matrix (Fin 2) (Fin 2) ℝ) =
+        Matrix.vecMulVec ![1, 1 / 2] ![1, 2] := by
+      ext i j
+      fin_cases i <;> fin_cases j <;> simp [Matrix.vecMulVec_apply]
+    refine le_antisymm ?_ (one_le_rank_of_entry _ 0 0 (by simp))
+    rw [product]
+    exact Matrix.rank_vecMulVec_le _ _
+
+/-- The entries `2 ^ (q (j - i))` of the family of rank one. -/
+noncomputable def rankOneMatrix (r q : ℕ) : Matrix (Fin r) (Fin r) ℝ :=
+  fun i j => (2 : ℝ) ^ ((q : ℤ) * ((j : ℕ) - (i : ℕ) : ℤ))
+
+/-- The divisible part: the entries above the diagonal, with the opposite sign. -/
+noncomputable def rankOneDivisible (r q : ℕ) : Matrix (Fin r) (Fin r) ℝ :=
+  fun i j => if i < j then -rankOneMatrix r q i j else 0
+
+/-- The small part: the entries below the diagonal, with the opposite sign. -/
+noncomputable def rankOneSmall (r q : ℕ) : Matrix (Fin r) (Fin r) ℝ :=
+  fun i j => if j < i then -rankOneMatrix r q i j else 0
+
+/-- Below the diagonal the square of an entry is a power of `4 ^ (-q)`. -/
+theorem rankOneMatrix_sq {r q : ℕ} {i j : Fin r} (h : j < i) :
+    rankOneMatrix r q i j ^ 2 = (((4 : ℝ) ^ q)⁻¹) ^ ((i : ℕ) - j) := by
+  have exponent : (q : ℤ) * ((j : ℕ) - (i : ℕ) : ℤ) = -((q * ((i : ℕ) - j) : ℕ) : ℤ) := by
+    have : (j : ℕ) ≤ i := h.le
+    push_cast [Nat.cast_sub this]
+    ring
+  rw [rankOneMatrix, exponent, zpow_neg, zpow_natCast, inv_pow, inv_pow, ← pow_mul, ← pow_mul,
+    show (4 : ℝ) = 2 ^ 2 by norm_num, ← pow_mul]
+  ring_nf
+
+/-- For each row, the squares below the diagonal add up to at most `1 / (4 ^ q - 1)`. -/
+theorem row_sum_le {r q : ℕ} (hq : 1 ≤ q) (i : Fin r) :
+    ∑ j : Fin r, (if j < i then rankOneMatrix r q i j ^ 2 else 0) ≤ 1 / (4 ^ q - 1) := by
+  set x : ℝ := ((4 : ℝ) ^ q)⁻¹ with hx
+  have four : (4 : ℝ) ≤ 4 ^ q := le_self_pow₀ (by norm_num) (by omega)
+  have x_pos : 0 < x := by positivity
+  have x_lt : x < 1 := inv_lt_one_of_one_lt₀ (by linarith)
+  calc ∑ j : Fin r, (if j < i then rankOneMatrix r q i j ^ 2 else 0)
+      = ∑ j ∈ Finset.range r, (if j < (i : ℕ) then x ^ ((i : ℕ) - j) else 0) := by
+        rw [← Fin.sum_univ_eq_sum_range (fun j => if j < (i : ℕ) then x ^ ((i : ℕ) - j) else 0)]
+        refine Finset.sum_congr rfl fun j _ => ?_
+        by_cases h : j < i
+        · rw [ite_eq_left h, ite_eq_left (Fin.lt_def.mp h), rankOneMatrix_sq h]
+        · rw [ite_eq_right h, ite_eq_right fun h' => h (Fin.lt_def.mpr h')]
+    _ = ∑ j ∈ Finset.range (i : ℕ), x ^ ((i : ℕ) - j) := by
+        rw [Finset.sum_ite, Finset.sum_const_zero, add_zero]
+        congr 1
+        ext j
+        simp only [Finset.mem_filter, Finset.mem_range]
+        omega
+    _ = ∑ j ∈ Finset.range (i : ℕ), x ^ (j + 1) := by
+        rw [← Finset.sum_range_reflect (fun j => x ^ (j + 1))]
+        refine Finset.sum_congr rfl fun j hj => ?_
+        rw [Finset.mem_range] at hj
+        congr 1
+        omega
+    _ = x * ((x ^ (i : ℕ) - 1) / (x - 1)) := by
+        rw [← geom_sum_eq x_lt.ne, Finset.mul_sum]
+        exact Finset.sum_congr rfl fun j _ => by ring
+    _ ≤ x * (1 / (1 - x)) := by
+        refine mul_le_mul_of_nonneg_left ?_ x_pos.le
+        have power : 0 ≤ x ^ (i : ℕ) := by positivity
+        calc (x ^ (i : ℕ) - 1) / (x - 1) = (1 - x ^ (i : ℕ)) / (1 - x) := by
+              rw [← neg_sub 1 (x ^ (i : ℕ)), ← neg_sub 1 x, neg_div_neg_eq]
+          _ ≤ 1 / (1 - x) := div_le_div_of_nonneg_right (by linarith) (by linarith)
+    _ = 1 / (4 ^ q - 1) := by
+        rw [hx]
+        field_simp
+
+/-- **A family of rank one.** For `r ≥ 2` and `q ≥ 1`, the matrix with entries `2 ^ (q (j - i))` has
+rank `1` and entries in `2 ^ (-b) ℤ` with `b = (r - 1) q`. Moreover `I = Z + G + E`, where the
+entries of `G` lie in `2 ^ q ℤ` and `‖E‖² ≤ ε² r` with `ε² = 1 / (4 ^ q - 1)`. -/
+theorem rank_one_family {r q : ℕ} (hr : 2 ≤ r) (hq : 1 ≤ q) :
+    (rankOneMatrix r q).rank = 1 ∧
+      (∀ i j, ∃ n : ℤ, rankOneMatrix r q i j = n / 2 ^ ((r - 1) * q)) ∧
+      1 = rankOneMatrix r q + rankOneDivisible r q + rankOneSmall r q ∧
+      (∀ i j, ∃ n : ℤ, rankOneDivisible r q i j = 2 ^ q * n) ∧
+      frobeniusNorm (rankOneSmall r q) ^ 2 ≤ 1 / (4 ^ q - 1) * r := by
+  have two : (2 : ℝ) ≠ 0 := by norm_num
+  have diagonal : ∀ i, rankOneMatrix r q i i = 1 := by
+    intro i
+    simp [rankOneMatrix]
+  refine ⟨?_, fun i j => ?_, ?_, fun i j => ?_, ?_⟩
+  · -- Row `i` is `2 ^ (-q i)` times the first row.
+    have product : rankOneMatrix r q = Matrix.vecMulVec (fun i : Fin r => (2 : ℝ) ^ (-(q * (i : ℕ) : ℤ)))
+        (fun j : Fin r => (2 : ℝ) ^ ((q * (j : ℕ) : ℕ) : ℤ)) := by
+      ext i j
+      rw [Matrix.vecMulVec_apply, rankOneMatrix, ← zpow_add₀ two]
+      congr 1
+      push_cast
+      ring
+    refine le_antisymm ?_ (one_le_rank_of_entry _ ⟨0, by omega⟩ ⟨0, by omega⟩ (diagonal _))
+    rw [product]
+    exact Matrix.rank_vecMulVec_le _ _
+  · have hi : (i : ℕ) ≤ r - 1 := by omega
+    refine ⟨(2 ^ (q * (j : ℕ) + q * (r - 1 - i)) : ℕ), ?_⟩
+    rw [eq_div_iff (by positivity), rankOneMatrix, ← zpow_natCast (2 : ℝ) ((r - 1) * q),
+      ← zpow_add₀ two]
+    push_cast
+    rw [← zpow_natCast]
+    congr 1
+    push_cast [Nat.cast_sub hi, Nat.cast_sub (by omega : 1 ≤ r)]
+    ring
+  · ext i j
+    simp only [Matrix.add_apply, Matrix.one_apply, rankOneDivisible, rankOneSmall]
+    rcases lt_trichotomy i j with h | rfl | h
+    · rw [ite_eq_right h.ne, ite_eq_left h, ite_eq_right (not_lt.mpr h.le)]
+      ring
+    · simp [diagonal]
+    · rw [ite_eq_right h.ne', ite_eq_right (not_lt.mpr h.le), ite_eq_left h]
+      ring
+  · unfold rankOneDivisible
+    split_ifs with h
+    · refine ⟨-((2 ^ (q * ((j : ℕ) - i - 1)) : ℕ) : ℤ), ?_⟩
+      have hij : (i : ℕ) < j := h
+      have key : (2 : ℝ) ^ ((q : ℤ) * ((j : ℕ) - (i : ℕ) : ℤ)) =
+          2 ^ q * ((2 ^ (q * ((j : ℕ) - i - 1)) : ℕ) : ℝ) := by
+        rw [← zpow_natCast (2 : ℝ) q]
+        push_cast
+        rw [← zpow_natCast, ← zpow_add₀ two]
+        congr 1
+        push_cast [Nat.cast_sub (by omega : 1 ≤ (j : ℕ) - i), Nat.cast_sub (by omega : (i : ℕ) ≤ j)]
+        ring
+      rw [rankOneMatrix, key]
+      push_cast
+      ring
+    · exact ⟨0, by simp⟩
+  · rw [frobeniusNorm_sq]
+    calc ∑ i, ∑ j, rankOneSmall r q i j ^ 2
+        = ∑ i, ∑ j, (if j < i then rankOneMatrix r q i j ^ 2 else 0) := by
+          refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+          unfold rankOneSmall
+          split_ifs <;> simp
+      _ ≤ ∑ _i : Fin r, 1 / ((4 : ℝ) ^ q - 1) := Finset.sum_le_sum fun i _ => row_sum_le hq i
+      _ = _ := by simp [mul_comm]
+
+end BothErrors
 
 end ATG.Tensor.TwoErrors
