@@ -18,6 +18,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The parent commit is the base that the gap report compares with.
+          fetch-depth: 2
       - name: Install Tectonic 0.17.0
         shell: bash
         run: |
@@ -32,6 +34,12 @@ jobs:
           printf '%s\n' "$RUNNER_TEMP/tectonic-bin" >> "$GITHUB_PATH"
       - name: Build PDF and check references
         run: bash scripts/build-book.sh
+      - name: Build the base manuscript for the gap report
+        shell: bash
+        run: |
+          mkdir book/build/base
+          git archive HEAD^1 | tar -x -C book/build/base
+          bash book/build/base/scripts/build-book.sh
       - name: Run build regression tests
         run: |
           python3 scripts/test-correspondence.py
@@ -45,6 +53,9 @@ jobs:
           path: |
             book/build/lean-names.txt
             book/build/lean-names-sources.tsv
+            book/build/*.aux
+            book/build/base/book/**/*.tex
+            book/build/base/book/build/*.aux
           if-no-files-found: error
       - name: Upload PDF
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -90,6 +101,9 @@ jobs:
     needs: [latex, lean]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -108,4 +122,22 @@ jobs:
           # Downloads precompiled Mathlib (`lake exe cache get`) before the build.
           use-mathlib-cache: true
       - name: Resolve and audit names printed in the PDF
-        run: lean/check-axioms.sh book/build/lean-names.txt
+        # Naming bash turns on pipefail, so tee cannot hide a failed audit.
+        shell: bash
+        run: lean/check-axioms.sh book/build/lean-names.txt 2>&1 | tee book/build/lean-audit.txt
+      - name: Report draft gaps and check their issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/test-gap-report.py
+          python3 scripts/gap-report.py --audit book/build/lean-audit.txt --base book/build/base --check-issues
+      - name: Upload gap report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gap-report
+          path: book/build/gap-report.*
+          if-no-files-found: ignore
+      - name: Show gap report
+        if: ${{ !cancelled() && hashFiles('book/build/gap-report.md') != '' }}
+        run: cat book/build/gap-report.md >> "$GITHUB_STEP_SUMMARY"
