@@ -728,3 +728,185 @@ restriction of $G_A(N)\boxtimes G_B(N)$. Relate this to Object~\ref{prop:compari
 and no rules, and to Exercise~\ref{ex:two-petals}.
 \end{exercise}
 \end{sectionexercises}
+
+\section{Optional application: sunflowers on a small ground set}
+\label{sec:ground-set}
+
+\emph{No later chapter depends on this section.} It needs only Section~\ref{sec:sunflowers-words}
+and slice rank from Section~\ref{sec:cap-sets}, so a class can take it right after
+Section~\ref{sec:sunflowers-words}.
+
+So far the sets could come from any ground set, and their size $k$ was the measure. Erd\H{o}s and
+Szemer\'edi asked a different question~\cite{ErdosSzemeredi1978}: if the ground set has $n$ elements,
+how large can a sunflower-free family of its subsets be? All $2^n$ subsets certainly contain
+sunflowers, and the question is whether the family must be exponentially smaller than $2^n$. For three
+petals, Naslund and Sawin answered it with the slice rank of Chapter~5. Their proof is short enough to
+give in full.
+
+Identify a subset of $\{1,\dots,n\}$ with its indicator vector in $\{0,1\}^n$. The obstruction to a
+sunflower is again an element in exactly two of three sets.
+
+\begin{bookobject}[An element in exactly two sets]
+\objectidentity{lem:two-of-three}{ATG.Combinatorics.Sunflower.exists_two_of_three}
+\draftgap{Lean proof pending}{70}
+Let $\mathcal F$ be a $3$-sunflower-free family of subsets of $\{1,\dots,n\}$ whose members all have the
+same size. If $x,y,z\in\mathcal F$ are not all equal, then $x_i+y_i+z_i=2$ for some coordinate $i$.
+\end{bookobject}
+
+\begin{proof}
+If $x$, $y$, $z$ are distinct, suppose no coordinate has exactly two ones. Then every coordinate has
+$0$, $1$ or $3$ ones, so each of $x\cap y$, $x\cap z$, $y\cap z$ is the set of coordinates with three
+ones. The three sets form a sunflower, which is impossible. If two are equal, say $x=y\ne z$, then $x$
+is not contained in $z$, because they have the same size and differ. So some $i$ has $x_i=y_i=1$ and
+$z_i=0$. The other two cases are the same with the names exchanged.
+\end{proof}
+
+Now define a three-site tensor $T$ with the index set $\{0,1\}^n$ at each site by
+\[
+ T_{x,y,z}=\prod_{i=1}^n\bigl(2-x_i-y_i-z_i\bigr).
+\]
+A factor vanishes exactly when $x_i+y_i+z_i=2$. On a diagonal $x=y=z$ each factor is $2$ or $-1$.
+
+\begin{bookobject}[Naslund--Sawin bound, recent]
+\objectidentity{thm:naslund-sawin}{ATG.Combinatorics.Sunflower.naslund_sawin}
+\draftgap{Lean proof and correspondence review pending}{70}
+\draftgap{The theorem is Theorem~3 of arXiv:1606.09575v1, which was opened; its number in the published version~\cite{NaslundSawin2017} is still to be checked}{70}
+Every $3$-sunflower-free family $\mathcal F$ of subsets of an $n$-element set satisfies
+\[
+ |\mathcal F|\le3(n+1)\sum_{0\le j\le n/3}\binom nj .
+\]
+\end{bookobject}
+
+\begin{proof}
+For $0\le l\le n$ let $\mathcal F_l$ be the members of size $l$. It suffices to show
+$|\mathcal F_l|\le3\sum_{j\le n/3}\binom nj$ for each $l$ and add the $n+1$ bounds.
+
+\emph{A diagonal restriction.} Keep only the indices in $\mathcal F_l$ at each site of $T$; this is a
+restriction, by coordinate projections. By Object~\ref{lem:two-of-three}, the coefficient at
+$(x,y,z)\in\mathcal F_l^3$ vanishes unless $x=y=z$, and the diagonal coefficients are nonzero. By
+Objects~\ref{lem:diagonal-slice-rank} and~\ref{lem:slice-monotone}, $|\mathcal F_l|$ is at most the
+slice rank of $T$.
+
+\emph{Few slices.} Multiply out the product: choose in each factor one of the terms $2$, $-x_i$, $-y_i$,
+$-z_i$. Each choice gives a constant times a monomial $x^ay^bz^c=\prod_ix_i^{a_i}y_i^{b_i}z_i^{c_i}$ with
+$a,b,c\in\{0,1\}^n$ and $a_i+b_i+c_i\le1$ for every $i$. So $|a|+|b|+|c|\le n$, and one of $|a|$, $|b|$,
+$|c|$ is at most $n/3$. As in the proof of Object~\ref{lem:clp-slice}, put each term with $|a|\le n/3$
+into the first group, each remaining term with $|b|\le n/3$ into the second and the rest into the third.
+The terms of the first group with the same $a$ add up to $x^a$ times a function of $y$ and $z$, an
+$A$-slice. There are $\sum_{j\le n/3}\binom nj$ vectors $a\in\{0,1\}^n$ with $|a|\le n/3$, and as many
+for the other groups. So the slice rank of $T$ is at most $3\sum_{j\le n/3}\binom nj$.
+\end{proof}
+
+The proof is that of~\cite[Section~2]{NaslundSawin2017}, which the arXiv version gives as the proof of
+its Theorem~3. Splitting $\mathcal F$ by size is what makes the tensor diagonal: Exercise~\ref{ex:nested-sets}
+shows what happens to sets of different sizes. To see the base of the exponential, we bound the sum of
+binomial coefficients.
+
+\begin{bookobject}[A tail of binomial coefficients]
+\objectidentity{lem:binomial-tail}{ATG.Combinatorics.Sunflower.sum_choose_le}
+\draftgap{Lean proof pending}{70}
+For $0<\alpha\le\frac12$ and $n\ge1$, $\sum_{j\le\alpha n}\binom nj\le\alpha^{-\alpha n}(1-\alpha)^{-(1-\alpha)n}$.
+In particular $\sum_{j\le n/3}\binom nj\le\bigl(3/2^{2/3}\bigr)^n$, and $3/2^{2/3}\approx1.8899$.
+\end{bookobject}
+
+\begin{proof}
+By the binomial theorem, $1=(\alpha+(1-\alpha))^n\ge\sum_{j\le\alpha n}\binom nj\alpha^j(1-\alpha)^{n-j}$. Since
+$\alpha/(1-\alpha)\le1$, each term satisfies
+$\alpha^j(1-\alpha)^{n-j}=(1-\alpha)^n\bigl(\frac\alpha{1-\alpha}\bigr)^j\ge(1-\alpha)^n\bigl(\frac\alpha{1-\alpha}\bigr)^{\alpha n}
+=\alpha^{\alpha n}(1-\alpha)^{(1-\alpha)n}$ for $j\le\alpha n$. Divide. For $\alpha=\frac13$,
+$3^{n/3}(3/2)^{2n/3}=(3/2^{2/3})^n$.
+\end{proof}
+
+So a $3$-sunflower-free family of subsets of an $n$-element set has at most $3(n+1)\cdot1.89^n$
+members, exponentially fewer than $2^n$. Exercise~\ref{ex:when-useful} finds when this beats $2^n$.
+
+\paragraph{Words and the alphabet.} Alon, Shpilka and Umans also studied words over an alphabet of $D$
+letters, with the same notion of admissible columns~\cite{AlonShpilkaUmans2013}. Naslund and Sawin prove,
+with characters in place of monomials, that a $3$-sunflower-free family of words of length $n$ over $D\ge3$
+letters has at most $c_D^n$ members with $c_D=(3/2^{2/3})(D-1)^{2/3}$ (Theorem~5 of the arXiv version
+of~\cite{NaslundSawin2017}; not proved here). The base grows with $D$. By
+Exercise~\ref{ex:reduction-constant}, such a bound says nothing about $k$-sets on an arbitrary ground set:
+the transversal reduction needs a base independent of the alphabet. Slice rank, as used here, does not
+supply one. Section~\ref{sec:shared-labels} instead asks for cheap tests whose cost does not depend on the
+alphabet, and Chapter~10 builds them.
+
+\paragraph{Recap.} On an $n$-element ground set, split a $3$-sunflower-free family by size. In each
+piece, three sets that are not all equal have an element in exactly two of them, so a product of
+$n$ linear factors becomes a diagonal tensor on the piece. Its slice rank bounds the piece, and
+expanding the product bounds the slice rank by $3\sum_{j\le n/3}\binom nj\le3\cdot1.89^n$.
+
+\begin{sectionexercises}
+Difficulty runs from 1 (direct practice) to 5 (extended challenge). Solutions are in
+Appendix~\ref{ch:sunflowers-solutions}.
+
+\begin{exercise}
+\objectidentity{ex:diagonal-values}{ATG.Exercises.Sunflowers.diagonal_values}
+\draftgap{Lean solution pending}{70}
+(Difficulty 1.) Show that $T_{x,x,x}=(-1)^{|x|}2^{\,n-|x|}$, where $|x|$ is the number of ones in $x$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:two-points}{ATG.Exercises.Sunflowers.two_points}
+\draftgap{Lean solution pending}{70}
+(Difficulty 1.) Find the largest $3$-sunflower-free family of subsets of $\{1,2\}$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:nested-sets}{ATG.Exercises.Sunflowers.nested_sets}
+\draftgap{Lean solution pending}{70}
+(Difficulty 2.) Let $n=2$, $x=y=\{1\}$ and $z=\{1,2\}$. Compute $T_{x,y,z}$. Show also that $\{1\}$,
+$\{1,2\}$, $\{1,3\}$ form a sunflower. Why does the proof of Object~\ref{thm:naslund-sawin} treat each size
+separately?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:five-subsets}{ATG.Exercises.Sunflowers.five_subsets}
+\draftgap{Lean solution pending}{70}
+(Difficulty 2.) Show that $\varnothing,\{1,2\},\{1,3\},\{2,3\},\{1,2,3\}$ form a $3$-sunflower-free family,
+and compute the bound of Object~\ref{thm:naslund-sawin} for $n=3$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:one-coordinate}{ATG.Exercises.Sunflowers.one_coordinate}
+\draftgap{Lean solution pending}{70}
+(Difficulty 1.) For $n=1$, write $T$ as a sum of three slices, one at each site.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:monomial-count}{ATG.Exercises.Sunflowers.monomial_count}
+\draftgap{Lean solution pending}{70}
+(Difficulty 1.) For $n=6$, count the vectors $a\in\{0,1\}^6$ with $|a|\le2$, and compute the bound of
+Object~\ref{thm:naslund-sawin}. Compare it with $2^6$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:entropy-value}{ATG.Exercises.Sunflowers.entropy_value}
+\draftgap{Lean solution pending}{70}
+(Difficulty 2.) Let $H(\alpha)=-\alpha\log_2\alpha-(1-\alpha)\log_2(1-\alpha)$. Show that the bound of
+Object~\ref{lem:binomial-tail} is $2^{H(\alpha)n}$ and that $2^{H(1/3)}=3/2^{2/3}$. Which $\alpha$ gives the
+largest value?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:when-useful}{ATG.Exercises.Sunflowers.when_useful}
+\draftgap{Lean solution pending}{70}
+(Difficulty 3.) Using Object~\ref{lem:binomial-tail}, show that $3(n+1)(3/2^{2/3})^n<2^n$ for $n=110$, and
+that this estimate does not give it for $n=100$. Why does the factor $3(n+1)$ matter so much?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:words-mod-three}{ATG.Exercises.Sunflowers.words_mod_three}
+\draftgap{Lean solution pending}{70}
+(Difficulty 2.) Show that three elements of $\mathbb F_3$ are all equal or pairwise distinct if and only if
+their sum is $0$. Deduce that a family of words of length $n$ over the alphabet $\mathbb F_3$ is
+$3$-sunflower-free exactly when it is a cap set (Object~\ref{def:cap-set}), and bound it by
+Object~\ref{thm:cap-set}.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:transversal-ground}{ATG.Exercises.Sunflowers.transversal_ground}
+\draftgap{Lean solution pending}{70}
+(Difficulty 2.) The family of Object~\ref{example:transversal-family} with $r=3$ lives on a ground set of
+$n=2k$ elements. Write its size as $b^n$, and compare $b$ with $3/2^{2/3}$.
+\end{exercise}
+\end{sectionexercises}
