@@ -30,8 +30,9 @@ script all run Tectonic this way. To change the bundle, edit `tex-bundle.json`.
 - Tectonic takes the digest from the `SHA256SUM` file inside the bundle. It does
   not compute it, and it
   [accepts a new digest without a warning](https://github.com/tectonic-typesetting/tectonic/blob/tectonic%400.17.0/crates/bundles/src/cache.rs).
-  Our check therefore notices a different bundle. It would not notice a file that
-  was damaged or altered while `SHA256SUM` stayed the same.
+  Our check therefore notices a different bundle: at once in CI, and within seven
+  days on a computer that has the old one in its cache. It would not notice a file
+  that was damaged or altered while `SHA256SUM` stayed the same.
 - Checking every byte would mean downloading the whole bundle, 2,881,562,112
   bytes, in every job, while a build with an empty cache kept about 400 files, 22 MB.
   We downloaded it once, on 24 December 2026. Its SHA-256 was

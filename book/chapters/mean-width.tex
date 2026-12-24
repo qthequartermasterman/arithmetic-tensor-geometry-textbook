@@ -14,8 +14,7 @@ and the cost of an exact network, and say which step fails for a sum of networks
 and dot products in the plane. The last part of Section~\ref{sec:half-perimeter} uses
 the cut inequalities of Chapters~1 and~3 (Objects~\ref{thm:ch3-cut-bound}
 and~\ref{cor:ch3-shared-label-cuts}). It also mentions the networks of Chapter~4 and two results
-of Chapter~5 on sums of networks.
-\draftgap{Chapter 5 is still in review, so its results are named here by stable ID without links}{47}
+of Chapter~5 on sums of networks (Objects~\ref{prop:cuts-cannot-see} and~\ref{cor:three-halves-sum}).
 
 \begin{figure}[ht]
 \centering
@@ -528,12 +527,15 @@ network in which all sites hold the label, it is Object~\ref{cor:ch3-shared-labe
 logarithms. A network with relays needs one more remark, because a relay holds no label: its output index has only one
 value. Let $C$ contain some of the people but not all. In the flattening for $C$, keep the $q$ rows in
 which the people in $C$ hold equal labels and the $q$ columns in which the others do. The relays
-offer no choice, so this is again a $q\times q$ identity matrix. By Object~\ref{thm:ch3-cut-bound}, the
-wires cut by $C$ have dimensions whose product is at least $q$.
+offer no choice, so this is again a $q\times q$ identity matrix. Object~\ref{thm:ch3-cut-bound} now gives the bound we need.
+\begin{proseassertion}
+\objectidentity{claim:relay-cut-bound}{ATG.Geometry.MeanWidth.shared_le_crossing_product}
+If $C$ contains some of the people but not all, the wires cut by $C$ have dimensions whose product is at
+least $q$, also in a network with relays.
+\end{proseassertion}
 \begin{proseassertion}
 \objectidentity{claim:exact-network-cost}{ATG.Geometry.MeanWidth.exact_network_cost}
 So such a network costs at least $W(V)\log_2q$.
-\draftgap{Correspondence review pending}{47}
 \end{proseassertion}
 For the unit triangle this is $\frac32\log_2q$, and we have found the meaning of the number. Every
 line that separates the people demands one bit of capacity per shared bit, and $\frac32$ adds up these
@@ -541,12 +543,12 @@ demands over all lines, with the scale of Object~\ref{def:mean-width}.
 
 \paragraph{Where this stops.} The argument needs one network that satisfies all the cut
 inequalities. For a sum of networks, a cut bounds the total over the summands. So it forces only some
-summand to carry a lot across that cut, and Chapter~5 (\texttt{prop:cuts-cannot-see}) shows that this
+summand to carry a lot across that cut, and Object~\ref{prop:cuts-cannot-see} of Chapter~5 shows that this
 summand can change from cut to cut. There is then no
 single list of capacities to put in Object~\ref{thm:averaging-cuts}.
 Exercise~\ref{ex:three-summands} gives an example. To treat sums we need a price that already
 sees the whole triangle. For the unit triangle Chapter~5 gives one, assuming the existence of Strassen's support
-functional (\texttt{cor:three-halves-sum}). For other arrangements of points we do not have one yet.
+functional (Object~\ref{cor:three-halves-sum}). For other arrangements of points we do not have one yet.
 
 \subsection*{A model for prices}
 
@@ -731,7 +733,7 @@ did these numbers appear in Exercise~\ref{ex:half-perimeter}?
 (Difficulty 3.) Three networks on the unit triangle each have a single wire that carries $n$ bits. The wire
 is $AB$ in the first, $AC$ in the second and $BC$ in the third. For each cut that separates one corner, find
 the largest total capacity that any of the three networks sends across it. Explain why Object~\ref{thm:averaging-cuts}
-does not show that some network costs at least $\frac32n$. Compare Chapter~5, \texttt{prop:cuts-cannot-see}.
+does not show that some network costs at least $\frac32n$. Compare Object~\ref{prop:cuts-cannot-see}.
 \end{exercise}
 
 \begin{exercise}
