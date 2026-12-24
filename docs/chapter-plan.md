@@ -110,11 +110,10 @@ than covering every chapter. They assume the mature-undergraduate baseline in
 the [project specification](project-specification.md#readers-and-prerequisites),
 but no experience with Lean.
 
-The manuscript does not yet mark prerequisite-review sections; the review
-environment in the fixture is only an example. Until book reviews are written,
-use this topic list to plan a short instructor-led review or assign refreshers
-from students' prior courses. Skip a topic only when students can already use
-it.
+The manuscript does not yet contain prerequisite-review sections. Until they
+are written, use this topic list to plan a short instructor-led review or
+assign refreshers from students' prior courses. Skip a topic only when students
+can already use it.
 
 | If students need review in... | Review before... | Refresh... |
 | --- | --- | --- |
