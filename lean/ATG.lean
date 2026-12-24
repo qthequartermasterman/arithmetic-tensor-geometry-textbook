@@ -4,4 +4,6 @@ import ATG.Tensor.ExactNetwork
 import ATG.Tensor.LocalMaps
 import ATG.Tensor.ManyCopies
 import ATG.Tensor.ManyCopies.NeverAttained
+import ATG.Tensor.ManyCopies.SphereSets
+import ATG.Tensor.ManyCopies.TriangleRate
 import ATG.Tensor.RankStability

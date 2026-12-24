@@ -24,8 +24,9 @@ Wires are listed in the manuscript's order `AB`, `AC`, `BC`. A dimension is a na
 number, and a network with these dimensions uses the wire values `Fin d`. Chapter 1's
 definitions `contract` and `sharedLabel` are used unchanged.
 
-`ATG.Tensor.ManyCopies.NeverAttained` shows that the rate `3/2` is never attained. Large
-progression-free sets and the limit of the rate are not covered here.
+Three modules continue this one. `ATG.Tensor.ManyCopies.SphereSets` constructs large
+progression-free sets, `ATG.Tensor.ManyCopies.TriangleRate` shows that the rate tends to
+`3/2`, and `ATG.Tensor.ManyCopies.NeverAttained` shows that it never equals `3/2`.
 
 ## Sources
 

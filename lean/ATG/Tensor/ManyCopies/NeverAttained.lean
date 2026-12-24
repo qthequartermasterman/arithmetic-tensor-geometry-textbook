@@ -17,8 +17,10 @@ argument follows chapter 4:
 
 ## Sources
 
-The argument is arranged for this book. The chapter credits Kopparty, Moshkovitz and Zuiddam
-with a stronger bound, `q ≤ ⌈3n²/4⌉`, which implies the result. It is not formalized here.
+The argument is arranged for this book. The chapter credits a stronger bound,
+`q ≤ ⌈3n²/4⌉`, which implies the result, to S. Kopparty, G. Moshkovitz and J. Zuiddam,
+*Geometric Rank of Tensors and Subrank of Matrix Multiplication*, Discrete Analysis 2023:1,
+Theorem 6.1 and Remark 6.2, <https://doi.org/10.19086/da.73322>. It is not formalized here.
 
 No upstream code is copied. As in
 `OAI/LinearAlgebra/SpectralBooks/BlockDiagRank.lean` of openai/math (Apache-2.0, revision
