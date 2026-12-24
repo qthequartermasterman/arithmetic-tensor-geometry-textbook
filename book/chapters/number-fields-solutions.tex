@@ -423,3 +423,145 @@ The digit matrices now have entries in $\{0,\pm1,\pm i,\pm1\pm i\}$, of modulus 
 is a Gaussian integer of modulus at most $2(s+1)R$ and the tail is at most $2(s+1)R\sqrt{nn'}2^{-b}$. The rank argument
 is unchanged. The total error is at most $(2s+2+2\sqrt2)R\sqrt{nn'}2^{-b}\le2(K+b+3)R\sqrt{nn'}2^{-b}$.
 \end{solution}
+
+\begin{solution}[Exercise~\ref{ex:kronecker-check}]
+\objectidentity{sol:kronecker-check}{ATG.Exercises.NumberFields.kronecker_check}
+\solutionfor{ex:kronecker-check}
+\draftgap{Lean solution and correspondence review pending}{91}
+\[
+ A\otimes B=\begin{pmatrix}1&0&2&0\\0&3&0&6\\2&0&4&0\\0&6&0&12\end{pmatrix}.
+\]
+$\|A\|_F^2=25$, $\|B\|_F^2=10$ and $\|A\otimes B\|_F^2=1+9+4+36+4+36+16+144=250$. The third and fourth rows are twice
+the first two, which are independent, so $\operatorname{rank}(A\otimes B)=2=1\cdot2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:label-power}]
+\objectidentity{sol:label-power}{ATG.Exercises.NumberFields.label_power}
+\solutionfor{ex:label-power}
+\draftgap{Lean solution and correspondence review pending}{91}
+$Y^{\otimes2}$ has two labels $(\nu,1)$ and $(\nu,2)$, each with $2$ values and shared by both sites. An output at a
+site is a pair of values, so there are $4$ outputs, and the coefficient is $1$ exactly when both sites choose the same
+pair. The flattening is therefore $I_4=I_2\otimes I_2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:binomial-sum}]
+\objectidentity{sol:binomial-sum}{ATG.Exercises.NumberFields.binomial_sum}
+\solutionfor{ex:binomial-sum}
+\draftgap{Lean solution and correspondence review pending}{91}
+Since $k/t\le1$, $(k/t)^k\le(k/t)^j$ for $j\le k$. So
+\[
+ \Bigl(\frac kt\Bigr)^k\sum_{j=0}^k\binom tj\le\sum_{j=0}^t\binom tj\Bigl(\frac kt\Bigr)^j=\Bigl(1+\frac kt\Bigr)^t\le e^k,
+\]
+and dividing by $(k/t)^k$ gives the claim.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:truncated-small}]
+\objectidentity{sol:truncated-small}{ATG.Exercises.NumberFields.truncated_small}
+\solutionfor{ex:truncated-small}
+\draftgap{Lean solution and correspondence review pending}{91}
+$Z=V\otimes V\otimes V+E\otimes V\otimes V+V\otimes E\otimes V+V\otimes V\otimes E$. Its rank is at most
+$(2^{-g}r)^3+3\cdot3r(2^{-g}r)^2\le2^{-3g}r^3(1+3\cdot6)=19\cdot2^{-3g}r^3$, the bound of the lemma. The full power
+$(V+E)^{\otimes3}$ also contains the terms with two or three factors $E$, and its rank can be as large as
+$(\operatorname{rank}(V+E))^3$, up to $(4r)^3$ under these hypotheses; it carries no factor $2^{-3g}$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:determinant-threshold}]
+\objectidentity{sol:determinant-threshold}{ATG.Exercises.NumberFields.determinant_threshold}
+\solutionfor{ex:determinant-threshold}
+\draftgap{Lean solution and correspondence review pending}{91}
+With $\rho=\frac12$ the condition is $Q>2\bigl(r(h+2+\log6)+\log r\bigr)$. For $r=4$ and $h=3$ this is
+$2(4\cdot7.585+2)\approx64.7$. For $r=2^{20}$ and $h=11$ it is $2(2^{20}\cdot15.585+20)\approx3.27\times10^7$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:transfer-numbers}]
+\objectidentity{sol:transfer-numbers}{ATG.Exercises.NumberFields.transfer_numbers}
+\solutionfor{ex:transfer-numbers}
+\draftgap{Lean solution and correspondence review pending}{91}
+$\Lambda=22+40+\log6+2.5+10\approx77.08$. Then $\beta_K+\log(192\Lambda/(\rho g))=2.5+\log59201\approx18.35$, so
+$t=\lceil8\cdot18.35\rceil=147$, and $128\Lambda/(\rho g^2)=1024\Lambda\approx78935$. For $g=\frac1{10}$:
+$2.5+\log296006\approx20.68$, so $t=\lceil40\cdot20.68\rceil=828$, the precision at $\iota$ is $2^{-66240}$, and the
+threshold is $128\Lambda/0.005\approx1.97\times10^6$. The threshold scales like $1/g^2$ and $t$ like $1/g$ up to logarithms.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:pell-check}]
+\objectidentity{sol:pell-check}{ATG.Exercises.NumberFields.pell_check}
+\solutionfor{ex:pell-check}
+\draftgap{Lean solution and correspondence review pending}{91}
+$P_2=17$, so $D=34$; $\|\iota(T_2)-I_2\|_F=\sigma(x_2)\approx0.000866\approx2^{-10.17}$, and (d) holds exactly for
+$Q\le10.17$. All hypotheses of Object~\ref{prop:determinant-transfer} on $T$ hold, with $h=\frac12$. What fails is the
+condition on $Q$: it would need $\frac12Q>2(\frac12+2+\log34)+1\approx16.17$, that is, $Q>32.3$. As the proposition
+predicts, $Q$ stays below it.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:hypotheses-needed}]
+\objectidentity{sol:hypotheses-needed}{ATG.Exercises.NumberFields.hypotheses_needed}
+\solutionfor{ex:hypotheses-needed}
+\draftgap{Lean solution and correspondence review pending}{91}
+In both parts take $T=X$, a matrix with entries in $\{0,1\}$, with $D=1$ and $h=\ell/2$, so that (a), (b) and (c)
+hold.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:hypotheses-needed-gap}]
+\objectidentity{sol:hypotheses-needed-gap}{ATG.Exercises.NumberFields.hypotheses_needed_gap}
+\solutionfor{ex:hypotheses-needed-gap}
+\draftgap{Lean solution and correspondence review pending}{91}
+With $g=0$, condition (d) allows rank $2^0r=r$, and $V_\sigma=X=\sigma(T)$ satisfies it with error $0$ for every $Q$.
+So $T=X$ passes all four tests.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:hypotheses-needed-sigma}]
+\objectidentity{sol:hypotheses-needed-sigma}{ATG.Exercises.NumberFields.hypotheses_needed_sigma}
+\solutionfor{ex:hypotheses-needed-sigma}
+\draftgap{Lean solution and correspondence review pending}{91}
+If $\Sigma$ is empty, (b) and (d) say nothing, so $T=X$ passes all four tests. The theorem is about the cost that
+accuracy at $\iota$ imposes elsewhere, and there must be somewhere else.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:conjugate-pairs-real}]
+\objectidentity{sol:conjugate-pairs-real}{ATG.Exercises.NumberFields.conjugate_pairs_real}
+\solutionfor{ex:conjugate-pairs-real}
+\draftgap{Lean solution and correspondence review pending}{91}
+Since $\bar\sigma=\overline{\phantom{x}}\circ\sigma$, we have $\bar\sigma(T)=\overline{\sigma(T)}$, and $\overline{V_\sigma}$ has the
+same rank and the same distance to it. With this choice $E_{\bar\sigma}=\overline{E_\sigma}$, $Z_{\bar\sigma}=\overline{Z_\sigma}$
+and $\bar\sigma(\xi)=\overline{\sigma(\xi)}$. Pairing $\sigma$ with $\bar\sigma$ shows that $\sum_{\sigma\in\Sigma}\sigma(\xi)Z_\sigma$
+equals its own complex conjugate, so it is real, and its rank is at most $\sum_\sigma\operatorname{rank}Z_\sigma\le|\Sigma|2^{-gt/2}r^t$.
+No real part is needed, and the factor $2$ disappears. For a real $\sigma$ the matrix $V_\sigma$ need not be real, which is
+why the proof takes real parts instead.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:hadamard-step}]
+\objectidentity{sol:hadamard-step}{ATG.Exercises.NumberFields.hadamard_step}
+\solutionfor{ex:hadamard-step}
+\draftgap{Lean solution and correspondence review pending}{91}
+$\det M=0$. By multilinearity in the columns, $\det(M+E)=\sum_S\det M_S$, where $M_S$ has the columns of $E$ in the set
+$S$ and those of $M$ elsewhere, and the term $S=\varnothing$ is $\det M=0$. By Hadamard's inequality,
+$|\det M_S|\le\|E\|_F^{|S|}\mu^{r-|S|}$, since every column of $E$ has norm at most $\|E\|_F$. Summing over $S\ne\varnothing$
+gives $(\mu+\|E\|_F)^r-\mu^r$. By the mean value theorem, $(\mu+e)^r-\mu^r=re\,\theta^{r-1}$ for some
+$\theta\in[\mu,\mu+e]$, which is at most $re(\mu+e)^{r-1}$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:other-rank-bound}]
+\objectidentity{sol:other-rank-bound}{ATG.Exercises.NumberFields.other_rank_bound}
+\solutionfor{ex:other-rank-bound}
+\draftgap{Lean solution and correspondence review pending}{91}
+Hypothesis (b) is used only in Step~2, to get $\operatorname{rank}E_\sigma\le3r$. With $\operatorname{rank}\sigma(T)\le cr$ we get
+$\operatorname{rank}E_\sigma\le(c+1)r$, and a term with $j$ factors $E$ has rank at most $2^{-gt}r^t(2(c+1))^j$. As in (P4) the
+sum is at most $(2(c+1)et/k)^k$, and with $k\le g^2t/\kappa$,
+\[
+ k\log\frac{2(c+1)et}k\le\frac{gt}\kappa\Bigl(\log\bigl(2(c+1)e\kappa\bigr)+1.1\Bigr).
+\]
+This is at most $gt/2$ when $\kappa\ge2\log(2(c+1)e\kappa)+2.2$, which holds for $\kappa=64+4\log(c+1)$. Take
+$k=\lfloor g^2t/\kappa\rfloor$. Then (P2) needs $\rho g^2Q\ge2\kappa\Lambda$ in place of $128\Lambda$; nothing else changes.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:one-place-version}]
+\objectidentity{sol:one-place-version}{ATG.Exercises.NumberFields.one_place_version}
+\solutionfor{ex:one-place-version}
+\draftgap{Lean solution and correspondence review pending}{91}
+Write $r=2^j$, so $\ell=2j$ and $h=\frac j2+1$. The determinant argument rules out $T$ when
+$Q>2\bigl(2^j(\frac j2+3+\log6)+j\bigr)$, using only $\|\iota(T)-I_r\|_F<1$ and a rank drop of one. The transfer theorem
+rules out $T$ when $Q\ge1024\Lambda$ with $\Lambda=3j+2+\log6+12.5$, but it needs precision $2^{-4jt}$ at $\iota$ and rank at
+most $r/\sqrt2$ on $\Sigma$. Comparing the thresholds: for $j=11$ they are about $45426$ and $51287$, and for $j=12$ about
+$94928$ and $54359$. So $r=2^{12}$ is the least power of two for which the transfer threshold is smaller, and from then
+on the determinant threshold grows exponentially in $j$ while the other grows linearly.
+\end{solution}
