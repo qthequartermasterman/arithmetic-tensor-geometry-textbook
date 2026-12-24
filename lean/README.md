@@ -178,7 +178,7 @@ uses this step in both the recommended plan and the fallback.
 
 | Step | Declaration |
 | --- | --- |
-| Squared Frobenius norm | `frobeniusSq` |
+| Squared Frobenius norm, and its agreement with Mathlib's norm | `frobeniusSq`, `frobeniusSq_eq_norm_sq` |
 | Bessel's inequality for each row of E | `sum_norm_sq_mulVec_le` |
 | E is the identity on the kernel of 1 − E, so the kernel has dimension at most ‖E‖² | `finrank_ker_le` |
 | Rank–nullity | `card_sub_frobeniusSq_le_rank` |

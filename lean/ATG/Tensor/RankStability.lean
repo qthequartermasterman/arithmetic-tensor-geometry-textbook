@@ -1,4 +1,5 @@
 import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.Matrix.Normed
 import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
@@ -26,6 +27,14 @@ variable {𝕜 n : Type} [RCLike 𝕜] [Fintype n]
 
 /-- The squared Frobenius norm: the sum of the squared sizes of the entries. -/
 def frobeniusSq (E : Matrix n n 𝕜) : ℝ := ∑ i, ∑ j, ‖E i j‖ ^ 2
+
+open scoped Matrix.Norms.Frobenius in
+/-- `frobeniusSq` is the square of Mathlib's Frobenius norm. -/
+theorem frobeniusSq_eq_norm_sq (E : Matrix n n 𝕜) : frobeniusSq E = ‖E‖ ^ 2 := by
+  have nonneg : 0 ≤ ∑ i, ∑ j, ‖E i j‖ ^ (2 : ℝ) :=
+    Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => Real.rpow_nonneg (norm_nonneg _) _
+  rw [Matrix.frobenius_norm_def, ← Real.rpow_natCast, ← Real.rpow_mul nonneg]
+  norm_num [frobeniusSq]
 
 /-- **Bessel, row by row.** The images of an orthonormal family under `E` have
 total squared length at most `‖E‖²`. -/
