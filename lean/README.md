@@ -292,8 +292,22 @@ All names below are in the namespace `ATG.Tensor.LocalMaps`.
 infinite-dimensional spaces, which the manuscript excludes. A `Fintype` index
 makes `V` finite dimensional in the contraction results.
 
-The coordinate construction of tensor products (`def:ch2-coordinate-tensor`),
-Strassen's calculation and the chapter 2 exercises are not formalized here. The
+`ATG.Exercises.ChapterTwo` has the exercises of the first section. Each theorem has
+the name that the manuscript gives, and its proof follows the written solution. Some
+need a comment:
+
+| Exercise | Remark |
+| --- | --- |
+| `ex:ch2-5`, `ex:ch2-6`, `ex:ch2-tail-only` | `newBasis` is the basis `f₁ = e₁ + e₂`, `f₂ = e₂`, built from any basis `e` |
+| `ex:ch2-7` | The types of the maps give the direction. The theorem adds that the composites send `s` to `r` |
+| `ex:ch2-9` | The sum with the old covectors is right for all `v` and `φ` only if the basis did not change |
+| `ex:ch2-two-wires` | `twoWires` is the tensor `X`, with `W = K`. The parts use `contractPair` and `labelTerm` from the text |
+| `ex:ch2-composition` | `toMap` turns a tensor into a map, and `contractInner` contracts the inner pair |
+| `ex:ch2-shared-label-order` | `flattenFirst` flattens at the first site. The rank of a sum is `rank_add_le` from chapter 1 |
+
+These exercises have not had a correspondence review. The coordinate construction of
+tensor products (`def:ch2-coordinate-tensor`), Strassen's calculation and the exercises
+of the optional second section are not formalized here. The
 declarations in `LocalMaps` had an independent correspondence review on
 [#38](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/38#issuecomment-8043934592).
 Those in `SeveralWires` had one on
