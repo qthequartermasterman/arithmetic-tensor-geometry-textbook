@@ -559,6 +559,11 @@ theorem linesMeeting_segment (a b : Plane) : linesMeeting (segment ℝ a b) = 2 
   have h := linesMeeting_hull (S := {a, b}) ⟨a, by simp⟩
   rwa [coe_pair, convexHull_pair, meanWidth_pair] at h
 
+/-- The lines through one point have measure zero. -/
+theorem linesMeeting_singleton (a : Plane) : linesMeeting {a} = 0 := by
+  have h := linesMeeting_segment a a
+  rwa [segment_same, dist_self, mul_zero] at h
+
 /-- Counted with multiplicity, the lines that cross a path have measure twice its length. -/
 theorem crossings_path (v : ℕ → Plane) (n : ℕ) :
     ∑ i ∈ range n, linesMeeting (segment ℝ (v i) (v (i + 1))) =

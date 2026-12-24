@@ -386,6 +386,7 @@ It says nothing about prices of tensors. All names below are in the namespace
 | `prop:mean-width-rules` | `width_submod`, `width_convex`, `meanWidth_isLabelPrice` |
 | `claim:gaussian-width` | `GaussianWidth.gaussianWidth_eq_meanWidth` |
 | `def:lines-meeting`, `thm:lines-meeting-hull`, `claim:lines-meeting-segment`, `claim:crossings-path` | `linesMeeting`, `linesMeeting_hull`, `linesMeeting_segment`, `crossings_path` |
+| `claim:lines-through-point` | `linesMeeting_singleton` |
 | `claim:share-of-lines`: lines that meet both polygons | `linesMeetingBoth`, `linesMeetingBoth_of_subset`, `share_of_lines` |
 | `def:bounding-box`, `prop:box-above`, `prop:box-below` | `boxHalfPerimeter`, `meanWidth_le_box`, `box_le_mirrored`, `box_le_sqrt_two_mul` |
 | `claim:box-rectangle`, `claim:box-diagonal` | `box_rectangle`, `box_diagonal` |
