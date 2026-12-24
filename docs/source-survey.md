@@ -1,6 +1,6 @@
 # Initial source survey
 
-**Initial survey.** Follow-up is tracked in issue [#1](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/1). The survey records preprint claims and the Lean statements inspected so far. Full proof review, a local Lean build and an axiom audit of these results remain open.
+**Initial survey.** Follow-up is tracked in issue [#1](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/1). The survey records preprint claims and the Lean statements inspected so far. A focused local build and axiom audit covered `flatDiagonalLaw_chart` and `meanWidth_triangle`; see the [Lean build notes](../lean/README.md#focused-upstream-import). Full proof review, and local builds and axiom audits of the other results, remain open.
 
 The [core proof map](core-proof-map.md) records the precise planar estimates and
 selected proof dependencies from the later pinned source inspection.

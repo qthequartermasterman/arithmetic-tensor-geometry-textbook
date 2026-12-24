@@ -77,7 +77,7 @@ class RegistryTests(unittest.TestCase):
 
 @unittest.skipUnless(which("tectonic"), "Tectonic is required for LaTeX integration")
 class DraftNoticeTests(unittest.TestCase):
-    def build(self, inside="", outside="", release=False):
+    def build(self, inside="", outside="", release=False, chapter=None):
         with TemporaryDirectory() as directory:
             root = Path(directory)
             copyfile(CHECK.resolve().parent.parent / "book/atg.sty", root / "atg.sty")
@@ -94,6 +94,8 @@ class DraftNoticeTests(unittest.TestCase):
                 r"\end{document}",
             ))
             (root / "book.tex").write_text(source, encoding="utf-8")
+            if chapter is not None:
+                (root / "chapter.tex").write_text(chapter, encoding="utf-8")
             latex = run(
                 ["tectonic", "--keep-intermediates", "book.tex"],
                 cwd=root, capture_output=True, text=True, check=False,
@@ -123,6 +125,26 @@ class DraftNoticeTests(unittest.TestCase):
         result, _ = self.build(inside=r"{\draftgap{Missing proof}{6}}", release=True)
         self.assertEqual(result.returncode, 1)
         self.assertIn("def:wire: draft gap in release", result.stderr)
+
+    def test_included_chapter_records_are_checked(self):
+        chapter = "\n".join((
+            r"\begin{bookobject}",
+            r"\objectidentity{def:included}{ATG.Included}",
+            r"\end{bookobject}",
+            r"\begin{bookobject}",
+            r"\objectidentity{def:pending}{ATG.TBD}",
+            r"\draftgap{Missing proof}{6}",
+            r"\end{bookobject}",
+        ))
+        result, names = self.build(outside=r"\include{chapter}", chapter=chapter)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(names, "ATG.Included\nATG.Wire\n")
+        self.assertIn("Pending def:pending", result.stdout)
+        result, _ = self.build(
+            outside=r"\include{chapter}", chapter=chapter, release=True
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("def:pending: draft gap in release", result.stderr)
 
     def test_empty_issue_is_rejected(self):
         for release in (False, True):

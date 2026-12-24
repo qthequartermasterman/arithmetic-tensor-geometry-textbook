@@ -7,7 +7,8 @@
 \newtheorem{exercise}{Exercise}[section]
 \newtheorem{solution}{Solution}[section]
 % LaTeX reads the auxiliary file again for references. The build script
-% consumes these records from the final pass.
+% consumes these records from the final pass. Write to the main auxiliary
+% file so records from \include'd chapters are not left in chapter files.
 \newcommand{\atgentry}[5]{}
 \newcommand{\atggap}[2]{}
 \newcommand{\atg@kind}{}
@@ -22,7 +23,7 @@
     \PackageError{atg}{Missing objectidentity in \atg@kind}%
       {Give every numbered object a stable ID and a Lean declaration.}%
   \else
-    \immediate\write\@auxout{\string\atgentry
+    \immediate\write\@mainaux{\string\atgentry
       {\atg@id}{\atg@decl}{\atg@kind}{\atg@number}{\atg@exercise}}%
   \fi
 }
@@ -63,7 +64,7 @@
     \fi
   \fi
   % Write at the notice itself so a TeX group cannot hide a gap at object exit.
-  \immediate\write\@auxout{\string\atggap{\atg@id}{\detokenize{#2}}}%
+  \immediate\write\@mainaux{\string\atggap{\atg@id}{\detokenize{#2}}}%
   \par\noindent\textbf{DRAFT -- pending:} #1 (tracking issue: \##2).\par
   \typeout{DRAFT PENDING: #1 (tracking issue: #2)}%
 }

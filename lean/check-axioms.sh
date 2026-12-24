@@ -11,9 +11,11 @@ if [ -n "$names_file" ]; then
 fi
 cd "$(dirname "$0")"
 lake build
-file=$(mktemp "${TMPDIR:-/tmp}/atg-audit.XXXXXX.lean")
-modules=$(mktemp "${TMPDIR:-/tmp}/atg-modules.XXXXXX")
-trap 'rm -f "$file" "$modules"' EXIT HUP INT TERM
+# BSD mktemp only randomizes trailing Xs, so put the .lean file in a directory.
+work=$(mktemp -d "${TMPDIR:-/tmp}/atg-audit.XXXXXX")
+trap 'rm -rf "$work"' EXIT HUP INT TERM
+file=$work/Audit.lean
+modules=$work/modules.txt
 find ATG -type f -name '*.lean' -print | LC_ALL=C sort > "$modules"
 printf 'import Lean\nimport ATG\n' > "$file"
 while IFS= read -r path; do
