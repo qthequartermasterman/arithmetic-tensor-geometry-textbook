@@ -117,7 +117,8 @@ variable (K n) in
 `E^{ij}` reads the entry `(i, j)`. -/
 noncomputable def matrixMultiplication : ⨂[K] s, Factor K n s :=
   ∑ i, ∑ j, ∑ k, PiTensorProduct.tprod K
-    (simpleFactors (Matrix.entryLinearMap K K i j) (Matrix.entryLinearMap K K j k) (Matrix.single i k 1))
+    (simpleFactors (Matrix.entryLinearMap K K i j) (Matrix.entryLinearMap K K j k)
+      (Matrix.single i k 1))
 
 /-- Evaluate a functional in the first factor on `A`. -/
 def readFirst (A : Matrix (Fin n) (Fin n) K) : Factor K n 0 →ₗ[K] K :=
