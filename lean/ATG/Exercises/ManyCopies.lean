@@ -121,14 +121,12 @@ theorem modulo_seven :
     ProgressionFree ({0, 1, 3} : Finset (ZMod 7)) ∧ Realizes K 21 7 7 7 ∧
       cost 7 7 7 = Real.logb 2 343 ∧ cost 21 1 21 = Real.logb 2 441 ∧
       cost 7 7 7 < cost 21 1 21 := by
-  have averages : (4 * (0 + 1) : ZMod 7) = 4 ∧ (4 * (0 + 3) : ZMod 7) = 5 ∧
-      (4 * (1 + 3) : ZMod 7) = 2 := by decide
   have free : ProgressionFree ({0, 1, 3} : Finset (ZMod 7)) := by
     intro u hu v hv w hw h
     have average : w = 4 * (u + v) := by
       rw [h, nsmul_eq_mul, ← mul_assoc, show (4 * ((2 : ℕ) : ZMod 7)) = 1 by decide, one_mul]
     simp only [Finset.mem_insert, Finset.mem_singleton] at hu hv hw
-    obtain ⟨h01, h03, h13⟩ := averages
+    -- The averages of different members are `4`, `5` and `2`.
     rcases hu with rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl <;>
       first
         | exact ⟨rfl, by rw [average]; decide⟩
@@ -161,11 +159,11 @@ theorem progressionFree_affine {F : Type} [CommRing F] [DecidableEq F] {B : Fins
   exact ⟨rfl, rfl⟩
 
 /-- **Modulo 5.** After an affine change a set with three members contains `0`, `1` and one of
-`2`, `3`, `4`, and each case has a progression. With two members the network shares ten labels
-and costs `log₂ 125`, more than the path. -/
+`2`, `3`, `4`, and each case has a progression. A set with two members is progression-free. Its
+network shares ten labels and costs `log₂ 125`, more than the path. -/
 theorem modulo_five :
     (∀ B : Finset (ZMod 5), B.card = 3 → ¬ ProgressionFree B) ∧
-      ∀ B : Finset (ZMod 5), B.card = 2 → ProgressionFree B →
+      ∀ B : Finset (ZMod 5), B.card = 2 → ProgressionFree B ∧
         Realizes K 10 5 5 5 ∧ cost 5 5 5 = Real.logb 2 125 ∧
           cost 10 1 10 = Real.logb 2 100 ∧ cost 10 1 10 < cost 5 5 5 := by
   constructor
@@ -192,14 +190,27 @@ theorem modulo_five :
     · exact absurd (moved 0 (by simp) 2 (by simp) 1 (by simp) (by decide)).1 (by decide)
     · exact absurd (moved 0 (by simp) 1 (by simp) 3 (by simp) (by decide)).1 (by decide)
     · exact absurd (moved 1 (by simp) 4 (by simp) 0 (by simp) (by decide)).1 (by decide)
-  · intro B two free
+  · intro B two
+    have free : ProgressionFree B := by
+      obtain ⟨a, b, different, rfl⟩ := Finset.card_eq_two.mp two
+      -- `a + b = 2a` or `a + b = 2b` would give `a = b`, and so would `2a = 2b`.
+      have pairs : ∀ a b : ZMod 5, a ≠ b →
+          a + b ≠ 2 • a ∧ a + b ≠ 2 • b ∧ a + a ≠ 2 • b ∧ b + b ≠ 2 • a := by decide
+      obtain ⟨h₁, h₂, h₃, h₄⟩ := pairs a b different
+      intro u hu v hv w hw h
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hu hv hw
+      rcases hu with rfl | rfl <;> rcases hv with rfl | rfl <;> rcases hw with rfl | rfl <;>
+        first
+          | exact ⟨rfl, rfl⟩
+          | exact absurd h ‹_›
+          | exact absurd ((add_comm _ _).trans h) ‹_›
     have network := progression_network K free
     rw [ZMod.card, two] at network
     have dear : cost 5 5 5 = Real.logb 2 125 := by
       rw [cost_eq_logb (by norm_num) (by norm_num) (by norm_num)]; norm_num
     have path : cost 10 1 10 = Real.logb 2 100 := by
       rw [cost_eq_logb (by norm_num) (by norm_num) (by norm_num)]; norm_num
-    refine ⟨network, dear, path, ?_⟩
+    refine ⟨free, network, dear, path, ?_⟩
     rw [dear, path]
     exact Real.logb_lt_logb (by norm_num) (by norm_num) (by norm_num)
 
@@ -282,12 +293,15 @@ end ThirdCable
 section ThreeHalves
 
 /-- **A sphere for `d = 3`, `M = 2`.** Its three vectors become `5`, `17` and `20`. Comparing the
-sums with the doubles modulo `63` shows that there is no progression. -/
+sums with the doubles modulo `63` shows that there is no progression: the sums of different
+members are `22`, `25` and `37`, and the doubles are `10`, `34` and `40`. -/
 theorem second_sphere :
     Behrend.sphere 3 2 2 = {![1, 1, 0], ![1, 0, 1], ![0, 1, 1]} ∧
       (Behrend.sphere 3 2 2).image (Behrend.map (2 * 2)) = {5, 17, 20} ∧
-      ProgressionFree ({5, 17, 20} : Finset (ZMod 63)) := by
-  refine ⟨by decide, by decide, ?_⟩
+      sphereSet 3 2 2 = ({5, 17, 20} : Finset (ZMod 63)) ∧ ProgressionFree (sphereSet 3 2 2) := by
+  have numbers : sphereSet 3 2 2 = ({5, 17, 20} : Finset (ZMod 63)) := by decide
+  refine ⟨by decide, by decide, numbers, ?_⟩
+  rw [numbers]
   intro u hu v hv w hw h
   simp only [Finset.mem_insert, Finset.mem_singleton] at hu hv hw
   rcases hu with rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl <;>
