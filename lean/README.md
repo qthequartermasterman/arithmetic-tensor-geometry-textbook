@@ -322,8 +322,19 @@ to remainders. The module header lists the reused names. One short lemma,
 `eq_of_natCast_eq`, is adapted from openai/math (Apache-2.0); otherwise no upstream
 code is copied. The module headers name the related proofs there.
 
-The bound `claim:three-quarter-labels`, the Strassen section and the chapter 4
-exercises are not formalized here. Part 1 had an independent correspondence review
+`ATG.Exercises.ManyCopies` proves the exercises of the section "Can the third cable
+help?". Each theorem has the name registered in the manuscript, and its proof follows the
+written solution. Three theorems need a comment:
+
+| Exercise | Remark |
+| --- | --- |
+| `ex:modulo-five` | `progressionFree_affine` is the change from `u` to `su + t` |
+| `ex:ternary-digits` | `zeroOne k` is the set of vectors with entries `0` and `1`; the text's bound needs `k ≥ 1` |
+| `ex:rate-limit` | The limit is stated as the greatest lower bound of the rates `ρ(p)` with `p ≥ 2` |
+
+The exercises have not had a correspondence review. The bound
+`claim:three-quarter-labels`, the Strassen section and the exercises of the other two
+sections are not formalized here. Part 1 had an independent correspondence review
 on [#54](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/54).
 Part 2 had one on
 [#50](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/50#issuecomment-8044853285).

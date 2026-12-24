@@ -1,0 +1,278 @@
+import ATG.Tensor.ManyCopies.TriangleRate
+
+/-!
+# Exercise solutions for chapter 4, "Many copies"
+
+Each theorem states an exercise, or one of its parts, and its proof follows the written
+solution. The exercises come in the order of the book. No exercise requires a reader to
+use Lean.
+
+The labels 1 to 6 of the six-label network are 0 to 5 here, as in `ATG.Tensor.ManyCopies`.
+-/
+
+open scoped BigOperators
+open Filter Topology
+
+namespace ATG.Exercises.ManyCopies
+
+open ATG.Tensor.ExactNetwork ATG.Tensor.ManyCopies
+
+variable (K : Type) [Field K]
+
+/-! ## Can the third cable help? -/
+
+section ThirdCable
+
+omit [Field K] in
+/-- **Reading the table.** Site `A` sees `x = 2` and `y = 0`, so it reads label 6, which is
+`5` here. If all sites accept, their labels agree, so `B` sees `(2, 1)` and `C` sees `(0, 1)`. -/
+theorem read_six_labels (i j k : Fin 6) (hx : sixX i = 2) (hy : sixY i = 0)
+    (hB : sixX i = sixX j) (hC : sixY i = sixY k) (hz : sixZ j = sixZ k) :
+    i = 5 ∧ (sixX j = 2 ∧ sixZ j = 1) ∧ (sixY k = 0 ∧ sixZ k = 1) := by
+  -- The pattern has `y - x = 1`, and only one column has this pair.
+  have read : i = 5 := six_pairs_injective.1 i 5 hx hy
+  obtain ⟨rfl, rfl⟩ := six_agree i j k hB hC hz
+  subst read
+  exact ⟨rfl, ⟨rfl, rfl⟩, rfl, rfl⟩
+
+/-- **Two blocks of six labels.** They share 36 labels on wires of dimension 9. The costs of
+the network and of the path are twice those for one copy. -/
+theorem two_six_blocks :
+    Realizes K 36 9 9 9 ∧ cost 9 9 9 = 6 * Real.logb 2 3 ∧ 6 * Real.logb 2 3 < 9.52 ∧
+      cost 36 1 36 = 2 * Real.logb 2 36 ∧ 10.33 < 2 * Real.logb 2 36 ∧
+      cost 9 9 9 = 2 * cost 3 3 3 ∧ cost 36 1 36 = 2 * cost 6 1 6 := by
+  obtain ⟨network, value, small, _, _⟩ := six_labels K
+  have copies : cost 9 9 9 = 2 * cost 3 3 3 := by
+    rw [two_mul]
+    exact cost_mul (x := 3) (y := 3) (z := 3) (x' := 3) (y' := 3) (z' := 3) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  have paths : cost 36 1 36 = 2 * cost 6 1 6 := by
+    rw [two_mul]
+    exact cost_mul (x := 6) (y := 1) (z := 6) (x' := 6) (y' := 1) (z' := 6) (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  have large := lt_logb_of_lt_pow (x := 36 ^ 2) (n := 31) (m := 3) (by norm_num) (by norm_num)
+  refine ⟨network.mul network, by rw [copies, value]; ring, by linarith,
+    by simpa using path_cost 36, ?_, copies, paths⟩
+  rw [Nat.cast_pow, Real.logb_pow] at large
+  norm_num at large ⊢
+  linarith
+
+/-- **A mixed block.** The six-label network and the path for two labels give wires of
+dimensions `6`, `3`, `6` for twelve labels, which is cheaper than the path. -/
+theorem mixed_blocks :
+    Realizes K 12 6 3 6 ∧ cost 6 3 6 = Real.logb 2 108 ∧ Real.logb 2 108 < 6.76 ∧
+      cost 12 1 12 = Real.logb 2 144 ∧ 7.16 < Real.logb 2 144 := by
+  have small := logb_lt_of_pow_lt (x := 108) (n := 169) (m := 25) (by norm_num) (by norm_num)
+    (by norm_num)
+  have large := lt_logb_of_lt_pow (x := 144) (n := 179) (m := 25) (by norm_num) (by norm_num)
+  refine ⟨(six_labels_realizes K).mul (path_realizes K 2), ?_, ?_, ?_, ?_⟩
+  · rw [cost_eq_logb (by norm_num) (by norm_num) (by norm_num)]; norm_num
+  · norm_num at small ⊢; exact small
+  · rw [cost_eq_logb (by norm_num) (by norm_num) (by norm_num)]; norm_num
+  · norm_num at large ⊢; exact large
+
+/-- **A set with a progression.** For `B = {0, 1, 2}` modulo 3, the sites accept the pattern
+`(0, 0, 2)` with the labels `(0, 0)`, `(0, 1)` and `(1, 2)`. These are different, but the
+coefficient of the contraction is `1`. -/
+theorem bad_difference_set :
+    let i : ZMod 3 × ZMod 3 := (0, 0)
+    let j : ZMod 3 × ZMod 3 := (0, 1)
+    let k : ZMod 3 × ZMod 3 := (1, 2)
+    (i.1, i.1 + i.2) = (0, 0) ∧ (j.1, j.1 + 2 • j.2) = (0, 2) ∧
+      (k.1 + k.2, k.1 + 2 • k.2) = (0, 2) ∧ i ≠ j ∧ j ≠ k ∧ i ≠ k ∧
+      contract (acceptMap (K := K) fun l : ZMod 3 × ZMod 3 => (l.1, l.1 + l.2))
+        (acceptMap fun l => (l.1, l.1 + 2 • l.2))
+        (acceptMap fun l => (l.1 + l.2, l.1 + 2 • l.2)) i j k = 1 := by
+  refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, ?_⟩
+  rw [contract_accept (fun l : ZMod 3 × ZMod 3 => l.1) (fun l => l.1 + l.2)
+    (fun l => l.1 + 2 • l.2)]
+  exact ite_eq_left (by decide)
+
+omit [Field K] in
+/-- **Modulo 2.** The equation `u + v = 2w` forces `u = v`, but it does not determine `w`. Site
+`B` sees `z - x = 2b = 0`, so it cannot tell `(g, 0)` from `(g, 1)`. The other sites can. -/
+theorem modulo_two :
+    (∀ u v w : ZMod 2, u + v = 2 • w → u = v) ∧
+      ¬ ProgressionFree (Finset.univ : Finset (ZMod 2)) ∧
+      (∀ g : ZMod 2, (g, g + 2 • (0 : ZMod 2)) = (g, g + 2 • (1 : ZMod 2))) ∧
+      (Function.Injective fun l : ZMod 2 × ZMod 2 => (l.1, l.1 + l.2)) ∧
+      Function.Injective fun l : ZMod 2 × ZMod 2 => (l.1 + l.2, l.1 + 2 • l.2) := by
+  refine ⟨by decide, fun free => ?_, by decide, by decide, by decide⟩
+  -- `0 + 0 = 2 · 1`.
+  exact absurd (free 0 (Finset.mem_univ _) 0 (Finset.mem_univ _) 1 (Finset.mem_univ _)
+    (by decide)).2 (by decide)
+
+omit [Field K] in
+/-- **The whole group.** For `g ≠ 0`, the members `w + g` and `w - g` average to `w`. -/
+theorem whole_group {G : Type} [AddCommGroup G] [Fintype G] [Nontrivial G] :
+    ¬ ProgressionFree (Finset.univ : Finset G) := by
+  intro free
+  obtain ⟨g, hg⟩ := exists_ne (0 : G)
+  let w : G := 0
+  obtain ⟨huv, hvw⟩ := free (w + g) (Finset.mem_univ _) (w - g) (Finset.mem_univ _) w
+    (Finset.mem_univ _) (by rw [two_nsmul]; abel)
+  exact hg (add_eq_left.mp (huv.trans hvw))
+
+/-- **Modulo 7.** Division by `2` is multiplication by `4`, and no average of two different
+members of `{0, 1, 3}` is a member. The network shares 21 labels and beats the path. -/
+theorem modulo_seven :
+    ProgressionFree ({0, 1, 3} : Finset (ZMod 7)) ∧ Realizes K 21 7 7 7 ∧
+      cost 7 7 7 = Real.logb 2 343 ∧ cost 21 1 21 = Real.logb 2 441 ∧
+      cost 7 7 7 < cost 21 1 21 := by
+  have averages : (4 * (0 + 1) : ZMod 7) = 4 ∧ (4 * (0 + 3) : ZMod 7) = 5 ∧
+      (4 * (1 + 3) : ZMod 7) = 2 := by decide
+  have free : ProgressionFree ({0, 1, 3} : Finset (ZMod 7)) := by
+    intro u hu v hv w hw h
+    have average : w = 4 * (u + v) := by
+      rw [h, nsmul_eq_mul, ← mul_assoc, show (4 * ((2 : ℕ) : ZMod 7)) = 1 by decide, one_mul]
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hu hv hw
+    obtain ⟨h01, h03, h13⟩ := averages
+    rcases hu with rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl <;>
+      first
+        | exact ⟨rfl, by rw [average]; decide⟩
+        | (exfalso; revert hw; rw [average]; decide)
+  have network := progression_network K free
+  have count : ({0, 1, 3} : Finset (ZMod 7)).card = 3 := by decide
+  rw [ZMod.card, count] at network
+  have cheap : cost 7 7 7 = Real.logb 2 343 := by
+    rw [cost_eq_logb (by norm_num) (by norm_num) (by norm_num)]; norm_num
+  have path : cost 21 1 21 = Real.logb 2 441 := by
+    rw [cost_eq_logb (by norm_num) (by norm_num) (by norm_num)]; norm_num
+  refine ⟨free, network, cheap, path, ?_⟩
+  rw [cheap, path]
+  exact Real.logb_lt_logb (by norm_num) (by norm_num) (by norm_num)
+
+omit [Field K] in
+/-- Replacing every member `u` by `su + t` keeps a set progression-free if `s` has an
+inverse `r`. -/
+theorem progressionFree_affine {F : Type} [CommRing F] [DecidableEq F] {B : Finset F}
+    (free : ProgressionFree B) {r s : F} (inverse : r * s = 1) (t : F) :
+    ProgressionFree (B.image fun u => s * u + t) := by
+  intro x hx y hy z hz h
+  obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hx
+  obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hy
+  obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp hz
+  have back : u + v = 2 • w := by
+    simp only [nsmul_eq_mul] at h ⊢
+    linear_combination r * h - (u + v - (2 : ℕ) * w) * inverse
+  obtain ⟨rfl, rfl⟩ := free u hu v hv w hw back
+  exact ⟨rfl, rfl⟩
+
+/-- **Modulo 5.** After an affine change a set with three members contains `0`, `1` and one of
+`2`, `3`, `4`, and each case has a progression. With two members the network shares ten labels
+and costs `log₂ 125`, more than the path. -/
+theorem modulo_five :
+    (∀ B : Finset (ZMod 5), B.card = 3 → ¬ ProgressionFree B) ∧
+      ∀ B : Finset (ZMod 5), B.card = 2 → ProgressionFree B →
+        Realizes K 10 5 5 5 ∧ cost 5 5 5 = Real.logb 2 125 ∧
+          cost 10 1 10 = Real.logb 2 100 ∧ cost 10 1 10 < cost 5 5 5 := by
+  constructor
+  · intro B three free
+    obtain ⟨a, b, c, hab, hac, hbc, rfl⟩ := Finset.card_eq_three.mp three
+    have invertible : ∀ x : ZMod 5, x ≠ 0 → ∃ s, x * s = 1 := by decide
+    obtain ⟨s, unit⟩ := invertible (b - a) (sub_ne_zero.mpr hab.symm)
+    have moved := progressionFree_affine free unit (-(s * a))
+    have zero : s * a + -(s * a) = 0 := by ring
+    have one : s * b + -(s * a) = 1 := by rw [← unit]; ring
+    obtain ⟨e, he⟩ : ∃ e, e = s * c + -(s * a) := ⟨_, rfl⟩
+    have e0 : e ≠ 0 := by
+      intro h
+      refine hac ?_
+      linear_combination (b - a) * (zero - he.symm.trans h) - (a - c) * unit
+    have e1 : e ≠ 1 := by
+      intro h
+      refine hbc ?_
+      linear_combination (b - a) * (one - he.symm.trans h) - (b - c) * unit
+    simp only [Finset.image_insert, Finset.image_singleton, zero, one, ← he] at moved
+    have cases : ∀ e : ZMod 5, e ≠ 0 → e ≠ 1 → e = 2 ∨ e = 3 ∨ e = 4 := by decide
+    rcases cases e e0 e1 with rfl | rfl | rfl
+    -- `0 + 2 = 2 · 1`, `0 + 1 = 2 · 3` and `1 + 4 = 2 · 0`.
+    · exact absurd (moved 0 (by simp) 2 (by simp) 1 (by simp) (by decide)).1 (by decide)
+    · exact absurd (moved 0 (by simp) 1 (by simp) 3 (by simp) (by decide)).1 (by decide)
+    · exact absurd (moved 1 (by simp) 4 (by simp) 0 (by simp) (by decide)).1 (by decide)
+  · intro B two free
+    have network := progression_network K free
+    rw [ZMod.card, two] at network
+    have dear : cost 5 5 5 = Real.logb 2 125 := by
+      rw [cost_eq_logb (by norm_num) (by norm_num) (by norm_num)]; norm_num
+    have path : cost 10 1 10 = Real.logb 2 100 := by
+      rw [cost_eq_logb (by norm_num) (by norm_num) (by norm_num)]; norm_num
+    refine ⟨network, dear, path, ?_⟩
+    rw [dear, path]
+    exact Real.logb_lt_logb (by norm_num) (by norm_num) (by norm_num)
+
+/-- The vectors of length `k` whose entries modulo 3 are all `0` or `1`. -/
+def zeroOne (k : ℕ) : Finset (Fin k → ZMod 3) := Fintype.piFinset fun _ => {0, 1}
+
+/-- **Ternary digits.** In each position `u_t + v_t` is `0`, `1` or `2` and `2 w_t` is `0` or
+`2`, so agreement modulo 3 forces `u_t = v_t = w_t`. The network has `6 ^ k` labels and wires
+of dimension `3 ^ k`, like `k` copies of the six-label network, and `k` cancels in the bound. -/
+theorem ternary_digits {k : ℕ} (hk : 1 ≤ k) :
+    ProgressionFree (zeroOne k) ∧ Realizes K (6 ^ k) (3 ^ k) (3 ^ k) (3 ^ k) ∧
+      rate K (6 ^ k) ≤ 3 * (k * Real.logb 2 3) / (k * Real.logb 2 3 + k) ∧
+      3 * (k * Real.logb 2 3) / (k * Real.logb 2 3 + k) = 3 * Real.logb 2 3 / Real.logb 2 6 ∧
+      3 * Real.logb 2 3 / Real.logb 2 6 < 1.84 := by
+  have digit : ∀ u v w : ZMod 3, (u = 0 ∨ u = 1) → (v = 0 ∨ v = 1) → (w = 0 ∨ w = 1) →
+      u + v = 2 • w → u = v ∧ v = w := by decide
+  have free : ProgressionFree (zeroOne k) := by
+    intro u hu v hv w hw h
+    simp only [zeroOne, Fintype.mem_piFinset, Finset.mem_insert, Finset.mem_singleton] at hu hv hw
+    have position := fun t => digit _ _ _ (hu t) (hv t) (hw t) (congrFun h t)
+    exact ⟨funext fun t => (position t).1, funext fun t => (position t).2⟩
+  have group : Fintype.card (Fin k → ZMod 3) = 3 ^ k := by simp [ZMod.card]
+  have members : (zeroOne k).card = 2 ^ k := by
+    simp [zeroOne, Fintype.card_piFinset]
+  have labels : 3 ^ k * 2 ^ k = 6 ^ k := by rw [← mul_pow]; norm_num
+  have network := progression_network K free
+  have bound := progression_rate K (G := Fin k → ZMod 3) (B := zeroOne k)
+    (by rw [group]; calc 2 ≤ 3 ^ 1 := by norm_num
+          _ ≤ 3 ^ k := Nat.pow_le_pow_right (by norm_num) hk)
+    free (Finset.card_pos.mp (by rw [members]; positivity))
+  rw [group, members, labels] at network bound
+  have log2 : Real.logb 2 ((2 ^ k : ℕ) : ℝ) = k := by
+    push_cast
+    rw [Real.logb_pow, Real.logb_self_eq_one (by norm_num), mul_one]
+  have log3 : Real.logb 2 ((3 ^ k : ℕ) : ℝ) = k * Real.logb 2 3 := by
+    push_cast
+    rw [Real.logb_pow]
+  rw [log2, log3] at bound
+  refine ⟨free, network, bound, ?_, (six_labels_rate K).2⟩
+  have hk' : (k : ℝ) ≠ 0 := by positivity
+  have log6 : Real.logb 2 6 = Real.logb 2 3 + 1 := by
+    rw [show (6 : ℝ) = 3 * 2 by norm_num, Real.logb_mul (by norm_num) (by norm_num),
+      Real.logb_self_eq_one (by norm_num)]
+  rw [log6, ← mul_div_mul_left (3 * Real.logb 2 3) (Real.logb 2 3 + 1) hk']
+  congr 1 <;> ring
+
+/-- **The rate has a limit.** Let `L` be the greatest lower bound of the rates. A block `p` with
+rate below `L + ε`, repeated often enough, keeps every long message below `L + ε`. -/
+theorem rate_limit :
+    ∃ L : ℝ, IsGLB (rate K '' {p | 2 ≤ p}) L ∧ Tendsto (rate K) atTop (𝓝 L) := by
+  have bounded : BddBelow (rate K '' {p | 2 ≤ p}) := by
+    refine ⟨3 / 2, ?_⟩
+    rintro _ ⟨p, hp, rfl⟩
+    exact (rate_range K hp).1
+  have glb := isGLB_csInf (s := rate K '' {p | 2 ≤ p}) ⟨_, 2, le_refl 2, rfl⟩ bounded
+  refine ⟨_, glb, ?_⟩
+  obtain ⟨L, hL⟩ : ∃ L, L = sInf (rate K '' {p | 2 ≤ p}) := ⟨_, rfl⟩
+  rw [← hL] at glb ⊢
+  rw [Metric.tendsto_atTop']
+  intro ε hε
+  obtain ⟨_, ⟨p, hp, rfl⟩, _, close⟩ := glb.exists_between (lt_add_of_pos_right L hε)
+  have vanish : Tendsto (fun q : ℕ => rate K p * (1 + Real.logb 2 p / Real.logb 2 q)) atTop
+      (𝓝 (rate K p * (1 + 0))) :=
+    (((Real.tendsto_logb_atTop (by norm_num)).comp tendsto_natCast_atTop_atTop).const_div_atTop _
+      |>.const_add 1).const_mul _
+  rw [add_zero, mul_one] at vanish
+  obtain ⟨Q, hQ⟩ := eventually_atTop.mp (vanish.eventually (gt_mem_nhds close))
+  refine ⟨max Q 2, fun q hq => ?_⟩
+  have hq2 : 2 ≤ q := (le_max_right Q 2).trans hq.le
+  have below : rate K q < L + ε :=
+    (rate_le_of_block K hp hq2).trans_lt (hQ q ((le_max_left Q 2).trans hq.le))
+  have above : L ≤ rate K q := glb.1 ⟨q, hq2, rfl⟩
+  rw [Real.dist_eq, abs_lt]
+  constructor <;> linarith
+
+end ThirdCable
+
+end ATG.Exercises.ManyCopies
