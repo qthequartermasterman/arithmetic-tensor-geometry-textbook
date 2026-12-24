@@ -1,121 +1,415 @@
-\chapter{Solutions to cuts and rank}
-\begin{solution}
+\chapter{Solutions: cuts and rank}
+\label{ch:cuts-and-rank-solutions}
+
+These solutions are for the exercises of Sections~\ref{sec:network-cuts}
+and~\ref{sec:ghz-w}.
+
+\begin{solution}[Exercise~\ref{ex:ch3-1}]
 \objectidentity{sol:ch3-1}{ATG.Exercises.ChapterThree.exercise1}
-\draftgap{Lean solution and correspondence review pending}{31}
 \solutionfor{ex:ch3-1}
-Only the first edge crosses, so $D_S=2$.
-\end{solution}
-\begin{solution}
-\objectidentity{sol:ch3-2}{ATG.Exercises.ChapterThree.exercise2}
 \draftgap{Lean solution and correspondence review pending}{31}
-\solutionfor{ex:ch3-2}
-The first and last edges cross, giving $D_S=2\cdot5=10$.
+Name each split by one of its groups. The values are $2$ for $\{1\}$, $6$ for $\{2\}$, $15$ for
+$\{3\}$, $5$ for $\{4\}$, $3$ for $\{1,2\}$, $30$ for $\{1,3\}$ and $10$ for $\{1,4\}$. The
+strongest bound is $2$, from $\{1\}$. The weakest is $30$, from $\{1,3\}$.
 \end{solution}
-\begin{solution}
-\objectidentity{sol:ch3-3}{ATG.Exercises.ChapterThree.exercise3}
-\draftgap{Lean solution and correspondence review pending}{31}
-\solutionfor{ex:ch3-3}
-The same edges have one endpoint on each side of either cut.
-\end{solution}
-\begin{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-4}]
 \objectidentity{sol:ch3-4}{ATG.Exercises.ChapterThree.exercise4}
-\draftgap{Lean solution and correspondence review pending}{31}
 \solutionfor{ex:ch3-4}
-The empty product is $1$, so the rank is at most $1$.
-\end{solution}
-\begin{solution}
-\objectidentity{sol:ch3-5}{ATG.Exercises.ChapterThree.exercise5}
 \draftgap{Lean solution and correspondence review pending}{31}
-\solutionfor{ex:ch3-5}
-The crossing product is $ab$, so the rank is at most $ab$.
+Here $D_S=1$, so the cut rank is at most $1$. In the proof of the cut bound there is only one
+choice $a$, so the coefficients of $T$ are $L_a(i_S)\,R_a(i_{V\setminus S})$. This is the
+product of the tensor with coefficients $L_a$ and the tensor with coefficients $R_a$.
 \end{solution}
-\begin{solution}
-\objectidentity{sol:ch3-6}{ATG.Exercises.ChapterThree.exercise6}
-\draftgap{Lean solution and correspondence review pending}{31}
-\solutionfor{ex:ch3-6}
-Its label is summed inside $L_a$; it is not a choice connecting the two sides.
-\end{solution}
-\begin{solution}
-\objectidentity{sol:ch3-7}{ATG.Exercises.ChapterThree.exercise7}
-\draftgap{Lean solution and correspondence review pending}{31}
-\solutionfor{ex:ch3-7}
-The crossing product doubles; the actual rank need not change.
-\end{solution}
-\begin{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-8}]
 \objectidentity{sol:ch3-8}{ATG.Exercises.ChapterThree.exercise8}
-\draftgap{Lean solution and correspondence review pending}{31}
 \solutionfor{ex:ch3-8}
-Their matrices are transposes, up to index ordering, and transpose preserves rank.
+\draftgap{Lean solution and correspondence review pending}{31}
+An edge has exactly one end in $S$ when it has exactly one end in $V\setminus S$, so
+$\partial S=\partial(V\setminus S)$ and the products agree. The two flattenings are transposes of
+each other, and a matrix and its transpose have the same rank.
 \end{solution}
-\begin{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-other-cut}]
+\objectidentity{sol:ch3-other-cut}{ATG.Exercises.ChapterThree.other_cut}
+\solutionfor{ex:ch3-other-cut}
+\draftgap{Lean solution and correspondence review pending}{31}
+The coefficient $T_{ijkl}$ is the entry of $M$ in row $(i,j)$ and column $(k,l)$. Rearranging the
+entries gives
+\[
+  \begin{pmatrix}2&4&1&2\\2&4&1&2\\1&2&0&1\\1&2&0&0\end{pmatrix}.
+\]
+The first two rows are equal. The third minus the fourth is $(0,0,0,1)$, and the first minus twice
+the fourth is $(0,0,1,2)$. With the fourth row $(1,2,0,0)$ these are three independent vectors in
+the row space, so the rank is $3$. All three wires cross, so $D_S=8$. The matrix has only four rows, so its rank
+is at most $4$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-change-one-side}]
+\objectidentity{sol:ch3-change-one-side}{ATG.Exercises.ChapterThree.change_one_side}
+\solutionfor{ex:ch3-change-one-side}
+\draftgap{Lean solution and correspondence review pending}{31}
+Site $4$ is on the right of the cut, so $L_0$ and $L_1$ stay the same. Now
+$R_y(k,l)=t^{(3)}_{k,(y,l)}$, which gives $R_0=(1,0,1,1)^{\mathsf T}$ and
+$R_1=(0,1,0,0)^{\mathsf T}$. Only $R_0$ has changed. The flattening is
+\[
+  L_0R_0^{\mathsf T}+L_1R_1^{\mathsf T}
+  =\begin{pmatrix}2&2&2&2\\1&1&1&1\\1&1&1&1\\0&1&0&0\end{pmatrix}.
+\]
+The first and last rows are independent, and there are only two terms, so the rank is $2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-rule-out-cycle}]
+\objectidentity{sol:ch3-rule-out-cycle}{ATG.Exercises.ChapterThree.rule_out_cycle}
+\solutionfor{ex:ch3-rule-out-cycle}
+\draftgap{Lean solution and correspondence review pending}{31}
+Each site meets one wire of dimension $2$ and one of dimension $3$, so every singleton cut has
+$D_S=6\ge5$. The cut $S=\{2,3\}$ is crossed by the wires $12$ and $34$, so $D_S=4<5$. By
+Object~\ref{cor:ch3-shared-label-cuts} no such network exists.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-rank-equals-error}]
+\objectidentity{sol:ch3-rank-equals-error}{ATG.Exercises.ChapterThree.rank_equals_error}
+\solutionfor{ex:ch3-rank-equals-error}
+\draftgap{Lean solution and correspondence review pending}{31}
+First, $L_a$ or $R_a$ can be zero, so a term has rank at most one, not exactly one. Second, the
+rank of a sum is at most the sum of the ranks, and it can be smaller. For the example, let each
+site have two output labels and let every array entry be $1$. Then $L_0=L_1$ and $R_0=R_1$ are
+columns of ones, and the flattening is the $2\times2$ matrix with every entry $2$. Over
+$\mathbb Q$ this is nonzero of rank $1$, while $D_S=2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-restriction-target}]
+\objectidentity{sol:ch3-restriction-target}{ATG.Exercises.ChapterThree.restriction_target}
+\solutionfor{ex:ch3-restriction-target}
+\draftgap{Lean solution and correspondence review pending}{31}
+The cut rank of $T$ at $\{1,2\}$ is $2$, and the cut rank of $\Delta_4(3)$ there is at least
+$3$, because its flattening contains a $3\times3$ identity matrix. Local maps do not raise cut
+rank, so there is no restriction. The singleton cuts are also enough. Each site of $T$ has two
+output labels, so its singleton cut ranks are at most $2$, while those of $\Delta_4(3)$ are at
+least $3$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-connected}]
+\objectidentity{sol:ch3-connected}{ATG.Exercises.ChapterThree.connected_networks}
+\solutionfor{ex:ch3-connected}
+\draftgap{Lean solution and correspondence review pending}{31}
+One network works on every connected graph, and on a tree no wire can be smaller. The two parts are
+solved separately below.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-connected-build}]
+\objectidentity{sol:ch3-connected-build}{ATG.Exercises.ChapterThree.connected_build}
+\solutionfor{ex:ch3-connected-build}
+\draftgap{Lean solution and correspondence review pending}{31}
+Let every array entry be $1$ if the output label and the values on all wires at that site are
+equal, and $0$ otherwise. A choice of wire values contributes $1$ if at every site all the wire
+values and the output label agree, and $0$ otherwise. Since $G$ is connected, this forces all
+wire values and all output labels to be equal. If the output labels are all equal to $l$,
+exactly one choice contributes, with every wire carrying $l$. Otherwise none does. So the
+contraction is $\Delta_n(q)$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-connected-tree}]
+\objectidentity{sol:ch3-connected-tree}{ATG.Exercises.ChapterThree.tree_minimum}
+\solutionfor{ex:ch3-connected-tree}
+\draftgap{Lean solution and correspondence review pending}{31}
+Removing an edge $e$ from a tree leaves two connected pieces, and $e$ is the only edge between
+them. Let $S$ be the set of sites of one piece. Then $D_S=d_e$, and
+Object~\ref{cor:ch3-shared-label-cuts} gives $q\le d_e$. A tree with $n$ sites has $n-1$ edges,
+so the cost is at least $(n-1)\log_2q$. The network of the previous part has exactly this
+cost.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-9}]
 \objectidentity{sol:ch3-9}{ATG.Exercises.ChapterThree.exercise9}
-\draftgap{Lean solution and correspondence review pending}{31}
 \solutionfor{ex:ch3-9}
-Each flattening has rank at most $D$; the image of their sum lies in the sum of their column spaces, of dimension at most $mD$.
-\end{solution}
-\begin{solution}
-\objectidentity{sol:ch3-10}{ATG.Exercises.ChapterThree.exercise10}
 \draftgap{Lean solution and correspondence review pending}{31}
-\solutionfor{ex:ch3-10}
-Use two sites with output $K^d$ and the identity local tensors. Contraction produces $\sum_i e_i\otimes e_i$, whose flattening is the identity matrix.
+The $S$-flattening of $T$ is the sum of the $m$ flattenings at the same cut. Each has rank at most
+$D$, by the cut bound. The column space of a sum lies in the sum of the column spaces, so its
+dimension is at most $mD$. For the path take $S=\{1,2\}$, where only the middle wire crosses, so $D=d$.
+The cut rank of $\Delta_4(q)$ at $S$ is at least $q$, so $q\le md$.
 \end{solution}
-\begin{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-bound-attained}]
+\objectidentity{sol:ch3-bound-attained}{ATG.Exercises.ChapterThree.bound_attained}
+\solutionfor{ex:ch3-bound-attained}
+\draftgap{Lean solution and correspondence review pending}{31}
+Let the output label of a site be a list of values, one for each wire that meets it. Let the
+array entry be $1$ if the output label equals the list of actual wire values, and $0$ otherwise.
+Then $T$ has coefficient $1$ if, for every edge, the values listed at its two ends agree, and $0$
+otherwise.
+
+Fix $S$. For each choice $a$ of values on the crossing wires, let $r_a$ be the row in which the
+sites of $S$ list the values $a$ on the crossing wires and a fixed value, say the first, on the wires inside $S$. Let $c_a$
+be the column defined in the same way for the other sites. The entry in row $r_a$ and column $c_b$
+is $1$ if $a=b$ and $0$ otherwise. These rows and columns contain an identity matrix of size
+$D_S$, so the rank is at least $D_S$. The cut bound gives the opposite inequality.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-cycle-cost}]
+\objectidentity{sol:ch3-cycle-cost}{ATG.Exercises.ChapterThree.cycle_cost}
+\solutionfor{ex:ch3-cycle-cost}
+\draftgap{Lean solution and correspondence review pending}{31}
+Remove two different edges $e$ and $f$ from the cycle. The sites fall into two nonempty arcs, and
+only $e$ and $f$ join them, so $d_ed_f\ge q$ by Object~\ref{cor:ch3-shared-label-cuts}. Apply
+this to each of the $n$ pairs of neighbouring edges and multiply. Every edge lies in two of these pairs, so
+$\bigl(\prod_ed_e\bigr)^2\ge q^n$. Taking logarithms and dividing by $2$ gives the bound. For $n=3$ it is the
+bound $\frac32\log_2q$ of Chapter~1. The path costs $(n-1)\log_2q$, and $n-1<n$. So for $q\ge2$
+it costs less than twice the bound for every $n$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-uncrossing}]
+\objectidentity{sol:ch3-uncrossing}{ATG.Exercises.ChapterThree.uncrossing}
+\solutionfor{ex:ch3-uncrossing}
+\draftgap{Lean solution and correspondence review pending}{31}
+Compare how often each edge $e$ is counted on the two sides. Sort the sites into four types: in
+both sets, only in $S$, only in $U$, and in neither. An edge between two sites of the same type
+crosses none of the four cuts. An edge from ``both'' to ``neither'' is counted twice on each side.
+An edge from ``only $S$'' to ``only $U$'' is counted twice on the right and not at all on the left. For
+any other edge, one end is of type ``both'' or ``neither'' and the other is of type ``only $S$'' or
+``only $U$''. Such an edge is counted once on each side. Since $d_e\ge1$, the inequality follows.
+
+For the second part, let $m$ be the smallest value. Both $S\cap U$ and $S\cup U$ contain $s$ and not
+$t$, so their crossing products are at least $m$. Their product is at most $D_SD_U=m^2$. As $m>0$,
+both are equal to $m$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-complete-graph}]
+\objectidentity{sol:ch3-complete-graph}{ATG.Exercises.ChapterThree.complete_graph}
+\solutionfor{ex:ch3-complete-graph}
+\draftgap{Lean solution and correspondence review pending}{31}
+Cuts prove the lower bound $\frac n2\log_2q$ and nothing better. The two parts are solved separately
+below.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-complete-lower}]
+\objectidentity{sol:ch3-complete-lower}{ATG.Exercises.ChapterThree.complete_graph_lower}
+\solutionfor{ex:ch3-complete-lower}
+\draftgap{Lean solution and correspondence review pending}{31}
+The cut at a site is crossed by the $n-1$ wires that meet it, and their dimensions multiply to at
+least $q$. Multiply these $n$ inequalities. Each wire has two ends, so
+$\bigl(\prod_ed_e\bigr)^2\ge q^n$, and the cost is at least $\frac n2\log_2q$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-complete-sharp}]
+\objectidentity{sol:ch3-complete-sharp}{ATG.Exercises.ChapterThree.complete_graph_sharp}
+\solutionfor{ex:ch3-complete-sharp}
+\draftgap{Lean solution and correspondence review pending}{31}
+If $S$ has $s$ sites, with $1\le s\le n-1$, then $s(n-s)$ wires cross and $D_S=p^{s(n-s)}$. We have
+$s(n-s)-(n-1)=(s-1)(n-s-1)\ge0$, so $D_S\ge p^{n-1}=q$. There are $\frac{n(n-1)}2$ wires, so
+$\sum_e\log_2d_e=\frac{n(n-1)}2\log_2p=\frac n2\log_2q$.
+
+These dimensions satisfy every cut inequality. An argument that uses only the inequalities applies
+to them too, so it cannot prove a bound above $\frac n2\log_2q$ for such $q$. It does not follow that a network
+exists. The cut inequalities are necessary, and nothing here shows that they are sufficient.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-11}]
 \objectidentity{sol:ch3-11}{ATG.Exercises.ChapterThree.exercise11}
-\draftgap{Lean solution and correspondence review pending}{31}
 \solutionfor{ex:ch3-11}
-They are $\left(\begin{smallmatrix}1&0\\0&0\end{smallmatrix}\right)$ and $\left(\begin{smallmatrix}0&0\\0&1\end{smallmatrix}\right)$.
-\end{solution}
-\begin{solution}
-\objectidentity{sol:ch3-12}{ATG.Exercises.ChapterThree.exercise12}
 \draftgap{Lean solution and correspondence review pending}{31}
-\solutionfor{ex:ch3-12}
-The matrix is $\left(\begin{smallmatrix}y&x\\x&0\end{smallmatrix}\right)$, with determinant $-x^2$.
+The slices are $A'=\left(\begin{smallmatrix}1&0\\0&0\end{smallmatrix}\right)$ and
+$B'=\left(\begin{smallmatrix}0&0\\0&1\end{smallmatrix}\right)$, and the determinant is $xy$. The
+rank-one matrices in their span are the nonzero multiples of $A'$ and the nonzero multiples of $B'$. They form
+two lines through zero, with zero removed. For $W$ there is only one such line.
 \end{solution}
-\begin{solution}
-\objectidentity{sol:ch3-13}{ATG.Exercises.ChapterThree.exercise13}
-\draftgap{Lean solution and correspondence review pending}{31}
-\solutionfor{ex:ch3-13}
-Each is $2$, as the independent rows in the proof show.
-\end{solution}
-\begin{solution}
-\objectidentity{sol:ch3-14}{ATG.Exercises.ChapterThree.exercise14}
-\draftgap{Lean solution and correspondence review pending}{31}
-\solutionfor{ex:ch3-14}
-Apply the maps to a shortest sum of simple tensors. Every summand stays simple or becomes zero.
-\end{solution}
-\begin{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-15}]
 \objectidentity{sol:ch3-15}{ATG.Exercises.ChapterThree.exercise15}
-\draftgap{Lean solution and correspondence review pending}{31}
 \solutionfor{ex:ch3-15}
-Multiplication by a nonzero scalar and by its inverse are local maps on one factor.
-\end{solution}
-\begin{solution}
-\objectidentity{sol:ch3-16}{ATG.Exercises.ChapterThree.exercise16}
 \draftgap{Lean solution and correspondence review pending}{31}
-\solutionfor{ex:ch3-16}
-No: all singleton ranks are two, and $G$ has the same ranks but tensor rank two.
+Multiplying one site by $c$ is a local map that sends $W$ to $cW$, and multiplying it by $c^{-1}$ sends
+$cW$ back to $W$. Tensor rank does not rise under either map, so the two ranks are equal.
 \end{solution}
-\begin{solution}
-\objectidentity{sol:ch3-17}{ATG.Exercises.ChapterThree.exercise17}
+
+\begin{solution}[Exercise~\ref{ex:ch3-product-pair}]
+\objectidentity{sol:ch3-product-pair}{ATG.Exercises.ChapterThree.product_pair}
+\solutionfor{ex:ch3-product-pair}
 \draftgap{Lean solution and correspondence review pending}{31}
-\solutionfor{ex:ch3-17}
-Its image contains the two-dimensional first-factor support of $G$ at that site; it is a surjective map between two-dimensional spaces.
+At the first site only one row is nonzero, so the cut rank is $1$. At each of the other sites the
+two rows are nonzero in different columns, so the cut rank is $2$. The formula uses two simple
+tensors, and one would give cut rank at most $1$ everywhere, so the tensor rank is $2$.
+
+The map that sends both $e_0$ and $e_1$ to $e_0$ at the first site takes $G$ to $P$. For $W$, first
+send $e_0$ to $e_0$ and $e_1$ to $0$ at the first site. This gives $e_0\otimes(e_1\otimes e_0+e_0\otimes e_1)$.
+Exchanging $e_0$ and $e_1$ at the third site then gives $P$. The composites are local maps.
+
+In the other direction, $G$ and $W$ have cut rank $2$ at the first site and $P$ has cut rank $1$, so
+neither is a restriction of $P$ by Object~\ref{thm:ch3-restriction-rank}.
 \end{solution}
-\begin{solution}
-\objectidentity{sol:ch3-18}{ATG.Exercises.ChapterThree.exercise18}
+
+\begin{solution}[Exercise~\ref{ex:ch3-w-path}]
+\objectidentity{sol:ch3-w-path}{ATG.Exercises.ChapterThree.w_path_network}
+\solutionfor{ex:ch3-w-path}
 \draftgap{Lean solution and correspondence review pending}{31}
-\solutionfor{ex:ch3-18}
-A simple tensor has singleton flattening rank at most one, while $G$ has rank two.
+Let $x$ be the value on $12$ and $y$ the value on $23$, each $0$ or $1$. Let the array entry at site
+$1$ be $1$ if $i=x$, at site $2$ be $1$ if $x+j=y$, and at site $3$ be $1$ if $y+k=1$, with all other
+entries $0$ and the sums taken as integers. For given labels, only $x=i$ and $y=i+j$ can contribute.
+The contribution is $1$ exactly when $i+j\le1$ and $i+j+k=1$, that is, when exactly one label is $1$. So the contraction is $W$. The singleton
+cuts at the two ends are crossed by one wire each, and both cut ranks of $W$ are $2$. By the cut bound,
+both wires need dimension at least $2$.
 \end{solution}
-\begin{solution}
-\objectidentity{sol:ch3-19}{ATG.Exercises.ChapterThree.exercise19}
-\draftgap{Lean solution and correspondence review pending}{31}
-\solutionfor{ex:ch3-19}
-Their span contains the two independent slices $A,B$, so it has dimension two.
-\end{solution}
-\begin{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-20}]
 \objectidentity{sol:ch3-20}{ATG.Exercises.ChapterThree.exercise20}
-\draftgap{Lean solution and correspondence review pending}{31}
 \solutionfor{ex:ch3-20}
-Yes. The determinant is still $-x^2=x^2$, which vanishes only for $x=0$ in any field. The slice and independence arguments remain valid.
+\draftgap{Lean solution and correspondence review pending}{31}
+Yes. The rows of the flattening are $(0,1,1,0)$ and $(1,0,0,0)$, which are independent over every
+field. The comparison of the two planes uses only linear algebra and no division by $2$. The
+determinant is $-x^2$, which equals $x^2$ in characteristic two, and it still vanishes only when
+$x=0$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-even-tensor}]
+\objectidentity{sol:ch3-even-tensor}{ATG.Exercises.ChapterThree.even_tensor}
+\solutionfor{ex:ch3-even-tensor}
+\draftgap{Lean solution and correspondence review pending}{31}
+The coefficient of $e_i\otimes e_j\otimes e_k$ in the hint is $1+(-1)^{i+j+k}$, which is $2$ if
+$i+j+k$ is even and $0$ otherwise. So $F=\frac12\bigl((e_0+e_1)^{\otimes3}+(e_0-e_1)^{\otimes3}\bigr)$.
+Let $A$ send $e_0$ to $e_0+e_1$ and $e_1$ to $e_0-e_1$. It is invertible. Using $A$ at two sites and
+$\frac12A$ at the third sends $G$ to $F$, so the inverse maps send $F$ to $G$. No local maps send
+$F$ to $W$, since composing them with the maps from $G$ to $F$ would make $W$ a restriction of $G$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-rank-as-restriction}]
+\objectidentity{sol:ch3-rank-as-restriction}{ATG.Exercises.ChapterThree.rank_as_restriction}
+\solutionfor{ex:ch3-rank-as-restriction}
+\draftgap{Lean solution and correspondence review pending}{31}
+If $T=\sum_{l=1}^qu_l\otimes v_l\otimes w_l$, where some terms may be zero, define local maps by
+$e_l\mapsto u_l$, $e_l\mapsto v_l$ and $e_l\mapsto w_l$. They send
+$\Delta_3(q)=\sum_le_l\otimes e_l\otimes e_l$ to $T$. Conversely, local maps send this sum of $q$
+simple tensors to a sum of $q$ tensors, each simple or zero. So the tensor rank of a restriction is at most
+$q$. The tensor rank of $W$ is $3$, so $W$ is a restriction of $\Delta_3(q)$ exactly when $q\ge3$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-many-site-w}]
+\objectidentity{sol:ch3-many-site-w}{ATG.Exercises.ChapterThree.many_site_w_cuts}
+\solutionfor{ex:ch3-many-site-w}
+\draftgap{Lean solution and correspondence review pending}{31}
+It is always $2$. The coefficient of $W_n$ is $1$ when exactly one label is $1$. Look at a row of the
+$S$-flattening. If two or more of its labels are $1$, the row is zero. If all its labels are $0$, the
+row has a $1$ in each column with exactly one label $1$, and zeros elsewhere. If exactly one of its labels is $1$, the row has a
+$1$ only in the column whose labels are all $0$. So there are only two different nonzero rows. Both occur, because $S$
+and its complement are nonempty, and they are independent because they are nonzero in different columns.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-two-sites-error}]
+\objectidentity{sol:ch3-two-sites-error}{ATG.Exercises.ChapterThree.two_sites_error}
+\solutionfor{ex:ch3-two-sites-error}
+\draftgap{Lean solution and correspondence review pending}{31}
+Matrices of equal rank are equivalent, but this fact does not extend to three sites. The two parts are
+solved separately below.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-two-sites}]
+\objectidentity{sol:ch3-two-sites}{ATG.Exercises.ChapterThree.two_sites_equivalent}
+\solutionfor{ex:ch3-two-sites}
+\draftgap{Lean solution and correspondence review pending}{31}
+Regard $M$ and $N$ as $2\times2$ matrices. Row and column operations bring any matrix of rank $r$ to the
+diagonal matrix $E_r$ with $r$ ones followed by zeros. So there are invertible matrices with
+$PMQ^{\mathsf T}=E_r=P'NQ'^{\mathsf T}$. The maps $P'^{-1}P$ and $Q'^{-1}Q$ are invertible and turn
+$M$ into $N$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-three-sites-error}]
+\objectidentity{sol:ch3-three-sites-error}{ATG.Exercises.ChapterThree.three_sites_error}
+\solutionfor{ex:ch3-three-sites-error}
+\draftgap{Lean solution and correspondence review pending}{31}
+Invertible matrices $P$ and $Q$ with $PM_WQ^{\mathsf T}=M_G$ do exist, where $M_W$ and $M_G$ are the
+flattenings. The matrix $P$ acts at the first site. But $Q$ is a $4\times4$ matrix that acts on the second and
+third sites together. For a local transformation, $Q$ would have to be a product of a map at the second site and a map at the third.
+Object~\ref{thm:ch3-ghz-w-restriction} shows that no suitable $Q$ has this form.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-w-limit}]
+\objectidentity{sol:ch3-w-limit}{ATG.Exercises.ChapterThree.w_limit}
+\solutionfor{ex:ch3-w-limit}
+\draftgap{Lean solution and correspondence review pending}{31}
+Tensor rank can jump up in a limit, and cut rank cannot. The two parts are solved separately below.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-w-limit-two}]
+\objectidentity{sol:ch3-w-limit-two}{ATG.Exercises.ChapterThree.w_limit_two_terms}
+\solutionfor{ex:ch3-w-limit-two}
+\draftgap{Lean solution and correspondence review pending}{31}
+The formula is a combination of two simple tensors, so the tensor rank is at most $2$. Expanding the
+product gives
+\[
+  W_\varepsilon=W+\varepsilon(e_1\otimes e_1\otimes e_0+e_1\otimes e_0\otimes e_1+e_0\otimes e_1\otimes e_1)
+  +\varepsilon^2\,e_1\otimes e_1\otimes e_1,
+\]
+and the last two terms tend to zero.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-cut-limit}]
+\objectidentity{sol:ch3-cut-limit}{ATG.Exercises.ChapterThree.cut_rank_limit}
+\solutionfor{ex:ch3-cut-limit}
+\draftgap{Lean solution and correspondence review pending}{31}
+Each $(r+1)\times(r+1)$ minor of the $S$-flattening is a polynomial in the coefficients of the tensor,
+so it is continuous. It is zero for every $T_m$, so it is zero for the limit $T$. All these minors of $T$
+vanish, so the cut rank of $T$ at $S$ is at most $r$. If the flattening has no minors of this size, then
+its rank is at most $r$ in any case.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-slice-test}]
+\objectidentity{sol:ch3-slice-test}{ATG.Exercises.ChapterThree.slice_test}
+\solutionfor{ex:ch3-slice-test}
+\draftgap{Lean solution and correspondence review pending}{31}
+Suppose $T$ has tensor rank $2$, say $T=a_1\otimes M_1+a_2\otimes M_2$ with $M_1$ and $M_2$ of rank
+one. The rows of the flattening at the first site are the entries of $A$ and $B$, so $A$ and $B$ are independent. They are
+combinations of $M_1$ and $M_2$. So $M_1$ and $M_2$ are independent and span the same plane as $A$ and $B$.
+
+Conversely, let $M_1$ and $M_2$ be independent matrices of rank one in the span of $A$ and $B$. They are a
+basis of that plane, so $A=\alpha_1M_1+\alpha_2M_2$ and $B=\beta_1M_1+\beta_2M_2$. Then
+\[
+  T=e_0\otimes A+e_1\otimes B=(\alpha_1e_0+\beta_1e_1)\otimes M_1+(\alpha_2e_0+\beta_2e_1)\otimes M_2 .
+\]
+A matrix of rank one is a simple tensor, so $T$ has tensor rank at most $2$. It is not less, because the
+cut rank is $2$.
+
+For the given slices, $\det(xA+yB)=x^2-y^2$, which vanishes for $y=x$ and for $y=-x$. So
+$A+B$ and $A-B$ are independent matrices of rank one, and the tensor rank is $2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-w-n-rank}]
+\objectidentity{sol:ch3-w-n-rank}{ATG.Exercises.ChapterThree.many_site_w_rank}
+\solutionfor{ex:ch3-w-n-rank}
+\draftgap{Lean solution and correspondence review pending}{31}
+The first part lets us ignore multiples of $e_0^{\otimes n}$, the second removes one site and one simple
+tensor, and the third is an induction. They are solved separately below.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-w-n-shift}]
+\objectidentity{sol:ch3-w-n-shift}{ATG.Exercises.ChapterThree.many_site_w_shift}
+\solutionfor{ex:ch3-w-n-shift}
+\draftgap{Lean solution and correspondence review pending}{31}
+At the first site, use the map that fixes $e_0$ and sends $e_1$ to $e_1+c\,e_0$. The only term of
+$W_n$ with $e_1$ at the first site gains $c\,e_0^{\otimes n}$, and the other terms do not change. So $W_n$ goes to
+$W_n+c\,e_0^{\otimes n}$. The map is invertible, so the two tensors are restrictions of each other and
+have the same tensor rank.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-w-n-step}]
+\objectidentity{sol:ch3-w-n-step}{ATG.Exercises.ChapterThree.many_site_w_step}
+\solutionfor{ex:ch3-w-n-step}
+\draftgap{Lean solution and correspondence review pending}{31}
+We have $W_n=W_{n-1}\otimes e_0+e_0^{\otimes(n-1)}\otimes e_1$. Some term in the sum of $m$ simple tensors
+has a last factor $\alpha e_0+\beta e_1$ with $\beta\ne0$. Otherwise every last factor would be a multiple of
+$e_0$, and $W_n$ would have no term with $e_1$ at the last site. Let $\varphi$ be the linear functional
+with $\varphi(e_0)=1$ and $\varphi(e_1)=-\alpha/\beta$. It is zero on this last factor. Apply $\varphi$ at the last site. The $m$
+terms become scalar multiples of simple tensors on $n-1$ sites, and at least one becomes zero. The left
+side becomes $W_{n-1}-\frac\alpha\beta\,e_0^{\otimes(n-1)}$, which therefore has tensor rank at most
+$m-1$. By the previous part, so does $W_{n-1}$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ch3-w-n-conclusion}]
+\objectidentity{sol:ch3-w-n-conclusion}{ATG.Exercises.ChapterThree.many_site_w_rank_eq}
+\solutionfor{ex:ch3-w-n-conclusion}
+\draftgap{Lean solution and correspondence review pending}{31}
+The definition writes $W_n$ with $n$ simple tensors, so the tensor rank is at most $n$. For the lower
+bound, use induction. The tensor $W_2=e_1\otimes e_0+e_0\otimes e_1$ is an invertible $2\times2$ matrix, so
+its rank is $2$. If $n\ge3$ and $W_n$ is a sum of $m$ simple tensors, the previous part shows that $W_{n-1}$ has
+tensor rank at most $m-1$. By induction $n-1\le m-1$, so $m\ge n$.
 \end{solution}
