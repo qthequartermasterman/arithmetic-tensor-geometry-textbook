@@ -1,6 +1,6 @@
-# Lean companion scaffold
+# Lean companion
 
-This core-Lean package builds a fixture. The local definition
+This package builds the fixture and an exact triangle-network pilot. The local definition
 `ATG.Fixture.Injective` and theorem `ATG.Fixture.injective_comp` match the
 statements and two-step argument in the LaTeX fixture. Their printed IDs are
 `fixture:injective` and `fixture:injective-comp`.
@@ -11,25 +11,38 @@ Install [elan](https://github.com/leanprover/elan), then from the repository roo
 
 ```sh
 cd lean
+lake exe cache get
 lake build
 ```
 
-`lean-toolchain` selects Lean 4.36.0. `lake-manifest.json` records the Lake
-package resolution. The scaffold has no external package dependencies. Lake
-stores generated files under `.lake/`, which is ignored. On a machine without
-that toolchain installed, elan needs network access to install it.
+`lean-toolchain` selects Lean 4.34.1. `lakefile.lean` pins Mathlib at
+`d13f23b723b8a846827a245b89c10fc7d3f11612`, and `lake-manifest.json` records
+that revision and those of its dependencies. `lake exe cache get` clones the
+dependencies and downloads precompiled Mathlib files, so that Mathlib is not
+compiled locally. On a machine without the pinned toolchain, elan needs network
+access to install it. Lake stores generated files under `.lake/`, which is
+ignored. The cache client also keeps the compressed downloads outside the
+checkout, by default under `~/.cache/mathlib`.
 
-Locally, `lake clean && lake build` passed with Lean 4.36.0. The library
-target includes every `ATG` submodule, including unimported exercises. A
-temporary, unimported `ATG/Exercises/BuildCheck.lean` containing
-`def broken : Nat := "wrong"` made the build fail with a type mismatch.
-The clean rebuild passed after removing that module. Lean reported no axiom
-dependencies for `ATG.Fixture.injective_comp`. Issue [#6](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/6)
+On 23 December 2026, a copy of this directory with no `.lake` and an empty
+`MATHLIB_CACHE_DIR` was tested on arm64 macOS with Lean already installed.
+`lake exe cache get` downloaded 8,908 files and took about 90 seconds; the
+following build and audit took about 20 seconds. Afterwards `.lake/` occupied
+7.6 GiB and the compressed cache 448 MiB. Times depend on the network and the
+machine. GitHub Actions fetches the same cache before building; that workflow
+change has not yet been measured on a GitHub-hosted runner.
+
+The library target includes every `ATG` submodule, including unimported
+exercises. This was tested with the earlier dependency-free scaffold on Lean
+4.36.0: a temporary, unimported `ATG/Exercises/BuildCheck.lean` containing
+`def broken : Nat := "wrong"` made the build fail with a type mismatch, and the
+clean rebuild passed after removing it. Lean reports no axiom dependencies for
+`ATG.Fixture.injective_comp`. Issue [#6](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/6)
 tracks extending the checks to the manuscript.
 
 ## Audit the companion
 
-Run from the repository root.
+Run from the repository root, after fetching the Mathlib cache as above.
 
 ```sh
 lean/check-axioms.sh
@@ -51,13 +64,13 @@ The [openai/math repository](https://github.com/openai/math) was inspected at
 commit [`25d68c071b4859f800ddbe07a3d51f37830104d2`](https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2).
 Its [license](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/LICENSE)
 is Apache 2.0. Check its terms and any third-party dependency licenses before
-redistribution. No upstream material is copied into this scaffold.
+redistribution. No upstream material is copied into this companion.
 
 The upstream [Lake configuration](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/lakefile.lean)
 sets a fixed Lean 4.34.1 toolchain and declares dependencies for its whole
-research library. The textbook fixture uses Lean 4.36.0 and has no upstream
-dependencies. An earlier attempt to add OpenAI's whole package reached checkout
-and timed out. A smaller experiment built the exact import closure of
+research library. The companion uses the same Lean version and Mathlib
+revision, without depending on the OpenAI package. An earlier attempt to add
+OpenAI's whole package reached checkout and timed out. A smaller experiment built the exact import closure of
 `OAI.LinearAlgebra.SpectralBooks.SpectralFlatLaw` successfully.
 
 ### Reproduce the focused experiment
@@ -103,7 +116,8 @@ and timed out. A smaller experiment built the exact import closure of
    #print axioms OAI.LinearAlgebra.SpectralBooks.meanWidth_triangle
    ```
 
-The build used the Mathlib cache and completed 9,102 Lake jobs on arm64 macOS.
+These measurements come from that earlier experiment and have not been
+repeated. The build used the Mathlib cache and completed 9,102 Lake jobs on arm64 macOS.
 The probe directory occupied about 8.3 GiB after the build. The separate sparse
 upstream checkout occupied 3.2 GiB. Both declarations reported only
 `propext`, `Classical.choice` and `Quot.sound`. This establishes import and
@@ -117,3 +131,39 @@ The focused probe is local, outside the normal CI build, and did not validate
 the whole upstream package. Before incorporating upstream source into this
 repository or a release, verify the Apache 2.0 notices and the licenses of
 its dependencies.
+
+## Exact triangle-network pilot
+
+`ATG.Tensor.ExactNetwork` formalizes the exact-network pilot proposed in the
+[core proof map](../docs/core-proof-map.md). It works over an arbitrary field.
+`contract` turns three local maps into a tensor `A → B → C → K` by summing over
+the labels on the edges `AB`, `AC`, `BC`; an edge's dimension is its number of
+labels. All names below are in the namespace `ATG.Tensor.ExactNetwork`.
+
+| Step of the written argument | Declarations |
+| --- | --- |
+| Group the sum by the labels crossing the cut at `A` | `flattenA_contract_eq_mul` |
+| The cut bounds the flattening rank | `rank_flattenA_contract_le` |
+| Same argument at `B` and `C`, after redrawing the network | `flattenB_contract_eq`, `flattenC_contract_eq`, `rank_flattenB_contract_le`, `rank_flattenC_contract_le` |
+| The tensor `Σ eᵢ ⊗ eᵢ ⊗ eᵢ` | `sharedLabel`, `sharedLabel_eq_sum` |
+| Each of its flattenings has rank `q` | `rank_flattenA_sharedLabel`, `rank_flattenB_sharedLabel`, `rank_flattenC_sharedLabel` |
+| Three bounds for an exact realization | `sharedLabel_cut_bound_A`, `sharedLabel_cut_bound_B`, `sharedLabel_cut_bound_C` |
+| Multiply them: `q³ ≤ (d_AB d_BC d_AC)²` | `sharedLabel_cube_le_sq` |
+| Unit-triangle cost is at least `(3/2) log₂ q`, for `q ≥ 1` | `sharedLabel_cost_lower_bound` |
+| Path network with dimensions `q`, `q`, `1` | `pathMapA`, `pathMapB`, `pathMapC`, `pathNetwork_realizes` |
+| Its cost is `2 log₂ q` | `pathNetwork_cost` |
+
+The module does not show that any network attains `(3/2) log₂ q`. It does not
+cover sums of networks, approximation, or any arithmetic or asymptotic result.
+No manuscript text yet corresponds to these declarations, so no correspondence
+has been reviewed. Issues
+[#4](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/4)
+and [#14](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/14)
+remain open.
+
+The argument is independently written and imports no OpenAI code. The main
+Mathlib results it uses, at the pinned revision, are
+`Matrix.rank_mul_le_left`, `Matrix.rank_le_card_width`,
+`Matrix.rank_le_card_height`, `Matrix.rank_submatrix_le`, `Matrix.rank_one`
+and, for the cost bound, `Real.logb_le_logb_of_le`. The audit reports only
+`propext`, `Classical.choice` and `Quot.sound`.

@@ -49,10 +49,13 @@ the central proofs and their applications.
 
 ## Building locally
 
-Run both commands from the repository root after installing the tools described
+Run these commands from the repository root after installing the tools described
 in the [LaTeX instructions](book/README.md) and [Lean instructions](lean/README.md).
+The first downloads precompiled Mathlib files and needs about 8 GiB of disk
+space. Run it once per checkout, and again when the Mathlib version changes.
 
 ```sh
+(cd lean && lake exe cache get)
 bash scripts/build-book.sh
 lean/check-axioms.sh book/build/lean-names.txt
 ```
