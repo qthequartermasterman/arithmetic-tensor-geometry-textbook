@@ -51,9 +51,9 @@ If `lean/lake-manifest.json` lists a package named `mathlib`, the command runs `
 - `atg-VERSION.pdf`: the manuscript PDF.
 - `PENDING.txt`: the draft notices recovered from the LaTeX log, and the incomplete reviews.
 - `book-build.log`, `latex.log`, `lean-audit.log`, `mathlib-cache.log` when Mathlib is used, and `correspondence.log` for 1.0.0 and later. They are not attached to a release. Logs can contain local paths, so read them before sharing.
-- `manifest.json`: commit, version, Lean toolchain, Lake dependency manifest, tool versions, checksums, the checks that ran, pending items and incomplete reviews.
+- `manifest.json`: commit, version, Lean toolchain, Lake dependency manifest, TeX bundle address and content digest, tool versions, checksums, the checks that ran, pending items and incomplete reviews.
 
-The LaTeX and Lean sources are distributed as one archive. The book build, the Lean audit and the correspondence check refer to each other's files, so one archive from one commit keeps them matching and can be built as extracted. Separate archives would not build on their own. External dependencies are not included; the manifest records the Lean toolchain and Lake dependency revisions. The TeX bundle's content digest is not pinned or recorded, and the archive's checksum may differ between Git versions.
+The LaTeX and Lean sources are distributed as one archive. The book build, the Lean audit and the correspondence check refer to each other's files, so one archive from one commit keeps them matching and can be built as extracted. Separate archives would not build on their own. External dependencies are not included; the manifest records the Lean toolchain and Lake dependency revisions. The TeX bundle's address and content digest come from `scripts/tex-bundle.json`, and the build fails if Tectonic used a bundle with another digest. [The book's README](../book/README.md) explains what this check covers. The archive's checksum may differ between Git versions.
 
 ## Release checklist
 

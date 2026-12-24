@@ -218,7 +218,7 @@ def build(root, commit, version, requested_ref, tmp):
         'lake_manifest': lake_manifest,
         'tectonic_version': run(['tectonic', '--version'], stage),
         'lean_version': run(['lake', 'env', 'lean', '--version'], stage / 'lean'),
-        'tex_bundle': 'Tectonic default bundle; content digest not pinned or recorded',
+        'tex_bundle': json.loads((stage / 'scripts/tex-bundle.json').read_text()),
         'source_archive_sha256': sha256(archive),
         'files_sha256': {path.name: sha256(path) for path in sorted(result.iterdir())},
         'checks': checks,

@@ -15,7 +15,8 @@ rm -rf build/chapters
 build() {
   local source=$1 name extension status=0
   name=$(basename "$source" .tex)
-  tectonic -Z search-path=. --keep-intermediates --keep-logs --outdir build "$source"
+  python3 "$root/scripts/tectonic.py" -Z search-path=. \
+    --keep-intermediates --keep-logs --outdir build "$source"
   # Draft notices come first so that the reasons for a failure end the output.
   echo "Draft gaps reported in $name.log:"
   grep -F 'DRAFT PENDING:' "build/$name.log" || true
