@@ -116,7 +116,9 @@ The [openai/math repository](https://github.com/openai/math) was inspected at
 commit [`25d68c071b4859f800ddbe07a3d51f37830104d2`](https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2).
 Its [license](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/LICENSE)
 is Apache 2.0. Check its terms and any third-party dependency licenses before
-redistribution. No upstream material is copied into this companion.
+redistribution. The companion does not import the package. Where it adapts upstream
+code, as in `ATG.Tensor.Cuts`, the module header names the source files and the changes.
+The upstream license text is in `lean/licenses/openai-math-LICENSE`.
 
 The upstream [Lake configuration](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/lakefile.lean)
 sets a fixed Lean 4.34.1 toolchain and declares dependencies for its whole
@@ -329,6 +331,37 @@ Part 2 had one on
 [#50](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/50#issuecomment-8044853285).
 The proof of `thm:never-attained` was shortened after the review of part 1, and the
 new version has not been reviewed.
+
+## Cuts and rank
+
+`ATG.Tensor.Cuts` and its two submodules formalize the definitions, examples and
+results in the text of chapter 3
+([#49](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/49)),
+over an arbitrary field. The chapter's exercises are not formalized yet. All names below
+are in the namespace `ATG.Tensor.Cuts`.
+
+| Stable ID and step | Declarations |
+| --- | --- |
+| `def:ch3-flattening`; the cut rank does not depend on the bases | `flattening`, `cutRank`, `coefficients`, `cutRank_basis_independent` |
+| `def:ch3-network`; crossing wires and the crossing product | `Multigraph`, `Arrays`, `network`, `Multigraph.Crosses`, `crossingProduct` |
+| The triangle of chapter 1 is a special case | `network_triangle`, `sharedLabel_triangle` |
+| `example:ch3-worked-path`: the columns, the matrix, its two terms, the rank | `worked_left_values`, `worked_right_values`, `worked_matrix`, `worked_factorization`, `worked_path` |
+| `thm:ch3-cut-bound`: split the wire values into `a`, `g` and `h` | `splitWires`, `split_seenInside`, `split_seenOutside` |
+| The columns `L_a` and `R_a`, and `M = Σ_a L_a R_aᵀ` | `leftFactor`, `rightFactor`, `flattening_network` |
+| Count the choices of `a` and conclude | `card_crossingValues`, `rank_le_crossing_product` |
+| `example:ch3-path` | `four_site_path` |
+| `def:ch3-shared-label`, `cor:ch3-shared-label-cuts` | `sharedLabel`, `flattening_sharedLabel_submatrix`, `le_cutRank_sharedLabel`, `sharedLabel_le_crossing_product` |
+| `thm:ch3-restriction-rank`: `M' = A_S M A_{V∖S}ᵀ`, then the inverse maps | `coefficients_map`, `flattening_localMatrices`, `rank_map_le`, `exists_inverse_maps`, `rank_restriction_le` |
+| `example:ch3-ghz-w` | `ghz`, `w`, `coefficients_ghz`, `coefficients_w`, `ghz_w` |
+| `def:ch3-tensor-rank`; it cannot rise under local maps | `IsSumOfSimple`, `tensorRank`, `tensorRank_zero`, `tensorRank_map_le` |
+| `thm:ch3-ghz-w-rank`: the slices, the determinant, the contradiction | `IsSumOfSimple.cutRank_le`, `sliceW`, `det_slices`, `not_isSumOfSimple_w`, `tensorRank_ghz_w` |
+| `thm:ch3-ghz-w-restriction` | `bijective_of_cutRank`, `ghz_w_incomparable` |
+
+Wires in Lean may have no
+values, a case the text excludes. The manuscript states the last section over `ℂ`.
+The definitions and results in the table had an independent correspondence review on
+[#61](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/61#issuecomment-8045004518).
+The proof of `thm:ch3-ghz-w-rank` was then reworded to match Lean.
 
 ## Prices in the plane
 
