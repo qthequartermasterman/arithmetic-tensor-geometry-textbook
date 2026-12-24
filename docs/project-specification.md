@@ -155,6 +155,9 @@ Use focused branches and pull requests. Change the manuscript and its formal
 counterpart together when possible. Review mathematical correctness, proof
 correspondence, accessibility to the target reader, exercises and typesetting
 separately. Record actual checks, unresolved decisions and gaps in the review.
+Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)
+for commit subjects and pull request titles so release tooling can classify
+changes. Use the same convention for the final commit when squash merging.
 
 The following are requirements for the planned pipeline.
 

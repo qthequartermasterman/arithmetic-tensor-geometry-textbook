@@ -54,12 +54,13 @@ in the [LaTeX instructions](book/README.md) and [Lean instructions](lean/README.
 
 ```sh
 bash scripts/build-book.sh
-(cd lean && lake build)
+lean/check-axioms.sh book/build/lean-names.txt
 ```
 
 The PDF is written to `book/build/scaffold.pdf`. GitHub Actions runs both
-builds on pull requests and pushes to `main`. The PDF artifact is available
-on successful workflow runs.
+builds on pull requests and pushes to `main`. A third check resolves the
+exact names printed in the PDF and audits their Lean axioms. The PDF artifact
+is available on successful workflow runs.
 
 ## Contributing
 

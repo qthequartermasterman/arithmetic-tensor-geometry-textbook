@@ -9,6 +9,11 @@ mathematics or reviewing correspondence. This file applies throughout the reposi
 
 - Check the branch, working tree and relevant issue. Preserve unrelated work.
   Use a focused branch and submit changes through pull request review.
+- Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)
+  for new commits and PR titles. Write subjects as `type(scope): summary`,
+  with an optional scope. Use `feat` for additions, `fix` for corrections,
+  and types such as `docs`, `test` or `ci` for the work they describe.
+  For a squash merge, use a Conventional Commit subject for the final commit.
 - The first milestone is a source survey and a teachable semester plan. Complete
   the survey before drafting chapters. Consult the author before adding a major
   prerequisite, extending the course, or committing to a long application proof.

@@ -31,7 +31,15 @@ jobs:
           tar -xzf "$archive" -C "$RUNNER_TEMP/tectonic-bin" tectonic
           printf '%s\n' "$RUNNER_TEMP/tectonic-bin" >> "$GITHUB_PATH"
       - name: Build PDF and check references
-        run: bash scripts/build-book.sh
+        run: |
+          python3 scripts/test-correspondence.py
+          bash scripts/build-book.sh
+      - name: Upload manuscript declaration list
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: manuscript-lean-names
+          path: book/build/lean-names.txt
+          if-no-files-found: error
       - name: Upload PDF
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -56,11 +64,37 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Build Lean companion
+      - name: Install pinned Lean toolchain
         uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0
         with:
           lake-package-directory: lean
           auto-config: false
-          build: true
+          build: false
           use-github-cache: false
           use-mathlib-cache: false
+      - name: Build and audit the companion
+        run: lean/check-axioms.sh
+
+  correspondence:
+    name: Correspondence
+    needs: [latex, lean]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: manuscript-lean-names
+          path: book/build
+      - name: Install pinned Lean toolchain
+        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0
+        with:
+          lake-package-directory: lean
+          auto-config: false
+          build: false
+          use-github-cache: false
+          use-mathlib-cache: false
+      - name: Resolve and audit names printed in the PDF
+        run: lean/check-axioms.sh book/build/lean-names.txt
