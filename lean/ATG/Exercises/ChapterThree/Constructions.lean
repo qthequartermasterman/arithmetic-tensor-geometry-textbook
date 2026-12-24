@@ -307,18 +307,50 @@ def cycleGraph (n : ℕ) [NeZero n] (hn : 2 ≤ n) : Multigraph (Fin n) (Fin n) 
     have one := congrArg Fin.val (left_eq_add.mp (h : e = e + 1))
     simp [Nat.mod_eq_of_lt hn] at one
 
+/-- The path that remains when one wire of the cycle is left out: wire `e` joins site `e` to the
+next site, and nothing joins the last site to the first. -/
+def lineGraph (n : ℕ) : Multigraph (Fin n) (Fin (n - 1)) where
+  tail := fun e => ⟨e, by omega⟩
+  head := fun e => ⟨e + 1, by omega⟩
+  no_loops := fun e h => by simp at h
+
+theorem lineGraph_connected (n : ℕ) : IsConnected (lineGraph n) := by
+  -- Walk from the first site to site `k`.
+  have walk : ∀ (k : ℕ) (hk : k < n), Linked (lineGraph n) Set.univ ⟨0, by omega⟩ ⟨k, hk⟩ := by
+    intro k
+    induction k with
+    | zero => exact fun _ => .refl _
+    | succ k ih =>
+      exact fun hk => .trans _ _ _ (ih (by omega))
+        (.rel _ _ ⟨⟨k, by omega⟩, Set.mem_univ _, rfl, rfl⟩)
+  exact fun u v => .trans _ _ _ (.symm _ _ (walk u u.2)) (walk v v.2)
+
+/-- Without wire `e`, no route leaves the sites up to `e`. -/
+theorem lineGraph_hasNoCycle (n : ℕ) : HasNoCycle (lineGraph n) := by
+  intro e link
+  have same := link.eq (f := fun v : Fin n => v.val ≤ e.val) fun f hf => by
+    have different : f.val ≠ e.val := fun h => hf (Fin.ext h)
+    change (f.val ≤ e.val) = (f.val + 1 ≤ e.val)
+    exact propext (by omega)
+  have : e.val + 1 ≤ e.val := same.mp le_rfl
+  omega
+
 /-- **The cycle.** Two neighbouring wires are exactly those that cross a singleton cut. The
-cost is at least `(n/2) log₂ q`. For `q ≥ 2`, a path with `n - 1` wires of dimension `q` always
-costs less than twice this bound. -/
+cost is at least `(n/2) log₂ q`. The least cost on the path is `(n - 1) log₂ q`, because the path
+is a tree. For `q ≥ 2` this is always less than twice the bound. -/
 theorem cycle_cost {n : ℕ} [NeZero n] (hn : 3 ≤ n) {q : ℕ} (hq : 1 ≤ q) :
     (∀ (K : Type*) [Field K] (d : Fin n → ℕ)
       (t : Arrays (cycleGraph n (by omega)) K (fun _ => Fin q) (fun e => Fin (d e))),
       network _ t = sharedLabel (Fin n) K q → (n : ℝ) / 2 * Real.logb 2 q ≤ unitCost d) ∧
+    (∀ (K : Type*) [Field K], IsLeast {c | ∃ (d : Fin (n - 1) → ℕ)
+      (t : Arrays (lineGraph n) K (fun _ => Fin q) (fun e => Fin (d e))),
+      network _ t = sharedLabel (Fin n) K q ∧ c = unitCost d} ((n - 1 : ℝ) * Real.logb 2 q)) ∧
     (2 ≤ q → (n - 1 : ℝ) * Real.logb 2 q < 2 * ((n : ℝ) / 2 * Real.logb 2 q)) := by
   have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr (by omega)
-  constructor
+  refine ⟨?_, fun K _ => ?_, ?_⟩
   · intro K _ d t h
     simpa using half_sites_le_cost hq d t h
+  · simpa using (tree_minimum (lineGraph_connected n) (lineGraph_hasNoCycle n) K hq).2
   · intro two_le
     have : 0 < Real.logb 2 q := Real.logb_pos one_lt_two (by exact_mod_cast two_le)
     linarith

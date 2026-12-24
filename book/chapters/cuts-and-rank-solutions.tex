@@ -152,11 +152,11 @@ $D_S$, so the rank is at least $D_S$. The cut bound gives the opposite inequalit
 \objectidentity{sol:ch3-cycle-cost}{ATG.Exercises.ChapterThree.cycle_cost}
 \solutionfor{ex:ch3-cycle-cost}
 \draftgap{Proved in Lean; independent correspondence review pending}{31}
-Remove two different edges $e$ and $f$ from the cycle. The sites fall into two nonempty arcs, and
-only $e$ and $f$ join them, so $d_ed_f\ge q$ by Object~\ref{cor:ch3-shared-label-cuts}. Apply
-this to each of the $n$ pairs of neighbouring edges and multiply. Every edge lies in two of these pairs, so
+The two edges at a site are the only ones that cross the cut consisting of this site. So the
+product of their dimensions is at least $q$, by Object~\ref{cor:ch3-shared-label-cuts}. Multiply
+these $n$ inequalities. Every edge has two ends, so it occurs in two of them, and
 $\bigl(\prod_ed_e\bigr)^2\ge q^n$. Taking logarithms and dividing by $2$ gives the bound. For $n=3$ it is the
-bound $\frac32\log_2q$ of Chapter~1. The path costs $(n-1)\log_2q$, and twice the bound is
+bound $\frac32\log_2q$ of Chapter~1. A path is a tree, so its least cost is $(n-1)\log_2q$ by Exercise~\ref{ex:ch3-connected-tree}. Twice the bound is
 $n\log_2q$. Since $q\ge2$ makes $\log_2q$ positive, the path costs less for every $n$.
 \end{solution}
 
@@ -198,7 +198,8 @@ $\bigl(\prod_ed_e\bigr)^2\ge q^n$, and the cost is at least $\frac n2\log_2q$.
 \solutionfor{ex:ch3-complete-sharp}
 \draftgap{Proved in Lean; independent correspondence review pending}{31}
 If $S$ has $s$ sites, with $1\le s\le n-1$, then $s(n-s)$ wires cross and $D_S=p^{s(n-s)}$. We have
-$s(n-s)-(n-1)=(s-1)(n-s-1)\ge0$, so $D_S\ge p^{n-1}=q$. There are $\frac{n(n-1)}2$ wires, so
+$s(n-s)-(n-1)=(s-1)(n-s-1)\ge0$, so $D_S\ge p^{n-1}=q$. Each of the $n$ sites meets $n-1$ wires, and this
+counts every wire twice. So there are $\frac{n(n-1)}2$ wires, and
 $\sum_e\log_2d_e=\frac{n(n-1)}2\log_2p=\frac n2\log_2q$.
 
 These dimensions satisfy every cut inequality. An argument that uses only the inequalities applies

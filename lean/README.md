@@ -407,7 +407,8 @@ follows the written solution.
 
 The solutions hold over every field, with these exceptions:
 
-- The worked example has rational entries, and its exercises stay over `ℚ`.
+- The worked example has rational entries, and its exercises stay over `ℚ`. So does
+  `rank_equals_error`.
 - `even_tensor` and the example in `slice_test` assume `2 ≠ 0`.
 - `exercise20` is about characteristic two.
 - The exercises on limits need a normed field, such as `ℂ`.

@@ -508,7 +508,9 @@ tensor has tensor rank $0$.
 \begin{proseassertion}
 \objectidentity{claim:ch3-two-site-rank}{ATG.Tensor.Cuts.tensorRank_two_sites}
 \draftgap{Proved in Lean; independent correspondence review pending}{31}
-For two sites, tensor rank is matrix rank.
+For two sites, tensor rank is matrix rank. A matrix of rank $r$ is a product of a matrix with $r$
+columns and one with $r$ rows, so it is a sum of $r$ simple tensors. Conversely, a sum of $r$
+simple tensors has rank at most $r$.
 \end{proseassertion}
 \begin{proseassertion}
 \objectidentity{claim:ch3-tensor-rank-restriction}{ATG.Tensor.Cuts.tensorRank_map_le}
