@@ -63,7 +63,9 @@ enough summands make the cables unnecessary.
 Let $m\ge1$. A \emph{sum of $m$ networks} consists of three-site networks
 $N^{(1)},\dots,N^{(m)}$ on the triangle whose sites have the same index sets, together with
 the tensor $T=T^{(1)}+\dots+T^{(m)}$, where $T^{(r)}$ is the contraction of $N^{(r)}$. The
-networks may have different wire dimensions $d^{(r)}_{AB}$, $d^{(r)}_{AC}$, $d^{(r)}_{BC}$.
+networks may have different wire dimensions $d^{(r)}_{AB}$, $d^{(r)}_{AC}$, $d^{(r)}_{BC}$, all at
+least $1$. (Nothing is lost: a summand that is zero is also the contraction of a cable-free network
+whose matrices are zero.)
 When the sides have length one, the \emph{largest cost} of the sum is
 \[
   \max_{1\le r\le m}\bigl(\log_2d^{(r)}_{AB}+\log_2d^{(r)}_{AC}+\log_2d^{(r)}_{BC}\bigr).
@@ -370,13 +372,28 @@ matrices of rank one it contains.
 \section{Strassen's price systems}
 \label{sec:price-systems}
 
-We want to attach to every three-site tensor $T$ a number $F(T)$ that does four things. It
-should not grow when the sites process their outputs locally. It should handle sums by
-adding. It should turn many copies into products, so that its logarithm behaves like a cost.
-And it should give the shared label its natural size. Strassen wrote these requirements down
-as axioms~\cite[p.~119]{Strassen1988Spectrum}. Rank across one cut satisfies them, but it sees only two sides of the
-triangle. We first state the axioms, then see what they force, and finally say what we have to
-assume.
+Section~\ref{sec:adding-networks} showed that we need one number for each summand that sees the
+whole triangle. Here is the argument we are aiming for. Suppose $\Delta_3(q)=T^{(1)}+\dots+T^{(m)}$,
+with each $T^{(r)}$ the contraction of a network. We want a number $F(T)$ for every three-site
+tensor with
+\[
+  q=F(\Delta_3(q))\le F(T^{(1)})+\dots+F(T^{(m)})\le m\max_rF(T^{(r)}),
+\]
+together with a bound on each $F(T^{(r)})$ from the wires of its network. Each step asks
+something of $F$. The equality on the left needs $F(\Delta_3(1))=1$ and that $F$ adds when
+labels are placed side by side. The first inequality needs that $F$ does not grow when the sites
+process their outputs locally, because, as we shall see, an ordinary sum is obtained in that way
+from a sum with separate labels. The bound from the wires needs that $F$ turns products into
+products, so that its logarithm behaves like a cost. Strassen wrote these requirements down as
+axioms~\cite[p.~119]{Strassen1988Spectrum}. Rank across one cut satisfies them, but it sees only two
+sides of the triangle.
+
+We first state the axioms in their exact form, which is the clean model, and see what they force.
+For the final bound we shall need only half of each axiom, an inequality in one direction, and the
+last subsection says what we have to assume.
+
+Throughout, we write $S\le T$ when $S$ is a restriction of $T$
+(Object~\ref{def:ch2-restriction}): the three sites can turn $T$ into $S$ by local maps.
 
 \subsection*{Direct sums}
 
@@ -394,8 +411,7 @@ $T_{ijk}$ if they all come from the $J$ sets, and is $0$ otherwise.
 
 For example, $\Delta_3(p)\oplus\Delta_3(q)$ is $\Delta_3(p+q)$ after the labels are renamed,
 because a coefficient is $1$ exactly when the three labels are equal and lie in the same
-block. In particular $\Delta_3(q)$ is the direct sum of $q$ copies of $\Delta_3(1)$. We write
-$S\le T$ when $S$ is a restriction of $T$.
+block. In particular $\Delta_3(q)$ is the direct sum of $q$ copies of $\Delta_3(1)$.
 
 \begin{bookobject}[A sum is a restriction of a direct sum: classical]
 \objectidentity{lem:sum-restriction}{ATG.Tensor.PriceSystems.add_restricts_directSum}
@@ -434,7 +450,9 @@ The \emph{price} of $T$ at $F$ is $\log_2F(T)$, with $\log_20=-\infty$.
 
 These are Strassen's axioms~\cite[p.~119, (3.6)]{Strassen1988Spectrum}. He states them for
 maps on tensors of order three, with the restriction order of Chapter~2, and the name
-\emph{spectral point} is now standard \cite[Section~1]{ChristandlVranaZuiddam2023}. Monotonicity
+\emph{spectral point} is now standard \cite[Section~1]{ChristandlVranaZuiddam2023}. Strassen calls
+the set of all such functions the \emph{asymptotic spectrum}, by analogy with the spectrum of a
+ring. No eigenvalues are involved. Monotonicity
 has a useful consequence. Renaming the labels at a site, or adding labels with zero
 coefficients, gives a tensor that is a restriction of the old one and conversely, so $F$ does
 not notice the change. For example $\Delta_3(p)\oplus\Delta_3(q)$ and $\Delta_3(p+q)$ have the
@@ -510,7 +528,8 @@ is not multiplicative (Exercises~\ref{ex:geometric-mean} and~\ref{ex:arithmetic-
 
 \subsection*{Wires have lengths}
 
-A \emph{wire} is a network with one cable. Write $W_{AB}(d)$ for the tensor whose labels at $A$
+In this chapter \emph{wire} and \emph{cable} mean the same thing, an edge of a network. The
+\emph{tensor of one wire} is what a network with a single cable produces on its own. Write $W_{AB}(d)$ for the tensor whose labels at $A$
 and $B$ run from $1$ to $d$, with a single label at $C$, and whose coefficient is $1$ when the
 labels at $A$ and $B$ agree and $0$ otherwise. It is the contraction of the network with
 $d_{AB}=d$, $d_{AC}=d_{BC}=1$ and identity matrices. Define $W_{AC}(d)$ and $W_{BC}(d)$ in the
@@ -523,6 +542,12 @@ Let $F$ be a spectral point and $e$ a side of the triangle. Put $\lambda_e=\log_
 $0\le\lambda_e\le1$ and $F(W_e(d))=d^{\lambda_e}$ for every $d\ge1$.
 \end{bookobject}
 \begin{proof}
+The idea is this. Multiplicativity tells us $F$ on the powers of $2$ once we know $f(2)$. To reach
+another $d$, we compare a high power of $d$ with the nearest powers of $2$, where rounding costs
+little. For example $2^{15}<3^{10}<2^{16}$, and this will place $\log_2F(W_e(3))$ between
+$1.5\lambda_e$ and $1.6\lambda_e$. Higher powers squeeze it further. Chapter~4 used the same kind
+of rounding in Object~\ref{thm:repeat-block}.
+
 Let $f(d)=F(W_e(d))$. We collect three facts.
 \begin{itemize}
 \item $W_e(1)=\Delta_3(1)$, so $f(1)=1$.
@@ -540,7 +565,8 @@ facts above, $f(2)^a\le f(d)^k\le f(2)^{a+1}$. Taking $\log_2$ and dividing by $
 \[
   \lambda_e\frac ak\le\log_2f(d)\le\lambda_e\frac{a+1}k .
 \]
-As $k\to\infty$, both $a/k$ and $(a+1)/k$ tend to $\log_2d$. So $\log_2f(d)=\lambda_e\log_2d$.
+Since $a\le k\log_2d<a+1$, we have $\log_2d-\frac1k<\frac ak\le\log_2d$. So as $k\to\infty$, both
+$a/k$ and $(a+1)/k$ tend to $\log_2d$, and $\log_2f(d)=\lambda_e\log_2d$.
 \end{proof}
 
 We call $\lambda_e$ the \emph{length} that $F$ gives the side $e$. For the rank at $A$, the
@@ -663,22 +689,27 @@ $d\ge1$, then Object~\ref{thm:sum-price} holds with $\mu_e$ in place of $\lambda
 \draftgap{Lean proof pending}{46}
 \end{proseassertion}
 
-Strassen found such a function~\cite[Section~2]{Strassen1991Degeneration}. For weights
-$\theta=(\theta_A,\theta_B,\theta_C)$ that are nonnegative and add to $1$, his \emph{upper support
-functional} $\zeta^\theta$ chooses bases at the three sites, looks at the set of label
-triples where the coefficient is not zero, and takes the largest value of
-$2^{\theta_AH(P_A)+\theta_BH(P_B)+\theta_CH(P_C)}$ over probability distributions $P$ on that set,
-where $H(P_v)$ is the Shannon entropy of the distribution of the label at $v$. Then it
-minimizes over all choices of bases. We will not need the definition.
+Strassen found such a function~\cite[Section~2]{Strassen1991Degeneration}, his \emph{upper support
+functional} $\zeta^\theta$ with equal weights $\theta=(\frac13,\frac13,\frac13)$. We use only four of
+its properties: it is monotone, it is at most additive on direct sums, it is at most multiplicative on
+products, and on a nonzero tensor with $m$, $n$ and $p$ labels at the three sites it lies between $1$
+and $(mnp)^{1/3}$. The last bound is what makes $\frac23$ believable: the tensor of one wire of
+dimension $d$ has $d$, $d$ and $1$ labels, so its value is at most $(d\cdot d\cdot1)^{1/3}=d^{2/3}$.
 
 \begin{bookobject}[Equal weights on the triangle: classical, assumed without proof]
-\objectidentity{assume:support-functional}{ATG.Tensor.PriceSystems.support_functional_equal_weights}
+\objectidentity{assume:support-functional}{ATG.Tensor.PriceSystems.SupportFunctionalEqualWeights}
 \draftgap{Assumed from Strassen (1991) without proof in this book. No Lean statement or proof yet}{46}
 Over every field there is a function $F$ on three-site tensors that satisfies the hypotheses of
 Object~\ref{claim:inequalities-suffice} with $\mu_{AB}=\mu_{AC}=\mu_{BC}=\frac23$.
 \end{bookobject}
 
 Strassen's upper support functional with $\theta=(\frac13,\frac13,\frac13)$ is such a function.
+We will not need its definition, but here it is for the curious. For weights
+$\theta=(\theta_A,\theta_B,\theta_C)$ that are nonnegative and add to $1$, $\zeta^\theta$ chooses bases
+at the three sites, looks at the set of label triples where the coefficient is not zero, and takes
+the largest value of $2^{\theta_AH(P_A)+\theta_BH(P_B)+\theta_CH(P_C)}$ over probability distributions
+$P$ on that set, where $H(P_v)$ is the Shannon entropy of the distribution of the label at $v$. Then
+it minimizes over all choices of bases.
 In~\cite{Strassen1991Degeneration} it is defined over an arbitrary field in equations (2.4)
 and~(2.5) on p.~134. It is monotone by Lemma~2.4 (p.~138), additive on direct sums by
 Lemma~2.6 (p.~139) and satisfies $\zeta^\theta(S\boxtimes T)\le\zeta^\theta(S)\zeta^\theta(T)$ by
@@ -688,9 +719,13 @@ three sites. With equal weights, this bound gives $W_e(d)$ at most $d^{2/3}$. Ad
 value $1$ on $\Delta_3(1)$ give $\Delta_3(q)$ the value $q$. Christandl, Vrana and Zuiddam
 restate these properties as~\cite[Theorem~2.4]{ChristandlVranaZuiddam2023}. The function is only
 \emph{sub}multiplicative in general. Strassen proves that it is a genuine spectral point on a
-smaller class of tensors called oblique~\cite[p.~131]{Strassen1991Degeneration}. Over the complex
-numbers, a spectral point with lengths $\frac23$ on the unit triangle also follows from the recent
-theorem on Euclidean prices~\cite[Theorem~1.1]{OpenAI2026Euclidean}. Chapter~7 starts from a
+smaller class of tensors called oblique, defined by a condition on the coefficients that are not zero,
+which we do not need~\cite[p.~131]{Strassen1991Degeneration}. A recent theorem
+gives more. Over every field, part~2 of the theorem on Euclidean prices~\cite[Theorem~1.1]{OpenAI2026Euclidean}, which
+prices tensors whose sites are placed at points of a Euclidean space,
+applied to the unit triangle, gives a genuine spectral point under which each side has length
+$\frac23$. For that function Object~\ref{thm:sum-price} applies directly. We keep Strassen's
+functional as the main source, because it is classical and its properties are proved in print. Chapter~7 starts from a
 weaker form of that theorem and shows that the geometry of the plane forces the value $\frac32$
 per bit.
 
@@ -712,8 +747,8 @@ it.
 \begin{bookobject}[Three halves for sums: classical, given the assumption]
 \objectidentity{cor:three-halves-sum}{ATG.Tensor.PriceSystems.sum_cost_ge_three_halves}
 \draftgap{Depends on the assumption above. Lean proof and correspondence review pending}{46}
-Suppose a sum of $m$ networks on the triangle with sides of length one realizes $\Delta_3(q)$,
-with $q\ge1$. Then its largest cost is at least $\frac32(\log_2q-\log_2m)$. In particular, if
+Assume Object~\ref{assume:support-functional}. Suppose a sum of $m$ networks on the triangle with
+sides of length one realizes $\Delta_3(q)$, with $q\ge1$. Then its largest cost is at least $\frac32(\log_2q-\log_2m)$. In particular, if
 $m_q$ networks realize $\Delta_3(q)$ for each $q$ and $\log_2m_q/\log_2q\to0$, then the largest
 cost divided by $\log_2q$ has every limit point at least $\frac32$.
 \end{bookobject}
@@ -724,10 +759,17 @@ times the cost of the $r$th network. Multiply by $\frac32$. For the second state
 $\log_2q$.
 \end{proof}
 
+For messages, take $q=2^n$. If the number of summands is $m=2^{o(n)}$, the cost per bit of the most
+expensive summand is at least $\frac32$ in the limit. With $m=\sqrt q$ summands the bound falls to
+$\frac34$ per bit.
+
 This answers the question of the chapter, given the assumption. A sum of a moderate number of
 networks cannot beat $\frac32$ per bit, while $q$ cable-free summands cost nothing. For a label
-of $n$ bits, the dividing line is a number of summands that grows exponentially in $n$. Chapter~4
-showed that single networks come close to $\frac32$, so the bound cannot be improved for any $m$.
+of $n$ bits, the dividing line is a number of summands that grows exponentially in $n$. The constant
+$\frac32$ cannot be improved. Chapter~4 showed that single networks come close to $\frac32$ per bit.
+When $m$ divides $q$, split the labels into $m$ groups of $q/m$, as in Exercise~\ref{ex:split-labels},
+and use a network from Chapter~4 for each group. The largest cost is then
+$(\frac32+o(1))(\log_2q-\log_2m)$ as $q/m\to\infty$, so the corollary is sharp to leading order.
 
 Look back at the example of Section~\ref{sec:adding-networks}. If $\Delta_3(d)$ were a sum of
 three networks with one cable of dimension $d-1$ each, the corollary would give
@@ -739,8 +781,7 @@ separated by a function that looks at the whole triangle.
 from~\cite[pp.~119--120]{Strassen1988Spectrum}. The bound for sums is the argument in the proof
 of~\cite[Corollary~1.2]{OpenAI2026Arithmetic}: ``additivity before taking logarithms bounds the
 value on that sum by the largest value on a summand plus $\Delta(S)\log m$ for $m$ summands''.
-The subsection ``Points and distances'' of Section~2 of that paper states it for compatible systems
-of functionals, and Section~1.1 of~\cite{OpenAI2026Euclidean} gives it for Euclidean prices. The lemma that a sum is a
+Section~2 of that paper states it in a more general setting, and Section~1.1 of~\cite{OpenAI2026Euclidean} gives it for Euclidean prices. The lemma that a sum is a
 restriction of a direct sum is stated in both papers. The OpenAI Lean companion at revision \texttt{25d68c0} (Apache License~2.0) proves the matching
 facts in the folder \texttt{OAI/LinearAlgebra/SpectralBooks}: the axioms are
 \texttt{normalizedSpectrum} in \texttt{Spectrum.lean}, the flattening ranks are \texttt{cutSpectrum} in
@@ -756,7 +797,7 @@ between $0$ and $1$. A network is a restriction of the product of its wires, so 
 most the weighted length of its wires. A sum of $m$ networks is a restriction of their direct sum,
 which costs at most $\log_2m$ more than the most expensive summand. Flattening ranks are spectral
 points, but they charge only two sides. With equal lengths $\frac23$, which Strassen's support
-functional provides, a sum of $m$ networks has a summand of cost at least
+functional provides and which this book assumes without proof, a sum of $m$ networks has a summand of cost at least
 $\frac32(\log_2q-\log_2m)$.
 
 \begin{sectionexercises}
@@ -843,7 +884,7 @@ $\lambda\ge\log_26/(3\log_23)>0.54$.
 \draftgap{Lean solution pending}{46}
 (Difficulty 3.) Assume Object~\ref{assume:support-functional}. Show that $\Delta_3(d)$ is not a
 sum of three networks, each with a single cable of dimension $d-1$, when $d\ge64$. Can you find
-the smallest $d$ for which the argument works?
+the smallest $d\ge2$ for which the argument works?
 \end{exercise}
 
 \begin{exercise}
@@ -868,7 +909,10 @@ Use the networks of Object~\ref{prop:cuts-cannot-see}.
 \section{Optional application: cap sets}
 \label{sec:cap-sets}
 
-\emph{No later chapter depends on this section.} In the card game SET, each card has four
+\emph{No later chapter depends on this section.} Up to Object~\ref{thm:cap-set} it needs only
+Section~\ref{sec:adding-networks}, restriction from Chapter~2 and progression-free sets from
+Chapter~4, so a class can take it right after Section~\ref{sec:adding-networks}. The last
+subsection, ``Slice rank is not a price'', also needs Section~\ref{sec:price-systems}. In the card game SET, each card has four
 features, each of which takes one of three values. Three cards form a \emph{set} when, in every
 feature, they are all the same or all different. How many cards can lie on the table without
 a set among them? Write the values as $0,1,2$ modulo $3$. A card is a vector in
@@ -957,7 +1001,7 @@ $q-m_C\le m_A+m_B$, contradicting $m_A+m_B+m_C<q$.
 \end{proof}
 
 Combining Object~\ref{prop:slice-one-cable} with this lemma settles the question that the cuts left
-open for the tensor $U_d$.
+open for the tensor $U_d$, for summands with at most one cable.
 
 \begin{proseassertion}
 \objectidentity{claim:label-one-cable}{ATG.Tensor.PriceSystems.sharedLabel_one_cable_sum}
@@ -974,6 +1018,23 @@ of $t=0$. Let $Z_n$ be the tensor over $\mathbb F_3$ whose labels at each site a
 $\mathbb F_3^n$ and whose coefficient at $(x,y,z)$ is $1$ if $x+y+z=0$ and $0$ otherwise. Let $N_n$ be
 the number of vectors $v\in\{0,1,2\}^n$ with $v_1+\dots+v_n\le\frac{2n}3$, where the entries are
 added as whole numbers.
+
+Here is the plan. The test for $x+y+z=0$ can be written as a polynomial of low degree in the
+coordinates. In each monomial the degree is shared among the three sites, so some site gets at most
+a third of it. There are few monomials of such low degree, and each one gives a slice. Here is the
+smallest case.
+
+\begin{bookobject}[Worked example: one coordinate]
+\objectidentity{example:clp-one}{ATG.Tensor.PriceSystems.sumZero_one_slices}
+\draftgap{Lean example and correspondence review pending}{46}
+For $n=1$, using $-2=1$ in $\mathbb F_3$,
+\[
+  1-(x+y+z)^2=\bigl(1-y^2-z^2+yz\bigr)+\bigl(-x^2+xz\bigr)+xy .
+\]
+The first bracket does not involve $x$, so it is an $A$-slice with $u=1$. The second does not
+involve $y$, so it is a $B$-slice. The last does not involve $z$, so it is a $C$-slice. This gives
+three slices, and $3N_1=3$.
+\end{bookobject}
 
 \begin{bookobject}[The sum-zero tensor has small slice rank: recent]
 \objectidentity{lem:clp-slice}{ATG.Tensor.PriceSystems.sliceRank_sumZero_le}
@@ -998,22 +1059,16 @@ is an $A$-slice. There are at most $N_n$ vectors $a$. The other two groups give 
 at $B$ and at most $N_n$ at $C$.
 \end{proof}
 
-\begin{bookobject}[Worked example: one coordinate]
-\objectidentity{example:clp-one}{ATG.Tensor.PriceSystems.sumZero_one_slices}
-\draftgap{Lean example and correspondence review pending}{46}
-For $n=1$, using $-2=1$ in $\mathbb F_3$,
-\[
-  1-(x+y+z)^2=\bigl(1-y^2-z^2+yz\bigr)+\bigl(-x^2+xz\bigr)+xy .
-\]
-The first bracket does not involve $x$, so it is an $A$-slice with $u=1$. The second does not
-involve $y$, so it is a $B$-slice. The last does not involve $z$, so it is a $C$-slice. This gives
-three slices, and $3N_1=3$.
-\end{bookobject}
+
+It remains to see that $N_n$ is much smaller than $3^n$. A typical vector in $\{0,1,2\}^n$ has digit
+sum near $n$, so a sum of at most $\frac{2n}3$ is rare. To count the rare vectors we give each vector
+the weight $t^{v_1+\dots+v_n}$ with $t<1$, which favours small sums; Exercise~\ref{ex:optimal-t}
+explains the choice $t=\frac35$.
 
 \begin{bookobject}[Counting small digit sums]
 \objectidentity{lem:count-small-sum}{ATG.Tensor.PriceSystems.card_small_sum_le}
 \draftgap{Lean proof and correspondence review pending}{46}
-For every $0<t\le1$, $N_n\le t^{-2n/3}(1+t+t^2)^n$. With $t=\frac35$,
+Let $n\ge1$. For every $0<t\le1$, $N_n\le t^{-2n/3}(1+t+t^2)^n$. With $t=\frac35$,
 \[
   N_n\le\Bigl(\tfrac{117649}{5625}\Bigr)^{n/3}<2.756^n .
 \]
@@ -1031,7 +1086,7 @@ $\bigl(\frac53\bigr)^2\bigl(\frac{49}{25}\bigr)^3=\frac{117649}{5625}<20.92$, an
 \begin{bookobject}[Cap sets are exponentially small: recent]
 \objectidentity{thm:cap-set}{ATG.Tensor.PriceSystems.capSet_card_le}
 \draftgap{Lean proof and correspondence review pending. Compare the Lean 3 formalization of Dahmen, H\"olzl and Lewis}{46}
-Every cap set $A\subseteq\mathbb F_3^n$ has $|A|\le3N_n<3\cdot2.756^n$.
+Let $n\ge1$. Every cap set $A\subseteq\mathbb F_3^n$ has $|A|\le3N_n<3\cdot2.756^n$.
 \end{bookobject}
 \begin{proof}
 Restrict $Z_n$ to $A$: at each site keep only the labels in $A$. This is a restriction, so by
@@ -1042,7 +1097,9 @@ named by $A$. By Object~\ref{lem:diagonal-slice-rank} its slice rank is $|A|$. F
 Object~\ref{lem:count-small-sum}.
 \end{proof}
 
-The bound is better than the trivial $3^n$ from $n=4$ on (Exercise~\ref{ex:small-n}). For the
+The bound is better than the trivial $3^n$ from $n=4$ on. For $n\ge13$ this follows from
+$3\cdot2.756^n<3^n$, and for $4\le n\le12$ it is a finite check of $N_n$
+(Exercise~\ref{ex:small-n} does $n\le4$). For the
 networks of Chapter~4 it means that cap sets give a cost per bit of at least
 $3\log_23/(\log_23+\log_22.756)>1.56$ for large $n$. So they cannot reach $\frac32$, while the sets of
 Behrend in the cyclic groups can (Object~\ref{thm:triangle-rate}).
@@ -1181,6 +1238,13 @@ the complex numbers?
 \end{exercise}
 
 \begin{exercise}
+\objectidentity{ex:slice-subadditive-direct}{ATG.Exercises.PriceSystems.sliceRank_directSum_le}
+\draftgap{Lean solution pending}{46}
+(Difficulty 3.) Show that the slice rank of $S\oplus T$ is at most the sum of the slice ranks of $S$ and
+$T$. Compute the slice rank of $W_{AB}(2)\oplus W_{AC}(2)\oplus W_{BC}(2)$.
+\end{exercise}
+
+\begin{exercise}
 \objectidentity{ex:cap-p}{ATG.Exercises.PriceSystems.progression_free_mod_p}
 \draftgap{Lean solution pending}{46}
 (Difficulty 4.) Let $p$ be an odd prime and $A\subseteq\mathbb F_p^n$ a set in which $x+y=2z$ with
@@ -1189,12 +1253,6 @@ $v\in\{0,\dots,p-1\}^n$ with $v_1+\dots+v_n\le\frac{(p-1)n}3$. \emph{Hint:} $1-t
 of $t=0$ in $\mathbb F_p$.
 \end{exercise}
 
-\begin{exercise}
-\objectidentity{ex:slice-subadditive-direct}{ATG.Exercises.PriceSystems.sliceRank_directSum_le}
-\draftgap{Lean solution pending}{46}
-(Difficulty 3.) Show that the slice rank of $S\oplus T$ is at most the sum of the slice ranks of $S$ and
-$T$. Compute the slice rank of $W_{AB}(2)\oplus W_{AC}(2)\oplus W_{BC}(2)$.
-\end{exercise}
 \end{sectionexercises}
 
 \section*{Looking back}
@@ -1205,7 +1263,7 @@ sum of networks must be measured by its number of summands and its most expensiv
 Cuts bound sums only by about $1$ per bit, because different summands can be the largest at different
 cuts. Strassen's spectral points are monotone, additive and multiplicative. Each gives the wires lengths,
 bounds the price of a network by the weighted length of its wires, and bounds a sum of $m$ networks
-with a loss of $\log_2m$. With equal lengths $\frac23$, which Strassen's upper support functional
+with a loss of $\log_2m$. Assuming, without proof here, the equal lengths $\frac23$ that Strassen's upper support functional
 supplies, a sum of $m$ networks sharing $q$ labels has a summand of cost at least
 $\frac32(\log_2q-\log_2m)$. Slice rank, which counts one-cable summands, bounds cap sets but is not a
 spectral point.

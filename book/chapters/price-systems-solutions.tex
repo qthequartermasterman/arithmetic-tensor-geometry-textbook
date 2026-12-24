@@ -31,8 +31,9 @@ table, so for these networks the cut bound is attained at every cut.
 The terms of $U_2$ are those at $(1,2,2)$, $(2,1,2)$ and $(2,2,1)$. Renaming $2$ as $0$ gives
 $(1,0,0)$, $(0,1,0)$ and $(0,0,1)$, the three terms of $W$. The cables of the three networks have
 dimension $d-1=1$, so all three are cable-free: the decomposition writes $W$ as a sum of three simple
-tensors. Since $W$ has tensor rank $3$, Exercise~\ref{ex:cable-free-rank} shows that it is not a sum of two
-cable-free networks, so here the three summands cannot be reduced.
+tensors. A cable-free network contracts to a simple tensor by Exercise~\ref{ex:trivial-edges}, so a sum
+of two of them would give $W$ tensor rank at most $2$. Since $W$ has tensor rank $3$, the three summands
+cannot be reduced to two.
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:split-labels}]
@@ -254,10 +255,12 @@ $\log_26\le3\lambda\log_23$. So $\lambda\ge\log_26/(3\log_23)\approx0.5436$.
 \solutionfor{ex:cw-excluded}
 \draftgap{Lean solution and correspondence review pending}{46}
 If $\Delta_3(d)$ were such a sum, Object~\ref{cor:three-halves-sum} with $m=3$ would give
-$\log_2(d-1)\ge\frac32(\log_2d-\log_23)$, that is $d-1\ge(d/3)^{3/2}$. Let
-$g(d)=(d/3)^{3/2}-(d-1)$. Its derivative $\frac12(d/3)^{1/2}-1$ is positive for $d>12$. At $d=25$,
-$(25/3)^{3/2}\approx24.06>24$, while at $d=24$, $8^{3/2}\approx22.63<23$. So the argument works exactly for
-$d\ge25$, in particular for $d\ge64$. Slice rank does better: Object~\ref{claim:label-one-cable} excludes every
+$\log_2(d-1)\ge\frac32(\log_2d-\log_23)$, that is $d-1\ge(d/3)^{3/2}$. The argument works exactly when
+$g(d)=(d/3)^{3/2}-(d-1)$ is positive. Its derivative $\frac12(d/3)^{1/2}-1$ is negative for $d<12$ and
+positive for $d>12$, so $g$ decreases up to $12$ and increases after. Now $g(2)=(2/3)^{3/2}-1<0$ and
+$g(24)=8^{3/2}-23\approx-0.37<0$, so $g<0$ for every $2\le d\le24$. At $d=25$,
+$(25/3)^{3/2}\approx24.06>24$, so $g(25)>0$, and $g$ stays positive after that. The smallest $d\ge2$ is
+therefore $25$, and the argument works for every $d\ge25$, in particular for $d\ge64$. Slice rank does better: Object~\ref{claim:label-one-cable} excludes every
 $d\ge4$, without any assumption.
 \end{solution}
 
@@ -266,9 +269,10 @@ $d\ge4$, without any assumption.
 \solutionfor{ex:lengths-sum-two}
 \draftgap{Lean solution and correspondence review pending}{46}
 Let $B$ be a progression-free subset of a finite abelian group $G$. By Object~\ref{thm:progression-network}, $\Delta_3(|G||B|)$ is realized with three sides of dimension $|G|$, so
-$\log_2|G|+\log_2|B|\le(\lambda_{AB}+\lambda_{AC}+\lambda_{BC})\log_2|G|$. In the proof of
-Object~\ref{prop:sphere-block} in Chapter~4, the group has $m=2^{d(d+1)}-1$ elements and
-$\log_2(m|B|)\ge2d^2-d-1-\log_2d$, while $\log_2m<d(d+1)$. Dividing,
+$\log_2|G|+\log_2|B|\le(\lambda_{AB}+\lambda_{AC}+\lambda_{BC})\log_2|G|$. Apply
+Object~\ref{thm:behrend-sets} with $M=2^d$. The group of integers modulo $m=(2M)^d-1=2^{d(d+1)}-1$ has a
+progression-free subset $B$ with $|B|\ge M^{d-2}/d=2^{d(d-2)}/d$. Since $2^{d(d+1)-1}\le m<2^{d(d+1)}$,
+we get $\log_2(m|B|)\ge d(d+1)-1+d(d-2)-\log_2d=2d^2-d-1-\log_2d$ and $\log_2m<d(d+1)$. Dividing,
 $\lambda_{AB}+\lambda_{AC}+\lambda_{BC}\ge(2d^2-d-1-\log_2d)/(d^2+d)$ for every $d\ge2$. The right side
 tends to $2$.
 \end{solution}
@@ -370,7 +374,8 @@ The labels of $P$ are $x$ at $A$, pairs $(x,z)$ at $B$ and $z$ at $C$, and
 $P=\sum_{x,z}e_x\otimes e_{(x,z)}\otimes e_z=\sum_xe_x\otimes\bigl(\sum_ze_{(x,z)}\otimes e_z\bigr)$, a sum of two
 $A$-slices. A sum of two $B$-slices has flattening rank at most $2$ at $B$, but the flattening of $P$ at $B$ has
 four nonzero rows with disjoint supports, so rank $4$. So $P$ is not a sum of two $B$-slices, although its slice
-rank is $2$.
+rank is $2$: it is at least $2$ by the proof of Object~\ref{prop:slice-not-spectral}, because $P$ restricts
+to $\Delta_3(2)$.
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:optimal-t}]
@@ -416,6 +421,18 @@ in which each exponent is at most $2$, but its monomials have total degree up to
 exponent sum of at most $\frac{2n}3$ then fails.
 \end{solution}
 
+\begin{solution}[Exercise~\ref{ex:slice-subadditive-direct}]
+\objectidentity{sol:slice-subadditive-direct}{ATG.Exercises.PriceSystems.sliceRank_directSum_le}
+\solutionfor{ex:slice-subadditive-direct}
+\draftgap{Lean solution and correspondence review pending}{46}
+Place each slice of $S$ in the first block at every site, padding with zeros; an $A$-slice $u\otimes M$ stays an
+$A$-slice. Do the same for $T$ in the second block. Then $S\oplus T$ is the sum of the padded slices. For
+$D=W_{AB}(2)\oplus W_{AC}(2)\oplus W_{BC}(2)$ this gives at most $3$. Keep at each site only the labels of one
+nonzero term from each of the three wires, for example the first value of each cable. The three kept terms use
+different labels at every site, and no other nonzero term survives, so the result is $\Delta_3(3)$. Hence the slice
+rank of $D$ is at least $3$, and it equals $3$.
+\end{solution}
+
 \begin{solution}[Exercise~\ref{ex:cap-p}]
 \objectidentity{sol:cap-p}{ATG.Exercises.PriceSystems.progression_free_mod_p}
 \solutionfor{ex:cap-p}
@@ -428,14 +445,3 @@ rank at most $3N_{p,n}$. Restricting to $A$ gives the diagonal: $x+y-2z=0$ force
 Objects~\ref{lem:slice-monotone} and~\ref{lem:diagonal-slice-rank}, $|A|\le3N_{p,n}$.
 \end{solution}
 
-\begin{solution}[Exercise~\ref{ex:slice-subadditive-direct}]
-\objectidentity{sol:slice-subadditive-direct}{ATG.Exercises.PriceSystems.sliceRank_directSum_le}
-\solutionfor{ex:slice-subadditive-direct}
-\draftgap{Lean solution and correspondence review pending}{46}
-Place each slice of $S$ in the first block at every site, padding with zeros; an $A$-slice $u\otimes M$ stays an
-$A$-slice. Do the same for $T$ in the second block. Then $S\oplus T$ is the sum of the padded slices. For
-$D=W_{AB}(2)\oplus W_{AC}(2)\oplus W_{BC}(2)$ this gives at most $3$. Keep at each site only the labels of one
-nonzero term from each of the three wires, for example the first value of each cable. The three kept terms use
-different labels at every site, and no other nonzero term survives, so the result is $\Delta_3(3)$. Hence the slice
-rank of $D$ is at least $3$, and it equals $3$.
-\end{solution}
