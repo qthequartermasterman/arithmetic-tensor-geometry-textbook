@@ -1,6 +1,10 @@
 import ATG.Tensor.Cuts
 import ATG.Tensor.RankStability
 import Mathlib.Data.ZMod.Basic
+import Mathlib.Analysis.Matrix.Normed
+import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Analysis.Matrix.Spectrum
+import Mathlib.Analysis.MeanInequalities
 
 /-!
 # Rank with a small error and a divisible error
@@ -902,5 +906,238 @@ theorem rank_one_family {r q : ℕ} (hr : 2 ≤ r) (hq : 1 ≤ q) :
       _ = _ := by simp [mul_comm]
 
 end BothErrors
+
+/-! ## A minor cannot be too small -/
+
+section MinorBelow
+
+variable {m n : Type} [Fintype m] [Fintype n]
+
+/-- The exponent `e(j) = q (s - j) - b j` in the proof of `minor_ge`. -/
+def exponent (q b s j : ℕ) : ℤ := q * ((s : ℤ) - j) - b * j
+
+/-- Taking a factor `2 ^ (-b)` out of each of `j` rows and a factor `2 ^ q` out of each of the
+other `s - j` rows takes out `2 ^ e(j)` in all. -/
+theorem prod_factors {s : ℕ} (q b : ℕ) (T : Finset (Fin s)) :
+    ∏ i : Fin s, (if i ∈ T then ((2 : ℝ) ^ b)⁻¹ else 2 ^ q) = 2 ^ exponent q b s T.card := by
+  rw [Finset.prod_ite, Finset.prod_const, Finset.prod_const, Finset.filter_mem_eq_inter,
+    Finset.univ_inter]
+  have count := Finset.card_filter_add_card_filter_not (s := Finset.univ) (fun i : Fin s => i ∈ T)
+  rw [Finset.filter_mem_eq_inter, Finset.univ_inter, Finset.card_univ, Fintype.card_fin] at count
+  have exponent_eq : exponent q b s T.card =
+      ((q * (Finset.univ.filter fun i : Fin s => i ∉ T).card : ℕ) : ℤ) - ((b * T.card : ℕ) : ℤ) := by
+    have total : (s : ℤ) = T.card + (Finset.univ.filter fun i : Fin s => i ∉ T).card := by
+      exact_mod_cast count.symm
+    unfold exponent
+    push_cast
+    linear_combination (q : ℤ) * total
+  rw [exponent_eq, zpow_sub₀ two_ne_zero, zpow_natCast, zpow_natCast, pow_mul, pow_mul, inv_pow,
+    div_eq_mul_inv, mul_comm]
+
+/-- If some rows of `P` are rows of `A` and there are more of them than the rank of `A`, then the
+determinant of `P` is `0`. -/
+theorem det_eq_zero_of_rank_lt {s : ℕ} (A P : Matrix (Fin s) (Fin s) ℝ) (T : Finset (Fin s))
+    (rows : ∀ i ∈ T, P i = A i) (lt : A.rank < T.card) : P.det = 0 := by
+  by_contra h
+  have independent : LinearIndependent ℝ (fun i : T => A i) := by
+    have := (Matrix.linearIndependent_rows_of_det_ne_zero h).comp (fun i : T => (i : Fin s))
+      Subtype.val_injective
+    convert this using 1
+    funext i
+    exact (rows i i.2).symm
+  have rank : (A.submatrix (fun i : T => (i : Fin s)) id).rank = T.card := by
+    rw [Matrix.rank_eq_finrank_span_row, ← Fintype.card_coe T]
+    exact finrank_span_eq_card independent
+  have := Matrix.rank_submatrix_le A (fun i : T => (i : Fin s)) id
+  omega
+
+/-- **A lower bound from divisibility.** Let the entries of `Z₀` lie in `2 ^ (-b) ℤ` and those of
+`G₀` in `2 ^ q ℤ`. If a minor `D` of `Z₀ + G₀` of order `s` is not `0` and `rank Z₀ ≤ R ≤ s`, then
+`|D| ≥ 2 ^ (q (s - R) - b R)`. The text assumes `q ≥ 1`; the proof does not need it. -/
+theorem minor_ge {s : ℕ} (b q : ℕ) (Z₀ G₀ : Matrix m n ℝ)
+    (hZ : ∀ i j, ∃ k : ℤ, Z₀ i j = k / 2 ^ b) (hG : ∀ i j, ∃ k : ℤ, G₀ i j = 2 ^ q * k)
+    (ρ : Fin s ↪ m) (κ : Fin s ↪ n) (nonzero : ((Z₀ + G₀).submatrix ρ κ).det ≠ 0)
+    {R : ℕ} (rank : Z₀.rank ≤ R) (le : R ≤ s) :
+    (2 : ℝ) ^ exponent q b s R ≤ |((Z₀ + G₀).submatrix ρ κ).det| := by
+  choose kZ hkZ using hZ
+  choose kG hkG using hG
+  set A := Z₀.submatrix ρ κ with hA
+  set C := G₀.submatrix ρ κ with hC
+  -- The matrix with the rows in `T` from `Z₀` and the other rows from `G₀`.
+  let P : Finset (Fin s) → Matrix (Fin s) (Fin s) ℝ :=
+    fun T => Matrix.of (T.piecewise (fun i => A i) fun i => C i)
+  -- Expand the determinant by linearity in each row, taking the row from `Z₀` or from `G₀`.
+  have expand : ((Z₀ + G₀).submatrix ρ κ).det = ∑ T : Finset (Fin s), (P T).det :=
+    (Matrix.detRowAlternating (n := Fin s) (R := ℝ)).map_add_univ A C
+  -- Each term is a whole multiple of `2 ^ e(R)`.
+  have term : ∀ T : Finset (Fin s),
+      ∃ k : ℤ, (P T).det = 2 ^ exponent q b s R * k := by
+    intro T
+    by_cases large : R < T.card
+    · -- More than `R` rows from `Z₀` are dependent.
+      refine ⟨0, ?_⟩
+      rw [Int.cast_zero, mul_zero]
+      exact det_eq_zero_of_rank_lt A _ T (fun i hi => by simp [P, hi])
+        (lt_of_le_of_lt ((Matrix.rank_submatrix_le Z₀ ρ κ).trans rank) large)
+    · -- Take the factors out of the rows: a matrix with whole entries remains.
+      push Not at large
+      let N : Matrix (Fin s) (Fin s) ℤ :=
+        fun i j => if i ∈ T then kZ (ρ i) (κ j) else kG (ρ i) (κ j)
+      have scaled : P T = Matrix.of fun i j =>
+          (if i ∈ T then ((2 : ℝ) ^ b)⁻¹ else 2 ^ q) * ((N i j : ℤ) : ℝ) := by
+        ext i j
+        by_cases hi : i ∈ T
+        · simp [P, hi, N, hA, hkZ, div_eq_inv_mul]
+        · simp [P, hi, N, hC, hkG]
+      have cast : (Matrix.of fun i j => ((N i j : ℤ) : ℝ)).det = ((N.det : ℤ) : ℝ) :=
+        (RingHom.map_det (Int.castRingHom ℝ) N).symm
+      -- Since `e` decreases, `2 ^ e(j)` is a multiple of `2 ^ e(R)` for `j ≤ R`.
+      have shift : exponent q b s T.card =
+          exponent q b s R + (((q + b) * (R - T.card) : ℕ) : ℤ) := by
+        unfold exponent
+        push_cast [Nat.cast_sub large]
+        ring
+      refine ⟨N.det * 2 ^ ((q + b) * (R - T.card)), ?_⟩
+      rw [scaled, Matrix.det_mul_row, prod_factors, cast, shift, zpow_add₀ two_ne_zero,
+        zpow_natCast]
+      push_cast
+      ring
+  choose k hk using term
+  have whole : ((Z₀ + G₀).submatrix ρ κ).det =
+      2 ^ exponent q b s R * ((∑ T, k T : ℤ) : ℝ) := by
+    rw [expand, Finset.sum_congr rfl fun T _ => hk T, ← Finset.mul_sum]
+    push_cast
+    rfl
+  -- A nonzero whole multiple of `2 ^ e(R)` is at least `2 ^ e(R)`.
+  have K_ne : (∑ T, k T : ℤ) ≠ 0 := by
+    intro zero
+    apply nonzero
+    rw [whole, zero, Int.cast_zero, mul_zero]
+  have one_le : (1 : ℝ) ≤ |((∑ T, k T : ℤ) : ℝ)| := by
+    rw [← Int.cast_abs]
+    exact_mod_cast Int.one_le_abs K_ne
+  have positive : (0 : ℝ) < 2 ^ exponent q b s R := zpow_pos two_pos _
+  rw [whole, abs_mul, abs_of_pos positive]
+  exact le_mul_of_one_le_right positive.le one_le
+
+end MinorBelow
+
+/-! ## A minor cannot be too large -/
+
+section MinorAbove
+
+/-- **Determinant and norm.** For a real `s × s` matrix with `s ≥ 1`,
+`|det M| ≤ (‖M‖_F / √s) ^ s`. The proof uses the singular values: their squares are the
+eigenvalues of `Mᵀ M`, their product is `|det M|` and the sum of their squares is `‖M‖_F²`. -/
+theorem abs_det_le {s : ℕ} (hs : 1 ≤ s) (M : Matrix (Fin s) (Fin s) ℝ) :
+    |M.det| ≤ (frobeniusNorm M / √s) ^ s := by
+  have psd := Matrix.posSemidef_conjTranspose_mul_self M
+  -- The squares `σᵢ²` of the singular values: the eigenvalues of `Mᵀ M`.
+  set σsq := psd.1.eigenvalues with hσsq
+  have nonneg : ∀ i, 0 ≤ σsq i := psd.eigenvalues_nonneg
+  have det_sq : M.det ^ 2 = ∏ i, σsq i := by
+    have product := psd.1.det_eq_prod_eigenvalues
+    rw [Matrix.det_mul, Matrix.det_conjTranspose] at product
+    simpa [sq] using product
+  have norm_sq : frobeniusNorm M ^ 2 = ∑ i, σsq i := by
+    have trace := psd.1.trace_eq_sum_eigenvalues
+    simp only [RCLike.ofReal_real_eq_id, id] at trace
+    rw [frobeniusNorm_sq, ← hσsq, ← trace, Matrix.trace, Finset.sum_comm]
+    simp [Matrix.mul_apply, sq]
+  -- The inequality of the means for the numbers `σᵢ²`.
+  have s_pos : (0 : ℝ) < s := by exact_mod_cast hs
+  have means : ∏ i, σsq i ≤ ((∑ i, σsq i) / s) ^ s := by
+    have := Real.geom_mean_le_arith_mean Finset.univ (fun _ => (1 : ℝ)) σsq
+      (fun _ _ => zero_le_one) (by simp [s_pos]) (fun i _ => nonneg i)
+    simp only [Real.rpow_one, one_mul, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+      nsmul_eq_mul, mul_one] at this
+    rw [Real.rpow_inv_le_iff_of_pos (Finset.prod_nonneg fun i _ => nonneg i)
+      (div_nonneg (Finset.sum_nonneg fun i _ => nonneg i) s_pos.le) s_pos,
+      Real.rpow_natCast] at this
+    exact this
+  -- Raise both sides to the power `s / 2`.
+  have bound : M.det ^ 2 ≤ ((frobeniusNorm M / √s) ^ s) ^ 2 := by
+    rw [det_sq, ← pow_mul, mul_comm, pow_mul, div_pow, Real.sq_sqrt s_pos.le, norm_sq]
+    exact means
+  rw [← sq_abs] at bound
+  exact (pow_le_pow_iff_left₀ (abs_nonneg _)
+    (pow_nonneg (div_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)) _) two_ne_zero).mp bound
+
+/-- The Frobenius norm of a part of a matrix is at most that of the matrix. -/
+theorem frobeniusNorm_submatrix_le {m n k l : Type} [Fintype m] [Fintype n] [Fintype k]
+    [Fintype l] (M : Matrix m n ℝ) (ρ : k ↪ m) (κ : l ↪ n) :
+    frobeniusNorm (M.submatrix ρ κ) ≤ frobeniusNorm M := by
+  classical
+  unfold frobeniusNorm
+  apply Real.sqrt_le_sqrt
+  calc ∑ i, ∑ j, M.submatrix ρ κ i j ^ 2
+      = ∑ a ∈ Finset.univ.map ρ, ∑ b ∈ Finset.univ.map κ, M a b ^ 2 := by
+        simp [Finset.sum_map]
+    _ ≤ ∑ a ∈ Finset.univ.map ρ, ∑ b, M a b ^ 2 :=
+        Finset.sum_le_sum fun a _ => Finset.sum_le_sum_of_subset_of_nonneg
+          (Finset.subset_univ _) fun _ _ _ => sq_nonneg _
+    _ ≤ ∑ a, ∑ b, M a b ^ 2 := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _)
+        fun _ _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
+
+/-- The Frobenius norm is the norm of the Frobenius normed group. -/
+theorem frobeniusNorm_eq_norm {m n : Type} [Fintype m] [Fintype n] (M : Matrix m n ℝ) :
+    frobeniusNorm M = @Norm.norm _ Matrix.frobeniusSeminormedAddCommGroup.toNorm M := by
+  rw [Matrix.frobenius_norm_def, frobeniusNorm, Real.sqrt_eq_rpow]
+  simp only [Real.rpow_two, Real.norm_eq_abs, sq_abs]
+
+/-- The triangle inequality for the Frobenius norm. -/
+theorem frobeniusNorm_sub_le {m n : Type} [Fintype m] [Fintype n] (M N : Matrix m n ℝ) :
+    frobeniusNorm (M - N) ≤ frobeniusNorm M + frobeniusNorm N := by
+  let _ := @Matrix.frobeniusSeminormedAddCommGroup m n ℝ _ _ _
+  rw [frobeniusNorm_eq_norm, frobeniusNorm_eq_norm, frobeniusNorm_eq_norm]
+  exact norm_sub_le M N
+
+/-- A part of the identity matrix of order `s` has at most one `1` in each row, so its norm is at
+most `√s`. -/
+theorem frobeniusNorm_one_submatrix_le {m : Type} [Fintype m] [DecidableEq m] {s : ℕ}
+    (ρ κ : Fin s ↪ m) : frobeniusNorm ((1 : Matrix m m ℝ).submatrix ρ κ) ≤ √s := by
+  classical
+  unfold frobeniusNorm
+  apply Real.sqrt_le_sqrt
+  calc ∑ i, ∑ j, (1 : Matrix m m ℝ).submatrix ρ κ i j ^ 2
+      = ∑ i : Fin s, ((Finset.univ.filter fun j => ρ i = κ j).card : ℝ) := by
+        refine Finset.sum_congr rfl fun i _ => ?_
+        rw [← Finset.sum_boole]
+        refine Finset.sum_congr rfl fun j _ => ?_
+        simp only [Matrix.submatrix_apply, Matrix.one_apply]
+        split_ifs <;> norm_num
+    _ ≤ ∑ _i : Fin s, (1 : ℝ) := by
+        refine Finset.sum_le_sum fun i _ => ?_
+        have one : (Finset.univ.filter fun j => ρ i = κ j).card ≤ 1 :=
+          Finset.card_le_one.mpr fun a ha c hc => by
+            simp only [Finset.mem_filter] at ha hc
+            exact κ.injective (ha.2.symm.trans hc.2)
+        exact_mod_cast one
+    _ = s := by simp
+
+/-- **An upper bound from size.** If `‖E₀‖_F ≤ ε √r` for a real `r × r` matrix `E₀`, then every
+minor `D` of `I_r - E₀` of order `s ≥ 1` satisfies `|D| ≤ (1 + ε √(r/s)) ^ s`. The text assumes
+`ε ≥ 0`; the proof does not need it. -/
+theorem minor_le {m : Type} [Fintype m] [DecidableEq m] (E₀ : Matrix m m ℝ) {ε : ℝ}
+    (small : frobeniusNorm E₀ ≤ ε * √(Fintype.card m)) {s : ℕ} (hs : 1 ≤ s) (ρ κ : Fin s ↪ m) :
+    |((1 - E₀).submatrix ρ κ).det| ≤ (1 + ε * √(Fintype.card m / s)) ^ s := by
+  set M := (1 - E₀).submatrix ρ κ
+  have s_pos : (0 : ℝ) < √s := Real.sqrt_pos.mpr (by exact_mod_cast hs)
+  -- By the triangle inequality, `‖M‖_F ≤ √s + ε √r`.
+  have norm : frobeniusNorm M ≤ √s + ε * √(Fintype.card m) := by
+    have split : M = (1 : Matrix m m ℝ).submatrix ρ κ - E₀.submatrix ρ κ :=
+      Matrix.submatrix_sub _ _ _ _
+    rw [split]
+    exact (frobeniusNorm_sub_le _ _).trans (add_le_add (frobeniusNorm_one_submatrix_le ρ κ)
+      ((frobeniusNorm_submatrix_le E₀ ρ κ).trans small))
+  -- Divide by `√s` and use `abs_det_le`.
+  have divided : frobeniusNorm M / √s ≤ 1 + ε * √(Fintype.card m / s) := by
+    rw [Real.sqrt_div' _ (Nat.cast_nonneg s), div_le_iff₀ s_pos]
+    calc frobeniusNorm M ≤ √s + ε * √(Fintype.card m) := norm
+      _ = (1 + ε * (√(Fintype.card m) / √s)) * √s := by field_simp
+  exact (abs_det_le hs M).trans (pow_le_pow_left₀
+    (div_nonneg (Real.sqrt_nonneg _) s_pos.le) divided s)
+
+end MinorAbove
 
 end ATG.Tensor.TwoErrors
