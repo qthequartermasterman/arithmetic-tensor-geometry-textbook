@@ -328,9 +328,9 @@ multiplications, and $r^k=(m^{\log_mr})^k=(m^k)^{\log_mr}$.
 \draftgap{Lean solution and correspondence review pending}{33}
 The row of the flattening indexed by $E^{ij}$ has its nonzero entries, all equal to $1$, in the columns
 $(E^{jk},E_{ik})$ for $k=1,\dots,n$. Such a column determines $i$ and $j$, so different rows have their nonzero entries in
-different columns. The $n^2$ rows are not zero, so they are independent and the rank is $n^2$. If local maps send
-$\Delta_3(r)$ to $\mu_n$, the flattening of $\mu_n$ is a product with the flattening of $\Delta_3(r)$ as one factor.
-The latter has rank $r$, so $n^2\le r$.
+different columns. The $n^2$ rows are not zero, so they are independent and the rank is $n^2$. The
+flattening of $\Delta_3(r)$ has rank $r$ by Object~\ref{lem:shared-label-rank}, and local maps do not raise it, by
+Object~\ref{thm:ch3-restriction-rank}. So $n^2\le r$.
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:labels-from-multiplication}]
@@ -348,9 +348,14 @@ $3\log_2n=\frac32\log_2n^2$. Object~\ref{thm:never-attained} excludes this when 
 \objectidentity{sol:label-inequality}{ATG.Exercises.ManyCopies.label_inequality}
 \solutionfor{ex:label-inequality}
 \draftgap{Lean solution and correspondence review pending}{33}
-Local maps multiply the flattening at $A$ on both sides by matrices, so they cannot increase its rank. By
-Object~\ref{lem:shared-label-rank} the ranks are $q$ and $r$, so $q\le r$. Now $k$ copies of the six-label network show
-that $\Delta_3(6^k)$ is a restriction of $\mu_{3^k}$. When $3^k\le2^l$, sending the unused matrix units to zero makes
-$\mu_{3^k}$ a restriction of $\mu_{2^l}$, which is a restriction of $\Delta_3(7^l)$. Restrictions compose, so
-$6^k\le7^l$.
+Here $k$ copies of the six-label network show that $\Delta_3(6^k)$ is a restriction of $\mu_{3^k}$. When
+$3^k\le2^l$, sending the unused matrix units to zero makes $\mu_{3^k}$ a restriction of $\mu_{2^l}$,
+which is a restriction of $\Delta_3(7^l)$ by Object~\ref{lem:restriction-product}. Restrictions compose, so
+Exercise~\ref{ex:ch2-shared-label-order} gives $6^k\le7^l$.
+
+If $\mu_2$ is a restriction of $\Delta_3(r)$, the same argument gives $6^k\le r^l$. Let $l$ be the least whole number
+with $3^k\le2^l$, so that $l<1+k\log_23$. Since $\mu_2\ne0$, we have $r\ge1$ and $\log_2r\ge0$. Taking logarithms,
+$k\log_26\le l\log_2r\le(1+k\log_23)\log_2r$. Divide by $k$ and let $k\to\infty$. This gives
+$\log_26\le\log_23\cdot\log_2r$, that is, $\log_2r\ge\log_36$. The bound is weaker than the earlier one:
+$\log_36<1.64$, while Exercise~\ref{ex:multiplication-rank} gives $r\ge4$ and $\log_2r\ge2$.
 \end{solution}

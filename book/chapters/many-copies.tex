@@ -12,11 +12,12 @@ $\frac32$ per bit, and explain why no network costs exactly that.
 
 \paragraph{What we use.} From Chapter~1 we need the contraction formula, the path
 network, the cut inequalities and the cost bound. Section~\ref{sec:three-halves} also uses the ranks of
-matrices. From Chapter~2 we need that restrictions compose. The cut bound of
-Chapter~3 explains why the lower bound has nothing to do with the particular
+matrices. From Chapter~2 we need that restrictions compose
+(Object~\ref{thm:ch2-restriction-trans}). The cut bound of Chapter~3
+(Object~\ref{thm:ch3-cut-bound}) explains why the lower bound has nothing to do with the particular
 network, but its triangle case from Chapter~1 is enough here. The optional
-Section~\ref{sec:fast-multiplication} uses the seven products of Chapter~2.
-\draftgap{Chapters 2 and 3 are still in review as pull requests 32 and 36, so their objects are named here without links}{33}
+Section~\ref{sec:fast-multiplication} uses the seven products of
+Chapter~2 (Object~\ref{ex:ch2-strassen}).
 
 \begin{figure}[ht]
 \centering
@@ -72,7 +73,6 @@ is not in its list, so $B$ gives the pattern weight zero.
 
 \begin{bookobject}[Six labels: arranged for this book]
 \objectidentity{example:six-labels}{ATG.Tensor.ManyCopies.six_labels}
-\draftgap{Lean proof and correspondence review pending}{33}
 There is a network whose three sides have dimension $3$ and which realizes
 $\Delta_3(6)$. With sides of length one it costs $3\log_23<4.76$, while the path
 for six labels costs $2\log_26>5.16$.
@@ -93,24 +93,36 @@ $\log_227<4.76$ and $\log_236>5.16$.
 
 The third cable helps. We measure by how much with the cost per bit.
 
-\begin{bookobject}[Least cost and rate]
+\begin{bookobject}[Least cost]
 \objectidentity{def:least-cost}{ATG.Tensor.ManyCopies.leastCost}
-\draftgap{Lean definition and correspondence review pending}{33}
 Fix a field $K$. For $q\ge1$ let $\kappa(q)$ be the least cost
 $\log_2d_{AB}+\log_2d_{AC}+\log_2d_{BC}$ of a three-site network over $K$ that realizes
-$\Delta_3(q)$. For $q\ge2$ the \emph{rate} is $\rho(q)=\kappa(q)/\log_2q$, the cost
-per bit.
+$\Delta_3(q)$.
 \end{bookobject}
 
-The minimum exists. The path is one such network, and only finitely many triples of
-positive whole numbers have a product no larger than the path's. The cost bound of
+\begin{proseassertion}
+\objectidentity{claim:least-cost-exists}{ATG.Tensor.ManyCopies.leastCost_isLeast}
+For $q\ge1$ there is a cheapest network, so the minimum exists.
+\end{proseassertion}
+Indeed, the path is one network that realizes $\Delta_3(q)$, and only finitely many triples of
+positive whole numbers have a product no larger than the path's.
+
+\begin{proseassertion}
+\objectidentity{def:rate}{ATG.Tensor.ManyCopies.rate}
+For $q\ge2$ the \emph{rate} is $\rho(q)=\kappa(q)/\log_2q$, the cost per bit.
+\end{proseassertion}
+
+The cost bound of
 Chapter~1, Object~\ref{thm:cost-bound}, and the path together say the following.
 \begin{proseassertion}
 \objectidentity{claim:rate-range}{ATG.Tensor.ManyCopies.rate_range}
 For every $q\ge2$ we have $\frac32\le\rho(q)\le2$.
-\draftgap{Lean proof pending}{33}
 \end{proseassertion}
+
+\begin{proseassertion}
+\objectidentity{claim:six-label-rate}{ATG.Tensor.ManyCopies.six_labels_rate}
 Six labels give $\rho(6)\le3\log_23/\log_26<1.84$.
+\end{proseassertion}
 
 \subsection*{Why it worked}
 
@@ -120,7 +132,6 @@ will do.
 
 \begin{bookobject}[Progression-free set]
 \objectidentity{def:progression-free}{ATG.Tensor.ManyCopies.ProgressionFree}
-\draftgap{Lean definition and correspondence review pending}{33}
 Let $G$ be a finite abelian group, written additively. A subset $B$ of $G$ is
 \emph{progression-free} if $u+v=2w$ with $u,v,w\in B$ happens only when $u=v=w$.
 \end{bookobject}
@@ -131,7 +142,6 @@ is not, since $0+2=2\cdot1$.
 
 \begin{bookobject}[Networks from progression-free sets: classical]
 \objectidentity{thm:progression-network}{ATG.Tensor.ManyCopies.progression_network}
-\draftgap{Lean proof and correspondence review pending}{33}
 Let $B$ be a progression-free subset of a finite abelian group $G$. There is a
 network whose three sides have dimension $|G|$ and which realizes
 $\Delta_3(|G|\,|B|)$, over every field.
@@ -166,7 +176,6 @@ therefore good.
 \objectidentity{claim:progression-rate}{ATG.Tensor.ManyCopies.progression_rate}
 If $|G|\ge2$ and $B$ is not empty, then
 $\displaystyle\rho(|G|\,|B|)\le\frac{3\log_2|G|}{\log_2|G|+\log_2|B|}$.
-\draftgap{Lean proof pending}{33}
 \end{proseassertion}
 If $|B|$ were as large as $|G|$, this would be $\frac32$. Exercise~\ref{ex:whole-group}
 shows that it never is, so the question becomes how close one can come.
@@ -179,21 +188,24 @@ describe this with tensors, we give each site one index from each block.
 
 \begin{bookobject}[Product grouped by site]
 \objectidentity{def:site-product}{ATG.Tensor.ManyCopies.siteProduct}
-\draftgap{Lean definition and correspondence review pending}{33}
 Let $S$ and $T$ be three-site tensors. Their \emph{product grouped by site},
 $S\boxtimes T$, has a pair of indices at each site and coefficients
 \[
  (S\boxtimes T)_{(i,i'),(j,j'),(k,k')}=S_{ijk}\,T_{i'j'k'}.
 \]
-We write $T^{\boxtimes N}$ for the product of $N$ copies of $T$.
 \end{bookobject}
+
+\begin{proseassertion}
+\objectidentity{def:site-power}{ATG.Tensor.ManyCopies.sitePower}
+We write $T^{\boxtimes N}$ for the product of $N$ copies of $T$. Each site has one index from each copy,
+and the coefficient is the product of the $N$ coefficients of $T$.
+\end{proseassertion}
 
 The symbol $\boxtimes$ is a reminder that the result still has three sites, not six.
 Both the target and the cost behave well.
 
 \begin{bookobject}[Labels multiply: classical]
 \objectidentity{lem:labels-multiply}{ATG.Tensor.ManyCopies.sharedLabel_product}
-\draftgap{Lean proof and correspondence review pending}{33}
 After renaming pairs of labels as single labels,
 $\Delta_3(p)\boxtimes\Delta_3(q)=\Delta_3(pq)$.
 \end{bookobject}
@@ -204,11 +216,10 @@ the pairs $(i,i')$, $(j,j')$ and $(k,k')$ are equal. There are $pq$ pairs.
 
 \begin{bookobject}[Costs add: classical]
 \objectidentity{lem:network-product}{ATG.Tensor.ManyCopies.contract_product}
-\draftgap{Lean proof and correspondence review pending}{33}
 If networks with dimensions $d_{AB},d_{AC},d_{BC}$ and $d'_{AB},d'_{AC},d'_{BC}$
 contract to $S$ and $T$, then some network with dimensions
-$d_{AB}d'_{AB}$, $d_{AC}d'_{AC}$, $d_{BC}d'_{BC}$ contracts to $S\boxtimes T$. Its cost
-is the sum of the two costs.
+$d_{AB}d'_{AB}$, $d_{AC}d'_{AC}$, $d_{BC}d'_{BC}$ contracts to $S\boxtimes T$. If all the
+dimensions are at least $1$, its cost is the sum of the two costs.
 \end{bookobject}
 \begin{proof}
 Lay the two networks on top of each other. A side now carries a pair of values, one
@@ -221,19 +232,17 @@ the logarithms, which gives the cost.
 
 \begin{bookobject}[Fewer labels cost no more]
 \objectidentity{lem:fewer-labels}{ATG.Tensor.ManyCopies.leastCost_mono}
-\draftgap{Lean proof and correspondence review pending}{33}
 If $1\le p\le q$, then $\kappa(p)\le\kappa(q)$.
 \end{bookobject}
 \begin{proof}
 Take a cheapest network for $\Delta_3(q)$. At every site, delete the rows of the
 labels $p+1,\dots,q$. The wires do not change, and the contraction keeps exactly the
 coefficients of $\Delta_3(p)$. In the language of Chapter~2, $\Delta_3(p)$ is a
-restriction of $\Delta_3(q)$.
+restriction of $\Delta_3(q)$ (Object~\ref{def:ch2-restriction}).
 \end{proof}
 
 \begin{bookobject}[Repeating a block: classical]
 \objectidentity{thm:repeat-block}{ATG.Tensor.ManyCopies.rate_le_of_block}
-\draftgap{Lean proof and correspondence review pending}{33}
 Let $p\ge2$. For every $q\ge2$,
 \[
  \rho(q)\le\rho(p)\left(1+\frac{\log_2p}{\log_2q}\right).
@@ -255,7 +264,6 @@ for all long messages.
 \begin{proseassertion}
 \objectidentity{claim:six-label-blocks}{ATG.Tensor.ManyCopies.six_label_blocks}
 Using blocks of six labels, $\rho(q)<1.85$ for every sufficiently large $q$.
-\draftgap{Lean proof pending}{33}
 \end{proseassertion}
 Repeating the block does not improve on its own rate, however. To get closer
 to $\frac32$ we need better blocks.
@@ -480,14 +488,13 @@ freedom that we can compare the two tensors directly.
 
 \begin{bookobject}[The bound is never attained: arranged for this book]
 \objectidentity{thm:never-attained}{ATG.Tensor.ManyCopies.rate_gt}
-\draftgap{Lean proof and correspondence review pending}{33}
 For every $q\ge2$ we have $\rho(q)>\frac32$.
 \end{bookobject}
 \begin{proof}
 Suppose a network with matrices $a$, $b$, $c$ realizes $\Delta_3(q)$ at cost exactly
 $\frac32\log_2q$.
 
-\emph{The wires are equal.} By Chapter~1,
+\emph{The wires are equal.} The three cut inequalities of Chapter~1 say
 \[
  q\le d_{AB}d_{AC},\qquad q\le d_{AB}d_{BC},\qquad q\le d_{AC}d_{BC}.
 \]
@@ -664,13 +671,13 @@ do not assume anything about the cost.
 \label{sec:fast-multiplication}
 
 \emph{No later chapter depends on this section.} Multiplying two $n\times n$ matrices from
-the definition takes $n^3$ multiplications. Chapter~2 showed that $2\times2$
+the definition takes $n^3$ multiplications. In Object~\ref{ex:ch2-strassen} we saw that $2\times2$
 matrices need only seven, not eight. Saving one multiplication sounds minor. What
 happens if we work with many copies?
 
 \subsection*{One identity, used again and again}
 
-Recall Strassen's identity~\cite{Strassen1969} from Chapter~2. With
+Recall Strassen's identity~\cite{Strassen1969} from Object~\ref{ex:ch2-strassen}. With
 \begin{align*}
 p_1&=(a+d)(e+h),&p_2&=(c+d)e,&p_3&=a(f-h),\\
 p_4&=d(g-e),&p_5&=(a+b)h,&p_6&=(c-a)(e+f),\\
@@ -684,7 +691,8 @@ $\left(\begin{smallmatrix}e&f\\g&h\end{smallmatrix}\right)$ is
 In every product, the factor from the first matrix stands on the left. Expanding the
 products never requires us to exchange two factors. For example,
 $p_3+p_5=af-ah+ah+bh=af+bh$. So the letters may stand for things that do not commute,
-such as matrices.
+such as matrices. Exercise~\ref{ex:ch2-strassen-blocks} used this once, to multiply $4\times4$ matrices with
+$49$ products. We now use it as often as we like.
 
 \begin{bookobject}[Seven to the power $k$: classical]
 \objectidentity{thm:strassen-powers}{ATG.Tensor.ManyCopies.strassen_powers}
@@ -702,7 +710,7 @@ for seven products of blocks, and each takes $7^{k-1}$ multiplications.
 \begin{bookobject}[Four by four matrices]
 \objectidentity{example:four-by-four}{ATG.Tensor.ManyCopies.four_by_four}
 \draftgap{Lean proof and correspondence review pending}{33}
-For $4\times4$ matrices the method uses $49$ multiplications instead of $64$. Its first
+For $4\times4$ matrices the method uses $7^2=49$ multiplications instead of $4^3=64$. Its first
 product is $(P+S)(P'+S')$, where $P,S$ and $P',S'$ are the upper-left and lower-right
 $2\times2$ blocks of the two matrices. That product uses seven multiplications. The first of
 them multiplies the sum of the diagonal entries of $P+S$ by the sum of the diagonal
@@ -716,7 +724,7 @@ The induction is a statement about copies. For $n\ge1$ the matrix multiplication
  \mu_n=\sum_{i,j,k=1}^nE^{ij}\otimes E^{jk}\otimes E_{ik},
 \]
 where $E_{ik}$ is a matrix unit and $E^{ij}$ is the functional that reads an entry.
-Chapter~2 showed that $\mu_2$ is a restriction of $\Delta_3(7)$.
+By Object~\ref{ex:ch2-strassen}, $\mu_2$ is a restriction of $\Delta_3(7)$.
 
 \begin{bookobject}[Copies of restrictions: classical]
 \objectidentity{lem:restriction-product}{ATG.Tensor.ManyCopies.restriction_product}
@@ -852,7 +860,8 @@ $(m^k)^{\log_mr}$ multiplications.
 \begin{exercise}
 \objectidentity{ex:multiplication-rank}{ATG.Exercises.ManyCopies.multiplication_rank}
 \draftgap{Lean solution pending}{33}
-(Difficulty 3.) Show that the flattening of $\mu_n$ at its first site has rank $n^2$. Deduce that if
+(Difficulty 3.) Exercise~\ref{ex:ch2-product-lower-bound} showed that $\mu_2$ needs more than three
+products. Now show that the flattening of $\mu_n$ at its first site has rank $n^2$ for every $n\ge1$. Deduce that if
 $\mu_n$ is a restriction of $\Delta_3(r)$, then $r\ge n^2$. So the exponent cannot go below $2$
 in this way.
 \end{exercise}
@@ -868,9 +877,10 @@ $\mu_n$ does not restrict to $\Delta_3(n^2)$ when $n\ge2$.
 \begin{exercise}
 \objectidentity{ex:label-inequality}{ATG.Exercises.ManyCopies.label_inequality}
 \draftgap{Lean solution pending}{33}
-(Difficulty 3.) Show that if $\Delta_3(q)$ is a restriction of $\Delta_3(r)$, then $q\le r$. Then suppose
-$3^k\le2^l$. Which inequality between $6^k$ and $7^l$ follows from the six-label network and Strassen's
-identity?
+(Difficulty 4.) Suppose $3^k\le2^l$. Which inequality between $6^k$ and $7^l$ follows from the six-label
+network, Strassen's identity and Exercise~\ref{ex:ch2-shared-label-order}? Suppose more generally that $\mu_2$ is a
+restriction of $\Delta_3(r)$. By letting $k$ grow, show that $\log_2r\ge\log_36$. Is this better
+than the bound of Exercise~\ref{ex:multiplication-rank}?
 \end{exercise}
 \end{sectionexercises}
 

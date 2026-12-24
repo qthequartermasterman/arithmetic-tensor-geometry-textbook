@@ -8,6 +8,11 @@ fi
 names_file=${1:-}
 if [ -n "$names_file" ]; then
   names_file=$(cd "$(dirname "$names_file")" && pwd)/$(basename "$names_file")
+  # The scaffold fixture always supplies names, even if every chapter is pending.
+  if [ ! -f "$names_file" ] || [ ! -s "$names_file" ]; then
+    echo "Declaration list must be a nonempty file: $names_file" >&2
+    exit 2
+  fi
 fi
 cd "$(dirname "$0")"
 lake build
@@ -33,3 +38,11 @@ if [ -n "$names_file" ]; then
   done < "$names_file"
 fi
 lake env lean "$file"
+# An example leaves no declaration to audit, so look for sorry directly. Lake
+# repeats the warnings of modules it has already built. The text search finds a
+# sorry whose warning is turned off. It matches whole words in Lean files only.
+lake build > "$work/build.log" 2>&1
+if grep -F 'declaration uses `sorry`' "$work/build.log" || grep -rnwE --include='*.lean' 'sorry|sorryAx' ATG.lean ATG; then
+  echo "The companion must not use sorry, or mention it in a comment." >&2
+  exit 1
+fi

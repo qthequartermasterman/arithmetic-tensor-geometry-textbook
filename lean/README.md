@@ -67,7 +67,48 @@ or its build.
 
 Lean computes transitive axiom dependencies. The accepted foundational axioms
 are `propext`, `Classical.choice`, and `Quot.sound`. Any other axiom,
-including `sorryAx`, fails the check. GitHub Actions runs the same audit.
+including `sorryAx`, fails the check. An `example` leaves no declaration to
+audit, so the script also fails if Lean warns that anything in the companion uses
+`sorry`, or if `sorry` or `sorryAx` appears as a whole word in one of its
+`.lean` files, even in a comment. GitHub Actions runs the same audit.
+
+### Which files are checked
+
+The audit only sees modules in `ATG.lean` and `ATG/`. A separate check looks for
+Lean files anywhere else in the repository, which would be neither built nor
+audited:
+
+```sh
+python3 scripts/check-lean-scope.py
+python3 scripts/test-lean-scope.py
+```
+
+It also rejects symbolic links to files or directories in `ATG/`, because the
+audit does not follow them, and any other Lean file that is a symbolic link.
+Elsewhere, a link must point to files that Git lists in this repository, as the
+links to the review skills do. The check ignores files excluded by Git. The
+exempt files are listed in the script: `Audit.lean`, `lakefile.lean` and the
+review fixture, which contains planted errors. They must still be regular files.
+Add an exemption only for a file that is not part of the companion. The second
+command tests this check and the audit's handling of empty input. The audit
+fails if it finds no `ATG` declarations, or if the name list it is given is
+missing, empty or not a regular file. Pending manuscript entries are left out of
+the list and do not cause a failure.
+
+These checks do not know what the companion ought to contain. When reviewing a
+pull request, check by hand:
+
+- **Removed work.** List deleted and renamed files with
+  `git diff --name-status --find-renames origin/main...HEAD -- lean book`, and
+  look for declarations removed from files that remain. Deleting a module
+  passes if no manuscript entry names its declarations. Deleting an exercise
+  together with its solution and Lean proof also passes.
+- **Expected solutions.** Compare the exercises and parts in the manuscript with
+  the chapter plan and with `book/build/lean-names-sources.tsv`. That report
+  lists only registered entries, and marks the pending ones.
+
+Issue [#6](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/6)
+tracks an inventory that could automate these checks.
 
 ## Focused upstream import
 
@@ -155,20 +196,38 @@ labels. All names below are in the namespace `ATG.Tensor.ExactNetwork`.
 | --- | --- |
 | Group the sum by the labels crossing the cut at `A` | `flattenA_contract_eq_mul` |
 | The cut bounds the flattening rank | `rank_flattenA_contract_le` |
-| Same argument at `B` and `C`, after redrawing the network | `flattenB_contract_eq`, `flattenC_contract_eq`, `rank_flattenB_contract_le`, `rank_flattenC_contract_le` |
+| Same argument at `B` and `C`, after redrawing the network | `flattenB_contract_eq`, `flattenB_contract_eq_mul`, `flattenC_contract_eq`, `rank_flattenB_contract_le`, `rank_flattenC_contract_le` |
 | The tensor `Σ eᵢ ⊗ eᵢ ⊗ eᵢ` | `sharedLabel`, `sharedLabel_eq_sum` |
 | Each of its flattenings has rank `q` | `rank_flattenA_sharedLabel`, `rank_flattenB_sharedLabel`, `rank_flattenC_sharedLabel` |
+| Example: the flattening at `A` for two labels, `example:flattening-two` | `flattenA_sharedLabel_two` |
 | Three bounds for an exact realization | `sharedLabel_cut_bound_A`, `sharedLabel_cut_bound_B`, `sharedLabel_cut_bound_C` |
 | Multiply them: `q³ ≤ (d_AB d_BC d_AC)²` | `sharedLabel_cube_le_sq` |
 | Unit-triangle cost is at least `(3/2) log₂ q`, for `q ≥ 1` | `sharedLabel_cost_lower_bound` |
 | Path network with dimensions `q`, `q`, `1` | `pathMapA`, `pathMapB`, `pathMapC`, `pathNetwork_realizes` |
 | Its cost is `2 log₂ q` | `pathNetwork_cost` |
+| An exact realization saves at most a quarter of that | `path_saving_le_quarter` |
 
-The module does not show that any network attains `(3/2) log₂ q`. It does not
-cover sums of networks, approximation, or any arithmetic or asymptotic result.
-The pilot section in `book/chapters/sharing-a-label.tex` follows these steps.
-Its worked example and exercise solutions are in `ATG.Exercises.ExactNetwork`.
-The correspondence has not been independently reviewed. Issues
+`ATG.Tensor.ExactNetwork` treats one exact network at a time. It does not show that
+any network attains `(3/2) log₂ q`. The pilot section in
+`book/chapters/sharing-a-label.tex` follows these steps. Its worked example and
+exercise solutions are in `ATG.Exercises.ExactNetwork`, which also goes further in
+these directions:
+
+- **Side lengths:** `half_perimeter` extends the cost bound from the unit triangle
+  to any side lengths that satisfy the triangle inequalities (`ex:half-perimeter`).
+- **Sums of networks:** in `sum_rank_larger`, two networks of flattening rank one
+  add up to a tensor of flattening rank two (`example:sum-of-networks`).
+  `sum_of_two_networks` bounds `q` for a sum of two networks, using the cut at `A`
+  (`ex:sum-of-networks`).
+- **Errors:** `close_network` gives the same cost bound when every real entry is
+  off by less than `1/q` (`ex:close-network`). `two_kinds_of_error` compares a small
+  real error with a large divisible one (`example:two-kinds-of-error`).
+
+Neither module proves a cost bound for sums of networks, a bound that allows large
+divisible errors, or an asymptotic result.
+
+Independent model reviews of the first draft are recorded on issue #14. The
+corrections made in response still need review. Issues
 [#4](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/4)
 and [#14](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/14)
 remain open.
@@ -179,6 +238,69 @@ Mathlib results it uses, at the pinned revision, are
 `Matrix.rank_le_card_height`, `Matrix.rank_submatrix_le`, `Matrix.rank_one`
 and, for the cost bound, `Real.logb_le_logb_of_le`. The audit reports only
 `propext`, `Classical.choice` and `Quot.sound`.
+
+## Local maps and contraction
+
+`ATG.Tensor.LocalMaps` formalizes four objects from the chapter 2 draft
+([#30](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/30)),
+over an arbitrary field, and its dimension-two dual basis example. Tensors live in
+Mathlib's `PiTensorProduct` for restriction and `TensorProduct` for contraction.
+All names below are in the namespace `ATG.Tensor.LocalMaps`.
+
+| Stable ID and step | Declarations |
+| --- | --- |
+| `def:ch2-restriction` | `restriction` |
+| The product map on a simple tensor | `product_map_simple` |
+| `thm:ch2-restriction-trans`: compare on simple tensors, extend because they span, use the composites | `product_map_comp`, `restriction_trans` |
+| The shared label, and its agreement with the chapter 1 coordinates | `sharedLabelTensor`, `coefficient_sharedLabelTensor` |
+| `ex:ch2-shared-local`: the formula, the collapse to `2 v ⊗ v ⊗ v`, and its cancellation in characteristic two | `shared_label_image`, assembled from `shared_label_image_sum`, `shared_label_collapse`, `shared_label_cancel` |
+| `ex:ch2-dual-basis` | `dual_basis_example` |
+| Contraction and the coordinate sum, with their values on simple tensors | `contraction`, `contraction_simple`, `basisContraction`, `basisContraction_simple` |
+| `thm:ch2-contraction-basis`: expand `v` in the basis, then extend because simple tensors span | `dual_basis_sum`, `basisContraction_eq`, `contraction_basis_independent` |
+
+`restriction t s` reads "`t` is a restriction of `s`". It allows `d = 0` and
+infinite-dimensional spaces, which the manuscript excludes. A `Fintype` index
+makes `V` finite dimensional in the contraction results.
+
+The coordinate construction of tensor products, contraction of several wires,
+Strassen's calculation and the chapter 2 exercises are not formalized here. The
+correspondence has not been independently reviewed.
+
+## Many copies
+
+`ATG.Tensor.ManyCopies` and `ATG.Tensor.ManyCopies.NeverAttained` formalize the
+blocks of the chapter 4 draft and its proof that no network costs exactly 3/2 per
+bit ([#50](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/50),
+part 1), over an arbitrary field. They use `contract` and `sharedLabel` from
+`ATG.Tensor.ExactNetwork`. All names below are in the namespace
+`ATG.Tensor.ManyCopies`.
+
+| Stable ID and step | Declarations |
+| --- | --- |
+| A network with given dimensions, and its cost | `Realizes`, `cost` |
+| `def:least-cost`, and the proof that the minimum exists | `leastCost`, `rate`, `leastCost_isLeast` |
+| `claim:rate-range` | `rate_range` |
+| A network read from a table of patterns | `acceptMap`, `contract_accept`, `table_realizes` |
+| `example:six-labels`: each site's list, equal differences, the columns, the costs | `six_list_A`, `six_list_B`, `six_list_C`, `six_differences`, `six_columns`, `six_agree`, `six_labels`, `six_labels_rate` |
+| `def:progression-free`, and its agreement with Mathlib | `ProgressionFree`, `progressionFree_iff_threeAPFree` |
+| `thm:progression-network`, `claim:progression-rate` | `progression_agree`, `progression_network`, `progression_rate` |
+| `def:site-product` | `siteProduct`, `sitePower`, `sitePower_succ` |
+| `lem:labels-multiply` | `sharedLabel_product` |
+| `lem:network-product` | `layer`, `contract_layer`, `cost_mul`, `contract_product` |
+| `lem:fewer-labels`, and its restatement as a chapter 2 restriction | `Realizes.mono`, `leastCost_mono`, `sharedLabel_restriction` |
+| `thm:repeat-block`, `claim:six-label-blocks` | `leastCost_pow_le`, `rate_le_of_block`, `six_label_blocks` |
+| `thm:never-attained`: the wires are equal | `cuts_tight`, `wires_equal` |
+| The site matrices `b` and `c` have rank `q` and are invertible | `rank_siteB`, `rank_siteC`, `isUnit_of_rank_eq_card`, `rank_mul_eq_of_full_rank` |
+| One slice, its rank on both sides, and the contradiction | `sliceA_contract`, `rank_sliceA_sharedLabel`, `rank_diagonalCopies`, `card_eq_one_of_square`, `rate_gt` |
+
+`leastCost` is defined as an infimum, and `leastCost_isLeast` shows that it is a
+minimum for `q ≥ 1`. Lean sets `log₂ 0 = 0`, so the costs in `contract_product`
+add only for nonempty wires. The labels 1 to 6 of the text are 0 to 5 in Lean.
+
+No upstream code is copied. The module headers name the related proofs in
+openai/math and explain how they differ. Behrend's construction, the limit of the
+rate, the Strassen section and the chapter 4 exercises are not formalized here.
+The correspondence has not been independently reviewed.
 
 ## Prices in the plane
 
