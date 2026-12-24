@@ -54,6 +54,17 @@ The first command compiles and audits every declaration defined in an `ATG`
 module, including unimported exercise modules and declarations outside the
 `ATG` namespace. With a name list it also checks that each exact manuscript
 name resolves and audits the declaration, including names from imports.
+
+Run `python3 scripts/test-lean-audit.py` from the repository root to exercise
+the audit against isolated temporary projects. A clean control must pass; a
+nested unimported broken proof, a missing requested name, a transitive forbidden
+axiom, a proof using `sorry`, and an explicitly requested external declaration
+with a forbidden dependency must fail with their expected diagnostics. The tests
+copy the production audit and Lake target, removing only the Mathlib dependency
+for these core-only fixtures. They select the pinned toolchain and compare its
+Lean version with the production environment. They do not modify the companion
+or its build.
+
 Lean computes transitive axiom dependencies. The accepted foundational axioms
 are `propext`, `Classical.choice`, and `Quot.sound`. Any other axiom,
 including `sorryAx`, fails the check. GitHub Actions runs the same audit.
