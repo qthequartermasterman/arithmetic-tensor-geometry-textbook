@@ -30,8 +30,9 @@ script all run Tectonic this way. To change the bundle, edit `tex-bundle.json`.
 - Tectonic takes the digest from the `SHA256SUM` file inside the bundle. It does
   not compute it, and it
   [accepts a new digest without a warning](https://github.com/tectonic-typesetting/tectonic/blob/tectonic%400.17.0/crates/bundles/src/cache.rs).
-  Our check therefore notices a different bundle. It would not notice a file that
-  was damaged or altered while `SHA256SUM` stayed the same.
+  Our check therefore notices a different bundle: at once in CI, and within seven
+  days on a computer that has the old one in its cache. It would not notice a file
+  that was damaged or altered while `SHA256SUM` stayed the same.
 - Checking every byte would mean downloading the whole bundle, 2,881,562,112
   bytes, in every job, while a build with an empty cache kept about 400 files, 22 MB.
   We downloaded it once, on 24 December 2026. Its SHA-256 was
@@ -102,7 +103,9 @@ python3 scripts/gap-report.py --audit book/build/lean-audit.txt
 
 Add `--check-issues` to look up each tracking issue with the `gh` command, and
 `--base DIR` to compare with another copy of the repository whose book has been
-built. Put its commit in `DIR/built-commit.txt`. Run `python3 scripts/test-gap-report.py` to test the report.
+built. Put its commit in `DIR/built-commit.txt`. To compare the companions, run
+`python3 scripts/lean-declarations.py LEAN_DIR LIST` for each copy and pass the two
+lists with `--lean` and `--lean-base`. Run `python3 scripts/test-gap-report.py` to test the report.
 
 - **Added and resolved gaps** are listed separately for the manuscript and the
   fixture. Neither fails the check. A gap is matched by stable ID and issue, or
@@ -110,6 +113,12 @@ built. Put its commit in `DIR/built-commit.txt`. Run `python3 scripts/test-gap-r
   it as both added and resolved.
 - **Removed objects** are stable IDs that the base has and this version lacks.
   Deleting a pending object does not count as resolving its gap.
+- **Removed Lean modules and declarations** are names that the base companion has
+  and this version lacks. A renamed declaration is listed under its old name, and
+  one that only moved to another module is not listed. Private and generated
+  names are left out. CI builds the base companion for this. If that fails, or if
+  the Lean toolchain or `lake-manifest.json` differs, the report says that the base is
+  unavailable.
 - **Tracking issues** of manuscript gaps must exist and be open, or the check
   fails. Remove the notice before closing its issue. Reviewers must check that
   the issue, whose title is shown, covers the missing work. The fixture's

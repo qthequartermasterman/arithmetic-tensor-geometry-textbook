@@ -87,15 +87,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install pinned Lean toolchain
-        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0
-        with:
-          lake-package-directory: lean
-          auto-config: false
-          build: false
-          use-github-cache: false
-          # Downloads precompiled Mathlib (`lake exe cache get`) before the build.
-          use-mathlib-cache: true
+      - name: Install pinned elan
+        run: bash scripts/install-elan.sh
+      - name: Install pinned Lean toolchain and fetch compiled Mathlib
+        working-directory: lean
+        run: lake exe cache get
       - name: Check that every Lean file is in the build
         run: |
           python3 scripts/check-lean-scope.py
@@ -117,29 +113,45 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The parent commit is the base that the gap report compares with.
+          fetch-depth: 2
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: manuscript-lean-names
           path: book/build
-      - name: Install pinned Lean toolchain
-        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0
-        with:
-          lake-package-directory: lean
-          auto-config: false
-          build: false
-          use-github-cache: false
-          # Downloads precompiled Mathlib (`lake exe cache get`) before the build.
-          use-mathlib-cache: true
+      - name: Install pinned elan
+        run: bash scripts/install-elan.sh
+      - name: Install pinned Lean toolchain and fetch compiled Mathlib
+        working-directory: lean
+        run: lake exe cache get
       - name: Resolve and audit names printed in the PDF
         # Naming bash turns on pipefail, so tee cannot hide a failed audit.
         shell: bash
         run: lean/check-axioms.sh book/build/lean-names.txt 2>&1 | tee book/build/lean-audit.txt
+      - name: List the Lean declarations
+        run: python3 scripts/lean-declarations.py lean book/build/lean-declarations.tsv
+      - name: List the Lean declarations of the base
+        # A broken base must not block the change that repairs it.
+        continue-on-error: true
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          base="$RUNNER_TEMP/base"
+          mkdir "$base"
+          git archive HEAD^1 lean | tar -x -C "$base"
+          # With other dependencies, Lake would have to compile Mathlib.
+          for file in lean-toolchain lake-manifest.json; do cmp "lean/$file" "$base/lean/$file"; done
+          mkdir "$base/lean/.lake"
+          ln -s "$PWD/lean/.lake/packages" "$base/lean/.lake/packages"
+          # Without this file, the report says that the base is unavailable.
+          python3 scripts/lean-declarations.py "$base/lean" book/build/base-lean-declarations.tsv
       - name: Report draft gaps and check their issues
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 scripts/test-gap-report.py
-          python3 scripts/gap-report.py --audit book/build/lean-audit.txt --base book/build/base --check-issues
+          python3 scripts/gap-report.py --audit book/build/lean-audit.txt --base book/build/base --check-issues \
+            --lean book/build/lean-declarations.tsv --lean-base book/build/base-lean-declarations.tsv
       - name: Upload gap report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

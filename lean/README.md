@@ -34,17 +34,16 @@ restoring a prior project build cache.
 
 ### CI cache policy
 
-The workflow pins
-[`lean-action` v1.8.0](https://github.com/leanprover/lean-action/blob/841eaf6e2f0625d0822542fb7d8c2ebde453927c/README.md)
-and sets `use-github-cache: false`. This disables its GitHub Actions cache for
-`.lake`, so the Lean job neither restores nor saves that build cache. If enabled,
-the action's primary cache key would include the runner OS, architecture, Lake
-manifest and commit; its fallback key omits only the commit.
+`scripts/install-elan.sh` downloads a fixed elan release and checks its SHA-256.
+Elan then installs the toolchain named in `lean-toolchain`. To change the release,
+edit its version and checksum together. Elan does not check a checksum for the
+toolchain.
 
-The workflow separately sets `use-mathlib-cache: true`. This runs
-`lake exe cache get` against Mathlib's remote cache to download precompiled
-Mathlib and dependency artifacts. At the pinned Mathlib revision, the cache
-root hash combines `lakefile.lean`, `lean-toolchain`, `lake-manifest.json`, the
+The workflows save no GitHub Actions cache, so every Lean job starts without a
+`.lake` directory. `lake exe cache get` downloads precompiled Mathlib and
+dependency artifacts from Mathlib's remote cache.
+
+At the pinned Mathlib revision, the cache root hash combines `lakefile.lean`, `lean-toolchain`, `lake-manifest.json`, the
 Lean compiler hash and a generation counter. Each artifact hash also includes
 its package-relative path, source content and imported-file hashes; see the
 [pinned cache documentation](https://github.com/leanprover-community/mathlib4/blob/d13f23b723b8a846827a245b89c10fc7d3f11612/Cache/README.md#file-hashing).
@@ -106,7 +105,8 @@ python3 scripts/test-lean-scope.py
 It also rejects symbolic links to files or directories in `ATG/`, because the
 audit does not follow them, and any other Lean file that is a symbolic link.
 Elsewhere, a link must point to files that Git lists in this repository, as the
-links to the review skills do. The check ignores files excluded by Git. The
+links to the review skills do. Git submodules are rejected everywhere, because Git
+does not list their files. The check ignores files excluded by Git. The
 exempt files are listed in the script: `Audit.lean`, `lakefile.lean` and the
 review fixture, which contains planted errors. They must still be regular files.
 Add an exemption only for a file that is not part of the companion. The second
@@ -118,11 +118,13 @@ the list and do not cause a failure.
 These checks do not know what the companion ought to contain. When reviewing a
 pull request, check by hand:
 
-- **Removed work.** List deleted and renamed files with
-  `git diff --name-status --find-renames origin/main...HEAD -- lean book`, and
-  look for declarations removed from files that remain. Deleting a module
-  passes if no manuscript entry names its declarations. Deleting an exercise
-  together with its solution and Lean proof also passes.
+- **Removed work.** Read the lists of removed objects, Lean modules and
+  declarations in CI's gap report, which [the book's README](../book/README.md#gap-report)
+  describes. Removals do not fail the check: deleting a module passes if no
+  manuscript entry names its declarations, and so does deleting an exercise
+  together with its solution and Lean proof. If the report says that the Lean base
+  is unavailable, use
+  `git diff --name-status --find-renames origin/main...HEAD -- lean book`.
 - **Expected solutions.** Compare the exercises and parts in the manuscript with
   the chapter plan and with `book/build/lean-names-sources.tsv`. That report
   lists only registered entries, and marks the pending ones.
@@ -135,10 +137,12 @@ tracks an inventory that could automate these checks.
 The [openai/math repository](https://github.com/openai/math) was inspected at
 commit [`25d68c071b4859f800ddbe07a3d51f37830104d2`](https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2).
 Its [license](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/LICENSE)
-is Apache 2.0, with a copy in `lean/licenses/openai-math-LICENSE`. The companion does
-not import the package. Where it adapts upstream code, as in `ATG.Tensor.Cuts`, the
-module header names the source files, the revision and the changes. The upstream NOTICE
-at this revision covers only the `HodgeConjectureCMAbelianVarieties` subtree.
+is Apache 2.0, with a copy in [`licenses/openai-math-LICENSE`](licenses/openai-math-LICENSE).
+The companion does not import the package. Where it adapts upstream code, as in
+`ATG.Tensor.Cuts`, `ATG.Geometry.GaussianWidth` and one lemma of
+`ATG.Tensor.ManyCopies.SphereSets`, the module header names the source files, the revision
+and the changes. The upstream NOTICE at this revision covers only the
+`HodgeConjectureCMAbelianVarieties` subtree.
 
 The upstream [Lake configuration](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/lakefile.lean)
 sets a fixed Lean 4.34.1 toolchain and declares dependencies for its whole
@@ -329,7 +333,7 @@ the namespace `ATG.Tensor.ManyCopies`.
 | `claim:six-label-blocks` | `six_label_blocks` |
 | `thm:behrend-sets`: a large sphere, with no progression | Mathlib's `Behrend.exists_large_sphere`; `sphere_no_progression` |
 | Vectors as digits in base `2M`, then remainders | `digits_add`, `two_mul_digits_lt`, `sphereSet`, `card_sphereSet`, `sphereSet_progressionFree`, `behrend_sets` |
-| `prop:sphere-block`: the bits of a block, its rate, and the limit of the bound | `sphereBits`, `four_le_sphereBits`, `sphere_block`, `sphere_bound_tendsto` |
+| `prop:sphere-block`: the bits of a block, its rate, and the limit of the bound | `sphereBits`, `four_le_sphereBits`, `sphere_network`, `sphere_block`, `sphere_bound_tendsto` |
 | `thm:triangle-rate`: choose a block for `ε/2`, keep it fixed, then choose `Q` | `exists_good_block`, `rate_within`, `rate_tendsto` |
 | `thm:never-attained`: the wires are equal | `cuts_tight`, `wires_equal` |
 | The site matrices `b` and `c` have rank `q` and are invertible | `rank_siteB`, `rank_siteC`, `isUnit_of_rank_eq_card`, `rank_mul_eq_of_full_rank` |
@@ -348,8 +352,47 @@ to remainders. The module header lists the reused names. One short lemma,
 `eq_of_natCast_eq`, is adapted from openai/math (Apache-2.0); otherwise no upstream
 code is copied. The module headers name the related proofs there.
 
-The bound `claim:three-quarter-labels`, the Strassen section and the chapter 4
-exercises are not formalized here. Part 1 had an independent correspondence review
+`ATG.Exercises.ManyCopies` proves the exercises of the chapter's first two sections.
+Each theorem has the name registered in the manuscript, and its proof follows the
+written solution. Some theorems need a comment:
+
+| Exercise | Remark |
+| --- | --- |
+| `ex:modulo-five` | `progressionFree_affine` is the change from `u` to `su + t` |
+| `ex:ternary-digits` | `zeroOne k` is the set of vectors with entries `0` and `1`; the text's bound needs `k ≥ 1` |
+| `ex:rate-limit` | The limit is stated as the greatest lower bound of the rates `ρ(p)` with `p ≥ 2` |
+| `ex:need-sphere` | The parent theorem combines the two parts: for `M ≥ 2`, the vectors need no sphere exactly when `M = 2` |
+| `ex:fixed-digit` | The sets are spheres that are as large as `behrend_sets` promises. The conclusion has two parts: each limit is above 3/2, and the limits tend to 3/2 as `M` grows |
+| `ex:any-triangle` | `leastSideCost` is an infimum. `sphere_network` provides the block with three equal wires |
+| `ex:slice-rank-one` | `rank_mul_of_independent_columns` keeps the rank when `b` need not be square |
+
+The optional section on fast multiplication is in
+`ATG.Tensor.ManyCopies.FastMultiplication`, and its ten exercises are in
+`ATG.Exercises.ManyCopies.FastMultiplication`. The namespaces are the same as above.
+
+| Manuscript | Lean names |
+| --- | --- |
+| The identity, without exchanging factors | `strassen_identity` |
+| The method, with a record of its products and its number of additions | `Counted`, `Index`, `strassen` |
+| `thm:strassen-powers`: blocks, the value, the seven smaller products | `mul_in_blocks`, `strassen_value`, `strassen_products`, `strassen_powers` |
+| `example:four-by-four` | `four_by_four` |
+| `μ_n` in coordinates, and what it describes | `matrixTensor`, `matrixTensor_describes` |
+| Restrictions in coordinates, compared with chapter 2 | `Restricts`, `restriction_iff_restricts` |
+| `lem:restriction-product`: copies, sizes, powers of Strassen's restriction | `Restricts.mul`, `matrixTensor_product`, `matrixTensor_two`, `matrixTensor_restricts_pow`, `restriction_product` |
+| `claim:multiplication-triangle` | `multiplication_is_triangle` |
+| `thm:strassen-cost`: the recurrence, the formula, filling up with zeros, the bound | `strassen_operations`, `strassenCount_add`, `pad_mul`, `corner`, `strassen_cost` |
+| `claim:strassen-crossover` | `ordinaryCount`, `strassen_crossover` |
+
+| Exercise | Remark |
+| --- | --- |
+| `ex:fewer-additions` | `countWith s` is the recurrence of the written solution; the case `s = 18` is Strassen's method |
+| `ex:crossover` | `7 · 7^k < 2 · 8^k` is proved by induction from `k = 10`, instead of from `(8/7)^k` |
+| `ex:general-identity` | `BlockIdentity` is an identity that holds over every `K`-algebra, and `BlockIdentity.step` uses it for blocks |
+| `ex:label-inequality` | `six_pow_le` treats every `r`; Strassen's identity is the case `r = 7` |
+
+The exercises and the section on fast multiplication have not had a correspondence
+review. The claims `claim:three-quarter-labels` and `claim:block-search-check` are
+not formalized here. Part 1 had an independent correspondence review
 on [#54](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/54).
 Part 2 had one on
 [#50](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/50#issuecomment-8044853285).
@@ -388,6 +431,46 @@ The definitions and results in the table had an independent correspondence revie
 [#61](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/61#issuecomment-8045004518).
 The proof of `thm:ch3-ghz-w-rank` was then reworded to match Lean.
 
+## Price systems
+
+`ATG.Tensor.PriceSystems` and the three modules below it formalize the start of the
+chapter 5 draft
+([#66](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/66),
+steps 1 to 5), over an arbitrary field. `LittleCW` has the worked example of a sum whose
+networks are cheap although its cut ranks are large. `SpectralPoints` has direct sums and
+the axioms, and `FlatteningRanks` proves that the flattening ranks satisfy them. All names
+below are in the namespace `ATG.Tensor.PriceSystems`.
+
+| Stable ID and step | Declarations |
+| --- | --- |
+| `def:sum-of-networks`; the largest cost is attained | `SumOfNetworks`, `SumOfNetworks.tensor`, `SumOfNetworks.largestCost`, `SumOfNetworks.largestCost_isGreatest` |
+| `prop:cable-free-sum`: the networks, and their sum | `cableFreeLabel`, `sharedLabel_cable_free_sum` |
+| `thm:cuts-for-sums`: flattening is linear, the rank of a sum, the cut bound for each network | `flattenA_tensor`, `flattenB_tensor`, `flattenC_tensor`, `rank_sum_le`, `rank_flattenA_sum_le` |
+| `claim:cable-free-needs-q` | `le_sum_crossing`, `cable_free_sum_card` |
+| `prop:cut-sum-cost` | `cut_sum_cost_lower` |
+| `example:little-cw`: the six terms, the matrix, the three networks | `littleCW`, `little_cw_three` |
+| `prop:cuts-cannot-see`: a column of its own for every row, and the symmetry | `rank_flattenA_littleCW`, `littleCW_exchange`, `littleCW_rotate`, `rank_flattenings_littleCW` |
+| Collect the terms by the site with the special label; the crossing products | `threeCables`, `sum_readCable`, `threeCables_tensor`, `cuts_cannot_see` |
+| `claim:cuts-one-per-bit` | `tendsto_cost_per_bit`, `cut_data_one_per_bit` |
+| Restriction in coordinates, and its agreement with chapter 2 | `Restricts`, `restricts_iff_restriction` |
+| `def:direct-sum`, for two tensors and for `m` | `directSum`, `directSums`, `directSums_succ` |
+| `lem:sum-restriction`: add the copies, then block diagonal maps | `sum_restricts_directSums`, `directSum_mono`, `add_restricts_directSum` |
+| `def:spectral-point` | `IsSpectralPoint` |
+| `prop:spectral-basics`: shared labels, zero tensors, nonzero tensors | `IsSpectralPoint.sharedLabel_value`, `IsSpectralPoint.zero`, `IsSpectralPoint.one_le`, `spectral_basics` |
+| `lem:kronecker-rank`: `M = PQ` with one-sided inverses, then both bounds | `exists_rank_factorization`, `rank_kronecker` |
+| `thm:rank-spectral`: monotone by `thm:ch3-restriction-rank` | `cutRank_family`, `rank_flattenA_mono` |
+| Two diagonal blocks and zero columns; a Kronecker product; the other two sites | `rank_flattenA_directSum`, `rank_flattenA_siteProduct`, `IsSpectralPoint.exchange`, `IsSpectralPoint.rotate`, `flattenA_rank_isSpectralPoint` |
+
+`rank_flattenA_sum_le` and `flattenA_rank_isSpectralPoint` each state the result for all
+three sites. The price `log₂ F(T)` in `def:spectral-point` has no definition here yet.
+
+The local maps in `sum_restricts_directSums`, the list of axioms in `IsSpectralPoint` and
+the lemma `rank_fromBlocks_diagonal` are adapted from openai/math (Apache-2.0). The module
+headers give the files and the changes.
+
+The rest of the chapter is not formalized here. No independent correspondence review has
+been done yet.
+
 ## Prices in the plane
 
 `ATG.Geometry.PlanarPrice` proves that geometry forces the price of a shared
@@ -412,6 +495,40 @@ The paper uses the mirror image for triangles and reaches other shapes by
 approximation. Here it is applied to the polygon itself, which avoids the
 approximation lemma in the plane. `IsConvexPolygon` takes at least three corners
 in counterclockwise order, with no three on a line.
+
+## Mean width
+
+`ATG.Geometry.MeanWidth` supports the chapter on perimeter and mean width
+([#47](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/47)).
+`meanWidth_eq_half_perimeter` covers every convex polygon. It includes a segment,
+whose perimeter counts it twice, and a point. `meanWidth_isLabelPrice` shows that
+the five rules in `IsLabelPrice` are consistent, because mean width satisfies them.
+It says nothing about prices of tensors. All names below are in the namespace
+`ATG.Geometry.MeanWidth` unless another is given.
+
+| Stable ID and step | Declarations |
+| --- | --- |
+| `def:shadow-length`, `claim:shadow-of-hull` | `width`, `coord_image_hull` |
+| `lem:segment-shadows` | `integral_abs_coord` |
+| `def:mean-width`, for two points, one point and a smaller set | `meanWidth`, `meanWidth_pair`, `meanWidth_singleton`, `meanWidth_le_of_subset_hull` |
+| `lem:tour-shadows`, `claim:tour-bound` | `two_extent_le_steps`, `meanWidth_le_half_tour` |
+| `def:convex-circuit`, `lem:no-alternation` | `IsConvexCircuit`, `PlanarPrice.no_alternation` |
+| `lem:up-and-down`: add one corner at a time | `PlanarPrice.variation_le`, `steps_eq_two_extent` |
+| `thm:half-perimeter`: integrate over directions | `integral_steps`, `meanWidth_eq_half_perimeter` |
+| `example:unit-triangle-width`, `example:rectangle-width` | `meanWidth_unit_triangle`, `meanWidth_rectangle` |
+| `claim:perimeter-shortest`, `claim:perimeter-monotone` | `perimeter_le_tour`, `perimeter_mono` |
+| `thm:averaging-cuts`: one direction, then all | `width_mul_le`, `meanWidth_mul_le_cost` |
+| `claim:relay-cut-bound`: an identity matrix in the flattening, also with relays | `Output`, `sharedAmong`, `flattening_sharedAmong_submatrix`, `shared_le_crossing_product` |
+| `claim:exact-network-cost`: the averaged cuts with these capacities | `exact_network_cost`; this row and the one above are in `ATG/Geometry/NetworkCost.lean` |
+| `prop:mean-width-rules` | `width_submod`, `width_convex`, `meanWidth_isLabelPrice` |
+| `claim:gaussian-width` | `GaussianWidth.gaussianWidth_eq_meanWidth` |
+| `def:lines-meeting`, `thm:lines-meeting-hull`, `claim:lines-meeting-segment`, `claim:crossings-path` | `linesMeeting`, `linesMeeting_hull`, `linesMeeting_segment`, `crossings_path` |
+| `claim:lines-through-point` | `linesMeeting_singleton` |
+| `claim:share-of-lines`: lines that meet both polygons | `linesMeetingBoth`, `linesMeetingBoth_of_subset`, `share_of_lines` |
+| `def:bounding-box`, `prop:box-above`, `prop:box-below` | `boxHalfPerimeter`, `meanWidth_le_box`, `box_le_mirrored`, `box_le_sqrt_two_mul` |
+| `claim:box-rectangle`, `claim:box-diagonal` | `box_rectangle`, `box_diagonal` |
+
+`claim:lines-invariant` and the exercises are not formalized yet.
 
 ## Rank under a small error
 
