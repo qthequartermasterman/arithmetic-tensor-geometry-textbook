@@ -3,6 +3,7 @@
 import importlib.util
 import io
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -114,6 +115,32 @@ class OutputTests(unittest.TestCase):
             self.assertEqual((root / "file").read_text(), "keep")
             self.assertEqual(list((root / "empty").iterdir()), [])
             self.assertTrue((root / "dangling").is_symlink())
+
+
+class BookBuildTests(unittest.TestCase):
+    def test_failed_book_build_stops_the_preview(self):
+        with TemporaryDirectory() as directory:
+            root, output = Path(directory) / "repo", Path(directory) / "previews/out"
+            (root / "scripts").mkdir(parents=True)
+            (root / "lean").mkdir()
+            shutil.copyfile(SCRIPT, root / "scripts" / SCRIPT.name)
+            (root / "scripts/build-book.sh").write_text("echo 'stub book failure' >&2\nexit 1\n")
+            (root / "lean/check-axioms.sh").write_text("echo 'unexpected Lean audit' >&2\nexit 1\n")
+            (root / "lean/lake-manifest.json").write_text('{"packages": []}\n')
+            (root / "lean/lean-toolchain").write_text("stub\n")
+            for args in (["init", "--quiet"], ["add", "."],
+                         ["-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                          "-c", "commit.gpgsign=false", "commit", "--quiet", "--message=test"]):
+                subprocess.run(["git", *args], cwd=root, check=True)
+            result = subprocess.run(
+                [sys.executable, str(root / "scripts" / SCRIPT.name), "0.1.0", str(output)],
+                capture_output=True, text=True, check=False)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertIn("stub book failure", result.stderr)
+            self.assertIn("Preview failed:", result.stderr)
+            self.assertNotIn("unexpected Lean audit", result.stderr)
+            # Neither a result nor a temporary directory is left behind.
+            self.assertEqual(list(output.parent.iterdir()), [])
 
 
 class MathlibTests(unittest.TestCase):
