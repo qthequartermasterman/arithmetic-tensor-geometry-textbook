@@ -1,0 +1,187 @@
+\chapter{Cuts and rank}
+
+\paragraph{Question.} A triangle has three ways to isolate a site. What if a network has many sites and a cut separates several sites from several others? We will count the labels that cross the cut, regardless of how complicated the two sides are.
+
+\paragraph{Goals and dependencies.} We use finite-dimensional tensor products, local maps and dual-pair contraction from Chapter 2, and matrix rank from Chapter 1. The interface needed is: finite tensor products have bases of pure tensors; local maps act factorwise; and contracting a wire against its dual is basis independent. The Chapter 2 draft supplies these conventions in its objects on restriction and basis independence. Their general Lean counterparts are pending in issue 30. The application is optional and no later result depends on it.
+
+\paragraph{Dependency diagram.} Tensor products and contractions $\longrightarrow$ flattening $\longrightarrow$ cut bound $\longrightarrow$ network lower bounds. Flattening also motivates the optional GHZ--W comparison.
+
+\section{A cut through a network}
+
+A cut is useful only if it forgets the internal wiring while remembering enough to limit the output. First group all outputs on either side into a single row or column index.
+\begin{bookobject}[Flattening]
+\objectidentity{def:ch3-flattening}{ATG.Tensor.Cuts.flattening}
+\draftgap{General flattening and its Lean correspondence are pending}{31}
+Let $V$ be a finite set of sites, $H_v$ finite-dimensional spaces over a field $K$, and $S\subseteq V$. Choosing bases for the outputs, flatten $T\in\bigotimes_{v\in V}H_v$ into the matrix whose rows are indexed by output labels in $S$ and columns by labels in $V\setminus S$. Its \emph{cut rank} is the matrix rank. The empty tensor product is $K$ and has one basis label. A change of output bases multiplies this matrix on the left and right by invertible matrices, so its rank is independent of these choices.
+\end{bookobject}
+
+\begin{bookobject}[Network and crossing labels]
+\objectidentity{def:ch3-network}{ATG.Tensor.Cuts.network}
+\draftgap{General network definition and its Lean correspondence are pending}{31}
+Let $G=(V,E)$ be a finite undirected multigraph, with no loops, and give every edge $e$ a positive integer dimension $d_e$. Orient each edge and put $K^{d_e}$ at its tail and its dual at its head. At site $v$ choose a tensor in $H_v$ tensored with all incident wire factors. Contract the dual pairs on all edges to obtain $T$. Parallel edges are separate wires. For $S\subseteq V$, write $\delta(S)$ for the edges with exactly one endpoint in $S$, and $D_S=\prod_{e\in\delta(S)}d_e$, with empty product $1$.
+\end{bookobject}
+
+Fix the values on the crossing wires. All sums inside each side can then be performed independently. That separation is the reason the following bound ignores the number of internal edges.
+\begin{bookobject}[General cut bound: arranged for this book]
+\objectidentity{thm:ch3-cut-bound}{ATG.Tensor.Cuts.rank_le_crossing_product}
+\draftgap{General Lean proof and correspondence review pending}{31}
+For the network above, the rank of the $S$-flattening of $T$ is at most $D_S$, for every $S\subseteq V$, over every field $K$.
+\end{bookobject}
+\begin{proof}
+Choose bases on the wires and dual bases at their opposite ends. For each assignment $a$ of labels to crossing edges, sum the product of the site coefficients and internal-edge contractions on the $S$ side, leaving its output labels free. Call the resulting column $L_a$. Similarly obtain a column $R_a$ on the other side. Since the graph is finite, the contraction sum can be reordered, giving the flattening
+\[
+ M=\sum_{a} L_a R_a^{\mathsf T}.
+\]
+There are $D_S$ assignments. Every column of $M$ lies in the span of the $L_a$, so its rank is at most $D_S$. This also covers an empty cut: there is one assignment, even when either side has no sites. Basis-independent contraction shows that the result does not depend on the wire bases used to calculate it.
+\end{proof}
+
+\begin{bookobject}[A four-site path]
+\objectidentity{ex:ch3-path}{ATG.Tensor.Cuts.four_site_path}
+\draftgap{Lean example and correspondence review pending}{31}
+On the path $1--2--3--4$, let dimensions be $2,3,5$. The cut $S=\{1,2\}$ crosses only the middle wire, so its flattening has rank at most $3$. The cut $S=\{1,3\}$ crosses all three wires, so its rank is at most $30$. These are upper bounds, not promises that a particular choice of local tensors attains them.
+\end{bookobject}
+
+\paragraph{Recap.} The assumptions are a finite graph, finite-dimensional outputs, positive finite wire dimensions and exact contraction over a field. A cut flattening is a sum of one rank-one matrix for each crossing-label assignment, giving rank at most their product. For the triangle, isolating one vertex recovers the bound of Chapter 1. The result applies to a single network, not automatically to a sum with the same bound; rank is merely subadditive under addition. Later chapters use cuts alongside other tools.
+
+\begin{sectionexercises}
+\begin{exercise}
+\objectidentity{ex:ch3-1}{ATG.Exercises.ChapterThree.exercise1}
+\draftgap{Lean solution pending}{31}
+(Difficulty 1.) For the four-site path, compute $D_S$ for $S=\{1\}$.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch3-2}{ATG.Exercises.ChapterThree.exercise2}
+\draftgap{Lean solution pending}{31}
+(Difficulty 1.) For the same path, compute $D_S$ for $S=\{2,3\}$.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch3-3}{ATG.Exercises.ChapterThree.exercise3}
+\draftgap{Lean solution pending}{31}
+(Difficulty 1.) Show that $D_S=D_{V\setminus S}$.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch3-4}{ATG.Exercises.ChapterThree.exercise4}
+\draftgap{Lean solution pending}{31}
+(Difficulty 1.) What is the cut bound when no edge crosses?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch3-5}{ATG.Exercises.ChapterThree.exercise5}
+\draftgap{Lean solution pending}{31}
+(Difficulty 2.) For a triangle with edge dimensions $a,b,c$, state the bound isolating the vertex incident to $a$ and $b$.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch3-6}{ATG.Exercises.ChapterThree.exercise6}
+\draftgap{Lean solution pending}{31}
+(Difficulty 2.) Why does an edge internal to $S$ not contribute a factor to $D_S$?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch3-7}{ATG.Exercises.ChapterThree.exercise7}
+\draftgap{Lean solution pending}{31}
+(Difficulty 2.) If a wire dimension is increased from $d$ to $2d$, how does the bound change for a cut it crosses?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch3-8}{ATG.Exercises.ChapterThree.exercise8}
+\draftgap{Lean solution pending}{31}
+(Difficulty 2.) Show that the two complementary flattenings have the same rank.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch3-9}{ATG.Exercises.ChapterThree.exercise9}
+\draftgap{Lean solution pending}{31}
+(Difficulty 3.) If a tensor is a sum of $m$ networks each with crossing product at most $D$, prove its cut rank is at most $mD$.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch3-10}{ATG.Exercises.ChapterThree.exercise10}
+\draftgap{Lean solution pending}{31}
+(Difficulty 3.) Give a network with a crossing wire of dimension $d$ whose cut rank is $d$.
+\end{exercise}
+\end{sectionexercises}
+
+\section{Optional application: GHZ and W}
+
+Can two three-site tensors have the same cut ranks but still be different resources? Over $\mathbb C$, consider the following unnormalized representatives. Physical pure states are normalized and differ only by a nonzero global scalar; normalization will not affect our rank calculations.
+\begin{bookobject}[Two three-qubit tensors: classical]
+\objectidentity{ex:ch3-ghz-w}{ATG.Tensor.Cuts.ghz_w}
+\draftgap{Lean calculation and correspondence review pending}{31}
+With basis $e_0,e_1$ at each site, put
+\[
+ G=e_0\otimes e_0\otimes e_0+e_1\otimes e_1\otimes e_1,\qquad
+ W=e_1\otimes e_0\otimes e_0+e_0\otimes e_1\otimes e_0+e_0\otimes e_0\otimes e_1.
+\]
+Every one-versus-two flattening of each has rank $2$. The \emph{tensor rank} is the least number of simple tensors whose sum is the given tensor (zero has rank zero). The tensor rank of $G$ is two, while that of $W$ is three.
+\end{bookobject}
+\begin{proof}
+For $G$, the two rows of a singleton flattening have their nonzero entries in distinct columns. For $W$, they are $(0,1,1,0)$ and $(1,0,0,0)$, in column order $00,01,10,11$. Each pair is independent. Both tensors are symmetric under permutation of sites, so the other cuts give the same rank.
+
+The displayed sums give upper bounds two and three on the number of simple tensors. The cut rank of $G$ rules out one. To rule out two for $W$, look at its two matrix slices at the first site:
+\[
+ A=\begin{pmatrix}0&1\\1&0\end{pmatrix},\qquad
+ B=\begin{pmatrix}1&0\\0&0\end{pmatrix}.
+\]
+They are independent. If $W$ were a sum of two simple tensors, their first factors would be independent, since the first flattening has rank two. The two corresponding rank-one matrices on the other sites would therefore span the same plane as $A,B$, and would themselves be independent. But a matrix $xA+yB$ has determinant $-x^2$, so its nonzero rank-one members all lie on the single line spanned by $B$. This is a contradiction. Thus $W$ needs three simple tensors.
+\end{proof}
+
+\begin{bookobject}[Local transformations distinguish the states: classical]
+\objectidentity{thm:ch3-ghz-w-restriction}{ATG.Tensor.Cuts.ghz_w_incomparable}
+\draftgap{Lean proof and correspondence review pending}{31}
+Neither $G$ nor $W$ is a restriction of the other by local linear maps on the three two-dimensional spaces.
+\end{bookobject}
+\begin{proof}
+Local maps send each simple tensor to a simple tensor or zero, so they cannot increase the least number of summands. Hence $W$ is not a restriction of $G$. Conversely, suppose local maps send $W$ to $G$. At each site the target singleton flattening has rank two, so the corresponding local map has rank two and is invertible. Applying the inverse maps would make $W$ a restriction of $G$, a contradiction.
+\end{proof}
+
+\paragraph{Context and scope.} Dür, Vidal and Cirac classify single-copy three-qubit pure states under stochastic local operations and classical communication; their two genuine tripartite classes have GHZ and W representatives \cite[Sections II--III]{DurVidalCirac2000}. Our calculation proves only the stated algebraic non-restrictions, not their full classification or a result about multiple copies. Their normalized states are $G/\sqrt2$ and $W/\sqrt3$. For further reading see that paper, especially its discussion of local invertible transformations. The general cut calculation above is an elementary extension of the triangle argument, arranged for this book.
+
+\paragraph{Chapter summary.} Crossing labels give a rank bound for any finite network. The GHZ--W example shows both the usefulness and the limitation of flattenings: equal cut ranks need not imply equal tensor rank or local equivalence.
+
+\begin{sectionexercises}
+\begin{exercise}
+\objectidentity{ex:ch3-11}{ATG.Exercises.ChapterThree.exercise11}
+\draftgap{Lean solution pending}{31}
+(Difficulty 1.) Write the first-site slices of $G$.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch3-12}{ATG.Exercises.ChapterThree.exercise12}
+\draftgap{Lean solution pending}{31}
+(Difficulty 1.) Compute $\det(xA+yB)$ for the displayed slices of $W$.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch3-13}{ATG.Exercises.ChapterThree.exercise13}
+\draftgap{Lean solution pending}{31}
+(Difficulty 1.) What are the singleton cut ranks of $G$ and $W$?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch3-14}{ATG.Exercises.ChapterThree.exercise14}
+\draftgap{Lean solution pending}{31}
+(Difficulty 2.) Why can tensor rank not increase under local linear maps?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch3-15}{ATG.Exercises.ChapterThree.exercise15}
+\draftgap{Lean solution pending}{31}
+(Difficulty 2.) Why is a nonzero scalar multiple of $W$ of the same tensor rank?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch3-16}{ATG.Exercises.ChapterThree.exercise16}
+\draftgap{Lean solution pending}{31}
+(Difficulty 2.) Can singleton cut rank alone prove $W$ has tensor rank at least three?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch3-17}{ATG.Exercises.ChapterThree.exercise17}
+\draftgap{Lean solution pending}{31}
+(Difficulty 2.) Why must each local map producing $G$ from $W$ be invertible?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch3-18}{ATG.Exercises.ChapterThree.exercise18}
+\draftgap{Lean solution pending}{31}
+(Difficulty 3.) Show that $G$ is not a simple tensor.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch3-19}{ATG.Exercises.ChapterThree.exercise19}
+\draftgap{Lean solution pending}{31}
+(Difficulty 3.) Explain why the two rank-one matrices in a hypothetical two-term decomposition of $W$ would be independent.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch3-20}{ATG.Exercises.ChapterThree.exercise20}
+\draftgap{Lean solution pending}{31}
+(Difficulty 3.) Does the proof of tensor rank three for $W$ work in characteristic two? Explain.
+\end{exercise}
+\end{sectionexercises}
