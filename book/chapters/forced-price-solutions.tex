@@ -1,0 +1,148 @@
+\chapter{Solutions: geometry forces the price}
+\label{ch:forced-price-solutions}
+
+These solutions are for the exercises of Sections~\ref{sec:flat-prices}, \ref{sec:forced}
+and~\ref{sec:sums-many-sites}. Object~\ref{assume:planar-flat} is assumed throughout.
+
+\begin{solution}[Exercise~\ref{ex:wire-price-numbers}]
+\objectidentity{sol:wire-price-numbers}{ATG.Exercises.ForcedPrice.wire_price_numbers}
+\solutionfor{ex:wire-price-numbers}
+\draftgap{Lean solution and correspondence review pending}{48}
+By Object~\ref{prop:flat-label-price} the wire costs $\delta(\{a,b\})\log1000=2\log1000\approx19.93$.
+At a single point the label costs $\delta(\{a\})\log1000=0$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:one-point-tensor}]
+\objectidentity{sol:one-point-tensor}{ATG.Exercises.ForcedPrice.one_point_tensor}
+\solutionfor{ex:one-point-tensor}
+\draftgap{Lean solution and correspondence review pending}{48}
+Let the legs lie at $a$, and choose $S=\{a,b\}$ with $b\ne a$. Grouping the legs makes $T_x$ a nonzero
+vector $u$ at $a$, with $K$ at $b$. A linear map with $u\mapsto1$ at $a$ turns $T_x$ into
+$\mathbf 1_S$, and the map $1\mapsto u$ turns it back. So $F_S(T_x)=1$ and the price is $c_S\log1=0$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:midpoint-free}]
+\objectidentity{sol:midpoint-free}{ATG.Exercises.ForcedPrice.midpoint_free}
+\solutionfor{ex:midpoint-free}
+\draftgap{Lean solution and correspondence review pending}{48}
+Write $z=(1-t)a+tb$. Move three points: the first stays at $a$, the second stays at $b$, and the third
+moves from $a$ to $b$. At the start and at the end the set is $\{a,b\}$, and at time $t$ it is
+$\{a,b,z\}$. Rule~4 gives $\delta(\{a,b,z\})\le(1-t)|a-b|+t|a-b|=|a-b|$. Rule~1 gives
+$\delta(\{a,b,z\})\ge\delta(\{a,b\})$, which is $|a-b|$ by rule~2.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:collinear-three}]
+\objectidentity{sol:collinear-three}{ATG.Exercises.ForcedPrice.collinear_three}
+\solutionfor{ex:collinear-three}
+\draftgap{Lean solution and correspondence review pending}{48}
+Since $z$ lies between $a$ and $b$, $|a-z|+|z-b|=|a-b|$. Rule~5 gives
+$\delta(\{a,b,z\})\le\frac12(|a-z|+|z-b|+|b-a|)=|a-b|$. Rules 1 and 2 give the reverse inequality.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:wire-convex}]
+\objectidentity{sol:wire-convex}{ATG.Exercises.ForcedPrice.wire_convex}
+\solutionfor{ex:wire-convex}
+\draftgap{Lean solution and correspondence review pending}{48}
+At time $t$ the legs are at $(1-t)a+tc$ and $(1-t)b+td$, so Property~3 and Property~2 say
+\[
+ |(1-t)(a-b)+t(c-d)|\le(1-t)|a-b|+t|c-d| .
+\]
+This is the triangle inequality for the length of a sum of two vectors.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:path-bound}]
+\objectidentity{sol:path-bound}{ATG.Exercises.ForcedPrice.path_bound}
+\solutionfor{ex:path-bound}
+\draftgap{Lean solution and correspondence review pending}{48}
+For $a,b\in V$, rules 1 and 2 give $|a-b|=\delta(\{a,b\})\le\delta(V)$.
+
+For the upper bound let $V_i=\{v_1,\dots,v_i\}$. We show $\delta(V_i)\le\sum_{j<i}|v_j-v_{j+1}|$ by
+induction. For $i=1$ both sides are $0$, by rule~2 with $a=b$. If $v_{i+1}\in V_i$ there is nothing to
+add. Otherwise apply rule~3 to $V_i$ and $\{v_i,v_{i+1}\}$, whose common point is $v_i$:
+\[
+ \delta(V_{i+1})+\delta(\{v_i\})\le\delta(V_i)+|v_i-v_{i+1}| .
+\]
+Since $\delta(\{v_i\})=0$, this is the induction step.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:interpolation-coefficients}]
+\objectidentity{sol:interpolation-coefficients}{ATG.Exercises.ForcedPrice.interpolation_coefficients}
+\solutionfor{ex:interpolation-coefficients}
+\draftgap{Lean solution and correspondence review pending}{48}
+It suffices to test $p=1$, $t$ and $t^2$, which gives $c_1+c_2+c_3=0$, $c_1+2c_2+3c_3=1$ and
+$c_1+4c_2+9c_3=0$. Subtracting consecutive equations gives $c_2+2c_3=1$ and $2c_2+6c_3=-1$, so
+$c_3=-\frac32$, $c_2=4$ and $c_1=-\frac52$. Check: $-\frac52+16-\frac{27}2=0$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:copying-two}]
+\objectidentity{sol:copying-two}{ATG.Exercises.ForcedPrice.copying_two}
+\solutionfor{ex:copying-two}
+\draftgap{Lean solution and correspondence review pending}{48}
+For $r=2$ the equation is $g=h+v_2-v_1$. The weights are $g^2$ at $z$, $-h^2+2hv_1$ at $s_1$ and
+$-2hv_2$ at $s_2$, with total $g^2-h^2-2h(v_2-v_1)=g^2-h^2-2h(g-h)=(g-h)^2$. Stage~2 keeps $g=h$, which
+now says $v_2=v_1$. So the labels at $s_1$ and $s_2$ already agree, and Stage~3 has nothing left to do.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:negative-weight}]
+\objectidentity{sol:negative-weight}{ATG.Exercises.ForcedPrice.negative_weight}
+\solutionfor{ex:negative-weight}
+\draftgap{Lean solution and correspondence review pending}{48}
+Let $U=\sum_{i,j\in\{1,2\}}e_i\otimes e_j\otimes e_1$. Give $e_1$ and $e_2$ the weights $0$ and $1$ at
+the first site, $0$ and $-1$ at the second site, and $0$ at the third. The coefficient at $(2,1)$ has
+weight $1$ and the one at $(1,2)$ has weight $-1$, so the hypothesis fails. The part of weight $0$ is
+$U^\circ=e_1\otimes e_1\otimes e_1+e_2\otimes e_2\otimes e_1$. Its flattening at the first site has
+rank $2$, while $U$ is a product of three vectors and has rank $1$. So $F(U^\circ)>F(U)$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:moving-legs}]
+\objectidentity{sol:moving-legs}{ATG.Exercises.ForcedPrice.moving_legs}
+\solutionfor{ex:moving-legs}
+\draftgap{Lean solution and correspondence review pending}{48}
+Let $S$ contain all the points $x_i$ and $y_i$. For each $i$ with $x_i\ne y_i$, take a wire
+$G_{\{x_i,y_i\}}(q_i)$. At $x_i$, pair leg $i$ of $T$ with the end of the wire by the map $e_k\otimes
+e_l\mapsto1$ if $k=l$ and $0$ otherwise. The other end of the wire now carries the index of leg $i$ at
+$y_i$. Doing this for every such $i$ shows that $T_y$ is a restriction of $T_x$ times the wires. Prices
+do not increase under restriction and add over products, and the wire costs $|x_i-y_i|\log q_i$ by
+Object~\ref{prop:flat-label-price}. So $H(T;y)\le H(T;x)+\sum_i|x_i-y_i|\log q_i$. Exchange $x$ and
+$y$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:behrend-numbers}]
+\objectidentity{sol:behrend-numbers}{ATG.Exercises.ForcedPrice.behrend_numbers}
+\solutionfor{ex:behrend-numbers}
+\draftgap{Lean solution and correspondence review pending}{48}
+Here $\log|\Gamma|\le10\cdot11=110$ and $\log|B|\ge8\cdot10-\log10\approx76.68$. So
+$\delta\le3/(1+76.68/110)\approx3/1.697\approx1.77$. For the limit bound, $\frac{3d}{2d-2}<1.51$
+means $3d<3.02d-3.02$, that is, $d>151$. So $d\ge152$ is needed. The construction approaches half the
+perimeter only very slowly, as Chapter~4 already warned.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:point-on-segment}]
+\objectidentity{sol:point-on-segment}{ATG.Exercises.ForcedPrice.point_on_segment}
+\solutionfor{ex:point-on-segment}
+\draftgap{Lean solution and correspondence review pending}{48}
+Apply rule~3 to $V$ and $\{a,b,z\}$. Their union is $V\cup\{z\}$ and their intersection is
+$\{a,b\}$, because $z\notin V$. So
+\[
+ \delta(V\cup\{z\})+|a-b|\le\delta(V)+\delta(\{a,b,z\})=\delta(V)+|a-b|,
+\]
+by Exercise~\ref{ex:midpoint-free}. Rule~1 gives the reverse inequality. This is a special case of
+the first step of the next section.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:powers-needed}]
+\objectidentity{sol:powers-needed}{ATG.Exercises.ForcedPrice.powers_needed}
+\solutionfor{ex:powers-needed}
+\draftgap{Lean solution and correspondence review pending}{48}
+In Stage~2 the weight of a term of $U$ is $(g-h)^2$ with $0\le g,h\le q-1$, so $D\le(q-1)^2$. The
+weaker bound would give $F(G_{A\cup\{z\}}(q))\,F(G_I(q))\le q^2F(G_A(q))\,F(G_{I\cup\{z\}}(L))$, since
+$(q-1)^2+1\le q^2$. After taking logarithms, multiplying by $c_S=\delta(S)$ and dividing by $\log q$,
+the extra term is $2\delta(S)$, and it does not tend to $0$ as $q\to\infty$:
+\[
+ \delta(A\cup\{z\})+\delta(I)\le\delta(A)+\delta(I\cup\{z\})+2\delta(S).
+\]
+Since $\delta(A\cup\{z\})\le\delta(S)$, this already follows from rule~1 and is of no use. Tensor
+powers make the factor grow only like $mD+1$ while the main terms grow like $m$.
+\end{solution}
+
+%%SOL2%%
