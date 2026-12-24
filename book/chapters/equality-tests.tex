@@ -448,3 +448,267 @@ $c_b/b\to w(K)-w(P)$ as $b\to\infty$.
 resulting bound for $\log_2|\Gamma|$. Compare with the bound $b+8\sqrt{b\ell}+7\ell+35$ of the lemma.
 \end{exercise}
 \end{sectionexercises}
+
+\section{The equality filter}
+\label{sec:filter}
+
+We now build the device that the anchor and satellite rules need. Throughout this section fix a spectral
+point on $S$ and disjoint nonempty sets $P,T\subseteq S$, and put
+\[
+ K=P\cup T,\qquad\theta=w(K),\qquad g=w(P)+w(T)-\theta,\qquad\ell=\log_2(2|K|),
+\]
+so $g$ is the gap of Object~\ref{def:gap}. Symbols are $b$-bit strings, the elements of $\mathbb F_2^b$, added
+coordinatewise modulo $2$. (This arithmetic only names the labels; the tensors stay complex.)
+
+\begin{bookobject}[Equality filter, recent]
+\objectidentity{def:equality-filter}{ATG.Combinatorics.Sunflower.Filter.IsFilter}
+\draftgap{Lean definition, to be adapted from the upstream companion, and correspondence review pending}{71}
+Let $b\ge0$. An \emph{equality filter} for $b$ bits consists of a tensor $R$, a nonzero tensor $Q$, and local maps
+at the sites of $K$, controlled by a symbol $x\in\mathbb F_2^b$ at each site of $P$ and by $y\in\mathbb F_2^b$ at each
+site of $T$, such that whenever all sites of $P$ read the same $x$ and all sites of $T$ read the same $y$, the maps
+take $R$ to $Q$ if $x=y$ and to $0$ if $x\ne y$. Its \emph{net cost} is $h(R)-h(Q)$.
+\end{bookobject}
+
+For $b=0$ there is one symbol, and $R=Q=\mathbf 1_S$ with identity maps is a filter of cost $0$. Every filter has
+net cost at least $0$, and at least $-gb$ (Exercises~\ref{ex:filter-nonnegative} and~\ref{ex:filter-lower}); so a
+filter of bounded cost for all $b$ can exist only if $g\ge0$. Here is the main result.
+
+\begin{bookobject}[Equality filter of bounded cost, recent]
+\objectidentity{thm:equality-filter}{ATG.Combinatorics.Sunflower.PositiveFilter.positive_filter}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
+If $g>0$, then for every $b\ge1$ there is an equality filter for $b$ bits of net cost at most
+\[
+ c(\theta,g,\ell)=\frac{128\,\theta^2\ell}g+\theta(14\ell+71)+\log_2\Bigl(1+\frac3g\Bigr).
+\]
+\end{bookobject}
+
+The bound does not depend on $b$. The idea is to reduce $b$ bits to $b-1$ by pairing up the symbols. Each pairing
+makes the filter accept one wrong pair, and a correction, built from two broadcasts, cancels it exactly. The
+recursion adds the cost of one correction per bit; the positive gap makes these costs decrease geometrically.
+
+\subsection*{Pairing the symbols}
+
+\begin{bookobject}[Matchings of the cube]
+\objectidentity{lem:matchings}{ATG.Combinatorics.Sunflower.Binary.pairName}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
+Let $b\ge1$. For each nonzero $p\in\mathbb F_2^b$ there is a map $\pi_p:\mathbb F_2^b\to\mathbb F_2^{b-1}$ such that
+$\pi_p(x)=\pi_p(y)$ exactly when $y=x$ or $y=x+p$. Consequently, for all $x,y\in\mathbb F_2^b$,
+\[
+ \{p\ne0:\pi_p(x)=\pi_p(y)\}=\begin{cases}\mathbb F_2^b\setminus\{0\},&x=y,\\\{x+y\},&x\ne y.\end{cases}
+\]
+\end{bookobject}
+
+\begin{proof}
+Let $k$ be the first coordinate with $p_k=1$, and let $\pi_p(x)$ be $x+x_kp$ with its $k$th coordinate, which is
+$0$, deleted. If $y=x+p$, then $y_k=x_k+1$ and $y+y_kp=x+p+(x_k+1)p=x+x_kp$, so $\pi_p(y)=\pi_p(x)$. Conversely, if
+$\pi_p(x)=\pi_p(y)$, then $x+x_kp$ and $y+y_kp$ agree off coordinate $k$ and are both $0$ there, so they are equal
+and $y=x+(x_k+y_k)p$ is $x$ or $x+p$. For the last statement: if $x=y$, every $p$ qualifies; if $x\ne y$, then
+$\pi_p(x)=\pi_p(y)$ means $y=x+p$, that is $p=x+y$.
+\end{proof}
+
+For example, with $b=2$, $x=00$ and $y=11$: for $p=01$ we get $\pi_p(x)=0$ and $\pi_p(y)=1$; for $p=10$, again
+$0$ and $1$; for $p=11$, both names are $0$. Only $p=x+y$ confuses the two symbols.
+
+\subsection*{The correction}
+
+\begin{bookobject}[Correction by two broadcasts, recent]
+\objectidentity{lem:correction}{ATG.Combinatorics.Sunflower.Correction.correction}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
+Let $b\ge1$, $N=2^b$, $L_b=2^b-1$, and $V_b=G_P(N)\boxtimes G_T(N)$. There are a tensor $U_b$ and local maps at
+the sites of $K$, controlled by $x$ at $P$ and $y$ at $T$, such that whenever all sites of $P$ read $x$ and all
+sites of $T$ read $y$, the maps take $U_b$ to $V_b\boxtimes E_K(x+y)$ if $x\ne y$ and to $0$ if $x=y$. Here the
+labels of $E_K$ are the nonzero elements of $\mathbb F_2^b$, so that $E_K(x+y)$ is one of the summands of $G_K(L_b)$.
+Moreover
+\[
+ h(U_b)-h(V_b)\le(\theta-g)\,b+2\theta\bigl(8\sqrt{b\ell}+7\ell+35\bigr).
+\]
+\end{bookobject}
+
+\begin{proof}
+Let $U_b=R'\boxtimes R''$, where $R'$ is the input of the broadcast of Object~\ref{lem:broadcast} from $P$ to $T$ and
+$R''$ that of the broadcast from $T$ to $P$, with $N=2^b$ symbols identified with $\mathbb F_2^b$. Apply three steps.
+\begin{enumerate}
+\item Run the first broadcast, the sites of $P$ using their control $x$. It returns $G_P(N)\boxtimes E_T(x)$.
+\item At each site of $T$, controlled by $y$, apply to the new label the map $e_{x'}\mapsto e_{x'+y}$ for $x'\ne y$
+and $e_y\mapsto0$. This turns $E_T(x)$ into $E_T(x+y)$ if $x\ne y$ and into $0$ if $x=y$.
+\item Run the second broadcast, the sites of $T$ using as control the label just produced, which they keep
+(Object~\ref{lem:controlled-map}). It returns $G_T(N)\boxtimes E_P(x+y)$. Finally, at every site of $K$, discard the
+label $0$ of the factor holding $x+y$.
+\end{enumerate}
+Each step is a restriction, and restrictions compose (Object~\ref{thm:ch2-restriction-trans}). If $x\ne y$ the result
+is $G_P(N)\boxtimes G_T(N)\boxtimes E_P(x+y)\boxtimes E_T(x+y)=V_b\boxtimes E_K(x+y)$, with $x+y\ne0$ untouched by the last
+projection. If $x=y$ it is $0$.
+
+For the cost, Object~\ref{lem:broadcast} with $Z=T$ and then with the roles exchanged gives
+$h(R')\le w(P)b+(\theta-w(P))b+\theta\beta$ and $h(R'')\le w(T)b+(\theta-w(T))b+\theta\beta$, with
+$\beta=8\sqrt{b\ell}+7\ell+35$. Also $h(V_b)=(w(P)+w(T))b$. Subtracting,
+$h(U_b)-h(V_b)\le(2\theta-w(P)-w(T))b+2\theta\beta=(\theta-g)b+2\theta\beta$.
+\end{proof}
+
+\subsection*{Combining two branches}
+
+The recursion runs two devices side by side and subtracts their outputs.
+
+\begin{bookobject}[Adding the outputs of two devices]
+\objectidentity{lem:add-branches}{ATG.Combinatorics.Sunflower.Filter.add_branches}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
+Suppose local maps $M_s$ take $R_1$ to $T_1$ and local maps $M'_s$ take $R_2$ to $T_2$, where $T_1$ and $T_2$ have
+the same space at every site. Then the maps $(v,v')\mapsto M_sv+M'_sv'$ on the direct sums of the local spaces take
+$R_1\oplus R_2$ to $T_1+T_2$. Replacing $M'_s$ by $-M'_s$ at one site gives $T_1-T_2$.
+\end{bookobject}
+
+\begin{proof}
+The block diagonal maps $M_s\oplus M'_s$ take $R_1\oplus R_2$ to $T_1\oplus T_2$, by the second statement of
+Object~\ref{lem:sum-restriction}, and the maps that add the two copies of each local space take $T_1\oplus T_2$ to
+$T_1+T_2$, by its first statement. The composite at each site is $(v,v')\mapsto M_sv+M'_sv'$. A sign at one site
+multiplies every term of $T_2$ by $-1$.
+\end{proof}
+
+\subsection*{The recursion}
+
+\begin{proof}[Proof of Object~\ref{thm:equality-filter}]
+\emph{The filters.} Put $R_0=Q_0=\mathbf 1_S$, the filter for $0$ bits. For $b\ge1$ let $U_b$, $V_b$ and $L_b$ be
+as in Object~\ref{lem:correction}, and define
+\[
+ Q_b=Q_{b-1}\boxtimes V_b\boxtimes G_K(L_b),\qquad
+ R_b=\bigl(R_{b-1}\boxtimes V_b\boxtimes G_K(L_b)\bigr)\oplus\bigl(Q_{b-1}\boxtimes U_b\bigr),
+\]
+where $G_K(L_b)$ has the nonzero elements of $\mathbb F_2^b$ as labels. We show by induction on $b$ that $(R_b,Q_b)$
+is an equality filter for $b$ bits. Suppose all sites of $P$ read $x$ and all sites of $T$ read $y$.
+
+\emph{First branch.} Each site of $K$ reads the label $p$ of its factor $G_K(L_b)$, keeps it, and applies to the factor
+$R_{b-1}$ the map of the filter for $b-1$ bits with control $\pi_p(x)$ at the sites of $P$ and $\pi_p(y)$ at those of
+$T$; the factor $V_b$ is left alone. In the summand with label $p$, all sites of $P$ read the same $\pi_p(x)$ and all
+sites of $T$ the same $\pi_p(y)$, so by induction that summand becomes
+$[\pi_p(x)=\pi_p(y)]\,Q_{b-1}\boxtimes V_b\boxtimes E_K(p)$. By Object~\ref{lem:matchings} the sum over $p$ is $Q_b$ if
+$x=y$ and $Q_{b-1}\boxtimes V_b\boxtimes E_K(x+y)$ if $x\ne y$.
+
+\emph{Second branch.} Leave $Q_{b-1}$ alone and apply to $U_b$ the maps of Object~\ref{lem:correction}. The output is
+$0$ if $x=y$ and $Q_{b-1}\boxtimes V_b\boxtimes E_K(x+y)$ if $x\ne y$.
+
+\emph{Together.} The two outputs lie in the same spaces. By Object~\ref{lem:add-branches}, with a sign at one site,
+the maps take $R_b$ to the difference: $Q_b-0=Q_b$ if $x=y$, and $0$ if $x\ne y$. So $(R_b,Q_b)$ is an equality filter.
+
+\emph{The cost.} Let $F$ be the spectral point and $f_b=F(R_b)/F(Q_b)$; the net cost is $\log_2f_b$. By additivity and
+multiplicativity, and since $F(G_K(L_b))=L_b^{\theta}$ by Object~\ref{lem:partial-diagonal-price},
+\[
+ f_b=\frac{F(R_{b-1})F(V_b)L_b^\theta+F(Q_{b-1})F(U_b)}{F(Q_{b-1})F(V_b)L_b^\theta}
+   =f_{b-1}+\frac{F(U_b)}{F(V_b)\,L_b^\theta},\qquad f_0=1 .
+\]
+The new diagonal $G_K(L_b)$ is supplied and returned by the first branch, so it costs nothing there, while it divides
+the cost of the correction. By Object~\ref{lem:correction} and $L_b\ge2^{b-1}$, the increment is at most
+\[
+ 2^{(\theta-g)b+16\theta\sqrt{b\ell}+\theta(14\ell+70)-\theta(b-1)}=2^{\theta(14\ell+71)}\cdot2^{16\theta\sqrt{b\ell}-gb}.
+\]
+Since $2\sqrt{XY}\le X+Y$, with $X=gb/2$ and $Y=128\theta^2\ell/g$, we have $16\theta\sqrt{b\ell}\le gb/2+128\theta^2\ell/g$.
+Hence the increment is at most $2^E\cdot2^{-gb/2}$ with $E=\theta(14\ell+71)+128\theta^2\ell/g$, and
+\[
+ f_b\le1+2^E\sum_{j\ge1}2^{-gj/2}=1+\frac{2^E}{2^{g/2}-1}\le1+\frac3g\,2^E\le\Bigl(1+\frac3g\Bigr)2^E,
+\]
+because $2^{g/2}-1\ge\frac g2\ln2>\frac g3$ and $2^E\ge1$. Taking $\log_2$ gives the bound $c(\theta,g,\ell)$.
+\end{proof}
+
+\paragraph{Comparison with the source.} This is the upper bound of~\cite[Theorem~``Equality testing'',
+Section~3.1]{OpenAI2026Sunflower} for $g>0$, proved there in Section~5. The source first builds the filter on the sites
+of $K$ alone, where the weights are rescaled so that $K$ has weight $1$, and then pads it to $S$; for that it shows that
+$\psi(X)=F(\iota X)^{1/\theta}$, with $\iota X$ the tensor $X$ padded by scalars, is a spectral point on $K$, by a binomial
+expansion. Here the recursion is run on $S$ from the start, with $\theta=w(K)$ in place of $1$, so $\psi$ is not needed.
+The price is the extra term $\log_2(1+3/g)$, which the source's bound $O(\theta^2\ell/g)$ avoids, and which is harmless
+below. The source also proves that the least cost per bit tends to $\max\{0,-g\}$ for every $g$; we do not need this.
+
+\subsection*{Tests from filters}
+
+\begin{bookobject}[A test from a filter, recent]
+\objectidentity{prop:filter-test}{ATG.Combinatorics.Sunflower.RuleDevices.filter_test}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
+Fix a spectral point and groups, and let $(U,V)\to Z$ be a rule. Let $P\subseteq U\cup V$ and $T\subseteq Z$ be nonempty
+with $g=g(P,T)>0$. Then for every finite alphabet the rule has a test of net cost at most
+$c\bigl(w(P\cup T),g,\log_2(2|P\cup T|)\bigr)$.
+\end{bookobject}
+
+\begin{proof}
+Let $\Sigma$ be the alphabet. If $|\Sigma|=1$, every assignment is constant and $R=Q=\mathbf 1_S$ with identity maps is a
+test of cost $0$. Otherwise let $b=\lceil\log_2|\Sigma|\rceil\ge1$ and fix an injection of $\Sigma$ into $\mathbb F_2^b$.
+Take the filter of Object~\ref{thm:equality-filter}; each site of $P$ uses the symbol of its own group, $U$ or $V$, and
+each site of $T$ the symbol of $Z$, all written in $\mathbb F_2^b$. Sites outside $P\cup T$ keep their scalars. If the
+assignment is constant, $x=y$ and the output is $Q$. If it violates the rule, $f(U)=f(V)=\sigma\ne f(Z)$: all sites of
+$P$ read $\sigma$, all sites of $T$ read $f(Z)$, and the output is $0$.
+\end{proof}
+
+\paragraph{Recap.} Pairing the symbols along a direction $p$ halves the alphabet, and among all directions exactly one
+confuses two different symbols. A correction made of two broadcasts produces exactly that confused term, and subtracting
+it gives a filter for one more bit. The cost ratio grows by the correction's price divided by $L_b^\theta$, about
+$2^{-gb}$ times a lower-order factor, so when the gap is positive the costs add up to a bound independent of $b$.
+Reading group symbols at the sites of $P$ and $T$ turns the filter into a test for a rule.
+
+\begin{sectionexercises}
+Difficulty runs from 1 (direct practice) to 5 (extended challenge). Solutions are in
+Appendix~\ref{ch:equality-tests-solutions}.
+
+\begin{exercise}
+\objectidentity{ex:matching-pairs}{ATG.Exercises.EqualityTests.matching_pairs}
+\draftgap{Lean solution pending}{71}
+(Difficulty 1.) For $b=2$ and $p=11$, list the pairs $\{x,x+p\}$ and the names $\pi_p(x)$ given by the proof of
+Object~\ref{lem:matchings}.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:matching-count}{ATG.Exercises.EqualityTests.matching_count}
+\draftgap{Lean solution pending}{71}
+(Difficulty 1.) For $b=2$, $x=01$ and $y=11$, find all $p\ne0$ with $\pi_p(x)=\pi_p(y)$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:filter-nonnegative}{ATG.Exercises.EqualityTests.filter_nonnegative}
+\draftgap{Lean solution pending}{71}
+(Difficulty 1.) Show that every equality filter has net cost at least $0$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:filter-lower}{ATG.Exercises.EqualityTests.filter_lower}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) Show that every equality filter for $b$ bits has net cost at least $-gb$. Deduce that if $g<0$ the
+cost must grow linearly with $b$. \emph{Hint:} supply the controls as $G_P(2^b)\boxtimes G_T(2^b)$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:filter-zero-weight}{ATG.Exercises.EqualityTests.filter_zero_weight}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) Suppose $\theta=w(K)=0$. Show that $g=0$, and build an equality filter of net cost $0$ for every $b$
+from $G_K(2^b)$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:filter-one-bit}{ATG.Exercises.EqualityTests.filter_one_bit}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) Write out $R_1$, $Q_1$ and $f_1$ in the proof of Object~\ref{thm:equality-filter}, and explain why the
+first branch does no work when $b=1$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:am-gm-step}{ATG.Exercises.EqualityTests.am_gm_step}
+\draftgap{Lean solution pending}{71}
+(Difficulty 1.) Check that $2\sqrt{XY}=16\theta\sqrt{b\ell}$ for $X=gb/2$ and $Y=128\theta^2\ell/g$, and prove
+$2\sqrt{XY}\le X+Y$ for $X,Y\ge0$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:geometric-tail}{ATG.Exercises.EqualityTests.geometric_tail}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) Show that $\sum_{j\ge1}2^{-gj/2}=1/(2^{g/2}-1)$ and that $2^{g/2}-1>g/3$ for every $g>0$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:filter-negative-sign}{ATG.Exercises.EqualityTests.filter_negative_sign}
+\draftgap{Lean solution pending}{71}
+(Difficulty 3.) In the recursion, what would the device compute if the sign at one site were omitted? Could the
+resulting device still serve as a test for a rule?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:filter-cost-four}{ATG.Exercises.EqualityTests.filter_cost_four}
+\draftgap{Lean solution pending}{71}
+(Difficulty 3.) For $r=4$ and the rule $(Z_1,Z_2)\to A$ with the sites of Object~\ref{prop:gaps}(1), compute $\theta$,
+$g$, $\ell$ and the bound $c(\theta,g,\ell)$ of Object~\ref{thm:equality-filter}.
+\end{exercise}
+\end{sectionexercises}

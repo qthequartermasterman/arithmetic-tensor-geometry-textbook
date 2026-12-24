@@ -187,3 +187,90 @@ Here $\ell=\log_28=3$ and $\sqrt{b\ell}\approx34.64$, so $d=35+4=39$ and $m=\lce
 $L=3(q-1)+1<3q$, so $\log_2L<39+\log_23\approx40.58$ and $\log_2|\Gamma|<17\cdot40.58\approx690$. The lemma's bound is
 $400+8\cdot34.64+21+35\approx733$. Both exceed $b=400$ by far: at this length the naive broadcast is cheaper.
 \end{solution}
+
+\begin{solution}[Exercise~\ref{ex:matching-pairs}]
+\objectidentity{sol:matching-pairs}{ATG.Exercises.EqualityTests.matching_pairs}
+\solutionfor{ex:matching-pairs}
+\draftgap{Lean solution and correspondence review pending}{71}
+The pairs are $\{00,11\}$ and $\{01,10\}$. Here $k=1$, and $\pi_p(x)$ is $x+x_1p$ without its first coordinate:
+$00\mapsto0$, $11\mapsto(11+11=00)\mapsto0$, $01\mapsto1$ and $10\mapsto(10+11=01)\mapsto1$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:matching-count}]
+\objectidentity{sol:matching-count}{ATG.Exercises.EqualityTests.matching_count}
+\solutionfor{ex:matching-count}
+\draftgap{Lean solution and correspondence review pending}{71}
+For $p=10$ ($k=1$): $\pi_p(01)=1$ and $\pi_p(11)$ comes from $11+10=01$, so it is $1$: equal. For $p=01$ ($k=2$):
+$01+01=00$ gives $0$ and $11+01=10$ gives $1$: different. For $p=11$ ($k=1$): $\pi_p(01)=1$ and $\pi_p(11)=0$:
+different. Only $p=10=x+y$ works, as Object~\ref{lem:matchings} says.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:filter-nonnegative}]
+\objectidentity{sol:filter-nonnegative}{ATG.Exercises.EqualityTests.filter_nonnegative}
+\solutionfor{ex:filter-nonnegative}
+\draftgap{Lean solution and correspondence review pending}{71}
+With equal controls $x=y$ the maps take $R$ to $Q$, so $Q\le R$, $F(Q)\le F(R)$, and $h(R)-h(Q)\ge0$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:filter-lower}]
+\objectidentity{sol:filter-lower}{ATG.Exercises.EqualityTests.filter_lower}
+\solutionfor{ex:filter-lower}
+\draftgap{Lean solution and correspondence review pending}{71}
+Let $N=2^b$. Apply the filter to $G_P(N)\boxtimes G_T(N)\boxtimes R$, each site reading the label of its factor of
+$G_P(N)$ or $G_T(N)$ and keeping it. The summand with labels $x$ on $P$ and $y$ on $T$ becomes
+$[x=y]\,E_P(x)\boxtimes E_T(y)\boxtimes Q$, so the sum is $G_K(N)\boxtimes Q$. Taking prices,
+$\theta b+h(Q)\le(w(P)+w(T))b+h(R)$, that is $h(R)-h(Q)\ge-gb$. If $g<0$ this is $|g|b$, which grows linearly.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:filter-zero-weight}]
+\objectidentity{sol:filter-zero-weight}{ATG.Exercises.EqualityTests.filter_zero_weight}
+\solutionfor{ex:filter-zero-weight}
+\draftgap{Lean solution and correspondence review pending}{71}
+Weights are monotone, so $0\le w(P),w(T)\le\theta=0$ and $g=0$. Take $R=G_K(2^b)$ with labels $\mathbb F_2^b$, of price
+$\theta b=0$, and $Q=\mathbf 1_S$. One site of $P$ sends $e_j$ to $[j=x]$, one site of $T$ sends $e_j$ to $[j=y]$, and the
+other sites of $K$ send every $e_j$ to $1$. The output is $\sum_j[j=x][j=y]\,\mathbf 1_S=[x=y]\,\mathbf 1_S$, at net cost $0$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:filter-one-bit}]
+\objectidentity{sol:filter-one-bit}{ATG.Exercises.EqualityTests.filter_one_bit}
+\solutionfor{ex:filter-one-bit}
+\draftgap{Lean solution and correspondence review pending}{71}
+Here $L_1=1$, so $G_K(1)=\mathbf 1_S$ with the single label $p=1$, and $Q_0=R_0=\mathbf 1_S$. Thus $Q_1=V_1$,
+$R_1=V_1\oplus U_1$ and $f_1=1+F(U_1)/F(V_1)$. The names $\pi_1(x)$ lie in $\mathbb F_2^0$, which has one element, so the
+first branch accepts every pair and returns $V_1$. The correction returns $V_1\boxtimes E_K(1)=V_1$ exactly when $x\ne y$,
+and subtracting it leaves $[x=y]V_1$. For one bit the correction does all the work.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:am-gm-step}]
+\objectidentity{sol:am-gm-step}{ATG.Exercises.EqualityTests.am_gm_step}
+\solutionfor{ex:am-gm-step}
+\draftgap{Lean solution and correspondence review pending}{71}
+$XY=\frac{gb}2\cdot\frac{128\theta^2\ell}g=64\theta^2b\ell$, so $2\sqrt{XY}=16\theta\sqrt{b\ell}$. And
+$X+Y-2\sqrt{XY}=(\sqrt X-\sqrt Y)^2\ge0$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:geometric-tail}]
+\objectidentity{sol:geometric-tail}{ATG.Exercises.EqualityTests.geometric_tail}
+\solutionfor{ex:geometric-tail}
+\draftgap{Lean solution and correspondence review pending}{71}
+With $\lambda=2^{-g/2}<1$, $\sum_{j\ge1}\lambda^j=\lambda/(1-\lambda)=1/(\lambda^{-1}-1)=1/(2^{g/2}-1)$. Since $e^u\ge1+u$,
+$2^{g/2}-1=e^{(g/2)\ln2}-1\ge\frac{\ln2}2g>0.346\,g>\frac g3$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:filter-negative-sign}]
+\objectidentity{sol:filter-negative-sign}{ATG.Exercises.EqualityTests.filter_negative_sign}
+\solutionfor{ex:filter-negative-sign}
+\draftgap{Lean solution and correspondence review pending}{71}
+Without the sign the device returns the sum of the two branches: $Q_b$ if $x=y$, and $2\,Q_{b-1}\boxtimes V_b\boxtimes E_K(x+y)\ne0$
+if $x\ne y$. A test must return $0$ when the rule is violated, that is when $x\ne y$, so this device is not a test.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:filter-cost-four}]
+\objectidentity{sol:filter-cost-four}{ATG.Exercises.EqualityTests.filter_cost_four}
+\solutionfor{ex:filter-cost-four}
+\draftgap{Lean solution and correspondence review pending}{71}
+For $r=4$, $t=\frac16$, $d=\frac13$ and $D=\frac{289}{144}$. The four sites form a $t\times d$ rectangle, so
+$\theta=(t+d)/D=\frac{72}{289}\approx0.249$, $g=(d-t)/D=\frac{24}{289}\approx0.083$, and $\ell=\log_28=3$. Then
+$128\theta^2\ell/g=\frac{128\cdot3\cdot72^2}{289\cdot24}\approx287.0$, $\theta(14\ell+71)\approx28.2$ and
+$\log_2(1+3/g)\approx5.2$, so $c\approx320.4$.
+\end{solution}
