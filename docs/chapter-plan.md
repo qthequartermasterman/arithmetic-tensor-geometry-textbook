@@ -22,7 +22,7 @@ The three people stand at the corners of a triangle with sides of length one.
 | 1 | A path of two cables costs 2 per bit. No single exact network costs less than 3/2 per bit. |
 | 2–3 | The reason is general: a cut limits what any network can carry. |
 | 4 | For very long messages, networks come as close to 3/2 as we like. |
-| 5 | Could adding networks together beat 3/2? With enough of them, yes: a label with q values is a sum of q tensors that need no cable at all. Cuts do not tell us how many it takes, so we need a better notion of price. |
+| 5 | Could adding networks together beat 3/2? With enough of them, yes: a label with q values is a sum of q tensors that need no cable at all, and a cut shows that q are needed. But cuts do not give the cost 3/2 for a sum, because the summand with the largest rank can change from cut to cut. We need one price that sees the whole triangle. |
 | 6 | 3/2 is half the perimeter of the triangle. |
 | 7 | That is no accident. Any price system with suitable geometric properties must charge exactly half the perimeter per bit. So a sum of fewer than exponentially many networks cannot beat 3/2 in the long run. |
 
@@ -167,9 +167,12 @@ rules cannot be dropped.
 
 - The diameter satisfies every rule except copying, and fails for two
   equilateral triangles sharing a side.
-- Weighting directions by 1 + cos 3θ in the mean width satisfies every rule
-  except the triangle bound. It gives a triangle and its mirror image different
-  prices.
+- Write h(θ) for the largest value of ⟨u, x⟩ over x in V, where u points in direction θ.
+  The price ½ ∫ h(θ)(1 + cos 3θ) dθ over a full turn charges a unit segment 1 and
+  satisfies every rule except the triangle bound. Take the equilateral triangle
+  with corners at angles 0, 2π/3 and 4π/3 on the unit circle. It costs about 2.92,
+  while −V costs about 2.27. Half the perimeter is about 2.60. The one-sided h is
+  essential, since the width h(θ) + h(θ + π) would cancel the extra term.
 - Visiting the corners of a square in crossing order shows why the order matters
   in step 5.
 
@@ -185,14 +188,18 @@ The first section has a draft notice asking how close triangle networks come to
 3/2 per bit. The same paper section [sketches the answer](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/build/ew.tex#L119-L138),
 citing Strassen (1987) and Behrend (1946). Give each side of the triangle a wire of size n. Choose a set B of whole numbers
 from 1 to n/3 with no three-term progression and at least n^(1−o(1)) members, which
-Behrend's theorem provides. Two sites keep only pairs whose difference lies in B,
-and the third keeps differences in 2B. The two differences must then be equal, so
-any one pair determines the whole pattern. At least ⌊n/3⌋·|B| patterns survive, so
-the sites share a label with q = n^(2−o(1)) values. The wires cost 3 log₂ n in
+Behrend's theorem provides. The wires carry values i, j and k from 1 to n. The three
+sites keep only the pairs with j − i ∈ B, k − j ∈ B and k − i ∈ 2B, where the signs
+matter. The first two differences then average to a member of B, so they must be
+equal, and any one pair determines the whole pattern. For each i ≤ ⌊n/3⌋ and each b
+in B, the pattern (i, i + b, i + 2b) survives. That gives at least ⌊n/3⌋·|B| patterns,
+so the sites share a label with q = n^(2−o(1)) values. The wires cost 3 log₂ n in
 total and the label carries log₂ q = (2 − o(1)) log₂ n bits. The cost per bit
 therefore tends to 3/2.
 
 The size of B matters. A set with one member would give at most n patterns.
+The signs matter too. With n = 9, B = {1, 3} and absolute differences, both
+(2, 1, 4) and (2, 3, 4) survive with the same outer pair.
 
 A brute-force check confirmed the construction for n = 9, 30, 81 and 243. At those
 sizes it costs more than 2 per bit, so the plain path is still cheaper. The
