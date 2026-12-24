@@ -127,8 +127,7 @@ def statuses(document, audited):
 
 
 def markdown(report):
-    lines = ["# Draft gaps", "", f"Compared with {report['base']}." if report["base"] else
-             "Not compared with a base. In CI, this means that the base book did not build.", ""]
+    lines = ["# Draft gaps", "", report["comparison"], ""]
 
     def section(title, items, empty="None."):
         lines.extend([f"## {title}", "", *([f"- {item}" for item in items] or [empty]), ""])
@@ -157,17 +156,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--audit", type=Path, required=True,
                         help="saved output of lean/check-axioms.sh book/build/lean-names.txt")
-    parser.add_argument("--base", type=Path, help="copy of the base repository with a built book")
-    parser.add_argument("--base-commit", default="the given base",
-                        help="how to name the base in the report")
+    parser.add_argument("--base", type=Path,
+                        help="copy of the base repository, with its built book and its commit "
+                             "in built-commit.txt. Without that file the base is unavailable")
     parser.add_argument("--check-issues", action="store_true",
                         help="look up each tracking issue with the gh command")
     args = parser.parse_args()
     try:
         manuscript, fixture = (Document(ROOT, *place) for place in
                                (("main", "book"), ("scaffold", "book/fixtures")))
-        bases = (None, None)
-        if args.base:
+        bases, base, comparison = (None, None), None, "Not compared with a base."
+        marker = args.base / "built-commit.txt" if args.base else None
+        if marker and not marker.is_file():
+            # The change under test may be the one that repairs the base.
+            comparison = "Base unavailable: its book did not build, so nothing was compared."
+        elif marker:
+            base = marker.read_text(encoding="utf-8").strip()
+            comparison = f"Compared with {base}."
             bases = (Document(args.base, "main", "book"),
                      Document(args.base, "scaffold", "book/fixtures"))
         audit = args.audit.read_text(encoding="utf-8")
@@ -182,7 +187,8 @@ def main():
         return 1
     report = {
         "schema": 1,
-        "base": args.base_commit if args.base else None,
+        "base": base,
+        "comparison": comparison,
         "issues_checked": args.check_issues,
         "problems": problems,
         "manuscript": compare(manuscript, bases[0]),
@@ -194,7 +200,7 @@ def main():
     (build / "gap-report.md").write_text(markdown(report), encoding="utf-8")
     for problem in problems:
         print(problem, file=sys.stderr)
-    print(f"{len(manuscript.gaps)} gaps in the manuscript. See book/build/gap-report.md.")
+    print(f"{comparison} {len(manuscript.gaps)} gaps in the manuscript. See book/build/gap-report.md.")
     return 1 if problems else 0
 
 

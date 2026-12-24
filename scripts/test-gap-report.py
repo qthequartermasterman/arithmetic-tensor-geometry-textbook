@@ -84,6 +84,12 @@ class ReportTests(unittest.TestCase):
         self.write(f"{folder}book/fixtures/scaffold.tex", fixture)
         self.write(f"{folder}book/build/scaffold.aux", registry(fixture, "scaffold.tex"))
 
+        if folder:
+            self.write(f"{folder}built-commit.txt", "abc123\n")
+
+    def page(self):
+        return (self.root / "book/build/gap-report.md").read_text(encoding="utf-8")
+
     def report(self, *options, code=0):
         output = self.root / "book/build/gap-report.json"
         output.unlink(missing_ok=True)
@@ -132,16 +138,31 @@ class ReportTests(unittest.TestCase):
                 self.assertEqual(part["added"], [])
                 self.assertEqual([gap["reason"] for gap in part["resolved"]], [gone])
 
-    def test_report_names_its_base_or_says_there_is_none(self):
+    def test_report_names_its_base(self):
         self.book(CHAPTER, "base/")
         self.book(CHAPTER)
-        page = self.root / "book/build/gap-report.md"
-        report = self.report("--base", "base", "--base-commit", "abc123")
-        self.assertEqual(report["base"], "abc123")
-        self.assertIn("Compared with abc123.", page.read_text(encoding="utf-8"))
-        report = self.report()
-        self.assertEqual((report["base"], report["manuscript"]["added"]), (None, None))
-        self.assertIn("Not compared with a base", page.read_text(encoding="utf-8"))
+        self.assertEqual(self.report("--base", "base")["base"], "abc123")
+        self.assertIn("Compared with abc123.", self.page())
+        self.assertIsNone(self.report()["base"])
+        self.assertIn("Not compared with a base.", self.page())
+
+    def test_unavailable_base_does_not_fail_the_repair(self):
+        self.book(CHAPTER)
+        # A failed build can leave nothing at all, or some of its files.
+        for partial in (False, True):
+            with self.subTest(partial=partial):
+                if partial:
+                    self.write("base/book/build/main.aux", "")
+                report = self.report("--base", "base")
+                self.assertEqual((report["base"], report["manuscript"]["added"]), (None, None))
+                self.assertIn("Base unavailable", self.page())
+
+    def test_workflow_continues_after_a_failed_base_build(self):
+        text = (ROOT / ".github/workflows/build.yml").read_text(encoding="utf-8")
+        step = text.split("- name: Build the base manuscript for the gap report\n")[1].split("- name:")[0]
+        self.assertIn("continue-on-error: true\n", step)
+        # The marker must come last, so that it proves the build succeeded.
+        self.assertTrue(step.rstrip().endswith("> book/build/base/built-commit.txt"))
 
     def test_deleting_an_object_does_not_resolve_its_gap(self):
         pending = CHAPTER.replace("A cut bound.\n", "A cut bound.\n\\draftgap{No proof}{14}\n")

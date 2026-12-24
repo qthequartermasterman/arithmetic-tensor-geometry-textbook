@@ -62,7 +62,8 @@ For a publishable manuscript, add `--release` when invoking
 
 CI compares the draft gaps with those of the parent commit, which for a pull
 request is the tip of the base branch. The report names that commit. If its book
-does not build, the report says that no comparison was made. CI writes
+does not build, the report says that the base is unavailable, and the check
+still passes. CI writes
 `gap-report.md` and `gap-report.json`, which are attached to the run as
 `gap-report` and shown on its summary page. To make the report locally after
 building the book:
@@ -74,7 +75,7 @@ python3 scripts/gap-report.py --audit book/build/lean-audit.txt
 
 Add `--check-issues` to look up each tracking issue with the `gh` command, and
 `--base DIR` to compare with another copy of the repository whose book has been
-built. Run `python3 scripts/test-gap-report.py` to test the report.
+built. Put its commit in `DIR/built-commit.txt`. Run `python3 scripts/test-gap-report.py` to test the report.
 
 - **Added and resolved gaps** are listed separately for the manuscript and the
   fixture. Neither fails the check. A gap is matched by stable ID and issue, or
