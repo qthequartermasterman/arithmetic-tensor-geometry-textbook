@@ -288,3 +288,138 @@ If $4w_1w_2<2\sqrt2m^2=\operatorname{area}(P)$, the average number of lattice po
 $1$. The number is a nonnegative integer, so it is $0$ for some $c$. Thus $w_1w_2\ge m^2/\sqrt2$ is necessary for
 every box to contain a point, while $w_1w_2\ge\lambda^3m^2$ is sufficient; the two differ by a factor of about $20$.
 \end{solution}
+
+\begin{solution}[Exercise~\ref{ex:finer-naive}]
+\objectidentity{sol:finer-naive}{ATG.Exercises.NumberFields.finer_naive}
+\solutionfor{ex:finer-naive}
+\draftgap{Lean solution and correspondence review pending}{91}
+The multiples of $\frac18$ nearest to $\sqrt2\approx1.4142$ are $\frac{11}8=1.375$ and $\frac{12}8=1.5$, and the first
+is nearer. The result $\begin{pmatrix}1&11/8\\11/8&2\end{pmatrix}$ has determinant $2-\frac{121}{64}=\frac7{64}\ne0$, so its
+rank is $2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:truncation-error}]
+\objectidentity{sol:truncation-error}{ATG.Exercises.NumberFields.truncation_error}
+\solutionfor{ex:truncation-error}
+\draftgap{Lean solution and correspondence review pending}{91}
+By definition $x'=\operatorname{sign}(x)\lfloor2^s|x|\rfloor2^{-s}$, so $x'\in2^{-s}\mathbb Z$ and
+$0\le|x|-|x'|<2^{-s}$, with $x'$ and $x$ of the same sign; this gives both claims. Next,
+$0.8125=\frac{13}{16}=2^{-1}+2^{-2}+2^{-4}$, with digits $1,1,0,1$, and
+$-0.6875=-\frac{11}{16}=-(2^{-1}+2^{-3}+2^{-4})$, with digits $-1,0,-1,-1$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:real-part-rank}]
+\objectidentity{sol:real-part-rank}{ATG.Exercises.NumberFields.real_part_rank}
+\solutionfor{ex:real-part-rank}
+\draftgap{Lean solution and correspondence review pending}{91}
+$\operatorname{Re}A=\frac12(A+\bar A)$ and $\operatorname{rank}\bar A=\operatorname{rank}A$, and rank is subadditive. The matrix
+$A=\begin{pmatrix}1\\i\end{pmatrix}\begin{pmatrix}1&i\end{pmatrix}$ has rank $1$, and $\operatorname{Re}A=\operatorname{diag}(1,-1)$ has
+rank $2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:rounding-numbers}]
+\objectidentity{sol:rounding-numbers}{ATG.Exercises.NumberFields.rounding_numbers}
+\solutionfor{ex:rounding-numbers}
+\draftgap{Lean solution and correspondence review pending}{91}
+The rank is at most $(30+40+1)\cdot5=355$ and the error at most $33\cdot5\cdot1000\cdot2^{-20}\approx0.157$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:orthonormal-factor}]
+\objectidentity{sol:orthonormal-factor}{ATG.Exercises.NumberFields.orthonormal_factor}
+\solutionfor{ex:orthonormal-factor}
+\draftgap{Lean solution and correspondence review pending}{91}
+The column space is spanned by $(1,\sqrt2)^{\mathsf T}$, so $A=\frac1{\sqrt3}(1,\sqrt2)^{\mathsf T}$ and
+$B=A^{\mathsf T}Z=\frac1{\sqrt3}(3,3\sqrt2)=\sqrt3(1,\sqrt2)$. Then $AB=Z$ and $\|B\|_F^2=3\cdot3=9=1+2+2+4=\|Z\|_F^2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:middle-coefficient}]
+\objectidentity{sol:middle-coefficient}{ATG.Exercises.NumberFields.middle_coefficient}
+\solutionfor{ex:middle-coefficient}
+\draftgap{Lean solution and correspondence review pending}{91}
+$C_1=\frac12\bigl(-5P(1)+8P(2)-3P(3)\bigr)$: the coefficients of $C_0$, $C_1$ and $C_2$ on the right are
+$\frac12(-5+8-3)=0$, $\frac12(-5+16-9)=1$ and $\frac12(-5+32-27)=0$. Rank is subadditive and unchanged by nonzero
+scalars, so $\operatorname{rank}C_1\le3R$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:no-half-grid}]
+\objectidentity{sol:no-half-grid}{ATG.Exercises.NumberFields.no_half_grid}
+\solutionfor{ex:no-half-grid}
+\draftgap{Lean solution and correspondence review pending}{91}
+Within $\frac1{10}$ in the Frobenius norm, every entry is within $\frac1{10}$. The only multiple of $\frac12$ within
+$\frac1{10}$ of $1$ is $1$, of $2$ is $2$, and of $\sqrt2$ is $\frac32$. So the only candidate is
+$\begin{pmatrix}1&1.5\\1.5&2\end{pmatrix}$, which has rank $2$ (and is at distance about $0.121$ anyway). For the lemma,
+$\|Z\|_F=3\le2^2$, so $K=2$, $R=1$ and $b=1$ give rank at most $9$ and error at most $6\cdot2\cdot\frac12=6$. The lemma is
+useless for a $2\times2$ matrix; it is designed for huge matrices of comparatively small rank.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:digit-product}]
+\objectidentity{sol:digit-product}{ATG.Exercises.NumberFields.digit_product}
+\solutionfor{ex:digit-product}
+\draftgap{Lean solution and correspondence review pending}{91}
+$A(y)=y^{-1}+y^{-3}$ and $B(y)=y+1+y^{-2}$, so
+$A(y)B(y)=1+y^{-1}+y^{-2}+2y^{-3}+y^{-5}$. At $y=2$ this is $\frac{65}{32}=\frac58\cdot\frac{13}4$. With $b=2$ we keep
+$1+\frac12+\frac14=\frac74$, while $A'B'$ rounded to two digits is $2$. The two differ because the coefficient $2$ of
+$y^{-3}$ would carry into a higher digit. The method does not produce the nearest grid point; it produces a grid point
+within the error bound, here $|\frac{65}{32}-\frac74|\approx0.28\le(s+1)R2^{-b}=1$ with $s=3$, whose rank is controlled.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:why-nonzero-nodes}]
+\objectidentity{sol:why-nonzero-nodes}{ATG.Exercises.NumberFields.why_nonzero_nodes}
+\solutionfor{ex:why-nonzero-nodes}
+\draftgap{Lean solution and correspondence review pending}{91}
+$A(y)B(y)$ has negative powers of $y$, so it is not a polynomial and interpolation does not apply to it directly.
+Multiplying by $y^{2s}$ gives a polynomial of degree at most $K+2s$ with the same coefficients, shifted. Moreover
+$y^{2s}A(y)B(y)=\bigl(y^sA(y)\bigr)\bigl(y^sB(y)\bigr)$ is a product of polynomial matrices with $R$ columns and $R$ rows, so
+its value at every $y$, including $y=0$, has rank at most $R$. So $0$ may be one of the nodes.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:general-factors}]
+\objectidentity{sol:general-factors}{ATG.Exercises.NumberFields.general_factors}
+\solutionfor{ex:general-factors}
+\draftgap{Lean solution and correspondence review pending}{91}
+Truncate to $s$ digits. Then $A'=\sum_{i=-s}^{K_A}2^i\alpha_i$ and $B'=\sum_{j=-s}^{K_B}2^j\beta_j$, and $A(y)B(y)$ runs from
+$y^{-2s}$ to $y^{K_A+K_B}$. Interpolation gives rank at most $(K_A+K_B+2s+1)R$. The factor error is
+\[
+ \|A-A'\|_F\|B\|_F+\|A'\|_F\|B-B'\|_F\le2^{-s}R\sqrt{nn'}\,(2^{K_A}+2^{K_B}),
+\]
+so we need $s\ge b+\max(K_A,K_B)+1$ to make it at most $R\sqrt{nn'}2^{-b}$, and the tail adds at most
+$(s+K_{\min}+1)R\sqrt{nn'}2^{-b}$ with $K_{\min}=\min(K_A,K_B)$. The rank bound is then about
+$(K_A+K_B+2\max(K_A,K_B)+2b+3)R$. Nothing ties $K_A+K_B$ to $\|Z\|_F$: replacing $A,B$ by $2^{100}A,2^{-100}B$ does not
+change $Z$ but adds $100$ to $K_A$. The orthonormal choice has $K_A=0$ and $K_B=K$, the least possible.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:rank-two-rounding}]
+\objectidentity{sol:rank-two-rounding}{ATG.Exercises.NumberFields.rank_two_rounding}
+\solutionfor{ex:rank-two-rounding}
+\draftgap{Lean solution and correspondence review pending}{91}
+The parts apply the lemma to a matrix of rank two.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:rank-two-rounding-rank}]
+\objectidentity{sol:rank-two-rounding-rank}{ATG.Exercises.NumberFields.rank_two_rounding_rank}
+\solutionfor{ex:rank-two-rounding-rank}
+\draftgap{Lean solution and correspondence review pending}{91}
+$\cos(i-j)=\cos i\cos j+\sin i\sin j$, so $Z=cc^{\mathsf T}+ss^{\mathsf T}$ with $c=(\cos i)_i$ and $s=(\sin i)_i$, and
+$\operatorname{rank}Z\le2$. Every entry has absolute value at most $1$, so $\|Z\|_F\le\sqrt{n^2}=n$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:rank-two-rounding-bound}]
+\objectidentity{sol:rank-two-rounding-bound}{ATG.Exercises.NumberFields.rank_two_rounding_bound}
+\solutionfor{ex:rank-two-rounding-bound}
+\draftgap{Lean solution and correspondence review pending}{91}
+Take $K=10$, $R=2$ and $\sqrt{nn'}=2^{10}$. The error bound is $(b+13)\cdot2^{11}\cdot2^{-b}$, which is at most $1$ when
+$2^b\ge(b+13)2^{11}$. For $b=15$ the left side is $32768$ and the right side $57344$; for $b=16$ they are $65536$ and
+$59392$. So $b=16$, and the rank is at most $(30+32+1)\cdot2=126$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:complex-rounding}]
+\objectidentity{sol:complex-rounding}{ATG.Exercises.NumberFields.complex_rounding}
+\solutionfor{ex:complex-rounding}
+\draftgap{Lean solution and correspondence review pending}{91}
+Use an $n\times R$ matrix $A$ with orthonormal columns in $\mathbb C^n$ and $B=A^*Z$, so $Z=AB$, the entries of $A$
+have modulus at most $1$ and $\|B\|_F\le2^K$. Truncate real and imaginary parts separately to $s=K+b$ digits; each
+entry moves by less than $\sqrt2\,2^{-s}$ and does not grow, so $\|Z-A'B'\|_F\le2\sqrt2\,R\sqrt{nn'}2^{-b}$ as before.
+The digit matrices now have entries in $\{0,\pm1,\pm i,\pm1\pm i\}$, of modulus at most $\sqrt2$, so every entry of $c_l$
+is a Gaussian integer of modulus at most $2(s+1)R$ and the tail is at most $2(s+1)R\sqrt{nn'}2^{-b}$. The rank argument
+is unchanged. The total error is at most $(2s+2+2\sqrt2)R\sqrt{nn'}2^{-b}\le2(K+b+3)R\sqrt{nn'}2^{-b}$.
+\end{solution}

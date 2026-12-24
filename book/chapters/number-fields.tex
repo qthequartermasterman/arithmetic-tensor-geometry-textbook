@@ -558,3 +558,226 @@ contains no point of $L$. (Hint: average the number of lattice points in the box
 parallelogram.) Conclude that the condition of Object~\ref{prop:covering-sqrt2} is sharp up to a constant factor.
 \end{exercise}
 \end{sectionexercises}
+
+\section{Rounding a matrix of low rank}
+\label{sec:rounding}
+
+Chapter~11 needs one of its three summands to have entries in $2^{-b}\mathbb Z$ for a modest $b$. In
+Section~\ref{sec:transfer} the low-rank summand will be a real matrix $Z$ built from approximations at the
+embeddings in $\Sigma$, and its entries can be any real numbers. So we must round $Z$ to the grid $2^{-b}\mathbb Z$
+without raising its rank much and without moving it far.
+
+The obvious method fails.
+
+\begin{bookobject}[Nonexample: entrywise rounding raises the rank]
+\objectidentity{example:naive-rounding}{ATG.NumberTheory.Transfer.naive_rounding}
+\draftgap{Lean check pending}{91}
+The matrix $Z=\begin{pmatrix}1&\sqrt2\\\sqrt2&2\end{pmatrix}=\begin{pmatrix}1\\\sqrt2\end{pmatrix}\begin{pmatrix}1&\sqrt2\end{pmatrix}$ has
+rank $1$. Rounding every entry to the nearest multiple of $\frac12$ gives $\begin{pmatrix}1&1.5\\1.5&2\end{pmatrix}$, whose
+determinant is $2-2.25=-0.25$. The rounded matrix has rank $2$. In fact no matrix of rank $1$ with entries in
+$\frac12\mathbb Z$ lies within $\frac1{10}$ of $Z$ (Exercise~\ref{ex:no-half-grid}).
+\end{bookobject}
+
+A large $n\times n$ matrix of rank $1$ rounded entrywise will typically have full rank $n$. The rank lives in a
+factorization $Z=AB$, not in the entries, so we round the factors. Rounding the factors alone is not enough either: the
+product of two matrices with entries in $2^{-s}\mathbb Z$ has entries in $2^{-2s}\mathbb Z$, and dropping the extra
+digits of the product is again entrywise rounding. The trick is to write each factor in binary with a variable $y$
+in place of $2$, so that the digits of the product become coefficients of a polynomial, and the coefficients of a
+polynomial can be recovered from a few of its values.
+
+\begin{review}{Lagrange interpolation}
+Let $P(y)=C_0+C_1y+\dots+C_ny^n$, where the $C_j$ are matrices of one size, and let $y_0,\dots,y_n$ be distinct real
+numbers. The Vandermonde matrix $(y_k^j)_{k,j}$ is invertible, so there are real numbers $\gamma_{jk}$ with
+$C_j=\sum_{k=0}^n\gamma_{jk}P(y_k)$ for every $j$. In words, every coefficient of $P$ is a fixed linear combination of
+$n+1$ values of $P$.
+\end{review}
+
+\begin{bookobject}[Rounding a low-rank matrix: arranged for this book]
+\objectidentity{lem:low-rank-rounding}{ATG.NumberTheory.Transfer.exists_dyadic_low_rank_near}
+\draftgap{Lean proof and correspondence review pending}{91}
+Let $Z$ be a real $n\times n'$ matrix of rank at most $R\ge1$ with $\|Z\|_F\le2^K$, where $K\ge0$ and $b\ge0$ are
+integers. Then there is a matrix $Z_0$ with entries in $2^{-b}\mathbb Z$ such that
+\[
+ \operatorname{rank}Z_0\le(3K+2b+1)R,\qquad \|Z-Z_0\|_F\le(K+b+3)\,R\sqrt{nn'}\;2^{-b}.
+\]
+\end{bookobject}
+
+This is the rank case of the modular obstruction~\cite[Lemma~16.2]{OpenAI2026Arithmetic}. The source rounds the
+parameters of polynomial certificates, puts their signed binary expansions into a common variable, truncates the
+resulting Laurent polynomial and recovers the truncation by interpolation. Here the certificate is the factorization
+$Z=AB$, the parameters are the entries of $A$ and $B$, and the quantity to control is the rank.
+
+\begin{proof}
+\emph{Strategy.} Factor $Z=AB$ with small entries, write the entries in binary with digits $\pm1,0$, replace $2$ by
+a variable $y$, keep the coefficients of $A(y)B(y)$ with at most $b$ digits after the point, and recover them by
+interpolation from values $A(y_k)B(y_k)$ of rank at most $R$.
+
+\emph{A factorization with small entries.} We may assume $\operatorname{rank}Z=R$, since both bounds grow with $R$.
+Let $A$ be an $n\times R$ matrix whose columns are an orthonormal basis of the column space of $Z$, and put
+$B=A^{\mathsf T}Z$. Then $AA^{\mathsf T}$ is the orthogonal projection onto the column space, so $AB=Z$, and
+$\|B\|_F=\|Z\|_F\le2^K$. Every entry of $A$ has absolute value at most $1$, because its columns are unit vectors, and
+every entry of $B$ has absolute value at most $2^K$.
+
+\emph{Rounding the factors.} Let $s=K+b$. Let $A'$ and $B'$ be obtained by truncating every entry toward zero to
+$s$ binary digits after the point. Then the entries of $A'$ and $B'$ lie in $2^{-s}\mathbb Z$, they differ from those of
+$A$ and $B$ by less than $2^{-s}$, and they are no larger in absolute value. Expanding each entry in binary and keeping
+its sign,
+\[
+ A'=\sum_{i=-s}^{0}2^i\alpha_i,\qquad B'=\sum_{j=-s}^{K}2^j\beta_j,
+\]
+where the $\alpha_i$ and $\beta_j$ are matrices with entries in $\{-1,0,1\}$.
+
+\emph{Digits as coefficients.} Put $A(y)=\sum_{i=-s}^0y^i\alpha_i$ and $B(y)=\sum_{j=-s}^Ky^j\beta_j$, so that
+$A(2)=A'$ and $B(2)=B'$. Then
+\[
+ A(y)B(y)=\sum_{l=-2s}^{K}y^l c_l,\qquad c_l=\sum_{i+j=l}\alpha_i\beta_j .
+\]
+Each $c_l$ is an integer matrix. An entry of $\alpha_i\beta_j$ is a sum of $R$ products of numbers in $\{-1,0,1\}$, and
+at most $s+1$ pairs $(i,j)$ have $i+j=l$, so every entry of $c_l$ has absolute value at most $(s+1)R$. Define
+\[
+ Z_0=\sum_{l=-b}^{K}2^lc_l .
+\]
+Its entries lie in $2^{-b}\mathbb Z$.
+
+\emph{The rank.} The matrix polynomial $P(y)=y^{2s}A(y)B(y)$ has degree at most $K+2s$ in $y$. Choose $K+2s+1$
+distinct nonzero real numbers $y_k$. By interpolation, every $c_l$ is a linear combination of the matrices
+$P(y_k)=y_k^{2s}A(y_k)B(y_k)$, and so is $Z_0$. Each $A(y_k)$ has $R$ columns, so each $P(y_k)$ has rank at most
+$R$. Hence $\operatorname{rank}Z_0\le(K+2s+1)R=(3K+2b+1)R$.
+
+\emph{The error.} First, by the triangle inequality and $\|CD\|_F\le\|C\|_F\|D\|_F$,
+\[
+ \|Z-A'B'\|_F\le\|A-A'\|_F\|B\|_F+\|A'\|_F\|B-B'\|_F\le2^{-s}\sqrt{nR}\,2^K+\sqrt R\cdot2^{-s}\sqrt{Rn'}\le2R\sqrt{nn'}\,2^{-b},
+\]
+using $\|A'\|_F\le\|A\|_F=\sqrt R$ and $s=K+b$. Second, $A'B'-Z_0=\sum_{l=-2s}^{-b-1}2^lc_l$, and each $c_l$ has
+Frobenius norm at most $(s+1)R\sqrt{nn'}$, so
+\[
+ \|A'B'-Z_0\|_F\le(s+1)R\sqrt{nn'}\sum_{l\le-b-1}2^l=(s+1)R\sqrt{nn'}\,2^{-b}.
+\]
+Adding the two bounds gives $(s+3)R\sqrt{nn'}\,2^{-b}=(K+b+3)R\sqrt{nn'}\,2^{-b}$.
+\end{proof}
+
+\begin{bookobject}[Worked example: rounding by digits]
+\objectidentity{example:digit-rounding}{ATG.NumberTheory.Transfer.digit_rounding_example}
+\draftgap{Lean check pending}{91}
+Take the $1\times1$ factors $A'=0.11_2=\frac34$ and $B'=10.1_2=\frac52$. Then $A(y)=y^{-1}+y^{-2}$ and
+$B(y)=y+y^{-1}$, and
+\[
+ A(y)B(y)=1+y^{-1}+y^{-2}+y^{-3}.
+\]
+At $y=2$ this is $1+\frac12+\frac14+\frac18=\frac{15}8=A'B'$. With $b=1$ we keep $c_0+\frac12c_{-1}=\frac32$. For a
+$1\times1$ matrix the rank bound says nothing, but the same bookkeeping applied to the entries of $n\times R$ and
+$R\times n'$ factors keeps every summand of rank at most $R$.
+\end{bookobject}
+
+The price of the method is the factor $3K+2b+1$ in the rank. In Section~\ref{sec:transfer} the rank of the low-rank
+summand will be smaller than the rank of the target by a factor exponential in the number $t$ of tensor factors,
+while $K$ and $b$ grow only linearly in $t$. So the price is affordable.
+
+\paragraph{Recap.} Entrywise rounding destroys low rank. To round a matrix of rank $R$, factor it as $AB$ with an
+orthonormal $A$, write the entries of the factors in signed binary with a variable $y$ in place of $2$, and keep the
+coefficients of $A(y)B(y)$ with at most $b$ digits after the point. Interpolation writes the result as a combination
+of $3K+2b+1$ matrices of rank at most $R$, and the error is at most $(K+b+3)R\sqrt{nn'}\,2^{-b}$.
+
+\begin{sectionexercises}
+Difficulty runs from 1 (direct practice) to 5 (extended challenge). Solutions are in
+Appendix~\ref{ch:number-fields-solutions}.
+
+\begin{exercise}
+\objectidentity{ex:finer-naive}{ATG.Exercises.NumberFields.finer_naive}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) Round the matrix $Z$ of Object~\ref{example:naive-rounding} entrywise to the nearest multiple of
+$\frac18$. What is the rank of the result?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:truncation-error}{ATG.Exercises.NumberFields.truncation_error}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) Let $x$ be real and let $x'$ be $x$ truncated toward zero to $s$ binary digits after the point. Show
+that $x'\in2^{-s}\mathbb Z$, $|x'|\le|x|$ and $|x-x'|<2^{-s}$. Write $0.8125$ and $-0.6875$ in signed binary with
+$s=4$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:real-part-rank}{ATG.Exercises.NumberFields.real_part_rank}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) Show that $\operatorname{rank}\operatorname{Re}A\le2\operatorname{rank}A$ for a complex matrix $A$, and that
+equality holds for $A=\begin{pmatrix}1&i\\i&-1\end{pmatrix}$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:rounding-numbers}{ATG.Exercises.NumberFields.rounding_numbers}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) Evaluate the two bounds of Object~\ref{lem:low-rank-rounding} for $n=n'=1000$, $R=5$, $K=10$ and
+$b=20$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:orthonormal-factor}{ATG.Exercises.NumberFields.orthonormal_factor}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Find the factorization $Z=AB$ of the proof for the matrix $Z$ of Object~\ref{example:naive-rounding},
+and check that $\|B\|_F=\|Z\|_F$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:middle-coefficient}{ATG.Exercises.NumberFields.middle_coefficient}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Let $P(y)=C_0+C_1y+C_2y^2$. Express $C_1$ as a combination of $P(1)$, $P(2)$ and $P(3)$. Deduce that if
+each $P(y)$ has rank at most $R$, then $C_1$ has rank at most $3R$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:no-half-grid}{ATG.Exercises.NumberFields.no_half_grid}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Show that no matrix of rank at most $1$ with entries in $\frac12\mathbb Z$ lies within $\frac1{10}$ of the
+matrix $Z$ of Object~\ref{example:naive-rounding} in the Frobenius norm. What does Object~\ref{lem:low-rank-rounding}
+give for this $Z$ with $b=1$?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:digit-product}{ATG.Exercises.NumberFields.digit_product}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Repeat Object~\ref{example:digit-rounding} for $A'=0.101_2$ and $B'=11.01_2$ with $b=2$. Compare the
+result with $A'B'$ rounded to two binary digits.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:why-nonzero-nodes}{ATG.Exercises.NumberFields.why_nonzero_nodes}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) In the proof of Object~\ref{lem:low-rank-rounding}, why do we interpolate $y^{2s}A(y)B(y)$ rather than
+$A(y)B(y)$? Show that the node $y=0$ may also be used.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:general-factors}{ATG.Exercises.NumberFields.general_factors}
+\draftgap{Lean solution pending}{91}
+(Difficulty 3.) Suppose that $Z=AB$, where $A$ is $n\times R$ with entries at most $2^{K_A}$ and $B$ is $R\times n'$
+with entries at most $2^{K_B}$, but $A$ need not be orthonormal. Adapt the proof of
+Object~\ref{lem:low-rank-rounding} and state the rank and error bounds you obtain. Why is the orthonormal choice
+better?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:rank-two-rounding}{ATG.Exercises.NumberFields.rank_two_rounding}
+\draftgap{Lean solution pending}{91}
+(Difficulty 3.) Let $Z$ be the $n\times n$ matrix with entries $\cos(i-j)$ for $1\le i,j\le n$.
+\begin{exercisepart}
+\objectidentity{ex:rank-two-rounding-rank}{ATG.Exercises.NumberFields.rank_two_rounding_rank}
+\draftgap{Lean solution pending}{91}
+Show that $\operatorname{rank}Z\le2$ and $\|Z\|_F\le n$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:rank-two-rounding-bound}{ATG.Exercises.NumberFields.rank_two_rounding_bound}
+\draftgap{Lean solution pending}{91}
+For $n=2^{10}$, find the least $b$ for which Object~\ref{lem:low-rank-rounding} gives a $Z_0$ with entries in
+$2^{-b}\mathbb Z$ within $1$ of $Z$, and bound its rank.
+\end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:complex-rounding}{ATG.Exercises.NumberFields.complex_rounding}
+\draftgap{Lean solution pending}{91}
+(Difficulty 3.) Let $Z$ be a complex $n\times n'$ matrix of rank at most $R$ with $\|Z\|_F\le2^K$. Adapt the proof of
+Object~\ref{lem:low-rank-rounding} to find $Z_0$ with entries in $2^{-b}(\mathbb Z+i\mathbb Z)$, rank at most
+$(3K+2b+1)R$ and $\|Z-Z_0\|_F\le2(K+b+3)R\sqrt{nn'}\,2^{-b}$.
+\end{exercise}
+\end{sectionexercises}
