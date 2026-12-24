@@ -11,9 +11,9 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 Three-site networks that share a label more cheaply than the path. The arguments
 follow chapter 4:
 
-1. A table assigns to each label a value on each wire. Each site accepts the pairs
-   of wire values in its two columns of the table. The network realizes the shared
-   label when the only patterns accepted by all three sites are columns of the table.
+1. A table assigns to each label a value on each wire. Each site sees two of the three
+   values, and accepts a label when both agree with the table. The network realizes the
+   shared label if the sites accept a common pattern only when their labels are equal.
 2. Three wires of dimension 3 share six labels in this way. More generally, a
    progression-free subset `B` of a finite abelian group `G` gives a network with
    `|G| · |B|` labels.
@@ -33,11 +33,12 @@ progression-free sets, `ATG.Tensor.ManyCopies.TriangleRate` shows that the rate 
 No upstream code is copied. The module was compared with openai/math (Apache-2.0) at
 revision `25d68c071b4859f800ddbe07a3d51f37830104d2`:
 
-* `OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Triangle.lean` (`Triple.pull`) uses
-  the same pattern `(g, g + b, g + 2b)` for whole numbers and wires with `3n` values. Here
+* `lean/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Triangle.lean` (`Triple.pull`)
+  uses the same pattern `(g, g + b, g + 2b)` for whole numbers and wires with `3n` values. Here
   `g` and `b` lie in a finite abelian group and the wires have `|G|` values.
-* `OAI/LinearAlgebra/SpectralBooks/TriangleAPDiagonal.lean` and `TriangleAPComparison.lean`
-  reach the shared label through a degeneration, which is not an exact network.
+* `TriangleAPDiagonal.lean` and `TriangleAPComparison.lean`, both in
+  `lean/OAI/LinearAlgebra/SpectralBooks/`, reach the shared label through a
+  degeneration, which is not an exact network.
 -/
 
 open scoped BigOperators

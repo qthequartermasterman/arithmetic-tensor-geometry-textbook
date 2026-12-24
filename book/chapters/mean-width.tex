@@ -465,8 +465,8 @@ half of the theorem.
 Every closed tour through the points of $V$ has length at least $2W(V)$.
 \end{bookobject}
 \begin{proof}
-In every direction, the shadows of its steps add up to at least $2w_V(\theta)$, by
-Object~\ref{lem:tour-shadows}. Integrate, using Object~\ref{lem:segment-shadows}.
+In every direction, the shadows of its steps add up to at least twice the shadow of all its stops, by
+Object~\ref{lem:tour-shadows}. The points of $V$ are among the stops, so this is at least $2w_V(\theta)$. Integrate, using Object~\ref{lem:segment-shadows}.
 \end{proof}
 So going around the convex polygon is the shortest way to visit all its corners and return.
 \begin{proseassertion}
@@ -533,7 +533,7 @@ wires cut by $C$ have dimensions whose product is at least $q$.
 \begin{proseassertion}
 \objectidentity{claim:exact-network-cost}{ATG.Geometry.MeanWidth.exact_network_cost}
 So such a network costs at least $W(V)\log_2q$.
-\draftgap{The Lean proof waits for that of the cut bound for general networks in Chapter 3}{47}
+\draftgap{Correspondence review pending}{47}
 \end{proseassertion}
 For the unit triangle this is $\frac32\log_2q$, and we have found the meaning of the number. Every
 line that separates the people demands one bit of capacity per shared bit, and $\frac32$ adds up these
@@ -557,15 +557,15 @@ $V$. Chapter~7 works with five rules. Networks suggest each of them.
 $V$.
 \item \emph{Two people need one straight wire}, which carries one bit per shared bit.
 \item \emph{A common point joins two sets.} Share a label at $V$ and another at $V'$. A person who
-belongs to both sets can combine the two into a label for $V\cup V'$. The rule asks for more. When the
-sets have several common points, these have been paid for twice, and the rule gives back
-the price of sharing among them.
+belongs to both sets can combine the two into a label for $V\cup V'$. The rule asks for more. The label at $V$ already
+reaches the common points, so only the extension from $V\cap V'$ to $V'$ should cost extra.
 \item \emph{Moving everyone gradually has no surprises.} Keep one network and move all its sites along
 straight lines. The length of each wire at time $t$ is at most the matching mixture of its
 lengths at the start and at the end. The rule asks the same of the best price, although the best
 network may change on the way.
 \item \emph{Three people need at most half the perimeter.} For the unit triangle, the networks of Chapter~4 come
-as close to $\frac32$ as we like (Object~\ref{thm:triangle-rate}).
+as close to $\frac32$ as we like (Object~\ref{thm:triangle-rate}). Their three wires have equal dimensions, so on any
+other triangle the same networks come as close as we like to half its perimeter.
 \end{enumerate}
 These are reasons to hope for the rules, not proofs. In rules 3 and 4 the step from networks to
 prices needs an argument, which Chapter~7 takes up. Here we check only that mean width satisfies
@@ -797,9 +797,12 @@ Object~\ref{claim:shadow-of-hull} this shadow is an interval of length $w_V(\the
 By Object~\ref{thm:half-perimeter}, the measure of the lines that meet a convex polygon is its perimeter.
 Crofton proved this for every convex boundary, with this measure~\cite[Article~4, pp.~184--185]{Crofton1868}. This
 settles the question about the stick.
-A \emph{random line} that meets a polygon is chosen with probability proportional to this measure. The
-lines through one given point have measure zero, because for each $\theta$ they have only one value
-of $p$. So we may ignore the lines through a corner.
+A \emph{random line} that meets a polygon is chosen with probability proportional to this measure.
+\begin{proseassertion}
+\objectidentity{claim:lines-through-point}{ATG.Geometry.MeanWidth.linesMeeting_singleton}
+The lines through one given point have measure zero.
+\end{proseassertion}
+For each $\theta$ they have only one value of $p$. So we may ignore the lines through a corner.
 \begin{bookobject}[The share of random lines]
 \objectidentity{claim:share-of-lines}{ATG.Geometry.MeanWidth.share_of_lines}
 Let one convex polygon lie inside another, and let the outer one have at least two different corners. Among the lines
