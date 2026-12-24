@@ -367,8 +367,11 @@ is a partial answer to the opening question, for networks. To say the same about
 cable plans, we would first have to define what a plan may do and show that each
 successful plan gives a network realizing $\Delta_3(q)$ at the same cost. We do
 not do that here.
-\draftgap{A checked reference is needed for how close triangle networks come to
-the lower bound when $q$ is large}{14}
+
+Chapter~4 settles how close networks come to the lower bound. For large $q$ they come as close
+to $\frac32\log_2q$ as we like, in the sense made precise in Object~\ref{thm:triangle-rate}. By
+Object~\ref{thm:never-attained}, no network attains the bound when $q\ge2$.
+
 Dimensions are whole numbers, which can already force a higher cost.
 
 \begin{bookobject}[Worked example: two labels]
@@ -433,7 +436,7 @@ hull, scaled so that a segment has its length as mean width. For points in the
 plane whose convex hull is a polygon, this is half the perimeter. Theorem~1.1
 of~\cite{OpenAI2026Arithmetic} recalls this planar case. These theorems concern
 systems of prices for all tensors, not the cost of one exact network. The elementary argument for one exact network is arranged for this book.
-\draftgap{A classical reference for the cut bound has not been selected}{14}
+\draftgap{A classical reference for the cut bound has not been selected}{31}
 
 \paragraph{Recap.} A network's flattening factors through the sides that cross
 a cut, so its rank is at most the product of their dimensions. A shared label
