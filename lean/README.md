@@ -305,13 +305,38 @@ need a comment:
 | `ex:ch2-composition` | `toMap` turns a tensor into a map, and `contractInner` contracts the inner pair |
 | `ex:ch2-shared-label-order` | `flattenFirst` flattens at the first site. The rank of a sum is `rank_add_le` from chapter 1 |
 
-These exercises have not had a correspondence review. The coordinate construction of
-tensor products (`def:ch2-coordinate-tensor`), Strassen's calculation and the exercises
-of the optional second section are not formalized here. The
+These exercises had an independent correspondence review on
+[#83](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/83#issuecomment-8046077890).
+The coordinate construction of tensor products (`def:ch2-coordinate-tensor`) is not
+formalized here. The
 declarations in `LocalMaps` had an independent correspondence review on
 [#38](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/38#issuecomment-8043934592).
 Those in `SeveralWires` had one on
 [#55](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/55#issuecomment-8044667303).
+
+### Seven multiplications
+
+`ATG.Tensor.LocalMaps.Strassen` formalizes the optional section of chapter 2, and
+`ATG.Exercises.ChapterTwo.Strassen` solves its exercises, parts included.
+
+| Stable ID and step | Declarations |
+| --- | --- |
+| `ex:ch2-strassen`: the products and the four expansions | `strassenProducts`, `strassenOutput`, `strassen_formula` |
+| The table of `α_r`, `β_r` and `C_r` | `leftForm`, `rightForm`, `outputMatrix`, `strassenProducts_eq`, `strassenOutput_eq_sum`, `mul_eq_sum_products` |
+| The tensor `μ_n` in `M* ⊗ M* ⊗ M`, and evaluating it on `A` and `B` | `Factor`, `simpleFactors`, `matrixMultiplication`, `evaluate`, `evaluate_matrixMultiplication` |
+| Values on matrix units identify every coefficient | `factorBasis`, `coefficient_eq_evaluate`, `ext_evaluate` |
+| The local maps, and the conclusion | `tableMaps`, `map_tableMaps`, `strassen` |
+
+The products `p₁` to `p₇` have the indices 0 to 6 in Lean. The expansions exchange no
+factors, so `strassen_formula` holds over every ring, as `ex:ch2-strassen-blocks` asks.
+Three exercises ask for a reason, and Lean states what the answer rests on:
+
+- `exercise17`: `1/2` has an image in a field exactly when `2 ≠ 0`. In that case a formula
+  whose only denominators are `2` passes from `ℚ` to the field.
+- `exercise20`: eight products are enough as well, and eight is not the smallest number.
+- `matrix_multiplication_not_three` also shows that the smallest number is from 4 to 7.
+
+No upstream code is copied. No independent correspondence review has taken place.
 
 ## Many copies
 
@@ -444,7 +469,7 @@ values, a case the text excludes. The manuscript states the last section over `�
 The definitions and results in the table had an independent correspondence review on
 [#61](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/61#issuecomment-8045004518).
 The proof of `thm:ch3-ghz-w-rank` was then reworded to match Lean.
-The claim `claim:ch3-two-site-rank` was proved later and has not been reviewed.
+The claim `claim:ch3-two-site-rank` was proved later and reviewed with the exercises below.
 
 ### Chapter 3 exercises
 
@@ -474,7 +499,10 @@ A tree is a connected graph in which no wire has a second route between its ends
 of its wires comes from Mathlib's theorem on trees. `rank_le_iff_minors` proves the fact about
 minors that `ex:ch3-cut-limit` lets the reader use. No upstream code is copied.
 
-No independent correspondence review of the exercises has taken place.
+The exercises and `claim:ch3-two-site-rank` had an independent correspondence review on
+[#82](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/82#issuecomment-8046028200),
+and the review of the fixes is
+[in the same pull request](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/82#issuecomment-8046103155).
 
 ## Price systems
 
