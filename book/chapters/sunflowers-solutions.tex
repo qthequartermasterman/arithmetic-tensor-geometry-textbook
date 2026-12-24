@@ -277,6 +277,105 @@ family $W$ of $N$ words that is $2$-sunflower-free. So such a family has one wor
 Exercise~\ref{ex:two-petals} shows directly.
 \end{solution}
 
+\begin{solution}[Exercise~\ref{ex:surplus-formula}]
+\objectidentity{sol:surplus-formula}{ATG.Exercises.Sunflowers.surplus_formula}
+\solutionfor{ex:surplus-formula}
+\draftgap{Lean solution and correspondence review pending}{70}
+With $\eta=t^2/4$, $\rho=\frac{t^2/4}{2+t^2/4}=\frac{t^2}{8+t^2}$. For $r=3,4,5$, $t=\frac14,\frac16,\frac18$ and
+$\rho=\frac1{129},\frac1{289},\frac1{513}$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:placement-four}]
+\objectidentity{sol:placement-four}{ATG.Exercises.Sunflowers.placement_four}
+\solutionfor{ex:placement-four}
+\draftgap{Lean solution and correspondence review pending}{70}
+Here $t=\frac16$, $\eta=\frac1{144}$, $y_1=\frac23$, $y_2=\frac13$. The group $A$ is $(0,0)$, $(0,\frac13)$,
+$(0,\frac23)$, $(0,1)$; the group $B$ is the same heights at $x=\frac{145}{144}$; $Z_1=\{(\frac16,\frac23)\}$ and
+$Z_2=\{(\frac16,\frac13)\}$. The hull is a $\frac{145}{144}\times1$ rectangle, so $W(S)=2+\frac1{144}=\frac{289}{144}$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:copy-condition}]
+\objectidentity{sol:copy-condition}{ATG.Exercises.Sunflowers.copy_condition}
+\solutionfor{ex:copy-condition}
+\draftgap{Lean solution and correspondence review pending}{70}
+All three points have height $y_i$, and $0<t<1+\eta$, so $z_i$ lies between $a_i$ and $b_i$. Hence
+$W(\{a_i,b_i,z_i\})=W(\{a_i,b_i\})=1+\eta$ and $w=\frac{1+\eta}{2+\eta}$, which is $\frac{65}{129}$ for $r=3$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:weights-three}]
+\objectidentity{sol:weights-three}{ATG.Exercises.Sunflowers.weights_three}
+\solutionfor{ex:weights-three}
+\draftgap{Lean solution and correspondence review pending}{70}
+$A\cup B$ contains the corners of the rectangle and lies in it, so $w(A\cup B)=1$. By
+Object~\ref{example:placement-three}, $w(A\cup Z_1)\approx1.0590/2.0156\approx0.525$ and
+$w(B\cup Z_1)\approx1.4144/2.0156\approx0.702$; the hulls of the endpoints already contain the middle points
+$a_1$ and $b_1$. Since $w(A)=w(B)=\frac{64}{129}\approx0.496$ and $w(Z_1)=0$, the weights increase from the
+groups to their unions and up to $w(S)=1$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:pair-gap-four}]
+\objectidentity{sol:pair-gap-four}{ATG.Exercises.Sunflowers.pair_gap_four}
+\solutionfor{ex:pair-gap-four}
+\draftgap{Lean solution and correspondence review pending}{70}
+Here $d=\frac13$ and $t=\frac16$, so $D\,g=d-t=\frac16$ and $g=\frac16\cdot\frac{144}{289}=\frac{24}{289}\approx0.083$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:segment-equality}]
+\objectidentity{sol:segment-equality}{ATG.Exercises.Sunflowers.segment_equality}
+\solutionfor{ex:segment-equality}
+\draftgap{Lean solution and correspondence review pending}{70}
+Equality in the triangle inequality $|u|+|v|\ge|u+v|$ for nonzero vectors holds exactly when $v$ is a
+positive multiple of $u$. With $u=(y,s)$, $v=(1-y,s)$ and $s>0$, the second coordinates force the multiple to
+be $1$, so $1-y=y$ and $y=\frac12$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:rule-total}]
+\objectidentity{sol:rule-total}{ATG.Exercises.Sunflowers.rule_total}
+\solutionfor{ex:rule-total}
+\draftgap{Lean solution and correspondence review pending}{70}
+By Exercise~\ref{ex:four-groups} there are $(r-2)(r+3)/2$ rules, so
+$\log_2B_r\le(32(r-1)^2+1)\frac{(r-2)(r+3)}2c$. For $r=3$ this is $129\cdot3c=387c$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:eta-too-large}]
+\objectidentity{sol:eta-too-large}{ATG.Exercises.Sunflowers.eta_too_large}
+\solutionfor{ex:eta-too-large}
+\draftgap{Lean solution and correspondence review pending}{70}
+Now $\eta=\frac1{16}$ and $\rho=\frac{1/16}{2+1/16}=\frac1{33}$, four times larger. The triangle $P$ is unchanged,
+$W(P)\approx1.0590$, but the rectangle has $W(K)=2+\frac1{16}$, so $D\,g\approx1.0590+1-2.0625\approx-0.0035<0$.
+A wider gap between the anchors buys surplus but loses the positive gap that Chapter~10 needs for this
+rule.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:satellites-in-middle}]
+\objectidentity{sol:satellites-in-middle}{ATG.Exercises.Sunflowers.satellites_in_middle}
+\solutionfor{ex:satellites-in-middle}
+\draftgap{Lean solution and correspondence review pending}{70}
+$P=\{z_1,z_2\}$ and $T=\{a_1,a_2\}$ are vertical segments of length $d=\frac1{r-1}\le\frac13$, and $K$ is the set of
+corners of a rectangle of width $\frac{1+\eta}2$ and height $d$. So
+$D\,g=2d-\bigl(\frac{1+\eta}2+d\bigr)=d-\frac{1+\eta}2<\frac13-\frac12<0$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:points-only}]
+\objectidentity{sol:points-only}{ATG.Exercises.Sunflowers.points_only}
+\solutionfor{ex:points-only}
+\draftgap{Lean solution and correspondence review pending}{70}
+Each group is a single point, of mean width $0$, so $\rho=1$. For a rule, $T$ is the single point of $Z$, so
+$W(T)=0$, and $P\subseteq K$ gives $W(P)\le W(K)$. Hence $g=(W(P)+0-W(K))/W(S)\le0$. A group with positive mean
+width, such as a segment, is needed for $W(T)$ to pay for the growth from $P$ to $K$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:far-anchor}]
+\objectidentity{sol:far-anchor}{ATG.Exercises.Sunflowers.far_anchor}
+\solutionfor{ex:far-anchor}
+\draftgap{Lean solution and correspondence review pending}{70}
+As in the proof of Object~\ref{prop:gaps}(3), $D\,g=W(P)-1-\eta\ge\frac{\sqrt{1+4s^2}-1}2-\eta$ with
+$s=1+\eta-t\ge\frac34$, since $t\le\frac14$. So $D\,g\ge\frac{\sqrt{13}-2}4-\frac1{64}\approx0.4014-0.0156>\frac13$.
+The other anchor rule only has $D\,g>\eta=\frac1{16(r-1)^2}$, which is tiny for large $r$. Since the cost of the
+tests of Chapter~10 grows like $1/g$, the rule $(A,Z_i)\to B$, whose satellite is close to the target's
+opposite anchor, is the harder one.
+\end{solution}
+
 \begin{solution}[Exercise~\ref{ex:diagonal-values}]
 \objectidentity{sol:diagonal-values}{ATG.Exercises.Sunflowers.diagonal_values}
 \solutionfor{ex:diagonal-values}

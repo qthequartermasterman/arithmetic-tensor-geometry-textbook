@@ -106,7 +106,7 @@ So no bound smaller than $(r-1)^k$ is possible. The classical upper bound has an
 \begin{bookobject}[Erd\H{o}s--Rado bound, classical]
 \objectidentity{thm:erdos-rado}{ATG.Combinatorics.Sunflower.erdos_rado}
 \draftgap{Lean proof and correspondence review pending}{70}
-\draftgap{Theorem number in~\cite{ErdosRado1960} pending: the source has not been opened. The statement is checked against~\cite[Section~1]{OpenAI2026Sunflower} and~\cite[Section~1]{NaslundSawin2017}}{70}
+\draftgap{Theorem number in the 1960 paper of Erd\H{o}s and Rado pending: that paper has not been opened. The statement is checked against Section~1 of the 2026 sunflower preprint and of Naslund and Sawin}{70}
 Let $r\ge2$ and $k\ge1$. Every $r$-sunflower-free family of distinct $k$-sets has at most
 $k!\,(r-1)^k$ members.
 \end{bookobject}
@@ -132,6 +132,7 @@ $\mathcal F_x$ is $r$-sunflower-free, and by induction
 Multiply by $k(r-1)$.
 \end{proof}
 
+The bound and this proof are from~\cite{ErdosRado1960}, as summarized in~\cite[Section~1]{OpenAI2026Sunflower}.
 The loss comes from the step that passes to one element $x$ and divides by $k(r-1)$. Repeating
 it $k$ times costs $k!$. Erd\H{o}s and Rado asked whether a bound $C^k$ holds; the form in which
 the constant may depend on $r$ is called the \emph{sunflower conjecture for a fixed number of
@@ -209,7 +210,7 @@ with $k$ colors turns a good share of it into one.
 \begin{bookobject}[Transversal reduction, recent]
 \objectidentity{thm:transversal-reduction}{ATG.Combinatorics.Sunflower.Transfer.fixedBase_of_wordBound}
 \draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{70}
-\draftgap{Locators~\cite[Theorem~2.6]{AlonShpilkaUmans2013} and the argument of Erd\H{o}s and Kleitman~\cite{ErdosKleitman1968} are taken from~\cite[Section~2.1]{OpenAI2026Sunflower}; neither source has been opened}{70}
+\draftgap{The locator Theorem~2.6 of Alon, Shpilka and Umans and the reference to Erd\H{o}s and Kleitman are taken from Section~2.1 of the 2026 sunflower preprint; neither source has been opened}{70}
 Let $r\ge2$ and $M\ge1$. Suppose that for every $k\ge1$ and every finite alphabet, every
 $r$-sunflower-free family of words of length $k$ has at most $M^k$ members. Then for every $k\ge1$,
 every $r$-sunflower-free family of distinct $k$-sets has at most $(eM)^k$ members.
@@ -240,7 +241,9 @@ Therefore $|\mathcal F|\le(k^k/k!)M^k$. Finally $k^k/k!\le e^k$, because $k^k/k!
 series $e^k=\sum_{j\ge0}k^j/j!$ of positive terms.
 \end{proof}
 
-The random coloring is the intuition: a fixed set is rainbow with probability $k!/k^k$, so on
+The theorem is~\cite[Theorem~2.6]{AlonShpilkaUmans2013}, based on a partition argument of Erd\H{o}s and
+Kleitman~\cite{ErdosKleitman1968}; the proof above follows~\cite[Section~2.1]{OpenAI2026Sunflower}. The random
+coloring is the intuition: a fixed set is rainbow with probability $k!/k^k$, so on
 average that share of the family survives. The counting in the proof makes this exact without
 probability. The point of the theorem is the order of quantifiers. A bound for words is useful only
 if it holds for \emph{every} alphabet with the same base $M$, because the alphabet here is the whole
@@ -729,6 +732,314 @@ and no rules, and to Exercise~\ref{ex:two-petals}.
 \end{exercise}
 \end{sectionexercises}
 
+\section{Choosing the prices by a placement in the plane}
+\label{sec:planar-placement}
+
+Object~\ref{prop:comparison} asks for two things at once: a spectral point and groups with a positive
+surplus $\rho$, and tests whose cost does not grow with the alphabet. We now choose the spectral point
+by placing the sites in the plane and charging mean widths. This section shows that the surplus is
+positive and computes the geometric quantities that Chapter~10 turns into cheap tests.
+
+\subsection*{The planar spectral point}
+
+Chapter~6 measured a finite set $V$ of points in the plane by its mean width $W(V)$
+(Object~\ref{def:mean-width}): a segment has its length (Object~\ref{claim:mean-width-segment}), a
+point has $0$, a convex polygon has half its perimeter (Object~\ref{thm:half-perimeter}), and if every
+point of $V$ lies in the convex hull of $V'$ then $W(V)\le W(V')$ (Object~\ref{claim:mean-width-hull}).
+In particular, if $Z$ lies in the convex hull of $P$, then $W(P\cup Z)=W(P)$, since $P\subseteq P\cup Z$
+and $P\cup Z$ lies in the hull of $P$. Chapter~7 shows that mean widths are prices. We use one form of
+its main theorem.
+
+\begin{bookobject}[One spectral point for each finite planar set, recent]
+\objectidentity{thm:planar-spectral-point}{ATG.Combinatorics.Sunflower.exists_planar_point}
+\draftgap{To be proved in Chapter~7 in exactly this form. Chapter~7 is not yet written, and the author has to approve what it assumes}{48}
+\draftgap{Lean proof, to be adapted from the upstream declaration of the same name, and correspondence review pending}{70}
+Let $S$ be a finite set of at least two points in the plane, used as sites. There is a spectral point
+on $S$ whose weights are
+\[
+ w(P)=\frac{W(P)}{W(S)}\qquad(\varnothing\ne P\subseteq S).
+\]
+\end{bookobject}
+
+Here $W(S)\ge|a-b|>0$ for any two points $a\ne b$ of $S$, so the quotient makes sense. The statement is
+the planar case of~\cite[Section~2.4, theorem ``Euclidean prices'']{OpenAI2026Sunflower}, which derives it from the
+Euclidean prices of~\cite[Theorems~1.1 and~1.2]{OpenAI2026Euclidean}. Two features matter. First, it
+gives a genuine spectral point, with equality in all four axioms; the comparison uses both
+multiplicativity and monotonicity. Second, one spectral point prices \emph{every} subset of $S$ at once,
+so all the shared labels in one comparison are measured on the same scale. Its weights are exact, so
+they bound prices from above and from below.
+
+\subsection*{The placement}
+
+\begin{bookobject}[The placement, recent]
+\objectidentity{def:placement}{ATG.Combinatorics.Sunflower.Placement.sites}
+\draftgap{Lean definition, to be adapted from the upstream companion, and correspondence review pending}{70}
+Let $r\ge3$ and put
+\[
+ t=\frac1{2(r-1)},\qquad\eta=\frac{t^2}4,\qquad y_i=1-\frac i{r-1}\quad(1\le i\le r-2).
+\]
+The group $A$ consists of the $r$ points $(0,0)$, $(0,1)$ and $a_i=(0,y_i)$; the group $B$ of the $r$
+points $(1+\eta,0)$, $(1+\eta,1)$ and $b_i=(1+\eta,y_i)$; and the group $Z_i$ of the single point
+$z_i=(t,y_i)$, for $1\le i\le r-2$. The set $S$ of all $3r-2$ points is the placement.
+\end{bookobject}
+
+The anchors $A$ and $B$ lie on two vertical unit segments a little more than $1$ apart; the satellites
+lie on a vertical line close to $A$, at the heights of the points $a_i$. Figure~\ref{fig:placement-three}
+shows $r=3$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=4cm,y=4cm,font=\small]
+\fill[gray!20] (0,0)--(0.25,0.5)--(0,1)--cycle;
+\draw[gray] (0,0) rectangle (1.0156,1);
+\draw[very thick] (0,0)--(0,1);
+\draw[very thick] (1.0156,0)--(1.0156,1);
+\draw[dashed] (0,0.5)--(1.0156,0.5);
+\draw (0,0)--(0.25,0.5)--(0,1);
+\foreach \y in {0,0.5,1}{\fill (0,\y) circle (0.012); \fill (1.0156,\y) circle (0.012);}
+\draw[fill=white] (0.25,0.5) circle (0.018);
+\node[left] at (0,1) {$A$};
+\node[right] at (1.0156,1) {$B$};
+\node[left] at (0,0.5) {$a_1$};
+\node[right] at (1.0156,0.5) {$b_1$};
+\node[above right] at (0.25,0.5) {$z_1$};
+\draw[<->] (0,-0.07)--node[below]{$1+\eta$}(1.0156,-0.07);
+\end{tikzpicture}
+\caption{The placement for $r=3$, with $t=\frac14$ and $\eta=\frac1{64}$. The anchors are the two thick
+vertical segments, drawn with their points as black dots; the satellite $z_1$ is the open circle. The shaded
+triangle is the hull of the endpoints of $A$ and $z_1$. The dashed segment from $a_1$ to $b_1$ passes
+through $z_1$.}
+\label{fig:placement-three}
+\end{figure}
+
+\begin{bookobject}[Surplus of the placement, recent]
+\objectidentity{prop:surplus}{ATG.Combinatorics.Sunflower.Placement.surplus}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{70}
+For the spectral point of Object~\ref{thm:planar-spectral-point} on the placement, with the groups $A$,
+$B$, $Z_1,\dots,Z_{r-2}$,
+\[
+ W(S)=2+\eta,\qquad\rho=1-\frac2{2+\eta}=\frac\eta{2+\eta}=\frac1{32(r-1)^2+1}>0 .
+\]
+\end{bookobject}
+
+\begin{proof}
+Every point of $S$ lies in the rectangle $[0,1+\eta]\times[0,1]$, whose corners are in $S$, so $W(S)$ is the
+mean width of the corners, half the perimeter $2(1+\eta)+2$, that is $2+\eta$. The points of $A$ lie on
+the segment from $(0,0)$ to $(0,1)$, so $W(A)=1$; likewise $W(B)=1$; and $W(Z_i)=0$. Hence
+$\sum_Jw(J)=2/(2+\eta)$. Finally $(2+\eta)/\eta=1+8/t^2=1+32(r-1)^2$.
+\end{proof}
+
+For $r=3$, $\rho=\frac1{129}$. The surplus comes from the gap of width $\eta$ between the anchors: two
+segments of length $1$ cost $2$ separately, but the rectangle they span costs $2+\eta$.
+
+\subsection*{Gaps and copying}
+
+Chapter~10 enforces a rule $(U,V)\to Z$ by comparing a symbol shared on sites $P$ of the antecedents
+with a symbol shared on sites $T$ of the target. Its cost depends on one number.
+
+\begin{bookobject}[Gap, recent]
+\objectidentity{def:gap}{ATG.Combinatorics.Sunflower.gap}
+\draftgap{Lean definition, to be adapted from the upstream companion, and correspondence review pending}{70}
+For disjoint nonempty sets $P$, $T$ of sites with $K=P\cup T$, the \emph{gap} is
+$g(P,T)=w(P)+w(T)-w(K)$.
+\end{bookobject}
+
+A positive gap means that holding the label separately on $P$ and on $T$ costs more than holding it on
+$K$: the comparison then has room to spare. Chapter~10 proves that an equality test between $P$ and $T$
+can be built for every alphabet at a cost bounded in terms of $w(K)$, $|K|$ and $1/g$ when
+$g>0$~\cite[Section~3.1]{OpenAI2026Sunflower}. It also copies a label from $P$ to $Z$ at bounded cost when
+$w(P\cup Z)=w(P)$. The placement provides both conditions. We need one inequality.
+
+\begin{bookobject}[Adding a point to a unit segment]
+\objectidentity{lem:segment-point}{ATG.Combinatorics.Sunflower.Placement.segment_point}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{70}
+Let $I$ be the two endpoints of a vertical unit segment, and $p$ a point at horizontal distance $s>0$
+from it whose height lies between those of the endpoints. Then
+\[
+ W(I\cup\{p\})-1\ge\frac{\sqrt{1+4s^2}-1}2>\frac{s^2}2\quad\text{if }s<\sqrt2 .
+\]
+\end{bookobject}
+
+\begin{proof}
+Place the endpoints at $(0,0)$ and $(0,1)$ and $p$ at $(s,y)$ with $0\le y\le1$. The three points are the
+corners of a triangle, so by Object~\ref{thm:half-perimeter},
+$W(I\cup\{p\})=\frac12\bigl(1+\sqrt{y^2+s^2}+\sqrt{(1-y)^2+s^2}\bigr)$. The two square roots are the lengths
+of the vectors $(y,s)$ and $(1-y,s)$, whose sum $(1,2s)$ has length $\sqrt{1+4s^2}$; the triangle
+inequality gives the first bound. For the second,
+$\frac{\sqrt{1+4s^2}-1}2=\frac{2s^2}{\sqrt{1+4s^2}+1}$, and the denominator is less than $4$ when
+$s<\sqrt2$.
+\end{proof}
+
+\begin{bookobject}[Gaps of the placement, recent]
+\objectidentity{prop:gaps}{ATG.Combinatorics.Sunflower.Placement.exists_rule_sites}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{70}
+Use the spectral point of Object~\ref{thm:planar-spectral-point} on the placement, and write $D=2+\eta$.
+\begin{enumerate}
+\item For $(Z_i,Z_j)\to A$, the sites $P=\{z_i,z_j\}$ and $T=\{a_i,a_j\}$ have $g(P,T)\ge t/D$.
+\item For $(A,Z_i)\to B$, the sites $P=\{(0,0),(0,1),z_i\}$ and $T=\{(1+\eta,0),(1+\eta,1)\}$ have $g(P,T)>\eta/D$.
+\item For $(B,Z_i)\to A$, the sites $P=\{(1+\eta,0),(1+\eta,1),z_i\}$ and $T=\{(0,0),(0,1)\}$ have $g(P,T)>\eta/D$.
+\item For $(A,B)\to Z_i$, the sites $P=\{a_i,b_i\}$ and $Z=\{z_i\}$ have $w(P\cup Z)=w(P)$.
+\end{enumerate}
+In each case $P$ lies in the antecedent groups and $T$ or $Z$ in the target group.
+\end{bookobject}
+
+\begin{proof}
+(1) Both $P$ and $T$ are vertical segments of length $d=|y_i-y_j|=|i-j|/(r-1)\ge2t$, and $K=P\cup T$ is the
+set of corners of a $t\times d$ rectangle, so $W(K)=t+d$. Thus $D\,g=2d-(t+d)=d-t\ge t$.
+
+(2) The hull of $K=P\cup T$ is the rectangle $[0,1+\eta]\times[0,1]$, because $z_i$ lies inside it; so
+$W(K)=2+\eta$. Also $W(T)=1$, and by Object~\ref{lem:segment-point} with $s=t\le\frac14$,
+$W(P)>1+t^2/2=1+2\eta$. Hence $D\,g=W(P)+W(T)-W(K)>1+2\eta+1-(2+\eta)=\eta$.
+
+(3) The same, with $s=1+\eta-t$. As $\sqrt{1+4s^2}$ increases with $s$ and $s\ge t$, the first bound of
+Object~\ref{lem:segment-point} is again at least $\frac{\sqrt{1+4t^2}-1}2>2\eta$.
+
+(4) The point $z_i=(t,y_i)$ lies on the segment from $a_i=(0,y_i)$ to $b_i=(1+\eta,y_i)$, so
+$W(P\cup Z)=W(P)$.
+\end{proof}
+
+The choices of $t$ and $\eta$ balance two demands. A smaller $\eta$ makes the surplus smaller, but a
+larger $\eta$ would widen the rectangle and destroy the gaps of the anchor rules
+(Exercise~\ref{ex:eta-too-large}); keeping the satellites near $A$ keeps the satellite rules' gaps positive
+(Exercise~\ref{ex:satellites-in-middle}).
+
+\begin{bookobject}[The placement for three petals]
+\objectidentity{example:placement-three}{ATG.Combinatorics.Sunflower.Placement.three_petals}
+\draftgap{Lean proof pending}{70}
+For $r=3$: $t=\frac14$, $\eta=\frac1{64}$, $D=\frac{129}{64}$ and $\rho=\frac1{129}$. The rules are
+$(A,B)\to Z_1$, $(A,Z_1)\to B$ and $(B,Z_1)\to A$.
+\begin{itemize}
+\item For $(A,Z_1)\to B$, $P$ is the triangle with corners $(0,0)$, $(0,1)$, $(\frac14,\frac12)$. Its sides
+have lengths $1$, $\frac{\sqrt5}4$, $\frac{\sqrt5}4$, so $W(P)=\frac12\bigl(1+\frac{\sqrt5}2\bigr)\approx1.0590$
+and $D\,g\approx1.0590+1-2.0156=0.0434$, more than $\eta\approx0.0156$.
+\item For $(B,Z_1)\to A$, $s=1+\eta-t=\frac{49}{64}$ and
+$W(P)=\frac12\bigl(1+2\sqrt{\frac14+s^2}\bigr)\approx1.4144$, so $D\,g\approx0.3988$.
+\item For $(A,B)\to Z_1$, the point $(\frac14,\frac12)$ lies on the segment from $(0,\frac12)$ to
+$(\frac{65}{64},\frac12)$.
+\end{itemize}
+\end{bookobject}
+
+\subsection*{What remains}
+
+We can now state precisely what Chapter~10 has to supply.
+
+\begin{bookobject}[Sunflower bound from cheap tests, recent]
+\objectidentity{thm:conditional-sunflower}{ATG.Combinatorics.Sunflower.fixedBase_of_tests}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{70}
+\draftgap{Depends on the theorem cited from Chapter~7, which is pending}{48}
+Let $r\ge3$, take the placement with its groups and the spectral point of
+Object~\ref{thm:planar-spectral-point}, and the rules of Object~\ref{lem:anchor-rules}. Suppose each rule
+$q$ has a number $c_q$ such that, for every finite alphabet, $q$ has a test of net cost at most $c_q$. Put
+$\log_2B_r=(32(r-1)^2+1)\sum_qc_q$. Then for every $k\ge1$:
+\begin{enumerate}
+\item every $r$-sunflower-free family of words of length $k$ over any finite alphabet has at most $B_r^k$
+members;
+\item every $r$-sunflower-free family of distinct $k$-sets has at most $(eB_r)^k$ members.
+\end{enumerate}
+\end{bookobject}
+
+\begin{proof}
+By Object~\ref{prop:surplus}, $\rho=1/(32(r-1)^2+1)>0$, and by Object~\ref{lem:anchor-rules} the rules force
+admissibility. Object~\ref{prop:comparison} gives $\log_2|W|\le k\sum_qc_q/\rho=k\log_2B_r$ for every nonempty
+family; the empty family is trivial. This is (1). The costs are nonnegative
+(Exercise~\ref{ex:net-cost-nonnegative}), so $B_r\ge1$, and Object~\ref{thm:transversal-reduction} with $M=B_r$
+gives (2).
+\end{proof}
+
+The base $B_r$ depends on $r$ only, not on $k$ or the alphabet. Chapter~10 meets the hypothesis. For
+$(A,B)\to Z_i$ it copies the label of $a_i$ and $b_i$ to $z_i$, which is possible because of
+Object~\ref{prop:gaps}(4). For the other rules it builds equality tests whose cost is bounded because the gaps
+are positive. In the source, these costs are $O(r^2)$ for each anchor rule and $O(r)$ for each satellite rule,
+so $\sum_qc_q=O(r^3)$ and $\log_2B_r=O(r^5)$~\cite[Section~3.2]{OpenAI2026Sunflower}. Chapter~10 rechecks
+these estimates.
+
+\paragraph{Recap.} Placing the sites in the plane and charging mean widths gives one spectral point that
+prices every shared label, by a theorem of Chapter~7 that the draft cites as pending. In the placement, two
+anchors on unit segments a distance $1+\eta$ apart give the surplus $\rho=\eta/(2+\eta)$. Satellites near one
+anchor make every rule's gap positive, or put the target on a segment between the sources. If every rule then has
+a test of bounded cost, sunflower-free families have at most $B_r^k$ members.
+
+\begin{sectionexercises}
+Difficulty runs from 1 (direct practice) to 5 (extended challenge). Solutions are in
+Appendix~\ref{ch:sunflowers-solutions}.
+
+\begin{exercise}
+\objectidentity{ex:surplus-formula}{ATG.Exercises.Sunflowers.surplus_formula}
+\draftgap{Lean solution pending}{70}
+(Difficulty 1.) Show that $\rho=t^2/(8+t^2)$, and compute $\rho$ for $r=3,4,5$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:placement-four}{ATG.Exercises.Sunflowers.placement_four}
+\draftgap{Lean solution pending}{70}
+(Difficulty 1.) For $r=4$, list the ten points of the placement with their groups, and compute $W(S)$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:copy-condition}{ATG.Exercises.Sunflowers.copy_condition}
+\draftgap{Lean solution pending}{70}
+(Difficulty 1.) Check that $z_i$ lies on the segment from $a_i$ to $b_i$, and compute $w(\{a_i,b_i,z_i\})$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:weights-three}{ATG.Exercises.Sunflowers.weights_three}
+\draftgap{Lean solution pending}{70}
+(Difficulty 2.) For $r=3$, compute $w(A\cup B)$, $w(A\cup Z_1)$ and $w(B\cup Z_1)$, and check that the weights
+increase with the set.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:pair-gap-four}{ATG.Exercises.Sunflowers.pair_gap_four}
+\draftgap{Lean solution pending}{70}
+(Difficulty 2.) For $r=4$, compute the gap of the rule $(Z_1,Z_2)\to A$ with the sites of
+Object~\ref{prop:gaps}(1).
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:segment-equality}{ATG.Exercises.Sunflowers.segment_equality}
+\draftgap{Lean solution pending}{70}
+(Difficulty 2.) For $s>0$, show that equality holds in the first bound of Object~\ref{lem:segment-point} exactly
+when $p$ is at the middle height.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:rule-total}{ATG.Exercises.Sunflowers.rule_total}
+\draftgap{Lean solution pending}{70}
+(Difficulty 2.) Suppose every rule has a test of net cost at most $c$. Bound $\log_2B_r$ in
+Object~\ref{thm:conditional-sunflower} in terms of $r$ and $c$, and evaluate it for $r=3$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:eta-too-large}{ATG.Exercises.Sunflowers.eta_too_large}
+\draftgap{Lean solution pending}{70}
+(Difficulty 3.) For $r=3$ and $t=\frac14$, replace $\eta=t^2/4$ by $\eta=t^2$. Compute the new surplus, and the gap
+of $(A,Z_1)\to B$ with the sites of Object~\ref{prop:gaps}(2). What goes wrong?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:satellites-in-middle}{ATG.Exercises.Sunflowers.satellites_in_middle}
+\draftgap{Lean solution pending}{70}
+(Difficulty 3.) Let $r\ge4$ and move the satellites to the middle line, $z_i=(\frac{1+\eta}2,y_i)$. Show that
+the sites of Object~\ref{prop:gaps}(1) for $(Z_1,Z_2)\to A$ now have a negative gap.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:points-only}{ATG.Exercises.Sunflowers.points_only}
+\draftgap{Lean solution pending}{70}
+(Difficulty 3.) Put each of $r$ groups at a single point of the plane. Show that $\rho=1$, but that for every rule
+$(U,V)\to Z$ and every choice of $P\subseteq U\cup V$ and $T\subseteq Z$, the gap is at most $0$. Why does the
+placement use segments?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:far-anchor}{ATG.Exercises.Sunflowers.far_anchor}
+\draftgap{Lean solution pending}{70}
+(Difficulty 3.) Show that the gap of $(B,Z_i)\to A$ in Object~\ref{prop:gaps}(3) is more than $1/(3D)$ for every
+$r\ge3$ and every $i$, and compare with the bound $\eta/D$ for $(A,Z_i)\to B$. Which of the two rules is
+harder to test cheaply?
+\end{exercise}
+\end{sectionexercises}
+
 \section{Optional application: sunflowers on a small ground set}
 \label{sec:ground-set}
 
@@ -770,7 +1081,7 @@ A factor vanishes exactly when $x_i+y_i+z_i=2$. On a diagonal $x=y=z$ each facto
 \begin{bookobject}[Naslund--Sawin bound, recent]
 \objectidentity{thm:naslund-sawin}{ATG.Combinatorics.Sunflower.naslund_sawin}
 \draftgap{Lean proof and correspondence review pending}{70}
-\draftgap{The theorem is Theorem~3 of arXiv:1606.09575v1, which was opened; its number in the published version~\cite{NaslundSawin2017} is still to be checked}{70}
+\draftgap{The theorem is Theorem~3 of arXiv:1606.09575v1, which was opened; its number in the published version in Forum of Mathematics, Sigma is still to be checked}{70}
 Every $3$-sunflower-free family $\mathcal F$ of subsets of an $n$-element set satisfies
 \[
  |\mathcal F|\le3(n+1)\sum_{0\le j\le n/3}\binom nj .
@@ -910,3 +1221,46 @@ Object~\ref{thm:cap-set}.
 $n=2k$ elements. Write its size as $b^n$, and compare $b$ with $3/2^{2/3}$.
 \end{exercise}
 \end{sectionexercises}
+
+\section*{Looking back}
+\addcontentsline{toc}{section}{Looking back}
+
+\paragraph{Chapter summary.} An $r$-sunflower is $r$ distinct sets with one common pairwise intersection.
+Erd\H{o}s and Rado bounded sunflower-free families of $k$-sets by $k!\,(r-1)^k$, and transversals show that
+$(r-1)^k$ is possible. A coloring reduces the question to families of words, provided the bound for words does
+not depend on the alphabet. A word family becomes a comparison of tensors: each group of sites holding its own
+word, against all sites holding one word. A spectral point charges the second more by the surplus $\rho$ per
+bit, and tests for rules that force admissible columns pay for the difference, so
+$\rho\log_2|W|\le k\sum_jc_j$. Placing the sites in the plane and charging mean widths gives $\rho>0$ and positive
+gaps for the rules. What remains, building tests of bounded cost, is the subject of Chapter~10. On a ground set
+of $n$ elements, slice rank alone bounds sunflower-free families by $3(n+1)\cdot1.89^n$.
+
+\paragraph{What comes next.} Chapter~10 copies labels inside convex hulls and builds equality tests whose cost
+is bounded when the gap is positive. With Object~\ref{thm:conditional-sunflower}, they prove the sunflower bound
+for every fixed number of petals.
+
+\paragraph{History.} Erd\H{o}s and Rado proved their bound in 1960 and asked whether the factorial could be
+replaced by an exponential~\cite{ErdosRado1960}. Erd\H{o}s later stated the form in which the base may depend on
+the number of petals~\cite{Erdos1973Survey}. Kostochka improved the bound~\cite{Kostochka1997}, and Alweiss,
+Lovett, Wu and Zhang brought the base down to a polylogarithm in $k$~\cite{AlweissLovettWuZhang2021}, with
+refinements by Rao~\cite{Rao2020} and by Bell, Chueluecha and Warnke~\cite{BellChueluechaWarnke2021}. On a ground
+set of $n$ elements, Erd\H{o}s and Szemer\'edi asked for a bound exponentially smaller than
+$2^n$~\cite{ErdosSzemeredi1978}. Alon, Shpilka and Umans connected both problems to words and to matrix
+multiplication, and proved the transversal reduction~\cite{AlonShpilkaUmans2013}. Naslund and Sawin settled the
+ground-set question for three petals by slice rank~\cite{NaslundSawin2017}, and Buci\'c, He and Lee for every
+number of petals~\cite{BucicHeLee2026}. The proof of the fixed-petal bound outlined in this chapter and the next is
+from a 2026 preprint~\cite{OpenAI2026Sunflower}.
+\draftgap{Except for Naslund and Sawin and the 2026 sunflower preprint, the sources in this paragraph have not been opened; the attributions follow the history in Section~1 of the preprint and must be checked at the sources}{70}
+
+\paragraph{Open question.} The smallest base $b_r$ for which every $r$-sunflower-free family of $k$-sets has at
+most $b_r^k$ members satisfies $b_r\ge r-1$ by Object~\ref{example:transversal-family}. Whether $b_r$ is at most a
+constant times $r$, as Erd\H{o}s and Rado asked, is open. The bound of this chapter and the next is far larger.
+
+\paragraph{Further reading.} Part~II of~\cite{OpenAI2026Sunflower} tests many rules together and obtains a base
+that grows only polylogarithmically in $r$; it uses tools beyond this book. The introduction
+of~\cite{NaslundSawin2017} relates the ground-set question to cap sets.
+
+\paragraph{Project: small sunflower-free families.} Write a program that finds the largest $3$-sunflower-free
+families of subsets of an $n$-element set for $n\le5$, and the largest $3$-sunflower-free families of words of
+length $k\le3$ over an alphabet of $3$ or $4$ letters. Compare the sizes with the bounds of
+Objects~\ref{thm:erdos-rado} and~\ref{thm:naslund-sawin} and Exercise~\ref{ex:words-length-two}.
