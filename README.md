@@ -62,6 +62,9 @@ builds on pull requests and pushes to `main`. A third check resolves the
 exact names printed in the PDF and audits their Lean axioms. The PDF artifact
 is available on successful workflow runs.
 
+The [release preview](docs/release-preview.md) builds a local draft of the
+release files from one commit without publishing anything.
+
 ## Contributing
 
 Use a focused branch and pull request. Read the [repository instructions](AGENTS.md)
