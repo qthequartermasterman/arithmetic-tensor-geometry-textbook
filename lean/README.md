@@ -364,9 +364,33 @@ written solution. Some theorems need a comment:
 | `ex:any-triangle` | `leastSideCost` is an infimum. `sphere_network` provides the block with three equal wires |
 | `ex:slice-rank-one` | `rank_mul_of_independent_columns` keeps the rank when `b` need not be square |
 
-The exercises have not had a correspondence review. The bound
-`claim:three-quarter-labels` and the Strassen section with its exercises are not
-formalized here. Part 1 had an independent correspondence review
+The optional section on fast multiplication is in
+`ATG.Tensor.ManyCopies.FastMultiplication`, and its ten exercises are in
+`ATG.Exercises.ManyCopies.FastMultiplication`. The namespaces are the same as above.
+
+| Manuscript | Lean names |
+| --- | --- |
+| The identity, without exchanging factors | `strassen_identity` |
+| The method, with a record of its products and its number of additions | `Counted`, `Index`, `strassen` |
+| `thm:strassen-powers`: blocks, the value, the seven smaller products | `mul_in_blocks`, `strassen_value`, `strassen_products`, `strassen_powers` |
+| `example:four-by-four` | `four_by_four` |
+| `μ_n` in coordinates, and what it describes | `matrixTensor`, `matrixTensor_describes` |
+| Restrictions in coordinates, compared with chapter 2 | `Restricts`, `restriction_iff_restricts` |
+| `lem:restriction-product`: copies, sizes, powers of Strassen's restriction | `Restricts.mul`, `matrixTensor_product`, `matrixTensor_two`, `matrixTensor_restricts_pow`, `restriction_product` |
+| `claim:multiplication-triangle` | `multiplication_is_triangle` |
+| `thm:strassen-cost`: the recurrence, the formula, filling up with zeros, the bound | `strassen_operations`, `strassenCount_add`, `pad_mul`, `corner`, `strassen_cost` |
+| `claim:strassen-crossover` | `ordinaryCount`, `strassen_crossover` |
+
+| Exercise | Remark |
+| --- | --- |
+| `ex:fewer-additions` | `countWith s` is the recurrence of the written solution; the case `s = 18` is Strassen's method |
+| `ex:crossover` | `7 · 7^k < 2 · 8^k` is proved by induction from `k = 10`, instead of from `(8/7)^k` |
+| `ex:general-identity` | `BlockIdentity` is an identity that holds over every `K`-algebra, and `BlockIdentity.step` uses it for blocks |
+| `ex:label-inequality` | `six_pow_le` treats every `r`; Strassen's identity is the case `r = 7` |
+
+The exercises and the section on fast multiplication have not had a correspondence
+review. The claims `claim:three-quarter-labels` and `claim:block-search-check` are
+not formalized here. Part 1 had an independent correspondence review
 on [#54](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/54).
 Part 2 had one on
 [#50](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/50#issuecomment-8044853285).
