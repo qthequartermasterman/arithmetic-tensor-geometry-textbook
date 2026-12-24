@@ -1000,4 +1000,674 @@ theorem two_diagonals {v : ℕ → Plane} (hv : IsConvexCircuit v 4) :
     meanWidth_eq_half_perimeter hv, ← dist_eq_norm, ← dist_eq_norm] at lower upper
   constructor <;> linarith
 
+/-! ### Section 3: random lines and short wires -/
+
+/-- The lines that meet a `2 × 3` rectangle have measure `10`, its perimeter. Those that meet a
+segment of length `3` have measure `6`. -/
+theorem lines_meet_rectangle :
+    linesMeeting (convexHull ℝ
+      (({!₂[0, 0], !₂[2, 0], !₂[2, 3], !₂[0, 3]} : Finset Plane) : Set Plane)) = 10 ∧
+      ∀ a b : Plane, dist a b = 3 → linesMeeting (segment ℝ a b) = 6 := by
+  constructor
+  · rw [linesMeeting_hull ⟨!₂[0, 0], by simp⟩, meanWidth_rectangle (by norm_num) (by norm_num)]
+    norm_num
+  · intro a b h
+    rw [linesMeeting_segment, h]; norm_num
+
+/-- The share of the lines meeting the unit square that also meet a given diagonal. -/
+theorem diagonal_chance :
+    let square := convexHull ℝ
+      (({!₂[0, 0], !₂[1, 0], !₂[1, 1], !₂[0, 1]} : Finset Plane) : Set Plane)
+    linesMeetingBoth square (segment ℝ !₂[0, 0] !₂[1, 1]) / linesMeeting square = √2 / 2 := by
+  intro square
+  have inside : segment ℝ (!₂[0, 0] : Plane) !₂[1, 1] ⊆ square :=
+    (convex_convexHull ℝ _).segment_subset (subset_convexHull ℝ _ (by simp))
+      (subset_convexHull ℝ _ (by simp))
+  rw [linesMeetingBoth_of_subset inside, linesMeeting_segment, dist_coords,
+    linesMeeting_hull ⟨!₂[0, 0], by simp⟩, meanWidth_rectangle one_pos one_pos]
+  norm_num
+  ring
+
+/-- The box and the mean width of the three pins, with both inequalities between them. -/
+theorem box_three_pins :
+    let V : Finset Plane := {!₂[0, 0], !₂[4, 1], !₂[1, 3]}
+    boxHalfPerimeter V = 7 ∧ meanWidth V = (√17 + √13 + √10) / 2 ∧
+      |(√17 + √13 + √10) / 2 - 5.45| < 0.01 ∧ meanWidth V < boxHalfPerimeter V ∧
+      boxHalfPerimeter V < √2 * meanWidth V := by
+  intro V
+  have box : boxHalfPerimeter V = 7 := by
+    rw [boxHalfPerimeter, width_eq (S := V) (x := !₂[4, 1]) (y := !₂[0, 0]) (by simp [V])
+        (by simp [V]) (by simp [V, coord_apply]),
+      width_eq (S := V) (x := !₂[1, 3]) (y := !₂[0, 0]) (by simp [V])
+        (by simp [V]) (by simp [V, coord_apply])]
+    simp [coord_apply]; norm_num
+  have mean : meanWidth V = (√17 + √13 + √10) / 2 := by
+    rw [meanWidth_triangle (by norm_num [turn])]
+    simp only [dist_coords]
+    norm_num
+  have l17 : (4.12 : ℝ) < √17 := Real.lt_sqrt_of_sq_lt (by norm_num)
+  have l13 : (3.60 : ℝ) < √13 := Real.lt_sqrt_of_sq_lt (by norm_num)
+  have l10 : (3.162 : ℝ) < √10 := Real.lt_sqrt_of_sq_lt (by norm_num)
+  have u17 : √17 < 4.124 := (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)
+  have u13 : √13 < 3.61 := (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)
+  have u10 : √10 < 3.163 := (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)
+  have l2 : (1.41 : ℝ) < √2 := Real.lt_sqrt_of_sq_lt (by norm_num)
+  refine ⟨box, mean, ?_, ?_, ?_⟩
+  · rw [abs_lt]; constructor <;> linarith
+  · rw [box, mean]; linarith
+  · rw [box, mean]; nlinarith
+
+/-- A wire, given as a path inside a square with sides `10`. The lines that meet the square cross
+it `s / 20` times on average, where `s` is its length. If the average is `360 / 1000`, then the
+length is `7.2`. -/
+theorem estimate_length (v : ℕ → Plane) (n : ℕ) :
+    let square := convexHull ℝ
+      (({!₂[0, 0], !₂[10, 0], !₂[10, 10], !₂[0, 10]} : Finset Plane) : Set Plane)
+    let average := (∑ i ∈ range n, linesMeetingBoth square (segment ℝ (v i) (v (i + 1)))) /
+      linesMeeting square
+    let s := ∑ i ∈ range n, dist (v i) (v (i + 1))
+    (∀ i ≤ n, v i ∈ square) →
+      average = 2 * s / 40 ∧ (average = 360 / 1000 → s = 7.2) := by
+  intro square average s inside
+  have total : average = 2 * s / 40 := by
+    have crossings : ∑ i ∈ range n, linesMeetingBoth square (segment ℝ (v i) (v (i + 1))) =
+        2 * s := by
+      rw [← crossings_path]
+      refine sum_congr rfl fun i hi => linesMeetingBoth_of_subset ?_
+      have := mem_range.mp hi
+      exact (convex_convexHull ℝ _).segment_subset (inside i (by omega)) (inside (i + 1) (by omega))
+    simp only [average, crossings, square]
+    rw [linesMeeting_hull ⟨!₂[0, 0], by simp⟩, meanWidth_rectangle (by norm_num) (by norm_num)]
+    norm_num
+  refine ⟨total, fun h => ?_⟩
+  rw [total] at h
+  linarith
+
+theorem tan_pi_div_eight : Real.tan (Real.pi / 8) = √2 - 1 := by
+  have pos : 0 < Real.tan (Real.pi / 8) :=
+    Real.tan_pos_of_pos_of_lt_pi_div_two (by positivity) (by linarith [Real.pi_pos])
+  have small : Real.tan (Real.pi / 8) < 1 := by
+    rw [← Real.tan_pi_div_four]
+    exact Real.tan_lt_tan_of_nonneg_of_lt_pi_div_two (by positivity) (by linarith [Real.pi_pos])
+      (by linarith [Real.pi_pos])
+  have double := Real.tan_two_mul (x := Real.pi / 8)
+  rw [show 2 * (Real.pi / 8) = Real.pi / 4 by ring, Real.tan_pi_div_four,
+    eq_div_iff (by nlinarith)] at double
+  have : √2 = Real.tan (Real.pi / 8) + 1 := by
+    rw [show (2 : ℝ) = (Real.tan (Real.pi / 8) + 1) ^ 2 by linarith, Real.sqrt_sq (by linarith)]
+  linarith
+
+/-- For a uniform slope the share of the small angles is `√2 - 1`, and for a uniform direction it
+is `1 / 2`. The measure on lines gives equal ranges of directions equal weight, here for the
+lines that meet a disc. -/
+theorem random_slope :
+    volume.real {m : ℝ | m ∈ Set.Icc 0 1 ∧ Real.arctan m < Real.pi / 8} /
+        volume.real (Set.Icc (0 : ℝ) 1) = √2 - 1 ∧
+      volume.real {φ : ℝ | φ ∈ Set.Icc 0 (Real.pi / 4) ∧ φ < Real.pi / 8} /
+        volume.real (Set.Icc 0 (Real.pi / 4)) = 1 / 2 ∧
+      ∀ (a : Plane) (r α β : ℝ), 0 ≤ r →
+        ∫ θ in α..β, volume.real (coord θ '' Metric.closedBall a r) = 2 * r * (β - α) := by
+  have pi := Real.pi_pos
+  refine ⟨?_, ?_, fun a r α β hr => ?_⟩
+  · have two : 1 < √2 ∧ √2 < 2 :=
+      ⟨Real.lt_sqrt_of_sq_lt (by norm_num), (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)⟩
+    have small : {m : ℝ | m ∈ Set.Icc 0 1 ∧ Real.arctan m < Real.pi / 8} = Set.Ico 0 (√2 - 1) := by
+      ext m
+      have key : Real.arctan m < Real.pi / 8 ↔ m < √2 - 1 := by
+        rw [← tan_pi_div_eight, ← Real.arctan_lt_arctan_iff (y := Real.tan _),
+          Real.arctan_tan (by linarith) (by linarith)]
+      simp only [Set.mem_ofPred_eq, Set.mem_Icc, Set.mem_Ico, key]
+      constructor
+      · rintro ⟨⟨h, -⟩, h'⟩; exact ⟨h, h'⟩
+      · rintro ⟨h, h'⟩; exact ⟨⟨h, by linarith⟩, h'⟩
+    rw [small, Real.volume_real_Ico_of_le (by linarith), Real.volume_real_Icc_of_le (by norm_num)]
+    ring
+  · have small : {φ : ℝ | φ ∈ Set.Icc 0 (Real.pi / 4) ∧ φ < Real.pi / 8} =
+        Set.Ico 0 (Real.pi / 8) := by
+      ext φ
+      simp only [Set.mem_ofPred_eq, Set.mem_Icc, Set.mem_Ico]
+      constructor
+      · rintro ⟨⟨h, -⟩, h'⟩; exact ⟨h, h'⟩
+      · rintro ⟨h, h'⟩; exact ⟨⟨h, by linarith⟩, h'⟩
+    rw [small, Real.volume_real_Ico_of_le (by linarith), Real.volume_real_Icc_of_le (by linarith)]
+    rw [sub_zero, sub_zero, div_div_eq_mul_div, div_eq_iff (by positivity)]; ring
+  · simp only [(disc_width a hr).1, intervalIntegral.integral_const, smul_eq_mul]; ring
+
+/-- The unit triangle with one corner at the origin and one side at the angle `β`. -/
+noncomputable def turnedTriangle (β : ℝ) : Finset Plane :=
+  {!₂[0, 0], direction β, direction (Real.pi / 3 + β)}
+
+/-- For `0 ≤ β ≤ π / 6` the box is `cos β` wide and `sin (π / 3 + β)` high. The ratio of the box to
+the mean width is `(2 + √3) / 3` at first, and it is largest at `β = π / 12`. -/
+theorem box_triangle :
+    boxHalfPerimeter (turnedTriangle 0) / meanWidth (turnedTriangle 0) = (2 + √3) / 3 ∧
+      (∀ β, 0 ≤ β → β ≤ Real.pi / 6 →
+        boxHalfPerimeter (turnedTriangle β) / meanWidth (turnedTriangle β) =
+          4 / 3 * Real.cos (Real.pi / 12) * Real.cos (β - Real.pi / 12)) ∧
+      (∀ β, 0 ≤ β → β ≤ Real.pi / 6 →
+        boxHalfPerimeter (turnedTriangle β) / meanWidth (turnedTriangle β) ≤
+          4 / 3 * Real.cos (Real.pi / 12)) ∧
+      boxHalfPerimeter (turnedTriangle (Real.pi / 12)) /
+        meanWidth (turnedTriangle (Real.pi / 12)) = 4 / 3 * Real.cos (Real.pi / 12) := by
+  have pi := Real.pi_pos
+  have mean : ∀ β, meanWidth (turnedTriangle β) = 3 / 2 := by
+    intro β
+    have unit : ∀ φ, dist (!₂[0, 0] : Plane) (direction φ) = 1 := by
+      intro φ
+      rw [direction, dist_coords, show (0 - Real.cos φ) ^ 2 + (0 - Real.sin φ) ^ 2 = 1 by
+        linarith [Real.sin_sq_add_cos_sq φ, neg_sq (Real.cos φ), neg_sq (Real.sin φ),
+          zero_sub (Real.cos φ), zero_sub (Real.sin φ)], Real.sqrt_one]
+    refine meanWidth_unit_triangle (unit _) ?_ (by rw [dist_comm]; exact unit _)
+    have c := Real.cos_sub (Real.pi / 3 + β) β
+    rw [show Real.pi / 3 + β - β = Real.pi / 3 by ring, Real.cos_pi_div_three] at c
+    rw [direction, direction, dist_coords, show (Real.cos β - Real.cos (Real.pi / 3 + β)) ^ 2 +
+      (Real.sin β - Real.sin (Real.pi / 3 + β)) ^ 2 = 1 by
+        nlinarith [Real.sin_sq_add_cos_sq β, Real.sin_sq_add_cos_sq (Real.pi / 3 + β)],
+      Real.sqrt_one]
+  have box : ∀ β, 0 ≤ β → β ≤ Real.pi / 6 →
+      boxHalfPerimeter (turnedTriangle β) = Real.cos β + Real.sin (Real.pi / 3 + β) := by
+    intro β h0 h1
+    have c1 : 0 ≤ Real.cos β := Real.cos_nonneg_of_mem_Icc ⟨by linarith, by linarith⟩
+    have c2 : 0 ≤ Real.cos (Real.pi / 3 + β) :=
+      Real.cos_nonneg_of_mem_Icc ⟨by linarith, by linarith⟩
+    have c3 : Real.cos (Real.pi / 3 + β) ≤ Real.cos β :=
+      Real.cos_le_cos_of_nonneg_of_le_pi h0 (by linarith) (by linarith)
+    have s1 : 0 ≤ Real.sin β := Real.sin_nonneg_of_nonneg_of_le_pi h0 (by linarith)
+    have s2 : Real.sin β ≤ Real.sin (Real.pi / 3 + β) :=
+      Real.sin_le_sin_of_le_of_le_pi_div_two (by linarith) (by linarith) (by linarith)
+    rw [boxHalfPerimeter, width_eq (x := direction β) (y := !₂[0, 0]) (by simp [turnedTriangle])
+        (by simp [turnedTriangle])
+        (by simp [turnedTriangle, coord_apply, direction, c1, c2, c3]),
+      width_eq (x := direction (Real.pi / 3 + β)) (y := !₂[0, 0]) (by simp [turnedTriangle])
+        (by simp [turnedTriangle]) (by
+          simp [turnedTriangle, coord_apply, direction, s1, s2, s1.trans s2])]
+    simp [coord_apply, direction]
+  -- The sum of the two cosines as a product.
+  have ratio : ∀ β, 0 ≤ β → β ≤ Real.pi / 6 →
+      boxHalfPerimeter (turnedTriangle β) / meanWidth (turnedTriangle β) =
+        4 / 3 * Real.cos (Real.pi / 12) * Real.cos (β - Real.pi / 12) := by
+    intro β h0 h1
+    have sine : Real.sin (Real.pi / 3 + β) = Real.cos (Real.pi / 6 - β) := by
+      rw [← Real.cos_pi_div_two_sub]; congr 1; ring
+    have sum := Real.cos_add_cos β (Real.pi / 6 - β)
+    rw [show (β + (Real.pi / 6 - β)) / 2 = Real.pi / 12 by ring,
+      show (β - (Real.pi / 6 - β)) / 2 = β - Real.pi / 12 by ring] at sum
+    rw [box β h0 h1, mean, sine, sum]; ring
+  have positive : 0 ≤ Real.cos (Real.pi / 12) :=
+    Real.cos_nonneg_of_mem_Icc ⟨by linarith, by linarith⟩
+  refine ⟨?_, ratio, fun β h0 h1 => ?_, ?_⟩
+  · rw [box 0 le_rfl (by linarith), mean, add_zero, Real.cos_zero, Real.sin_pi_div_three]; ring
+  · rw [ratio β h0 h1]
+    exact mul_le_of_le_one_right (by positivity) (Real.cos_le_one _)
+  · rw [ratio _ (by linarith) (by linarith), sub_self, Real.cos_zero, mul_one]
+
+/-! #### Counting crossings -/
+
+/-- The shadow of a segment under a linear function. -/
+theorem volume_segment (f : Plane →L[ℝ] ℝ) (a b : Plane) :
+    volume (f '' segment ℝ a b) = ENNReal.ofReal |f a - f b| := by
+  have : f '' segment ℝ a b = Set.uIcc (f a) (f b) := by
+    rw [← segment_eq_uIcc]; exact image_segment ℝ f.toLinearMap.toAffineMap a b
+  rw [this, Real.volume_interval, abs_sub_comm]
+
+open Classical in
+/-- If all but finitely many positions of an interval are covered twice by the shadows of some
+segments, the shadows have at least twice the length of the interval. -/
+theorem double_cover {ι : Type} (E : Finset ι) (P Q : ι → Plane) (f : Plane →L[ℝ] ℝ) {s t : ℝ}
+    {N : Set ℝ} (hN : N.Finite)
+    (twice : ∀ p ∈ Set.Icc s t, p ∉ N → 2 ≤ #{e ∈ E | p ∈ f '' segment ℝ (P e) (Q e)}) :
+    2 * (t - s) ≤ ∑ e ∈ E, |f (P e) - f (Q e)| := by
+  have closed : ∀ e, MeasurableSet (f '' segment ℝ (P e) (Q e)) := fun e => by
+    have : f '' segment ℝ (P e) (Q e) = Set.uIcc (f (P e)) (f (Q e)) := by
+      rw [← segment_eq_uIcc]; exact image_segment ℝ f.toLinearMap.toAffineMap _ _
+    rw [this]; exact measurableSet_uIcc
+  have count : 2 * volume (Set.Icc s t) ≤ ∑ e ∈ E, volume (f '' segment ℝ (P e) (Q e)) := by
+    calc 2 * volume (Set.Icc s t) = ∫⁻ p, (Set.Icc s t).indicator (fun _ => 2) p := by
+          rw [lintegral_indicator_const measurableSet_Icc]
+      _ ≤ ∫⁻ p, ∑ e ∈ E, (f '' segment ℝ (P e) (Q e)).indicator 1 p := by
+          apply lintegral_mono_ae
+          filter_upwards [hN.measure_zero volume |> compl_mem_ae_iff.mpr] with p hp
+          by_cases inside : p ∈ Set.Icc s t
+          · have := twice p inside hp
+            rw [Set.indicator_of_mem inside]
+            simp only [Set.indicator_apply, Pi.one_apply, sum_boole]
+            exact_mod_cast this
+          · rw [Set.indicator_of_notMem inside]; exact zero_le
+      _ = ∑ e ∈ E, volume (f '' segment ℝ (P e) (Q e)) := by
+          rw [lintegral_finsetSum _ fun e _ => measurable_one.indicator (closed e)]
+          exact sum_congr rfl fun e _ => lintegral_indicator_one (closed e)
+  simp only [volume_segment, Real.volume_Icc] at count
+  rw [← ENNReal.ofReal_sum_of_nonneg fun _ _ => abs_nonneg _,
+    show ∀ x : ENNReal, 2 * x = ENNReal.ofReal 2 * x from fun x => by simp,
+    ← ENNReal.ofReal_mul (by norm_num)] at count
+  exact (ENNReal.ofReal_le_ofReal_iff (sum_nonneg fun _ _ => abs_nonneg _)).mp count
+
+/-- If a property holds at one of two times and fails at the other, it changes in between. -/
+theorem exists_change (s : ℕ → Prop) {i j : ℕ} (hij : i ≤ j) (h : ¬(s i ↔ s j)) :
+    ∃ k, i ≤ k ∧ k < j ∧ ¬(s k ↔ s (k + 1)) := by
+  by_contra! same
+  refine h ?_
+  induction j, hij using Nat.le_induction with
+  | base => rfl
+  | succ j hj ih =>
+    have before : s i ↔ s j := by
+      by_contra no
+      exact no (ih no fun k h1 h2 => same k h1 (by omega))
+    exact before.trans (same j hj (by omega))
+
+open Classical in
+/-- A line that meets the hull of a closed tour and contains no stop crosses at least two of its
+steps, because the tour has to reach the other side and return. -/
+theorem two_crossings (v : ℕ → Plane) {n : ℕ} (hn : 0 < n) (closed : v n = v 0)
+    (f : Plane →L[ℝ] ℝ) {p : ℝ}
+    (meets : p ∈ Set.Icc (low ((range n).image v) f) (high ((range n).image v) f))
+    (misses : ∀ i < n, f (v i) ≠ p) :
+    2 ≤ #{i ∈ range n | p ∈ f '' segment ℝ (v i) (v (i + 1))} := by
+  have hne : ((range n).image v).Nonempty := ⟨v 0, mem_image_of_mem _ (mem_range.mpr hn)⟩
+  obtain ⟨x, hx, ex⟩ := exists_high hne f
+  obtain ⟨y, hy, ey⟩ := exists_low hne f
+  obtain ⟨b, hb, rfl⟩ := mem_image.mp hx
+  obtain ⟨a, ha, rfl⟩ := mem_image.mp hy
+  rw [mem_range] at hb ha
+  have above : p < f (v b) := lt_of_le_of_ne (ex ▸ meets.2) (Ne.symm (misses b hb))
+  have below : f (v a) < p := lt_of_le_of_ne (ey ▸ meets.1) (misses a ha)
+  let s : ℕ → Prop := fun i => f (v i) < p
+  have loop : s n ↔ s 0 := by simp only [s, closed]
+  -- A step between the two sides crosses the line.
+  have crosses : ∀ k, ¬(s k ↔ s (k + 1)) → p ∈ f '' segment ℝ (v k) (v (k + 1)) := by
+    intro k hk
+    have : f '' segment ℝ (v k) (v (k + 1)) = Set.uIcc (f (v k)) (f (v (k + 1))) := by
+      rw [← segment_eq_uIcc]; exact image_segment ℝ f.toLinearMap.toAffineMap _ _
+    rw [this, Set.mem_uIcc]
+    simp only [s] at hk
+    by_cases h : f (v k) < p
+    · exact Or.inl ⟨h.le, not_lt.mp fun h' => hk ⟨fun _ => h', fun _ => h⟩⟩
+    · refine Or.inr ⟨le_of_not_gt fun h' => hk ⟨fun h'' => absurd h'' h, fun h'' => ?_⟩,
+        not_lt.mp h⟩
+      exact absurd h'' (not_lt.mpr h'.le)
+  have two : ∀ i j, i < j → j < n → ¬(s i ↔ s j) →
+      2 ≤ #{i ∈ range n | p ∈ f '' segment ℝ (v i) (v (i + 1))} := by
+    intro i j hij hj differ
+    obtain ⟨k, k1, k2, hk⟩ := exists_change s hij.le differ
+    obtain ⟨l, hl, hkl, hln⟩ : ∃ l, ¬(s l ↔ s (l + 1)) ∧ k ≠ l ∧ l < n := by
+      by_cases back : s j ↔ s n
+      · obtain ⟨l, -, l2, hl⟩ := exists_change s (Nat.zero_le i) (by tauto)
+        exact ⟨l, hl, by omega, by omega⟩
+      · obtain ⟨l, l1, l2, hl⟩ := exists_change s hj.le back
+        exact ⟨l, hl, by omega, l2⟩
+    refine (card_pair hkl).symm.trans_le (card_le_card ?_)
+    simp only [insert_subset_iff, singleton_subset_iff, mem_filter, mem_range]
+    exact ⟨⟨by omega, crosses k hk⟩, hln, crosses l hl⟩
+  have sa : s a := below
+  have sb : ¬s b := not_lt.mpr above.le
+  rcases Nat.lt_trichotomy a b with h | rfl | h
+  · exact two a b h hb (by tauto)
+  · exact absurd sa sb
+  · exact two b a h ha (by tauto)
+
+open Classical in
+/-- **The tour bound by counting lines.** Almost every line that meets the hull of the stops
+crosses the tour at least twice. So twice the length of the tour, the measure of the lines
+counted with their crossings, is at least twice the measure `2 W` of these lines. -/
+theorem tour_by_lines (v : ℕ → Plane) {n : ℕ} (hn : 0 < n) (closed : v n = v 0) :
+    (∀ θ, ∀ p ∈ coord θ '' convexHull ℝ (((range n).image v : Finset Plane) : Set Plane),
+        (∀ i < n, coord θ (v i) ≠ p) →
+        2 ≤ #{i ∈ range n | p ∈ coord θ '' segment ℝ (v i) (v (i + 1))}) ∧
+      2 * (2 * meanWidth ((range n).image v)) ≤ 2 * ∑ i ∈ range n, dist (v i) (v (i + 1)) ∧
+      2 * meanWidth ((range n).image v) ≤ ∑ i ∈ range n, dist (v i) (v (i + 1)) := by
+  have hne : ((range n).image v).Nonempty := ⟨v 0, mem_image_of_mem _ (mem_range.mpr hn)⟩
+  have shadows : ∀ θ, 2 * width ((range n).image v) θ ≤
+      ∑ i ∈ range n, |coord θ (v i) - coord θ (v (i + 1))| := by
+    intro θ
+    refine double_cover (range n) v (fun i => v (i + 1)) (coord θ)
+      (N := ((range n).image fun i => coord θ (v i) : Finset ℝ)) (finite_toSet _) fun p hp hN => ?_
+    refine two_crossings v hn closed (coord θ) hp fun i hi e => hN ?_
+    exact mem_coe.mpr (mem_image.mpr ⟨i, mem_range.mpr hi, e⟩)
+  have h := integral_mono (continuous_const.mul (continuous_width _))
+    (continuous_finsetSum _ fun i _ => continuous_step (v i) (v (i + 1))) shadows
+  simp only [Pi.mul_apply] at h
+  rw [integral_steps, intervalIntegral.integral_const_mul, integral_width] at h
+  refine ⟨fun θ p hp => ?_, h, by linarith⟩
+  rw [coord_image_hull hne] at hp
+  exact two_crossings v hn closed (coord θ) hp
+
+/-- The average of the box over all rotations of the pins is `4 / π` times the mean width. -/
+theorem turning_box {V : Finset Plane} (hV : V.Nonempty) :
+    (∫ β in (0 : ℝ)..2 * Real.pi, boxHalfPerimeter (V.image (turned β))) / (2 * Real.pi) =
+        4 / Real.pi * meanWidth V ∧
+      1.27 < 4 / Real.pi ∧ 4 / Real.pi < 1.28 := by
+  have pi := Real.pi_pos
+  have cont := continuous_width V
+  have round : ∀ c, ∫ β in (0 : ℝ)..2 * Real.pi, width V (c - β) = 2 * (2 * meanWidth V) := by
+    intro c
+    rw [intervalIntegral.integral_comp_sub_left (fun θ => width V θ) c, sub_zero,
+      ← intervalIntegral.integral_add_adjacent_intervals (b := c - 2 * Real.pi + Real.pi)
+        (cont.intervalIntegrable _ _) (cont.intervalIntegrable _ _)]
+    have h1 := (width_periodic hV).intervalIntegral_add_eq (c - 2 * Real.pi) 0
+    have h2 := (width_periodic hV).intervalIntegral_add_eq (c - 2 * Real.pi + Real.pi) 0
+    rw [zero_add, integral_width] at h1 h2
+    rw [show c - 2 * Real.pi + Real.pi + Real.pi = c by ring] at h2
+    rw [h1, h2]; ring
+  refine ⟨?_, ?_, ?_⟩
+  · have shifted : ∀ c, Continuous fun β => width V (c - β) := fun c =>
+      cont.comp (continuous_const.sub continuous_id)
+    simp only [boxHalfPerimeter, width_turned hV]
+    rw [intervalIntegral.integral_add ((shifted _).intervalIntegrable _ _)
+      ((shifted _).intervalIntegrable _ _), round, round]
+    field_simp; ring
+  · rw [lt_div_iff₀ pi]; linarith [Real.pi_lt_d4]
+  · rw [div_lt_iff₀ pi]; linarith [Real.pi_gt_d2]
+
+/-! #### Wires on a chip -/
+
+/-- Finitely many horizontal and vertical segments, from `P e` to `Q e`, connect the pins in `V`:
+some connected part of their union contains all the pins. -/
+structure Connects {ι : Type} (P Q : ι → Plane) (V : Finset Plane) : Prop where
+  axis : ∀ e, P e 0 = Q e 0 ∨ P e 1 = Q e 1
+  joined : ∃ C ⊆ ⋃ e, segment ℝ (P e) (Q e), IsPreconnected C ∧ (V : Set Plane) ⊆ C
+
+/-- The length of a horizontal or vertical segment is the sum of its two shadows. -/
+theorem dist_axis {a b : Plane} (h : a 0 = b 0 ∨ a 1 = b 1) :
+    dist a b = |a 0 - b 0| + |a 1 - b 1| := by
+  rw [EuclideanSpace.dist_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
+  rcases h with h | h <;> simp [h, Real.sqrt_sq_eq_abs]
+
+/-- Every line between two pins meets a wire, so the shadows of the wires cover the shadow of the
+pins. In the direction of the first axis, a vertical segment covers a single position. -/
+theorem extent_le_wires {ι : Type} [Fintype ι] {P Q : ι → Plane} {V : Finset Plane}
+    (hV : V.Nonempty) (h : Connects P Q V) (f : Plane →L[ℝ] ℝ) :
+    extent V f ≤ ∑ e, |f (P e) - f (Q e)| := by
+  obtain ⟨C, wires, conn, pins⟩ := h.joined
+  obtain ⟨x, hx, ex⟩ := exists_high hV f
+  obtain ⟨y, hy, ey⟩ := exists_low hV f
+  have cover : Set.Icc (f y) (f x) ⊆ ⋃ e, f '' segment ℝ (P e) (Q e) := by
+    refine ((conn.image f f.continuous.continuousOn).Icc_subset
+      (Set.mem_image_of_mem f (pins hy)) (Set.mem_image_of_mem f (pins hx))).trans ?_
+    rw [← Set.image_iUnion]
+    exact Set.image_mono wires
+  have bound := (measure_mono cover).trans (measure_iUnion_fintype_le volume _)
+  simp only [volume_segment, Real.volume_Icc] at bound
+  rw [← ENNReal.ofReal_sum_of_nonneg fun _ _ => abs_nonneg _,
+    ENNReal.ofReal_le_ofReal_iff (sum_nonneg fun _ _ => abs_nonneg _)] at bound
+  rwa [extent, ex, ey]
+
+theorem coord_zero (x : Plane) : coord 0 x = x 0 := by simp [coord_apply]
+
+theorem coord_quarter (x : Plane) : coord (Real.pi / 2) x = x 1 := by simp [coord_apply]
+
+/-- The total length of the wires is at least the half-perimeter of the box. -/
+theorem chip_lower_bound {ι : Type} [Fintype ι] {P Q : ι → Plane} {V : Finset Plane}
+    (hV : V.Nonempty) (h : Connects P Q V) :
+    boxHalfPerimeter V ≤ ∑ e, dist (P e) (Q e) := by
+  have across := extent_le_wires hV h (coord 0)
+  have up := extent_le_wires hV h (coord (Real.pi / 2))
+  simp only [coord_zero, coord_quarter] at across up
+  simp only [fun e => dist_axis (h.axis e), sum_add_distrib]
+  exact add_le_add across up
+
+/-- The middle one of three numbers. -/
+noncomputable def middle (x y z : ℝ) : ℝ := max (min x y) (min (max x y) z)
+
+/-- The distances from the middle number add up to the largest minus the smallest. -/
+theorem sum_middle (x y z : ℝ) :
+    |x - middle x y z| + |y - middle x y z| + |z - middle x y z| =
+      max x (max y z) - min x (min y z) := by
+  unfold middle
+  rcases le_total x y with h1 | h1 <;> rcases le_total y z with h2 | h2 <;>
+    rcases le_total x z with h3 | h3 <;>
+    simp [h1, h2, h3, abs_of_nonneg, abs_of_nonpos] <;> linarith
+
+theorem width_triple (a b c : Plane) (θ : ℝ) :
+    width {a, b, c} θ = max (coord θ a) (max (coord θ b) (coord θ c)) -
+      min (coord θ a) (min (coord θ b) (coord θ c)) := by
+  have hne : ({a, b, c} : Finset Plane).Nonempty := ⟨a, by simp⟩
+  rw [width, extent, high, low, dite_eq_left hne, dite_eq_left hne]
+  simp only [sup'_insert (insert_nonempty b {c}), inf'_insert (insert_nonempty b {c}),
+    sup'_insert (singleton_nonempty c), inf'_insert (singleton_nonempty c),
+    sup'_singleton, inf'_singleton]
+
+theorem preconnected_segment (a b : Plane) : IsPreconnected (segment ℝ a b) :=
+  (convex_segment a b).isPreconnected
+
+/-- For three pins the half-perimeter of the box is enough: run each wire vertically to the middle
+height and then horizontally to the middle point. -/
+theorem chip_three_pins (a b c : Plane) :
+    ∃ P Q : Fin 3 ⊕ Fin 3 → Plane, Connects P Q {a, b, c} ∧
+      ∑ e, dist (P e) (Q e) = boxHalfPerimeter {a, b, c} := by
+  let m := middle (a 0) (b 0) (c 0)
+  let m' := middle (a 1) (b 1) (c 1)
+  let pin : Fin 3 → Plane := ![a, b, c]
+  let bend : Fin 3 → Plane := fun i => !₂[pin i 0, m']
+  let P : Fin 3 ⊕ Fin 3 → Plane := Sum.elim pin bend
+  let Q : Fin 3 ⊕ Fin 3 → Plane := Sum.elim bend fun _ => !₂[m, m']
+  have axis : ∀ e, P e 0 = Q e 0 ∨ P e 1 = Q e 1 := by
+    rintro (i | i)
+    · left; simp [P, Q, bend]
+    · right; simp [P, Q, bend]
+  refine ⟨P, Q, ⟨axis, ⋃ i, segment ℝ (pin i) (bend i) ∪ segment ℝ (bend i) !₂[m, m'], ?_, ?_, ?_⟩,
+    ?_⟩
+  · refine Set.iUnion_subset fun i => Set.union_subset ?_ ?_
+    · exact Set.subset_iUnion (fun e => segment ℝ (P e) (Q e)) (Sum.inl i)
+    · exact Set.subset_iUnion (fun e => segment ℝ (P e) (Q e)) (Sum.inr i)
+  · refine isPreconnected_iUnion
+      ⟨!₂[m, m'], Set.mem_iInter.mpr fun i => Or.inr (right_mem_segment ℝ _ _)⟩ fun i => ?_
+    exact IsPreconnected.union (bend i) (right_mem_segment ℝ _ _) (left_mem_segment ℝ _ _)
+      (preconnected_segment _ _) (preconnected_segment _ _)
+  · have reach : ∀ i, pin i ∈ ⋃ i, segment ℝ (pin i) (bend i) ∪ segment ℝ (bend i) !₂[m, m'] :=
+      fun i => Set.mem_iUnion.mpr ⟨i, Or.inl (left_mem_segment ℝ _ _)⟩
+    intro p hp
+    simp only [coe_insert, coe_singleton, Set.mem_insert_iff, Set.mem_singleton_iff] at hp
+    rcases hp with rfl | rfl | rfl
+    exacts [reach 0, reach 1, reach 2]
+  · simp only [fun e => dist_axis (axis e)]
+    rw [boxHalfPerimeter, width_triple, width_triple]
+    simp only [coord_zero, coord_quarter, ← sum_middle]
+    simp [Fintype.sum_sum_type, Fin.sum_univ_three, P, Q, bend, pin, m, m']
+    ring
+
+/-- The two parts together. -/
+theorem chip_wires :
+    (∀ {ι : Type} [Fintype ι] {P Q : ι → Plane} {V : Finset Plane}, V.Nonempty →
+      Connects P Q V → boxHalfPerimeter V ≤ ∑ e, dist (P e) (Q e)) ∧
+      ∀ a b c : Plane, ∃ P Q : Fin 3 ⊕ Fin 3 → Plane, Connects P Q {a, b, c} ∧
+        ∑ e, dist (P e) (Q e) = boxHalfPerimeter {a, b, c} :=
+  ⟨chip_lower_bound, chip_three_pins⟩
+
+/-- Suppose the wires have total shadow less than `2` on the axis `i`. Then some line between `0`
+and `1`, outside a given finite set, meets the wires in at most one point. -/
+theorem exists_single_crossing {ι : Type} [Fintype ι] {P Q : ι → Plane}
+    (axis : ∀ e, P e 0 = Q e 0 ∨ P e 1 = Q e 1) (i : Fin 2) (short : ∑ e, |P e i - Q e i| < 2)
+    {N : Set ℝ} (hN : N.Finite) :
+    ∃ p, 0 < p ∧ p < 1 ∧ p ∉ N ∧
+      {x ∈ ⋃ e, segment ℝ (P e) (Q e) | x i = p}.Subsingleton := by
+  classical
+  by_contra! none
+  -- Leave out `N`, the two ends, and the positions of the segments along the line.
+  have key := double_cover univ P Q (EuclideanSpace.proj i : Plane →L[ℝ] ℝ) (s := 0) (t := 1)
+    (N := N ∪ {0, 1} ∪ Set.range fun e => P e i)
+    ((hN.union (Set.toFinite _)).union (Set.finite_range _)) fun p hp out => by
+      simp only [Set.mem_union, Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_range, not_or,
+        not_exists] at out
+      obtain ⟨⟨pN, p0, p1⟩, ends⟩ := out
+      have many := none p (lt_of_le_of_ne hp.1 (Ne.symm p0)) (lt_of_le_of_ne hp.2 p1) pN
+      obtain ⟨x, ⟨hx, xp⟩, y, ⟨hy, yp⟩, ne⟩ := many
+      obtain ⟨e, he⟩ := Set.mem_iUnion.mp hx
+      obtain ⟨e', he'⟩ := Set.mem_iUnion.mp hy
+      have different : e ≠ e' := by
+        rintro rfl
+        refine ne ?_
+        obtain ⟨s, t, -, -, st, rfl⟩ := he
+        obtain ⟨s', t', -, -, st', rfl⟩ := he'
+        have across : P e i ≠ Q e i := by
+          intro same
+          refine ends e ?_
+          rw [← xp]
+          simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, ← same, ← add_mul, st, one_mul]
+        ext j
+        by_cases hj : j = i
+        · subst hj; rw [xp, yp]
+        · have other : P e j = Q e j := by
+            rcases axis e with h | h <;> fin_cases i <;> fin_cases j <;>
+              first | exact h | exact absurd h across | exact absurd rfl hj
+          simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, ← other, ← add_mul, st, st']
+      refine (card_pair different).symm.trans_le (card_le_card ?_)
+      simp only [insert_subset_iff, singleton_subset_iff, mem_filter, mem_univ, true_and]
+      exact ⟨⟨x, he, xp⟩, ⟨y, he', yp⟩⟩
+  change 2 * (1 - 0) ≤ ∑ e, |P e i - Q e i| at key
+  linarith
+
+/-- **Four pins at the corners of the unit square** need wires of total length `3`, and `3` is
+enough. -/
+theorem chip_four_pins :
+    let V : Finset Plane := {!₂[0, 0], !₂[1, 0], !₂[1, 1], !₂[0, 1]}
+    boxHalfPerimeter V = 2 ∧
+      (∀ {ι : Type} [Fintype ι] {P Q : ι → Plane}, Connects P Q V → 3 ≤ ∑ e, dist (P e) (Q e)) ∧
+      ∃ P Q : Fin 3 → Plane, Connects P Q V ∧ ∑ e, dist (P e) (Q e) = 3 := by
+  intro V
+  have across : width V 0 = 1 := by
+    rw [width_eq (S := V) (x := !₂[1, 0]) (y := !₂[0, 0]) (by simp [V]) (by simp [V])
+      (by simp [V, coord_apply])]
+    simp [coord_apply]
+  have up : width V (Real.pi / 2) = 1 := by
+    rw [width_eq (S := V) (x := !₂[0, 1]) (y := !₂[0, 0]) (by simp [V]) (by simp [V])
+      (by simp [V, coord_apply])]
+    simp [coord_apply]
+  refine ⟨by rw [boxHalfPerimeter, across, up]; norm_num, ?_, ?_⟩
+  · intro ι _ P Q h
+    have hne : V.Nonempty := ⟨!₂[0, 0], by simp [V]⟩
+    have h0 := extent_le_wires hne h (coord 0)
+    have h1 := extent_le_wires hne h (coord (Real.pi / 2))
+    change width V 0 ≤ _ at h0
+    change width V (Real.pi / 2) ≤ _ at h1
+    simp only [across, up, coord_zero, coord_quarter] at h0 h1
+    simp only [fun e => dist_axis (h.axis e), sum_add_distrib]
+    by_contra! short
+    -- Both totals are less than `2`. Take a horizontal line at height `r` and a vertical line at
+    -- `p`, each meeting the wires at most once, and not at their common point.
+    obtain ⟨r, r0, r1, -, single⟩ := exists_single_crossing h.axis 1 (by linarith) Set.finite_empty
+    obtain ⟨p, p0, p1, away, single'⟩ := exists_single_crossing h.axis 0 (by linarith)
+      (single.finite.image fun x => x 0)
+    obtain ⟨C, wires, conn, pins⟩ := h.joined
+    have center : ∀ x ∈ C, x 0 = p → x 1 ≠ r := fun x hx e e' =>
+      away ⟨x, ⟨wires hx, e'⟩, e⟩
+    have vertical : (∀ x ∈ C, x 0 = p → r < x 1) ∨ ∀ x ∈ C, x 0 = p → x 1 < r := by
+      by_contra! both
+      obtain ⟨⟨x, hx, xp, xr⟩, y, hy, yp, yr⟩ := both
+      have := single' ⟨wires hx, xp⟩ ⟨wires hy, yp⟩
+      subst this
+      exact center x hx xp (le_antisymm xr yr)
+    have horizontal : (∀ x ∈ C, x 1 = r → p < x 0) ∨ ∀ x ∈ C, x 1 = r → x 0 < p := by
+      by_contra! both
+      obtain ⟨⟨x, hx, xr, xp⟩, y, hy, yr, yp⟩ := both
+      have := single ⟨wires hx, xr⟩ ⟨wires hy, yr⟩
+      subst this
+      exact center x hx (le_antisymm xp yp) xr
+    have c0 : Continuous fun x : Plane => x 0 := (EuclideanSpace.proj 0 : Plane →L[ℝ] ℝ).continuous
+    have c1 : Continuous fun x : Plane => x 1 := (EuclideanSpace.proj 1 : Plane →L[ℝ] ℝ).continuous
+    -- A quarter that no wire enters cannot hold a pin.
+    have separate : ∀ A B : Set Plane, IsOpen A → IsOpen B → (∀ x ∈ C, x ∈ A ∨ x ∈ B) →
+        (∀ x, x ∈ A → x ∉ B) → (∃ x ∈ V, x ∈ A) → (∃ y ∈ V, y ∈ B) → False := by
+      rintro A B oA oB cover disjoint ⟨x, hx, xA⟩ ⟨y, hy, yB⟩
+      obtain ⟨z, -, zA, zB⟩ := conn A B oA oB cover ⟨x, pins hx, xA⟩ ⟨y, pins hy, yB⟩
+      exact disjoint z zA zB
+    rcases vertical with ver | ver <;> rcases horizontal with hor | hor
+    · -- The lower left quarter.
+      refine separate ({x | x 0 < p} ∩ {x | x 1 < r}) ({x | p < x 0} ∪ {x | r < x 1})
+        ((isOpen_lt c0 continuous_const).inter (isOpen_lt c1 continuous_const))
+        ((isOpen_lt continuous_const c0).union (isOpen_lt continuous_const c1)) ?_ ?_
+        ⟨!₂[0, 0], by simp [V], by simp [p0, r0]⟩ ⟨!₂[1, 1], by simp [V], by simp [p1]⟩
+      · intro x hx
+        simp only [Set.mem_inter_iff, Set.mem_union, Set.mem_ofPred_eq]
+        rcases lt_trichotomy (x 0) p with h | h | h
+        · rcases lt_trichotomy (x 1) r with h' | h' | h'
+          · exact Or.inl ⟨h, h'⟩
+          · exact Or.inr (Or.inl (hor x hx h'))
+          · exact Or.inr (Or.inr h')
+        · exact Or.inr (Or.inr (ver x hx h))
+        · exact Or.inr (Or.inl h)
+      · intro x
+        simp only [Set.mem_inter_iff, Set.mem_union, Set.mem_ofPred_eq]
+        rintro ⟨h, h'⟩ (h'' | h'')
+        · exact lt_asymm h h''
+        · exact lt_asymm h' h''
+    · -- The lower right quarter.
+      refine separate ({x | p < x 0} ∩ {x | x 1 < r}) ({x | x 0 < p} ∪ {x | r < x 1})
+        ((isOpen_lt continuous_const c0).inter (isOpen_lt c1 continuous_const))
+        ((isOpen_lt c0 continuous_const).union (isOpen_lt continuous_const c1)) ?_ ?_
+        ⟨!₂[1, 0], by simp [V], by simp [p1, r0]⟩ ⟨!₂[0, 1], by simp [V], by simp [p0]⟩
+      · intro x hx
+        simp only [Set.mem_inter_iff, Set.mem_union, Set.mem_ofPred_eq]
+        rcases lt_trichotomy (x 0) p with h | h | h
+        · exact Or.inr (Or.inl h)
+        · exact Or.inr (Or.inr (ver x hx h))
+        · rcases lt_trichotomy (x 1) r with h' | h' | h'
+          · exact Or.inl ⟨h, h'⟩
+          · exact Or.inr (Or.inl (hor x hx h'))
+          · exact Or.inr (Or.inr h')
+      · intro x
+        simp only [Set.mem_inter_iff, Set.mem_union, Set.mem_ofPred_eq]
+        rintro ⟨h, h'⟩ (h'' | h'')
+        · exact lt_asymm h h''
+        · exact lt_asymm h' h''
+    · -- The upper left quarter.
+      refine separate ({x | x 0 < p} ∩ {x | r < x 1}) ({x | p < x 0} ∪ {x | x 1 < r})
+        ((isOpen_lt c0 continuous_const).inter (isOpen_lt continuous_const c1))
+        ((isOpen_lt continuous_const c0).union (isOpen_lt c1 continuous_const)) ?_ ?_
+        ⟨!₂[0, 1], by simp [V], by simp [p0, r1]⟩ ⟨!₂[1, 0], by simp [V], by simp [p1]⟩
+      · intro x hx
+        simp only [Set.mem_inter_iff, Set.mem_union, Set.mem_ofPred_eq]
+        rcases lt_trichotomy (x 0) p with h | h | h
+        · rcases lt_trichotomy (x 1) r with h' | h' | h'
+          · exact Or.inr (Or.inr h')
+          · exact Or.inr (Or.inl (hor x hx h'))
+          · exact Or.inl ⟨h, h'⟩
+        · exact Or.inr (Or.inr (ver x hx h))
+        · exact Or.inr (Or.inl h)
+      · intro x
+        simp only [Set.mem_inter_iff, Set.mem_union, Set.mem_ofPred_eq]
+        rintro ⟨h, h'⟩ (h'' | h'')
+        · exact lt_asymm h h''
+        · exact lt_asymm h' h''
+    · -- The upper right quarter.
+      refine separate ({x | p < x 0} ∩ {x | r < x 1}) ({x | x 0 < p} ∪ {x | x 1 < r})
+        ((isOpen_lt continuous_const c0).inter (isOpen_lt continuous_const c1))
+        ((isOpen_lt c0 continuous_const).union (isOpen_lt c1 continuous_const)) ?_ ?_
+        ⟨!₂[1, 1], by simp [V], by simp [p1, r1]⟩ ⟨!₂[0, 0], by simp [V], by simp [p0]⟩
+      · intro x hx
+        simp only [Set.mem_inter_iff, Set.mem_union, Set.mem_ofPred_eq]
+        rcases lt_trichotomy (x 0) p with h | h | h
+        · exact Or.inr (Or.inl h)
+        · exact Or.inr (Or.inr (ver x hx h))
+        · rcases lt_trichotomy (x 1) r with h' | h' | h'
+          · exact Or.inr (Or.inr h')
+          · exact Or.inr (Or.inl (hor x hx h'))
+          · exact Or.inl ⟨h, h'⟩
+      · intro x
+        simp only [Set.mem_inter_iff, Set.mem_union, Set.mem_ofPred_eq]
+        rintro ⟨h, h'⟩ (h'' | h'')
+        · exact lt_asymm h h''
+        · exact lt_asymm h' h''
+  · -- Three sides of the square.
+    let P : Fin 3 → Plane := ![!₂[0, 1], !₂[0, 0], !₂[1, 0]]
+    let Q : Fin 3 → Plane := ![!₂[0, 0], !₂[1, 0], !₂[1, 1]]
+    have axis : ∀ e, P e 0 = Q e 0 ∨ P e 1 = Q e 1 := by
+      intro e; fin_cases e <;> simp [P, Q]
+    refine ⟨P, Q, ⟨axis, (segment ℝ (P 0) (Q 0) ∪ segment ℝ (P 1) (Q 1)) ∪ segment ℝ (P 2) (Q 2),
+      ?_, ?_, ?_⟩, ?_⟩
+    · have part := fun e => Set.subset_iUnion (fun e => segment ℝ (P e) (Q e)) e
+      exact Set.union_subset (Set.union_subset (part 0) (part 1)) (part 2)
+    · refine IsPreconnected.union (!₂[1, 0]) (Or.inr (right_mem_segment ℝ _ _))
+        (left_mem_segment ℝ _ _) ?_ (preconnected_segment _ _)
+      exact IsPreconnected.union (!₂[0, 0]) (right_mem_segment ℝ _ _) (left_mem_segment ℝ _ _)
+        (preconnected_segment _ _) (preconnected_segment _ _)
+    · intro x hx
+      simp only [V, coe_insert, coe_singleton, Set.mem_insert_iff, Set.mem_singleton_iff] at hx
+      rcases hx with rfl | rfl | rfl | rfl
+      · exact Or.inl (Or.inl (right_mem_segment ℝ _ _))
+      · exact Or.inl (Or.inr (right_mem_segment ℝ _ _))
+      · exact Or.inr (right_mem_segment ℝ _ _)
+      · exact Or.inl (Or.inl (left_mem_segment ℝ _ _))
+    · simp only [fun e => dist_axis (axis e), Fin.sum_univ_three]
+      simp [P, Q]; norm_num
+
 end ATG.Exercises.MeanWidth

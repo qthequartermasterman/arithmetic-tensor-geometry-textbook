@@ -448,9 +448,8 @@ It says nothing about prices of tensors. All names below are in the namespace
 
 `claim:lines-invariant` is not formalized yet.
 
-`ATG.Exercises.MeanWidth` proves the exercises of the sections "Measuring a shadow"
-and "Half the perimeter", following the written solutions. The exercises of the
-optional section are not formalized yet.
+`ATG.Exercises.MeanWidth` proves the exercises of all three sections, following the
+written solutions.
 
 | Exercise | Remark |
 | --- | --- |
@@ -463,6 +462,11 @@ optional section are not formalized yet.
 | `ex:adding-a-corner` | `insertCorner` is the circuit with the new corner. The upper bounds of rules 3 and 5 meet the growth, so both are equalities. |
 | `ex:separating-lines` | `separating` leaves out the lines through a corner, as the measure does not see them. |
 | `ex:three-summands` | `sent` is the capacity of one wire across the cut around one corner. |
+| `ex:estimate-length` | The average number of crossings is the measure of the lines counted with their crossings, divided by the measure of the lines that meet the square. |
+| `ex:random-slope` | The last part says that lines meeting a disc have equal measure for equal ranges of directions. |
+| `ex:tour-by-lines` | `two_crossings` counts the steps that a line crosses, and `double_cover` integrates the count. |
+| `ex:chip-lower-bound`, `ex:chip-three-pins`, `ex:chip-four-pins` | `Connects` says that some connected part of the union of the segments contains all the pins. |
+| `ex:chip-four-pins` | The four cases of the proof are the four quarters that no wire enters. |
 
 ## Rank under a small error
 
