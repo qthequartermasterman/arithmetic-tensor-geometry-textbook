@@ -316,7 +316,13 @@ take $R$ to $G_P(N)\boxtimes E_Z(u)$. The net cost satisfies
 \end{bookobject}
 
 \begin{proof}
-Write $P=\{p_1,\dots,p_a\}$ and $c=|Z|$.
+Write $P=\{p_1,\dots,p_a\}$ and $c=|Z|$. The construction has four steps. First choose target symbols
+$H$ on one sphere; for each symbol $u$, choose enough source labels $V_u$ with equal norms and equal
+inner products with $u$. The local maps turn a character sum into a test of one vector equation.
+Object~\ref{lem:sphere-forcing} then says that the only surviving terms have every target equal to
+$u$ and all source labels equal. For example, a term with all targets $u$ and all source indices
+equal survives; a term with a target different from $u$ is eliminated. Finally, the parameter sizes
+give enough labels while keeping the extra cost sublinear in the symbol length.
 
 \emph{Parameters.} Put $d=\lceil\sqrt{b\ell}\rceil+4$, $q=2^d$, $m=\lceil b/d\rceil+6$ and
 $V=\{0,\dots,q-1\}^m$. Since $\ell\ge1$, $d\ge\sqrt b$, so $b/d\le\sqrt b\le d$ and $m\le d+7\le2^d=q$. A squared
@@ -483,9 +489,10 @@ If $g>0$, then for every $b\ge1$ there is an equality filter for $b$ bits of net
 \]
 \end{bookobject}
 
-The bound does not depend on $b$. The idea is to reduce $b$ bits to $b-1$ by pairing up the symbols. Each pairing
-makes the filter accept one wrong pair, and a correction, built from two broadcasts, cancels it exactly. The
-recursion adds the cost of one correction per bit; the positive gap makes these costs decrease geometrically.
+The bound does not depend on $b$. The idea is to reduce $b$ bits to $b-1$ by pairing up the symbols. For each
+unequal pair $x,y$, exactly one direction, $p=x+y$, pairs them and makes the smaller filter accept them. A
+correction, built from two broadcasts, cancels that term exactly. The recursion adds the cost of one correction
+per bit; the positive gap makes these costs decrease geometrically.
 
 \subsection*{Pairing the symbols}
 
@@ -566,6 +573,18 @@ multiplies every term of $T_2$ by $-1$.
 \end{proof}
 
 \subsection*{The recursion}
+
+Before following the construction, compare the two branch outputs; the tensors $Q_b$, $Q_{b-1}$ and
+$V_b$ are defined in the proof below. In the unequal case both branches return the same tensor, so
+subtracting the second removes the false match. The direction $x+y$ is the unique one that pairs
+those inputs, as in the two-bit matching example above.
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Inputs} & \textbf{First branch} & \textbf{Correction} \\
+$x=y$ & $Q_b$ & $0$ \\
+$x\ne y$ & $Q_{b-1}\boxtimes V_b\boxtimes E_K(x+y)$ & $Q_{b-1}\boxtimes V_b\boxtimes E_K(x+y)$
+\end{tabular}
+\end{center}
 
 \begin{proof}[Proof of Object~\ref{thm:equality-filter}]
 \emph{The filters.} Put $R_0=Q_0=\mathbf 1_S$, the filter for $0$ bits. For $b\ge1$ let $U_b$, $V_b$ and $L_b$ be
