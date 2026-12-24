@@ -7,6 +7,7 @@ import tempfile
 import unittest
 
 import regression_logs
+import tectonic
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -103,8 +104,12 @@ class MissingOutputTests(BuildCase):
         (self.root / "book").mkdir()
         (self.root / "bin").mkdir()
         stub = self.root / "bin/tectonic"
+        self.record = tectonic.digest_record(self.root / "cache", tectonic.BUNDLE["url"])
+        self.record.parent.mkdir(parents=True)
+        self.record.write_text(tectonic.BUNDLE["content_digest"] + "\n")
         # SKIP and EMPTY name one output, such as main.log.
         stub.write_text(r"""#!/usr/bin/env bash
+if [[ $* == *user-cache-dir ]]; then echo "$CACHE"; exit; fi
 name=$(basename "${@: -1}" .tex)
 for extension in aux blg log pdf; do
   output=$name.$extension
@@ -123,11 +128,22 @@ done
 
     def stub_build(self, skip="", empty="", notices=""):
         path = f"{self.root / 'bin'}{os.pathsep}{os.environ['PATH']}"
-        return self.build(PATH=path, SKIP=skip, EMPTY=empty, NOTICES=notices)
+        return self.build(PATH=path, CACHE=str(self.root / "cache"), SKIP=skip, EMPTY=empty,
+                          NOTICES=notices)
 
     def test_complete_outputs_pass(self):
         result = self.stub_build()
         self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_another_tex_bundle_fails(self):
+        self.record.write_text("0" * 64 + "\n")
+        result = self.stub_build()
+        self.assert_failed(result, "main")
+        self.assertIn("has digest " + "0" * 64, result.stdout)
+        self.record.unlink()
+        result = self.stub_build()
+        self.assert_failed(result, "main")
+        self.assertIn("Tectonic left no digest", result.stdout)
 
     def test_missing_or_empty_output_fails(self):
         for document in DOCUMENTS:

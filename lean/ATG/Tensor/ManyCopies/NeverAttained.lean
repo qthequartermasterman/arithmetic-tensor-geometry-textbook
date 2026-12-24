@@ -22,10 +22,11 @@ The argument is arranged for this book. The chapter credits a stronger bound,
 *Geometric Rank of Tensors and Subrank of Matrix Multiplication*, Discrete Analysis 2023:1,
 Theorem 6.1 and Remark 6.2, <https://doi.org/10.19086/da.73322>. It is not formalized here.
 
-No upstream code is copied. As in
-`OAI/LinearAlgebra/SpectralBooks/BlockDiagRank.lean` of openai/math (Apache-2.0, revision
-`25d68c071b4859f800ddbe07a3d51f37830104d2`), which treats two blocks,
-`rank_diagonalCopies` computes a rank from the product of the ranges of the blocks.
+No upstream code is copied. `rank_diagonalCopies` computes a rank from the product of the
+ranges of the blocks. The same idea is used for two blocks by
+`OAI.LinearAlgebra.SpectralBooks.rank_fromBlocks_diagonal` in
+`lean/OAI/LinearAlgebra/SpectralBooks/BlockDiagRank.lean` of openai/math (Apache-2.0, revision
+`25d68c071b4859f800ddbe07a3d51f37830104d2`).
 -/
 
 open scoped BigOperators

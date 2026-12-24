@@ -16,6 +16,7 @@ PASSES = ('review-exercises', 'review-lean-correspondence', 'review-mathematics'
 OBJECT = r'\atgentry{def:wire}{ATG.Wire}{object}{1.2.3}{}{a.tex:3}'
 GAP = r'\atggap{def:wire}{6}{a.tex:4}'
 NOTICE = 'DRAFT PENDING: Missing proof (tracking issue: 6)'
+BUNDLE = {'url': 'https://example.invalid/bundle.tar', 'content_digest': '12ab'}
 BUILD = r'''set -eu
 mkdir -p book/build
 cp book/main.aux book/main.log book/build/
@@ -31,6 +32,7 @@ class ReleaseCase(unittest.TestCase):
         self.tmp = Path(temp.name)
         self.root, self.output = self.tmp / 'repo', self.tmp / 'release'
         self.write('scripts/build-book.sh', BUILD)
+        self.write('scripts/tex-bundle.json', json.dumps(BUNDLE))
         self.write('lean/check-axioms.sh', 'exit 0\n')
         self.write('lean/lean-toolchain', 'stub-toolchain\n')
         self.write('lean/lake-manifest.json', json.dumps(
@@ -104,6 +106,7 @@ class BuildTests(ReleaseCase):
         self.record_reviews()
         manifest = self.assert_built('1.0.0')
         self.assertEqual((manifest['pending'], manifest['incomplete_reviews']), ([], []))
+        self.assertEqual(manifest['tex_bundle'], BUNDLE)
 
     def test_edition_refused_for_a_draft_notice(self):
         self.write('book/main.log', NOTICE + '\n')
@@ -240,7 +243,8 @@ class PublishTests(ReleaseCase):
         self.assertEqual([Path(item).name for item in sent[3:7]],
                          ['atg-0.1.0.pdf', 'atg-0.1.0-source.tar', 'PENDING.txt', 'manifest.json'])
         text = (self.tmp / 'gh.notes').read_text()
-        for expected in ('This is a draft', NOTICE, 'review-mathematics: no review recorded', 'abc123'):
+        for expected in ('This is a draft', NOTICE, 'review-mathematics: no review recorded',
+                         'abc123', *BUNDLE.values()):
             self.assertIn(expected, text)
 
     def test_complete_edition_is_a_full_release(self):
