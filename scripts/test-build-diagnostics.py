@@ -81,7 +81,7 @@ class LostContentTests(BuildCase):
         # Tectonic prints each file name as TeX opened it.
         for document, name, printed, anchor in (
             ("main", "chapters/sharing-a-label.tex", "chapters/sharing-a-label",
-             "appear in the introduction"),
+             r"\label{sec:shared-label}"),
             ("scaffold", "fixtures/scaffold.tex", "scaffold.tex",
              "This file tests book infrastructure"),
         ):
