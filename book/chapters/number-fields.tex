@@ -287,3 +287,274 @@ Compute $\det\bigl(\operatorname{Tr}(\omega_i\omega_j)\bigr)$ for $\omega_1=1$, 
 \end{exercisepart}
 \end{exercise}
 \end{sectionexercises}
+
+\section{Choosing a multiplier}
+\label{sec:multiplier}
+
+In Section~\ref{sec:transfer} we shall take a matrix $U$ over $K$, multiply it by a well-chosen $\xi\in K$, and add up
+the conjugates:
+\[
+ \operatorname{Tr}(\xi U)=\sum_\tau\tau(\xi)\,\tau(U).
+\]
+We want four things from $\xi$. The sum should be an integer matrix divisible by a power of two, so that Chapter~11
+applies to it. The term at $\iota$ should be close to $\iota(U)$, so $\iota(\xi)$ should be close to $1$. The terms at
+the embeddings we know nothing about should be negligible, so $\tau(\xi)$ should be tiny there. At the remaining
+embeddings, the set $\Sigma$ where we do know something about $\tau(U)$, the multiplier may be large, but we must
+control how large.
+
+Over $\mathbb Q$ this is hopeless. There is one embedding, and if $\xi$ is an integer multiple of $m\ge2$, then
+$\xi\ne1$, so $|\xi-1|\ge1$. Divisibility and closeness to $1$ fight each other. A second place gives the fight
+somewhere to go: the element $\xi$ of Section~\ref{sec:fields-trace} with $\operatorname{Tr}(\xi T)\in16\mathbb Z$ had
+$\iota(\xi)\approx0.99913$ and paid with $\sigma(\xi)\approx-1153$.
+
+\subsection*{Divisibility of the trace}
+
+\begin{bookobject}[Traces of multiples: recent]
+\objectidentity{lem:trace-divisible}{ATG.NumberTheory.Transfer.trace_mul_kronecker_pow_mem}
+\draftgap{Lean proof and correspondence review pending}{91}
+Let $T$ be a matrix over $K$ with $DT$ having entries in $\mathcal O_K$, where $D\ge1$ is an integer. Let $t\ge1$ and
+$q\ge0$ be integers, and let $\xi\in2^qD^t\mathcal O_K$. Then $\operatorname{Tr}(\xi\,T^{\otimes t})$ has entries in
+$2^q\mathbb Z$.
+\end{bookobject}
+
+\begin{proof}
+An entry of $T^{\otimes t}$ is a product $y_1\cdots y_t$ of entries of $T$, so $D^ty_1\cdots y_t=(Dy_1)\cdots(Dy_t)$
+lies in $\mathcal O_K$. Write $\xi=2^qD^t\beta$ with $\beta\in\mathcal O_K$. Then $\xi y_1\cdots y_t=2^q\beta(Dy_1)\cdots(Dy_t)$
+is $2^q$ times an element of $\mathcal O_K$, and its trace is $2^q$ times an integer by Object~\ref{thm:algebraic-integers}.
+\end{proof}
+
+The power $D^t$ matters: the denominators of $T^{\otimes t}$ grow with $t$ (Exercise~\ref{ex:integral-power}). This is
+why the transfer theorem will compare $\log D$ with the other parameters.
+
+\subsection*{The covering lemma}
+
+The question of whether $\xi$ exists is a question about a lattice. The map $\xi\mapsto(\tau(\xi))_\tau$ sends
+$m\mathcal O_K$ to a lattice in a $d$-dimensional real space, and we ask whether this lattice meets a box with a
+prescribed center and prescribed side lengths. A lattice meets every translate of a box if the box is large compared
+with the lattice. The following lemma makes ``large'' precise. It measures the box by the weighted sum of the logarithms
+of its radii, which is the logarithm of its volume, normalized.
+
+\begin{bookobject}[Covering lemma: recent]
+\objectidentity{thm:covering}{ATG.NumberTheory.Transfer.exists_mem_mul_ringOfIntegers_near}
+\draftgap{Cited from the arithmetic preprint; Banaszczyk's transference theorem not yet opened; Lean statement and proof pending}{91}
+Let $K$ have degree $d$ and discriminant $\Delta_K$, and put $\beta_K=\log\bigl(d|\Delta_K|^{1/d}\bigr)$. Let $m\ge1$ be
+an integer. For every archimedean place $v$ choose an embedding $\tau_v$ over $v$, a center $c_v\in\mathbb C$, real if
+$v$ is real, and a radius $\rho_v>0$. If
+\[
+ \sum_vd_v\log\rho_v\ \ge\ \log m+\beta_K,
+\]
+then there is $\xi\in m\mathcal O_K$ with $|\tau_v(\xi)-c_v|\le\rho_v$ for every archimedean place $v$.
+\end{bookobject}
+
+This is~\cite[Lemma~16.3]{OpenAI2026Arithmetic}, applied with the ball $m\mathcal O_{K_p}$ at every finite place $p$;
+those balls contribute $-\log m$ to the sum there, which we have moved to the right-hand side. Its proof embeds a
+fractional ideal in Minkowski space, bounds the shortest vector of the dual lattice from below by the integrality of
+norms, and then applies Banaszczyk's transference theorem~\cite[(2.2), p.~632]{Banaszczyk1993} to bound the covering
+radius. We have not checked Banaszczyk's paper for this draft, so the lemma is a black box here. We prove the two cases
+we use in examples.
+
+Over $\mathbb Q$ there is one place, of weight $1$, and $\beta_{\mathbb Q}=0$. The hypothesis says $\rho\ge m$, and
+indeed every closed interval of length $m$ contains a multiple of $m$; half the radius would do.
+
+\begin{bookobject}[The covering lemma for the square root of two: recent]
+\objectidentity{prop:covering-sqrt2}{ATG.NumberTheory.Transfer.covering_sqrt_two}
+\draftgap{Lean proof and correspondence review pending}{91}
+Let $\lambda=1+\sqrt2$. Let $c_1,c_2$ be real and $w_1,w_2>0$ with $w_1w_2\ge\lambda^3m^2$. Then there is
+$\xi\in m\mathbb Z[\sqrt2]$ with $|\iota(\xi)-c_1|\le w_1$ and $|\sigma(\xi)-c_2|\le w_2$. In particular
+Object~\ref{thm:covering} holds for $\mathbb Q(\sqrt2)$, where the hypothesis is $w_1w_2\ge32m^2$.
+\end{bookobject}
+
+\begin{proof}
+\emph{Strategy.} A parallelogram of the lattice fits in a fixed box, so boxes of a fixed shape always contain lattice
+points. A unit stretches one coordinate and shrinks the other, so it turns a long thin box into one of that shape.
+
+\emph{Reduction to $m=1$.} If $\eta\in\mathbb Z[\sqrt2]$ satisfies the conditions with $c_i/m$ and $w_i/m$, then
+$\xi=m\eta$ satisfies them with $c_i$ and $w_i$. So assume $m=1$.
+
+\emph{Boxes with half-widths $\lambda$.} The pairs $(\iota(\eta),\sigma(\eta))$ for $\eta=s+t\sqrt2\in\mathbb Z[\sqrt2]$
+are the integer combinations of $u=(1,1)$ and $v=(\sqrt2,-\sqrt2)$. Any point $c=(c_1,c_2)$ of the plane is
+$su+tv$ for real $s,t$. Let $\ell=\lfloor s\rfloor u+\lfloor t\rfloor v$, a lattice point. Then
+$c-\ell=s'u+t'v$ with $s',t'\in[0,1)$, so
+\[
+ 0\le c_1-\ell_1=s'+t'\sqrt2<1+\sqrt2,\qquad |c_2-\ell_2|=|s'-t'\sqrt2|<\sqrt2.
+\]
+So every box with center $c$ and half-widths at least $\lambda$ contains a lattice point.
+
+\emph{Rebalancing.} The unit $\varepsilon=1+\sqrt2$ has $\iota(\varepsilon)=\lambda$ and $\sigma(\varepsilon)=1-\sqrt2=-1/\lambda$,
+and multiplication by $\varepsilon^k$ maps $\mathbb Z[\sqrt2]$ onto itself for every integer $k$. Choose $k$ with
+$\lambda^{-k}w_1\in[\lambda,\lambda^2)$. Then $\lambda^kw_2=w_1w_2/(\lambda^{-k}w_1)>\lambda^3/\lambda^2=\lambda$. By the previous
+step there is $\eta'\in\mathbb Z[\sqrt2]$ with
+\[
+ |\iota(\eta')-\lambda^{-k}c_1|\le\lambda^{-k}w_1,\qquad |\sigma(\eta')-(-\lambda)^kc_2|\le\lambda^kw_2 .
+\]
+Put $\eta=\varepsilon^k\eta'$. Then $|\iota(\eta)-c_1|=\lambda^k|\iota(\eta')-\lambda^{-k}c_1|\le w_1$ and
+$|\sigma(\eta)-c_2|=\lambda^{-k}|\sigma(\eta')-(-\lambda)^kc_2|\le w_2$.
+
+\emph{The hypothesis of the lemma.} Here $d=2$, $\Delta=8$ and $\beta=\log(2\sqrt8)=\frac52$. The hypothesis
+$\frac12\log w_1+\frac12\log w_2\ge\log m+\frac52$ says $w_1w_2\ge32m^2$, and $32>\lambda^3\approx14.07$.
+\end{proof}
+
+Exercise~\ref{ex:golden-covering} does the same for $\mathbb Q(\sqrt5)$. For a general field the units still
+rebalance boxes, but there are several independent ones and the lattice is not as easy to see. That is why we cite the
+general lemma rather than prove it.
+
+\subsection*{The multiplier}
+
+Now we choose the boxes. The embedding $\iota$ gets a small box around $1/e_\iota$, where $e_\iota$ is $1$ or $2$
+according to whether $\iota$ is real or complex. The embeddings outside $\Sigma$ get small boxes around $0$. The
+embeddings in $\Sigma$ get large boxes around $0$, and they pay for everything.
+
+\begin{bookobject}[Multiplier: recent]
+\objectidentity{cor:multiplier}{ATG.NumberTheory.Transfer.exists_multiplier}
+\draftgap{Rests on the cited covering lemma; Lean proof pending}{91}
+Let $\iota$ be an embedding of $K$ and let $\Sigma$ be a set of embeddings, closed under complex conjugation, that
+contains neither $\iota$ nor $\bar\iota$. Put $\rho=|\Sigma|/d$. Let $m\ge1$ be an integer and $c,a$ real numbers with
+$c\ge0$ and
+\[
+ \rho a\ \ge\ c+\log m+\beta_K .
+\]
+Then there is $\xi\in m\mathcal O_K$ with
+\[
+ |\iota(\xi)-1/e_\iota|\le2^{-c},\qquad |\tau(\xi)|\le2^{-c}\ (\tau\notin\Sigma,\ \tau\ne\iota,\bar\iota),\qquad
+ |\sigma(\xi)|\le2^a\ (\sigma\in\Sigma).
+\]
+\end{bookobject}
+
+\begin{proof}
+Apply Object~\ref{thm:covering} with radius $2^a$ at the places in $\Sigma$, radius $2^{-c}$ at the other places,
+center $1/e_\iota$ at the place of $\iota$ with $\tau_v=\iota$, and center $0$ elsewhere. The places in $\Sigma$ have total
+weight $\rho$ and the others $1-\rho$, so $\sum_vd_v\log\rho_v=\rho a-(1-\rho)c\ge\rho a-c\ge\log m+\beta_K$. The
+conditions at the other embedding over each complex place follow by complex conjugation, because the centers are
+real.
+\end{proof}
+
+\begin{bookobject}[Worked example: a multiplier for sixteen]
+\objectidentity{example:multiplier-sixteen}{ATG.NumberTheory.Transfer.multiplier_sixteen}
+\draftgap{Lean check pending}{91}
+Take $K=\mathbb Q(\sqrt2)$, $\Sigma=\{\sigma\}$, $m=16$ and $c=10$. Then $\rho=\frac12$, and
+Object~\ref{cor:multiplier} asks for $\frac a2\ge10+4+\frac52$, so it promises some $\xi\in16\mathbb Z[\sqrt2]$ with
+$|\iota(\xi)-1|\le2^{-10}$ and $|\sigma(\xi)|\le2^{33}$. A search finds a much smaller one:
+\[
+ \xi=16(-2414+1707\sqrt2),\qquad \iota(\xi)\approx1.000816,\qquad \sigma(\xi)\approx-77249.0008\approx-2^{16.24}.
+\]
+Its trace is $\iota(\xi)+\sigma(\xi)=-77248=16\cdot(-4828)$. The lemma is generous here; the price of precision is
+nonetheless real, since every $\xi\in16\mathbb Z[\sqrt2]$ with $|\iota(\xi)-1|\le2^{-10}$ has $|\sigma(\xi)|\ge1023$
+(Exercise~\ref{ex:precision-cost}).
+\end{bookobject}
+
+Two hypotheses deserve a comment. If $\Sigma$ is empty, then $\rho=0$ and no $a$ works. This is not a weakness of the
+lemma: a nonzero element of $m\mathcal O_K$ cannot be near $1/e_\iota$ at $\iota$ and tiny everywhere else, because its
+norm is a nonzero multiple of $m^d$ (Exercise~\ref{ex:no-second-place}). And $\bar\iota$ cannot be in $\Sigma$, since
+$|\bar\iota(\xi)|=|\iota(\xi)|$ is near $1/2$ and cannot be large (Exercise~\ref{ex:conjugate-closed}).
+
+\paragraph{Recap.} If $DT$ is integral and $\xi$ is a multiple of $2^qD^t$, then the trace of $\xi T^{\otimes t}$ is an
+integer matrix divisible by $2^q$. The covering lemma finds an element of $m\mathcal O_K$ in any box whose weighted
+log-volume exceeds $\log m+\beta_K$. Choosing a small box at $\iota$ and the unselected embeddings and a large box on
+$\Sigma$ gives a multiplier that is close to $1/e_\iota$ at $\iota$, tiny where we know nothing, and at most $2^a$ on
+$\Sigma$, where $\rho a\ge c+\log m+\beta_K$.
+
+\begin{sectionexercises}
+Difficulty runs from 1 (direct practice) to 5 (extended challenge). Solutions are in
+Appendix~\ref{ch:number-fields-solutions}.
+
+\begin{exercise}
+\objectidentity{ex:multiplier-rational}{ATG.Exercises.NumberFields.multiplier_rational}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) Show that no $\xi\in4\mathbb Z$ satisfies $|\xi-1|<1$, and that every closed interval $[c-2,c+2]$
+contains an element of $4\mathbb Z$. Compare with Object~\ref{thm:covering} for $K=\mathbb Q$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:discriminant-constants}{ATG.Exercises.NumberFields.discriminant_constants}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) Compute $\beta_K$ for $\mathbb Q(\sqrt2)$, $\mathbb Q(\sqrt5)$, $\mathbb Q(i)$ and $\mathbb Q(\sqrt[3]2)$, given
+that their discriminants are $8$, $5$, $-4$ and $-108$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:integral-power}{ATG.Exercises.NumberFields.integral_power}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) Give a $1\times1$ matrix $T$ over $\mathbb Q$ with $2T$ integral but $2T^{\otimes2}$ not integral. Then
+show that $D^tT^{\otimes t}$ is integral whenever $DT$ is.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:trace-sixteen}{ATG.Exercises.NumberFields.trace_sixteen}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) For $\xi$ as in Object~\ref{example:multiplier-sixteen} and $T=\begin{pmatrix}1&\sqrt2\\0&1\end{pmatrix}$,
+compute $\operatorname{Tr}(\xi T)$ and check that it lies in $16\mathbb Z$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:sqrt2-box}{ATG.Exercises.NumberFields.sqrt2_box}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Use the second step of the proof of Object~\ref{prop:covering-sqrt2} to find
+$\eta\in\mathbb Z[\sqrt2]$ with $|\iota(\eta)-10.3|\le\lambda$ and $|\sigma(\eta)+4.7|\le\lambda$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:unit-rebalance}{ATG.Exercises.NumberFields.unit_rebalance}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Let $w_1=1000$ and $w_2=\frac1{10}$. Find the integer $k$ chosen in the rebalancing step of
+Object~\ref{prop:covering-sqrt2} and the half-widths of the rebalanced box. Why does the step fail if
+$w_1w_2<\lambda^3$, and does that mean no lattice point exists?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:precision-cost}{ATG.Exercises.NumberFields.precision_cost}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Let $m\ge2$, $0<\varepsilon<1$ and $\xi\in m\mathbb Z[\sqrt2]$ with $|\iota(\xi)-1|\le\varepsilon$. Show
+that $|\sigma(\xi)|\ge\varepsilon^{-1}-1$. What does this give in Object~\ref{example:multiplier-sixteen}?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:no-second-place}{ATG.Exercises.NumberFields.no_second_place}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Let $K$ have degree $d\ge2$ and let $m\ge1$. Show that no $\xi\in m\mathcal O_K$ has $|\iota(\xi)-1/e_\iota|\le\frac14$ and
+$|\tau(\xi)|\le\frac14$ for all $\tau\ne\iota,\bar\iota$. Check that the hypothesis of Object~\ref{thm:covering} fails for
+these boxes.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:conjugate-closed}{ATG.Exercises.NumberFields.conjugate_closed}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) The proof of Object~\ref{cor:multiplier} gives each place one box. Explain what goes wrong if
+$\Sigma$ contains an embedding $\sigma$ but not $\bar\sigma$, and what goes wrong if $\iota$ is complex and
+$\bar\iota\in\Sigma$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:multiplier-budget}{ATG.Exercises.NumberFields.multiplier_budget}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) In $\mathbb Q(\sqrt2)$ with $\Sigma=\{\sigma\}$, find the least $a$ allowed by
+Object~\ref{cor:multiplier} for $m=2^{20}$ and $c=30$. How does it change if $K$ has degree $10$, $\beta_K=12$ and
+$\Sigma$ consists of $4$ of the $10$ embeddings?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:golden-covering}{ATG.Exercises.NumberFields.golden_covering}
+\draftgap{Lean solution pending}{91}
+(Difficulty 3.) Let $K=\mathbb Q(\sqrt5)$ and $\varphi=\frac{1+\sqrt5}2$, and use Exercise~\ref{ex:golden-integers}.
+\begin{exercisepart}
+\objectidentity{ex:golden-covering-box}{ATG.Exercises.NumberFields.golden_covering_box}
+\draftgap{Lean solution pending}{91}
+Show that every box with center $(c_1,c_2)$ and half-widths $\varphi^2$ and $1$ contains $(\iota(\eta),\sigma(\eta))$ for
+some $\eta\in\mathbb Z[\varphi]$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:golden-covering-unit}{ATG.Exercises.NumberFields.golden_covering_unit}
+\draftgap{Lean solution pending}{91}
+Using the unit $\varphi$, show that every box with half-widths $w_1,w_2$ and $w_1w_2\ge\varphi^3m^2$ contains a point of
+$m\mathbb Z[\varphi]$, and deduce Object~\ref{thm:covering} for $\mathbb Q(\sqrt5)$.
+\end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:covering-necessary}{ATG.Exercises.NumberFields.covering_necessary}
+\draftgap{Lean solution pending}{91}
+(Difficulty 4.) The lattice $L$ of pairs $(\iota(\xi),\sigma(\xi))$ with $\xi\in m\mathbb Z[\sqrt2]$ has a fundamental
+parallelogram of area $2\sqrt2m^2$. Show that if $4w_1w_2<2\sqrt2m^2$, then some box with half-widths $w_1,w_2$
+contains no point of $L$. (Hint: average the number of lattice points in the box $c+B$ over $c$ in a fundamental
+parallelogram.) Conclude that the condition of Object~\ref{prop:covering-sqrt2} is sharp up to a constant factor.
+\end{exercise}
+\end{sectionexercises}

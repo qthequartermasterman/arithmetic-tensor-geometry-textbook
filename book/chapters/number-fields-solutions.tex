@@ -145,3 +145,146 @@ $\operatorname{Tr}(a+b\varphi)=2a+b$ and $N(a+b\varphi)=a^2+ab(\varphi+\varphi')
 $\operatorname{Tr}(1)=2$, $\operatorname{Tr}(\varphi)=1$ and $\operatorname{Tr}(\varphi^2)=\operatorname{Tr}(\varphi+1)=3$. So the determinant is
 $2\cdot3-1\cdot1=5$, in agreement with $\Delta=5$ for $m=5\equiv1\pmod4$.
 \end{solution}
+
+\begin{solution}[Exercise~\ref{ex:multiplier-rational}]
+\objectidentity{sol:multiplier-rational}{ATG.Exercises.NumberFields.multiplier_rational}
+\solutionfor{ex:multiplier-rational}
+\draftgap{Lean solution and correspondence review pending}{91}
+If $|\xi-1|<1$, then $0<\xi<2$, and there is no multiple of $4$ strictly between $0$ and $2$. The interval
+$[c-2,c+2]$ has length $4$, so it contains $4\lceil(c-2)/4\rceil$. Object~\ref{thm:covering} for $\mathbb Q$ asks for
+$\rho\ge m=4$; radius $2$ is enough, so the lemma loses a factor of two here.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:discriminant-constants}]
+\objectidentity{sol:discriminant-constants}{ATG.Exercises.NumberFields.discriminant_constants}
+\solutionfor{ex:discriminant-constants}
+\draftgap{Lean solution and correspondence review pending}{91}
+$\beta=\log(2\sqrt8)=2.5$ for $\mathbb Q(\sqrt2)$, $\log(2\sqrt5)\approx2.161$ for $\mathbb Q(\sqrt5)$, $\log(2\cdot2)=2$ for
+$\mathbb Q(i)$, and $\log(3\cdot108^{1/3})\approx\log14.29\approx3.837$ for $\mathbb Q(\sqrt[3]2)$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:integral-power}]
+\objectidentity{sol:integral-power}{ATG.Exercises.NumberFields.integral_power}
+\solutionfor{ex:integral-power}
+\draftgap{Lean solution and correspondence review pending}{91}
+Take $T=(\frac12)$. Then $2T=(1)$ but $2T^{\otimes2}=(\frac12)$. In general an entry of $T^{\otimes t}$ is a product
+$y_1\cdots y_t$ of entries of $T$, and $D^ty_1\cdots y_t=(Dy_1)\cdots(Dy_t)$ is a product of elements of
+$\mathcal O_K$, hence in $\mathcal O_K$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:trace-sixteen}]
+\objectidentity{sol:trace-sixteen}{ATG.Exercises.NumberFields.trace_sixteen}
+\solutionfor{ex:trace-sixteen}
+\draftgap{Lean solution and correspondence review pending}{91}
+$\xi T$ has entries $\xi$, $\xi\sqrt2$, $0$ and $\xi$. Here $\operatorname{Tr}(\xi)=16\cdot2\cdot(-2414)=-77248$, and
+$\xi\sqrt2=16(3414-2414\sqrt2)$ has trace $16\cdot2\cdot3414=109248$. So
+\[
+ \operatorname{Tr}(\xi T)=\begin{pmatrix}-77248&109248\\0&-77248\end{pmatrix}=16\begin{pmatrix}-4828&6828\\0&-4828\end{pmatrix}.
+\]
+This is Object~\ref{lem:trace-divisible} with $D=1$, $t=1$ and $q=4$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:sqrt2-box}]
+\objectidentity{sol:sqrt2-box}{ATG.Exercises.NumberFields.sqrt2_box}
+\solutionfor{ex:sqrt2-box}
+\draftgap{Lean solution and correspondence review pending}{91}
+Solve $(10.3,-4.7)=s(1,1)+t(\sqrt2,-\sqrt2)$: $s=\frac{10.3-4.7}2=2.8$ and $t=\frac{10.3+4.7}{2\sqrt2}\approx5.303$. Rounding
+down gives $\ell=2u+5v$, that is $\eta=2+5\sqrt2$ with $\iota(\eta)\approx9.071$ and $\sigma(\eta)\approx-5.071$. The
+distances are $1.229$ and $0.371$, both at most $\lambda\approx2.414$. (Other answers, such as $3+5\sqrt2$, also work.)
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:unit-rebalance}]
+\objectidentity{sol:unit-rebalance}{ATG.Exercises.NumberFields.unit_rebalance}
+\solutionfor{ex:unit-rebalance}
+\draftgap{Lean solution and correspondence review pending}{91}
+We need $1000\lambda^{-k}\in[\lambda,\lambda^2)\approx[2.414,5.828)$. Since $\lambda^6\approx197.99$, $k=6$ gives
+$1000\lambda^{-6}\approx5.051$, and the second half-width becomes $\frac1{10}\lambda^6\approx19.80$. Both exceed $\lambda$.
+If $w_1w_2<\lambda^3$, the second rebalanced half-width $w_1w_2/(\lambda^{-k}w_1)$ may be less than $\lambda$, so the
+second step no longer applies. That does not mean the box is empty: a box centered at a lattice point always contains
+one. The step only guarantees a point for every center.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:precision-cost}]
+\objectidentity{sol:precision-cost}{ATG.Exercises.NumberFields.precision_cost}
+\solutionfor{ex:precision-cost}
+\draftgap{Lean solution and correspondence review pending}{91}
+If $1=m(a+b\sqrt2)$ with integers $a,b$, then $ma=1$, which is impossible for $m\ge2$. So $\xi-1$ is a nonzero
+element of $\mathbb Z[\sqrt2]$ and $|N(\xi-1)|=|\iota(\xi)-1|\,|\sigma(\xi)-1|\ge1$. Hence
+$|\sigma(\xi)-1|\ge\varepsilon^{-1}$ and $|\sigma(\xi)|\ge\varepsilon^{-1}-1$. With $\varepsilon=2^{-10}$ this gives
+$|\sigma(\xi)|\ge1023$; the example has $|\sigma(\xi)|\approx77249$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:no-second-place}]
+\objectidentity{sol:no-second-place}{ATG.Exercises.NumberFields.no_second_place}
+\solutionfor{ex:no-second-place}
+\draftgap{Lean solution and correspondence review pending}{91}
+Suppose $\xi$ exists. Then $|\iota(\xi)|\ge1/e_\iota-\frac14>0$, so $\xi\ne0$, and $\xi/m$ is a nonzero element of
+$\mathcal O_K$. Hence $|N(\xi)|=m^d|N(\xi/m)|\ge1$. On the other hand, if $\iota$ is real, then
+$|N(\xi)|\le\frac54\cdot(\frac14)^{d-1}\le\frac5{16}$, and if $\iota$ is complex, then
+$|N(\xi)|\le(\frac34)^2(\frac14)^{d-2}\le\frac9{16}$. Both are less than $1$. For these boxes $\sum_vd_v\log\rho_v=\log\frac14=-2$,
+while $\log m+\beta_K\ge\log d\ge1$, so the hypothesis of the covering lemma fails, as it must.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:conjugate-closed}]
+\objectidentity{sol:conjugate-closed}{ATG.Exercises.NumberFields.conjugate_closed}
+\solutionfor{ex:conjugate-closed}
+\draftgap{Lean solution and correspondence review pending}{91}
+Since $|\bar\tau(\xi)|=|\tau(\xi)|$, conjugate embeddings lie over the same place and get the same box. If
+$\sigma\in\Sigma$ but $\bar\sigma\notin\Sigma$, the place of $\sigma$ is asked for radius $2^a$ through $\sigma$ and
+radius $2^{-c}$ through $\bar\sigma$. Only the small radius can be granted, so $\sigma$ contributes nothing to the
+budget and the count $\rho=|\Sigma|/d$ is too large. If $\bar\iota\in\Sigma$, the place of $\iota$ is asked for a large
+box and a small box at once; the small one wins, and again $\rho$ overstates the budget. (The transfer theorem also
+uses closure under conjugation to make the sum over $\Sigma$ real.)
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:multiplier-budget}]
+\objectidentity{sol:multiplier-budget}{ATG.Exercises.NumberFields.multiplier_budget}
+\solutionfor{ex:multiplier-budget}
+\draftgap{Lean solution and correspondence review pending}{91}
+With $\rho=\frac12$: $a\ge2(30+20+2.5)=105$. With $\rho=\frac4{10}$ and $\beta_K=12$: $a\ge(30+20+12)/0.4=155$. A
+smaller share of selected embeddings makes each of them pay more.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:golden-covering}]
+\objectidentity{sol:golden-covering}{ATG.Exercises.NumberFields.golden_covering}
+\solutionfor{ex:golden-covering}
+\draftgap{Lean solution and correspondence review pending}{91}
+The parts repeat the proof of Object~\ref{prop:covering-sqrt2} with $\varphi$ in place of $\lambda$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:golden-covering-box}]
+\objectidentity{sol:golden-covering-box}{ATG.Exercises.NumberFields.golden_covering_box}
+\solutionfor{ex:golden-covering-box}
+\draftgap{Lean solution and correspondence review pending}{91}
+Let $\varphi'=1-\varphi\approx-0.618$. The pairs for $\eta=s+t\varphi$ are integer combinations of $u=(1,1)$ and
+$v=(\varphi,\varphi')$, which are independent since $\varphi'-\varphi=-\sqrt5\ne0$. Write $c=su+tv$ and
+$\ell=\lfloor s\rfloor u+\lfloor t\rfloor v$. Then $c-\ell=s'u+t'v$ with $s',t'\in[0,1)$, so
+$0\le c_1-\ell_1=s'+t'\varphi<1+\varphi=\varphi^2$ and $\varphi'<c_2-\ell_2=s'+t'\varphi'<1$, so $|c_2-\ell_2|<1$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:golden-covering-unit}]
+\objectidentity{sol:golden-covering-unit}{ATG.Exercises.NumberFields.golden_covering_unit}
+\solutionfor{ex:golden-covering-unit}
+\draftgap{Lean solution and correspondence review pending}{91}
+As before, reduce to $m=1$. The unit $\varphi$ has $N(\varphi)=-1$, $\iota(\varphi)=\varphi$ and
+$\sigma(\varphi)=\varphi'=-1/\varphi$, and multiplication by $\varphi^k$ maps $\mathbb Z[\varphi]$ onto itself. Choose $k$
+with $\varphi^{-k}w_1\in[\varphi^2,\varphi^3)$. Then $\varphi^kw_2=w_1w_2/(\varphi^{-k}w_1)>\varphi^3/\varphi^3=1$. By the first
+part there is $\eta'$ with $|\iota(\eta')-\varphi^{-k}c_1|\le\varphi^{-k}w_1$ and $|\sigma(\eta')-(-\varphi)^kc_2|\le\varphi^kw_2$,
+and $\eta=\varphi^k\eta'$ works. For $\mathbb Q(\sqrt5)$, $\mathcal O_K=\mathbb Z[\varphi]$ and $\beta=\log(2\sqrt5)$, so the
+hypothesis of the covering lemma says $w_1w_2\ge20m^2$, which exceeds $\varphi^3m^2\approx4.236m^2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:covering-necessary}]
+\objectidentity{sol:covering-necessary}{ATG.Exercises.NumberFields.covering_necessary}
+\solutionfor{ex:covering-necessary}
+\draftgap{Lean solution and correspondence review pending}{91}
+Let $B=[-w_1,w_1]\times[-w_2,w_2]$ and let $P$ be a fundamental parallelogram, so the translates $P-\ell$ for
+$\ell\in L$ tile the plane. Then
+\[
+ \int_P\#\bigl(L\cap(c+B)\bigr)\,dc=\sum_{\ell\in L}\operatorname{area}\bigl(P\cap(\ell-B)\bigr)
+ =\sum_{\ell\in L}\operatorname{area}\bigl((P-\ell)\cap(-B)\bigr)=\operatorname{area}(B)=4w_1w_2 .
+\]
+If $4w_1w_2<2\sqrt2m^2=\operatorname{area}(P)$, the average number of lattice points in $c+B$ over $c\in P$ is less than
+$1$. The number is a nonnegative integer, so it is $0$ for some $c$. Thus $w_1w_2\ge m^2/\sqrt2$ is necessary for
+every box to contain a point, while $w_1w_2\ge\lambda^3m^2$ is sufficient; the two differ by a factor of about $20$.
+\end{solution}
