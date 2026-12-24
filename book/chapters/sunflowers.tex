@@ -512,6 +512,20 @@ grows with the alphabet, which is what Exercise~\ref{ex:reduction-constant} warn
 
 \subsection*{The comparison}
 
+\paragraph{A preview.} Take three groups $A,B,Z$, the rules of Object~\ref{lem:anchor-rules}, and
+$W=\{11,12,21,22\}$ from Section~\ref{sec:sunflowers-words}. The independent labels give $4^3=64$
+choices of a word for each group. For the choice $(11,12,21)$, the first letters give the assignment
+$f(A)=f(B)=1$ and $f(Z)=2$. It violates $(A,B)\to Z$, so a test for that rule in the first column
+returns zero and kills this choice. We need a test for each rule in each column: a different choice
+may violate a different rule or fail in the second column.
+
+There are only two letters, so three letters in a column cannot be pairwise distinct. An admissible
+column must therefore be constant, and the only choices with every column admissible are the four
+repeated-word choices $(x,x,x)$. Each test returns its fixed tensor on such a choice. If $Q$ is the
+product of these returned tensors, the four survivors add up to $G_S(4)\boxtimes Q$. The comparison
+below carries this bookkeeping out for any sunflower-free family; the factor $k$ comes from using
+one copy of every rule test in each of the $k$ columns.
+
 \begin{bookobject}[Comparison of independent and shared labels, recent]
 \objectidentity{prop:comparison}{ATG.Combinatorics.Sunflower.Comparison.wordComparison}
 \draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{70}
@@ -570,14 +584,6 @@ are at least $1$. Taking $\log_2$,
  \rho\log_2N\le\sum_{c=1}^k\sum_{j=1}^n\bigl(h(R^{c,j})-h(Q^{c,j})\bigr)\le k\sum_jc_j .\qedhere
 \]
 \end{proof}
-
-\paragraph{A hand calculation.} Take $r=3$ groups $A$, $B$, $Z$, the three rules of
-Object~\ref{lem:anchor-rules}, and $W=\{1,2\}^2$ from Section~\ref{sec:sunflowers-words}. The input
-$T_0$ has $4^3=64$ summands, one for each choice of words $(x^A,x^B,x^Z)$. The four repeated words
-survive. Consider $(11,12,21)$: column~$1$ reads $1,1,2$, so $f_1(A)=f_1(B)=1\ne f_1(Z)$ violates
-$(A,B)\to Z$, and the test for that rule in column~$1$ kills the summand. For $(11,22,12)$, column~$1$
-reads $1,2,1$; now $f_1(A)=f_1(Z)\ne f_1(B)$ violates $(A,Z)\to B$. Every one of the $60$ other
-summands has such a column. What remains is $G_S(4)\boxtimes Q$.
 
 With naive tests, $c_j=w(P_j)\log_2m$ for the pair $P_j$ of sites read, and the proposition gives
 $|W|\le m^{k\sum_jw(P_j)/\rho}$, a bound that grows with the alphabet. The rest of the argument, in
@@ -714,6 +720,13 @@ so all the shared labels in one comparison are measured on the same scale. Its w
 they bound prices from above and from below.
 
 \subsection*{The placement}
+
+We want two anchor groups that each span a unit segment, but whose combined hull has a little
+extra width; that extra width makes the surplus positive. The satellites must stay close enough to
+one anchor that the other rules still have positive gaps, while each satellite lies on the segment
+between its two anchor sites so that copying can handle the remaining rule. The choices below balance
+these demands. Figure~\ref{fig:placement-three} gives a concrete picture when $r=3$; the estimates
+follow after the definition.
 
 \begin{bookobject}[The placement, recent]
 \objectidentity{def:placement}{ATG.Combinatorics.Sunflower.Placement.sites}
