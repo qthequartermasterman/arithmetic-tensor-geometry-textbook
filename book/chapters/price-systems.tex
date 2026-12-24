@@ -33,19 +33,19 @@ arithmetic modulo~$3$.
 \node[box] (axioms) at (4,0) {Strassen's\\axioms};
 \node[box] (wires) at (4,-1.8) {Prices of\\wires};
 \node[box] (main) at (8,-0.9) {Price of a sum\\of networks};
-\node[box,dashed] (assume) at (8,-2.9) {Assumed: equal\\weights on wires};
+\node[box,double] (assume) at (8,-2.9) {Assumed: equal\\weights on wires};
 \node[box,dashed] (cap) at (4,1.8) {Optional:\\cap sets};
 \draw[->] (sums) -- (cuts);
 \draw[->] (sums) -- (axioms);
 \draw[->] (axioms) -- (wires);
 \draw[->] (wires) -- (main);
 \draw[->] (axioms) -- (main);
-\draw[->,dashed] (assume) -- (main);
+\draw[->,double] (assume) -- (main);
 \draw[->,dashed] (sums) -- (cap);
 \end{tikzpicture}
-\caption{How the ideas of this chapter depend on each other. The assumption on the lower
-right is not proved in this book; the subsection ``What is assumed'' of
-Section~\ref{sec:price-systems} says where it comes from. Nothing later needs the optional section on cap sets.}
+\caption{How the ideas of this chapter depend on each other. The assumption in the double frame
+on the lower right is not proved in this book; the subsection ``What is assumed'' of
+Section~\ref{sec:price-systems} says where it comes from. Nothing later needs the optional section on cap sets, in the dashed frame.}
 \label{fig:price-systems-dependencies}
 \end{figure}
 
@@ -90,7 +90,7 @@ For every $q\ge1$, the shared label $\Delta_3(q)$ is realized by a sum of $q$ ne
 which every side has dimension $1$. Its largest cost is $0$.
 \end{bookobject}
 \begin{proof}
-By Object~\ref{claim:shared-label-sum}, $\Delta_3(q)=\sum_{l=1}^qe_l\otimes e_l\otimes e_l$.
+By Chapter~1, $\Delta_3(q)=\sum_{l=1}^qe_l\otimes e_l\otimes e_l$.
 For the summand with index $l$, give all three sides dimension $1$ and let each site's
 matrix be the column $e_l$. By Exercise~\ref{ex:trivial-edges} that network contracts to
 $e_l\otimes e_l\otimes e_l$.
@@ -119,11 +119,11 @@ d^{(r)}_{AB}d^{(r)}_{AC}$ for each $r$. The other two sites are the same.
 For a single network this is the cut bound of Chapter~1. If every summand is cable-free, each
 crossing product is $1$, and the flattening of $\Delta_3(q)$ has rank $q$ by
 Object~\ref{lem:shared-label-rank}.
-\begin{proseassertion}
+\begin{bookobject}[Cable-free sums need $q$ summands: classical]
 \objectidentity{claim:cable-free-needs-q}{ATG.Tensor.PriceSystems.cable_free_sum_card}
+\draftgap{Lean proof and correspondence review pending}{46}
 A sum of $m$ cable-free networks realizes $\Delta_3(q)$ only if $m\ge q$.
-\draftgap{Lean proof pending}{46}
-\end{proseassertion}
+\end{bookobject}
 So Object~\ref{prop:cable-free-sum} uses as few summands as possible. Between the two
 extremes, one network and $q$ of them, the cuts give the following bound.
 
@@ -575,7 +575,7 @@ $(\lambda_{AB},\lambda_{AC},\lambda_{BC})=(1,1,0)$. A cut sees only the sides it
 
 Every network is assembled from its wires. Taking one wire on each side and the product grouped
 by site gives the network in which the sites do nothing but read their cables. Chapter~4 met it
-as the matrix multiplication tensor (Object~\ref{claim:multiplication-triangle}).
+as the matrix multiplication tensor $\mu_n$, in its optional section on fast multiplication.
 
 \begin{bookobject}[A network is a restriction of its wires: classical]
 \objectidentity{lem:network-wires}{ATG.Tensor.PriceSystems.contract_le_wires}
@@ -661,7 +661,7 @@ $\log_2q\le(\lambda_{AB}+\lambda_{BC})\log_2q$. Take $q=2$. The other two paths 
 two inequalities.
 
 For the second part, let $q\ge2$ and take a network of least cost $\kappa(q)$ realizing
-$\Delta_3(q)$ (Object~\ref{def:least-cost} in Chapter~4), so that $\rho(q)=\kappa(q)/\log_2q$ (Object~\ref{def:rate}). Object~\ref{thm:network-price} gives
+$\Delta_3(q)$ (Object~\ref{def:least-cost} in Chapter~4), so that the rate of Chapter~4 is $\rho(q)=\kappa(q)/\log_2q$. Object~\ref{thm:network-price} gives
 $\log_2q\le\lambda\kappa(q)$, that is $1/\lambda\le\rho(q)$ for every $q\ge2$. By Chapter~4
 (Object~\ref{thm:triangle-rate}), $\rho(q)$ tends to $\frac32$. So $1/\lambda\le\frac32$.
 \end{proof}
@@ -680,19 +680,19 @@ monotonicity, the inequality $F(S\boxtimes T)\le F(S)F(T)$ and an upper bound on
 Object~\ref{thm:sum-price} needed in addition the inequality $F(S\oplus T)\le F(S)+F(T)$ and
 $F(\Delta_3(q))\ge q$. Equality was never used.
 
-\begin{proseassertion}
+\begin{bookobject}[Inequalities are enough: arranged for this book]
 \objectidentity{claim:inequalities-suffice}{ATG.Tensor.PriceSystems.sum_price_of_inequalities}
+\draftgap{Lean proof and correspondence review pending}{46}
 Let $F$ assign a number $F(T)\ge0$ to every three-site tensor, and suppose that $F$ is
 monotone, that $F(S\oplus T)\le F(S)+F(T)$, that $F(S\boxtimes T)\le F(S)F(T)$ and that
 $F(\Delta_3(q))\ge q$ for every $q\ge1$. If $F(W_e(d))\le d^{\mu_e}$ for every side $e$ and every
 $d\ge1$, then Object~\ref{thm:sum-price} holds with $\mu_e$ in place of $\lambda_e$.
-\draftgap{Lean proof pending}{46}
-\end{proseassertion}
+\end{bookobject}
 
 Strassen found such a function~\cite[Section~2]{Strassen1991Degeneration}, his \emph{upper support
-functional} $\zeta^\theta$ with equal weights $\theta=(\frac13,\frac13,\frac13)$. We use only four of
+functional} $\zeta^\theta$ with equal weights $\theta=(\frac13,\frac13,\frac13)$. We use only five of
 its properties: it is monotone, it is at most additive on direct sums, it is at most multiplicative on
-products, and on a nonzero tensor with $m$, $n$ and $p$ labels at the three sites it lies between $1$
+products, it gives $\Delta_3(q)$ the value $q$, and on a nonzero tensor with $m$, $n$ and $p$ labels at the three sites it lies between $1$
 and $(mnp)^{1/3}$. The last bound is what makes $\frac23$ believable: the tensor of one wire of
 dimension $d$ has $d$, $d$ and $1$ labels, so its value is at most $(d\cdot d\cdot1)^{1/3}=d^{2/3}$.
 
@@ -783,11 +783,15 @@ of~\cite[Corollary~1.2]{OpenAI2026Arithmetic}: ``additivity before taking logari
 value on that sum by the largest value on a summand plus $\Delta(S)\log m$ for $m$ summands''.
 Section~2 of that paper states it in a more general setting, and Section~1.1 of~\cite{OpenAI2026Euclidean} gives it for Euclidean prices. The lemma that a sum is a
 restriction of a direct sum is stated in both papers. The OpenAI Lean companion at revision \texttt{25d68c0} (Apache License~2.0) proves the matching
-facts in the folder \texttt{OAI/LinearAlgebra/SpectralBooks}: the axioms are
-\texttt{normalizedSpectrum} in \texttt{Spectrum.lean}, the flattening ranks are \texttt{cutSpectrum} in
-\texttt{CutSpectrum.lean}, and the sum lemmas are \texttt{ordinary\_add\_restricts} and
-\texttt{ordinary\_sum\_logb\_le} in \texttt{PriceOrdinary.lean}. This book's companion will adapt them;
-none is imported yet. The lengths of wires, the bounds of
+facts in the folder \texttt{OAI/LinearAlgebra/SpectralBooks}. This book's companion will adapt them;
+none is imported yet.
+\begin{itemize}
+\item The axioms: \texttt{normalizedSpectrum} in \texttt{Spectrum.lean}.
+\item Flattening ranks: \texttt{cutSpectrum} in \texttt{CutSpectrum.lean}.
+\item The sum lemmas, both in \texttt{PriceOrdinary.lean}: \texttt{ordinary\_add\_restricts}, and
+\texttt{ordinary\_sum\_logb\_le}.
+\end{itemize}
+The lengths of wires, the bounds of
 Object~\ref{prop:price-limits} and the reading of a cut as a price with lengths $(1,1,0)$ are
 arranged for this book.
 
@@ -912,7 +916,9 @@ Use the networks of Object~\ref{prop:cuts-cannot-see}.
 \emph{No later chapter depends on this section.} Up to Object~\ref{thm:cap-set} it needs only
 Section~\ref{sec:adding-networks}, restriction from Chapter~2 and progression-free sets from
 Chapter~4, so a class can take it right after Section~\ref{sec:adding-networks}. The last
-subsection, ``Slice rank is not a price'', also needs Section~\ref{sec:price-systems}. In the card game SET, each card has four
+subsection, ``Slice rank is not a price'', also needs Section~\ref{sec:price-systems}.
+
+In the card game SET, each card has four
 features, each of which takes one of three values. Three cards form a \emph{set} when, in every
 feature, they are all the same or all different. How many cards can lie on the table without
 a set among them? Write the values as $0,1,2$ modulo $3$. A card is a vector in
@@ -1003,13 +1009,13 @@ $q-m_C\le m_A+m_B$, contradicting $m_A+m_B+m_C<q$.
 Combining Object~\ref{prop:slice-one-cable} with this lemma settles the question that the cuts left
 open for the tensor $U_d$, for summands with at most one cable.
 
-\begin{proseassertion}
+\begin{bookobject}[One-cable sums need $q$ summands: recent]
 \objectidentity{claim:label-one-cable}{ATG.Tensor.PriceSystems.sharedLabel_one_cable_sum}
+\draftgap{Lean proof and correspondence review pending}{46}
 A sum of $m$ networks, each with at most one cable of any dimension, realizes $\Delta_3(q)$ only if
 $m\ge q$. In particular $\Delta_3(d)$ is not a sum of three such networks when $d\ge4$, although
 $U_d$ is.
-\draftgap{Lean proof pending}{46}
-\end{proseassertion}
+\end{bookobject}
 
 \subsection*{The bound on cap sets}
 
@@ -1062,7 +1068,7 @@ at $B$ and at most $N_n$ at $C$.
 
 It remains to see that $N_n$ is much smaller than $3^n$. A typical vector in $\{0,1,2\}^n$ has digit
 sum near $n$, so a sum of at most $\frac{2n}3$ is rare. To count the rare vectors we give each vector
-the weight $t^{v_1+\dots+v_n}$ with $t<1$, which favours small sums; Exercise~\ref{ex:optimal-t}
+the weight $t^{v_1+\dots+v_n}$ with $t<1$, which favors small sums; Exercise~\ref{ex:optimal-t}
 explains the choice $t=\frac35$.
 
 \begin{bookobject}[Counting small digit sums]
