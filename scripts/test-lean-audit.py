@@ -2,6 +2,7 @@
 """Exercise the real Lean audit against isolated, intentionally invalid projects."""
 
 from pathlib import Path
+import os
 import re
 import shutil
 import subprocess
@@ -12,6 +13,18 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class LeanAuditRegression(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.env = os.environ.copy()
+        # Select the checked-in toolchain even when a temporary directory lies
+        # outside an elan directory override. Verify it against production below.
+        cls.env["ELAN_TOOLCHAIN"] = (ROOT / "lean" / "lean-toolchain").read_text().strip()
+        cls.production_version = subprocess.run(
+            ["lake", "env", "lean", "--version"], cwd=ROOT / "lean",
+            text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            timeout=120, check=True,
+        ).stdout.strip()
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="atg-lean-audit-test-")
         self.addCleanup(self.temp.cleanup)
@@ -34,6 +47,13 @@ class LeanAuditRegression(unittest.TestCase):
         (self.lean / "ATG" / "Control.lean").write_text(
             "theorem auditControl : True := trivial\n"
         )
+        fixture_version = subprocess.run(
+            ["lake", "env", "lean", "--version"], cwd=self.lean, env=self.env,
+            text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            timeout=120, check=True,
+        ).stdout.strip()
+        self.assertEqual(fixture_version, self.production_version,
+                         "Fixture and production use different Lean toolchains")
 
     def audit(self, names=None):
         command = [str(self.lean / "check-axioms.sh")]
@@ -43,10 +63,12 @@ class LeanAuditRegression(unittest.TestCase):
             command.append(str(names_file))
         return subprocess.run(command, cwd=self.lean, text=True,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                              timeout=120, check=False)
+                              timeout=120, check=False, env=self.env)
 
     def hidden_module(self, contents):
-        (self.lean / "ATG" / "Unimported.lean").write_text(contents)
+        directory = self.lean / "ATG" / "Exercises"
+        directory.mkdir(exist_ok=True)
+        (directory / "Solutions.lean").write_text(contents)
 
     def assert_audit_failure(self, result, *messages):
         self.assertNotEqual(result.returncode, 0, result.stdout)
@@ -62,7 +84,7 @@ class LeanAuditRegression(unittest.TestCase):
     def test_broken_proof_in_unimported_module_fails_build(self):
         self.hidden_module("theorem brokenProof : False := True.intro\n")
         result = self.audit()
-        self.assert_audit_failure(result, "Unimported.lean", "Type mismatch")
+        self.assert_audit_failure(result, "Exercises/Solutions.lean", "Type mismatch")
 
     def test_missing_requested_declaration_fails(self):
         result = self.audit("ATG.DoesNotExist\n")
@@ -72,6 +94,28 @@ class LeanAuditRegression(unittest.TestCase):
         self.hidden_module("axiom inventedFact : False\ntheorem reliesOnInvented : False := inventedFact\n")
         result = self.audit()
         self.assert_audit_failure(result, "reliesOnInvented depends on forbidden axiom inventedFact")
+
+    def test_requested_external_declaration_with_forbidden_axiom_fails(self):
+        (self.lean / "External.lean").write_text(
+            "namespace External\naxiom forbidden : False\n"
+            "theorem bad : False := forbidden\nend External\n"
+        )
+        output = self.lean / ".lake" / "build" / "lib" / "lean" / "External.olean"
+        output.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(
+            ["lake", "env", "lean", "-o", str(output), "External.lean"],
+            cwd=self.lean, env=self.env, text=True, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, timeout=120, check=True,
+        )
+        (self.lean / "ATG.lean").write_text("import External\n")
+        # The package-wide audit deliberately covers only ATG modules. The
+        # external dependency is rejected only when explicitly requested.
+        control = self.audit()
+        self.assertEqual(control.returncode, 0, control.stdout)
+        result = self.audit("External.bad\n")
+        self.assert_audit_failure(
+            result, "External.bad depends on forbidden axiom External.forbidden"
+        )
 
     def test_sorry_in_unimported_module_fails(self):
         self.hidden_module("theorem unfinishedProof : False := by sorry\n")

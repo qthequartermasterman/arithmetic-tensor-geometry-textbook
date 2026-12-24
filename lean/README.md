@@ -56,11 +56,14 @@ module, including unimported exercise modules and declarations outside the
 name resolves and audits the declaration, including names from imports.
 
 Run `python3 scripts/test-lean-audit.py` from the repository root to exercise
-the audit against isolated temporary projects. A clean control must pass; an
-unimported broken proof, a missing requested name, a transitive forbidden axiom,
-and a proof using `sorry` must fail with their expected diagnostics. The tests
+the audit against isolated temporary projects. A clean control must pass; a
+nested unimported broken proof, a missing requested name, a transitive forbidden
+axiom, a proof using `sorry`, and an explicitly requested external declaration
+with a forbidden dependency must fail with their expected diagnostics. The tests
 copy the production audit and Lake target, removing only the Mathlib dependency
-for these core-only fixtures. They do not modify the companion or its build.
+for these core-only fixtures. They select the pinned toolchain and compare its
+Lean version with the production environment. They do not modify the companion
+or its build.
 
 Lean computes transitive axiom dependencies. The accepted foundational axioms
 are `propext`, `Classical.choice`, and `Quot.sound`. Any other axiom,
