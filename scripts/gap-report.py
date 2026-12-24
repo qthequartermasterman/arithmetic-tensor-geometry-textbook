@@ -89,6 +89,29 @@ def compare(current, base):
     return section
 
 
+def read_declarations(path):
+    """Read a list written by lean-declarations.py, as names by kind."""
+    names = {"module": set(), "declaration": set()}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        kind, separator, name = line.partition("\t")
+        if not separator or not name or kind not in names:
+            raise ValueError(f"{path}: invalid line {line!r}")
+        names[kind].add(name)
+    if not all(names.values()):
+        raise ValueError(f"{path}: no modules or no declarations")
+    return names
+
+
+def removed_from_lean(current, base):
+    """Compare names only, so a declaration moved to another module is not removed."""
+    if not base:
+        return "Not compared with a base.", None
+    if not base.is_file():
+        return "Base unavailable: it did not build, or it has other dependencies.", None
+    now, before = read_declarations(current), read_declarations(base)
+    return "Compared by name.", {f"{kind}s": sorted(before[kind] - now[kind]) for kind in now}
+
+
 def check_issues(gaps):
     """Add each issue's title to its gaps, and return a problem for each bad one."""
     problems = []
@@ -149,6 +172,12 @@ def markdown(report):
             for change in ("added", "resolved"):
                 section(f"Gaps {change} in the {name}", map(describe, part[change]))
             section(f"Objects removed from the {name}", part["removed"])
+    lean = report["lean"]
+    if lean["removed"] is None:
+        section("Removed from the Lean companion", [], lean["comparison"])
+    else:
+        for kind, names in lean["removed"].items():
+            section(f"Lean {kind} removed", [f"`{name}`" for name in names])
     section("All gaps in the manuscript", map(describe, report["manuscript"]["pending"]))
     return "\n".join(lines)
 
@@ -162,7 +191,12 @@ def main():
                              "in built-commit.txt. Without that file the base is unavailable")
     parser.add_argument("--check-issues", action="store_true",
                         help="look up each tracking issue with the gh command")
+    parser.add_argument("--lean", type=Path, help="output of lean-declarations.py for this version")
+    parser.add_argument("--lean-base", type=Path,
+                        help="the same for the base. Without that file the base is unavailable")
     args = parser.parse_args()
+    if args.lean_base and not args.lean:
+        parser.error("--lean-base needs --lean")
     try:
         manuscript, fixture = (Document(ROOT, *place) for place in
                                (("main", "book"), ("scaffold", "book/fixtures")))
@@ -181,6 +215,7 @@ def main():
             raise ValueError(f"{args.audit}: the Lean audit failed")
         audited = set(REQUESTED.findall(audit))
         objects = statuses(manuscript, audited)
+        lean_comparison, lean_removed = removed_from_lean(args.lean, args.lean_base)
         # The fixture's notices are permanent samples, so their issue may close.
         problems = check_issues(manuscript.gaps) if args.check_issues else []
     except (OSError, ValueError) as error:
@@ -194,6 +229,7 @@ def main():
         "problems": problems,
         "manuscript": compare(manuscript, bases[0]),
         "fixture": compare(fixture, bases[1]),
+        "lean": {"comparison": lean_comparison, "removed": lean_removed},
         "objects": objects,
     }
     build = ROOT / "book/build"

@@ -32,12 +32,21 @@ def repository_files():
     return sorted(name for name in names if (ROOT / name).is_file() or (ROOT / name).is_symlink())
 
 
+def submodules():
+    """List Git submodules. Git records only a commit for each, not its files."""
+    listing = subprocess.run(["git", "ls-files", "-z", "--stage"], cwd=ROOT, check=True,
+                             stdout=subprocess.PIPE).stdout
+    # Each entry is "mode object stage<tab>path". Mode 160000 marks a submodule.
+    return sorted(entry.split("\t", 1)[1] for entry in listing.decode().split("\0")
+                  if entry.startswith("160000 "))
+
+
 def main():
     names = repository_files()
     # Every listed path and its parents: a link to one of these hides nothing.
     listed = {path for name in names for path in (ROOT / name, *(ROOT / name).parents)
               if path.is_relative_to(ROOT)}
-    errors = []
+    errors = [f"{name}: Git submodule, so Lean files there would go unchecked" for name in submodules()]
     modules = 0
     for name in names:
         path = ROOT / name
