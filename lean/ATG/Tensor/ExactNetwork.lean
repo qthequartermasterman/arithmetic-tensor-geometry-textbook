@@ -114,6 +114,17 @@ theorem flattenB_contract_eq (a : Matrix A (AB × AC) K)
   refine Finset.sum_congr rfl fun z _ => Finset.sum_congr rfl fun y _ => ?_
   ring
 
+/-- **Factoring through the cut at `B`.** Apply the factorization at `A` to the
+redrawn network, then undo the swap in `c`. -/
+theorem flattenB_contract_eq_mul (a : Matrix A (AB × AC) K)
+    (b : Matrix B (AB × BC) K) (c : Matrix C (AC × BC) K) :
+    flattenB (contract a b c) =
+      b * (Matrix.of fun crossing ik =>
+        ∑ y : AC, a ik.1 (crossing.1, y) * c ik.2 (y, crossing.2) :
+          Matrix (AB × BC) (A × C) K) := by
+  rw [flattenB_contract_eq, flattenA_contract_eq_mul]
+  rfl
+
 /-- Redrawing the network with `C` first flattens to the same matrix as
 flattening the original network at `C`. -/
 theorem flattenC_contract_eq (a : Matrix A (AB × AC) K)
@@ -190,6 +201,16 @@ theorem rank_flattenA_sharedLabel (q : ℕ) :
       (flattenA (sharedLabel (K := K) q)) id (fun l => (l, l))
     rw [identity, Matrix.rank_one, Fintype.card_fin] at bound
     exact bound
+
+/-- The flattening for two labels, with columns in the order `(1,1)`, `(1,2)`,
+`(2,1)`, `(2,2)` of the text (labels start at `0` here), and its rank. -/
+theorem flattenA_sharedLabel_two :
+    (flattenA (sharedLabel (K := K) 2)).submatrix id ![(0, 0), (0, 1), (1, 0), (1, 1)] =
+        !![1, 0, 0, 0; 0, 0, 0, 1] ∧
+      (flattenA (sharedLabel (K := K) 2)).rank = 2 := by
+  refine ⟨?_, rank_flattenA_sharedLabel 2⟩
+  ext i l
+  fin_cases i <;> fin_cases l <;> simp [flattenA, sharedLabel]
 
 /-- By symmetry of the tensor, the flattening at `B` is the same matrix. -/
 theorem rank_flattenB_sharedLabel (q : ℕ) :
@@ -286,6 +307,14 @@ theorem sharedLabel_cost_lower_bound (hq : 1 ≤ q)
     Real.logb_mul hAB' hBC'] at logs
   push_cast at logs
   linarith
+
+/-- An exact realization saves at most a quarter of the path's cost `2 log₂ q`. -/
+theorem path_saving_le_quarter (hq : 1 ≤ q) (h : contract a b c = sharedLabel q) :
+    2 * Real.logb 2 q -
+        (Real.logb 2 (Fintype.card AB) + Real.logb 2 (Fintype.card BC) +
+          Real.logb 2 (Fintype.card AC)) ≤
+      (1 / 4 : ℝ) * (2 * Real.logb 2 q) := by
+  linarith [sharedLabel_cost_lower_bound hq h]
 
 end Realization
 

@@ -3,6 +3,7 @@
 import importlib.util
 import io
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -77,9 +78,19 @@ class ArchiveTests(unittest.TestCase):
             stage = self.extract(directory, "source/build.sh", mode=0o755)
             self.assertTrue((stage / "source/build.sh").stat().st_mode & 0o100)
 
+    def test_leaves_out_links_to_review_skills(self):
+        name = "source/.claude/skills/review"
+        with TemporaryDirectory() as directory:
+            stage = self.extract(directory, name, tarfile.SYMTYPE, link="target")
+            self.assertFalse((stage / name).is_symlink())
+
     def test_rejects_unsafe_entries(self):
         cases = [("/absolute", tarfile.REGTYPE), ("../outside", tarfile.REGTYPE),
-                 ("source/../../outside", tarfile.REGTYPE), ("source/link", tarfile.SYMTYPE),
+                 ("source/../../outside", tarfile.REGTYPE),
+                 ("source/link", tarfile.SYMTYPE),
+                 ("source/lean/ATG/Hidden.lean", tarfile.SYMTYPE),
+                 ("source/lean/.claude/skills/link", tarfile.SYMTYPE),
+                 ("source/.claude/skills/../../lean/link", tarfile.SYMTYPE),
                  ("source/hard", tarfile.LNKTYPE), ("source/pipe", tarfile.FIFOTYPE),
                  ("source/device", tarfile.CHRTYPE)]
         for name, kind in cases:
@@ -114,6 +125,34 @@ class OutputTests(unittest.TestCase):
             self.assertEqual((root / "file").read_text(), "keep")
             self.assertEqual(list((root / "empty").iterdir()), [])
             self.assertTrue((root / "dangling").is_symlink())
+
+
+class BookBuildTests(unittest.TestCase):
+    def test_failed_book_build_stops_the_preview(self):
+        with TemporaryDirectory() as directory:
+            root, output = Path(directory) / "repo", Path(directory) / "previews/out"
+            (root / "scripts").mkdir(parents=True)
+            (root / "lean").mkdir()
+            (root / "book").mkdir()
+            (root / "book/main.tex").write_text("stub\n")
+            shutil.copyfile(SCRIPT, root / "scripts" / SCRIPT.name)
+            (root / "scripts/build-book.sh").write_text("echo 'stub book failure' >&2\nexit 1\n")
+            (root / "lean/check-axioms.sh").write_text("echo 'unexpected Lean audit' >&2\nexit 1\n")
+            (root / "lean/lake-manifest.json").write_text('{"packages": []}\n')
+            (root / "lean/lean-toolchain").write_text("stub\n")
+            for args in (["init", "--quiet"], ["add", "."],
+                         ["-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                          "-c", "commit.gpgsign=false", "commit", "--quiet", "--message=test"]):
+                subprocess.run(["git", *args], cwd=root, check=True)
+            result = subprocess.run(
+                [sys.executable, str(root / "scripts" / SCRIPT.name), "0.1.0", str(output)],
+                capture_output=True, text=True, check=False)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertIn("stub book failure", result.stderr)
+            self.assertIn("Preview failed:", result.stderr)
+            self.assertNotIn("unexpected Lean audit", result.stderr)
+            # Neither a result nor a temporary directory is left behind.
+            self.assertEqual(list(output.parent.iterdir()), [])
 
 
 class MathlibTests(unittest.TestCase):
