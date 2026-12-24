@@ -546,7 +546,7 @@ written solutions.
 | `ex:three-summands` | `sent` is the capacity of one wire across the cut around one corner. |
 | `ex:estimate-length` | The average number of crossings is the measure of the lines counted with their crossings, divided by the measure of the lines that meet the square. |
 | `ex:random-slope` | The last part says that lines meeting a disc have equal measure for equal ranges of directions. |
-| `ex:tour-by-lines` | `two_crossings` counts the steps that a line crosses, and `double_cover` integrates the count. |
+| `ex:tour-by-lines` | `two_crossings` counts the steps that a line crosses, and `double_cover` integrates the count in one direction. The proof uses `integral_steps` and `integral_width`, the integrands of `crossings_path` (`claim:crossings-path`) and `linesMeeting_hull` (`thm:lines-meeting-hull`). |
 | `ex:chip-lower-bound`, `ex:chip-three-pins`, `ex:chip-four-pins` | `Connects` says that some connected part of the union of the segments contains all the pins. |
 | `ex:chip-four-pins` | The four cases of the proof are the four quarters that no wire enters. |
 

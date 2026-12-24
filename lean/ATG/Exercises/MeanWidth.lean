@@ -447,13 +447,14 @@ theorem right_triangle {a b c : Plane} (hab : dist a b = 3) (hbc : dist b c = 4)
 
 /-- The regular hexagon with center at the origin and sides of length `s`. Its corners lie on
 the circle of radius `s`, whose mean width is `π s`. The mean width of the hexagon is `3 s`,
-and each of its shadows is at most `2 s` long. -/
+and each of its shadows is at most `2 s` long. Integrating gives `W ≤ π s` without the exact
+value. -/
 theorem hexagon {s : ℝ} (hs : 0 < s) :
     let f : Fin 6 → Plane := ![!₂[s, 0], !₂[s / 2, √3 / 2 * s], !₂[-s / 2, √3 / 2 * s],
       !₂[-s, 0], !₂[-s / 2, -(√3 / 2 * s)], !₂[s / 2, -(√3 / 2 * s)]]
     (∀ i, dist (f i) (f (i + 1)) = s) ∧ (∀ i, dist (f i) 0 = s) ∧
       meanWidth (univ.image f) = 3 * s ∧ (∀ θ, width (univ.image f) θ ≤ 2 * s) ∧
-      3 * s < 2 * Real.pi * s / 2 := by
+      meanWidth (univ.image f) ≤ Real.pi * s ∧ 3 * s < 2 * Real.pi * s / 2 := by
   intro f
   have three : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   have root : ∀ x : ℝ, x = s ^ 2 → √x = s := fun x h => by rw [h, Real.sqrt_sq hs.le]
@@ -473,11 +474,9 @@ theorem hexagon {s : ℝ} (hs : 0 < s) :
     fin_cases i <;> fin_cases j <;> first | exact absurd hij (by decide) | skip
     all_goals fin_cases k <;> first | exact absurd hjk (by decide) | skip
     all_goals simp [f, turn]; nlinarith)
-  refine ⟨sides, radius, ?_, fun θ => ?_, ?_⟩
-  · rw [half]
-    simp only [sides, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
-    push_cast; ring
-  · obtain ⟨x, hx, y, hy, e, -⟩ := exists_ends ⟨f 0, mem_image_of_mem f (mem_univ 0)⟩ θ
+  have bound : ∀ θ, width (univ.image f) θ ≤ 2 * s := by
+    intro θ
+    obtain ⟨x, hx, y, hy, e, -⟩ := exists_ends ⟨f 0, mem_image_of_mem f (mem_univ 0)⟩ θ
     obtain ⟨i, -, rfl⟩ := mem_image.mp hx
     obtain ⟨j, -, rfl⟩ := mem_image.mp hy
     have hi := abs_coord_le θ (f i)
@@ -485,7 +484,13 @@ theorem hexagon {s : ℝ} (hs : 0 < s) :
     rw [← dist_zero_right, radius] at hi hj
     rw [e]
     linarith [le_abs_self (coord θ (f i)), neg_abs_le (coord θ (f j))]
-  · nlinarith [Real.pi_gt_three]
+  refine ⟨sides, radius, ?_, bound, ?_, by nlinarith [Real.pi_gt_three]⟩
+  · rw [half]
+    simp only [sides, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
+    push_cast; ring
+  · have := integral_mono (continuous_width (univ.image f)) continuous_const bound
+    rw [integral_width, intervalIntegral.integral_const, smul_eq_mul] at this
+    linarith
 
 /-- The tour with a dent. Its last corner lies inside the rectangle of the others, so the mean
 width is that of the rectangle, and half the length is larger. -/

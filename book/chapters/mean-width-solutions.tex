@@ -125,7 +125,7 @@ Half the perimeter is $\frac12(3+4+5)=6$. The cost is at least $6n$. The path al
 \solutionfor{ex:hexagon}
 \draftgap{Correspondence review pending}{47}
 The perimeter is $6s$, so $W=3s$. The corners lie on a circle of radius $s$, which has mean width $\pi s>3s$. The hexagon had to be smaller: it lies inside the disc, so each of its shadows is at most $2s$ long, the
-length of the disc's shadow, and we integrate.
+length of the disc's shadow. Integrating gives $W\le\pi s$.
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:dent}]
@@ -196,7 +196,8 @@ half the length.
 \solutionfor{ex:adding-a-corner}
 \draftgap{Correspondence review pending}{47}
 The edge from $a$ to $b$ is replaced by the edges from $a$ to $z$ and from $z$ to $b$. By Object~\ref{thm:half-perimeter} the mean width
-grows by $\frac12(|a-z|+|z-b|-|a-b|)$. Rule 3 with the old corners as $V$ and $V'=\{a,z,b\}$ has $V\cap V'=\{a,b\}$. It says that the mean width grows by at
+grows by $\frac12(|a-z|+|z-b|-|a-b|)$. Let $V$ be the set of old corners and
+$V'=\{a,z,b\}$. Both sets contain $a$ and $b$, so $W(V\cap V')\ge|a-b|$ by rules 1 and 2. Rule 3 then says that the mean width grows by at
 most $W(\{a,z,b\})-|a-b|$. With rule 5 this is at most the same number. So both rules hold with equality here.
 \end{solution}
 
@@ -370,6 +371,6 @@ meet this segment at $(k,r)$. Choose the vertical line at $p$ so that it meets e
 horizontal segment, so $h\ne r$.
 
 The two lines divide the plane into four quarters with one pin in each. The wires pass between left and right only at $(p,h)$, which joins either the two upper or the two lower
-quarters. They pass between top and bottom only at $(k,r)$, which joins either the two left or the two right quarters. So among the four borders between neighboring quarters, the wires cross only two.
-Joining four quarters takes at least three crossings of borders, so some pin is not connected to the others. This is a contradiction.
+quarters. They pass between top and bottom only at $(k,r)$, which joins either the two left or the two right quarters. One quarter is in neither of these pairs: it lies in the other row and in the other column. No wire enters it from another quarter, but it
+holds a pin. So this pin is not connected to the others. This is a contradiction.
 \end{solution}
