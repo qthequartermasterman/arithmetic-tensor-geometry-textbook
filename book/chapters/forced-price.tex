@@ -218,7 +218,7 @@ set, then $\delta(\{(1-t)x_i+ty_i\})\le(1-t)\,\delta(\{x_i\})+t\,\delta(\{y_i\})
 \item \emph{Triangle.} $\delta(\{a,b,c\})\le\frac12(|a-b|+|b-c|+|c-a|)$.
 \end{enumerate}
 In rule~4 the points may collide, and then the set has fewer elements. These are the hypotheses of
-the Lean structure \texttt{ATG.Geometry.PlanarPrice.IsLabelPrice}.
+the Lean structure \texttt{IsLabelPrice} in the module \texttt{ATG.Geometry.PlanarPrice}.
 
 \begin{bookobject}[The price of a shared label obeys the rules: recent]
 \objectidentity{thm:rules-from-flat}{ATG.Geometry.ForcedPrice.isLabelPrice}
@@ -633,10 +633,10 @@ $C=\sum_{i<k}|v_i-v_{i+1}|$, which does not depend on $w$.
 
 \emph{Convexity.} Suppose $\delta(V+w)>\delta(V)$, and let $N\ge1$. Move every point $v$ of $V$ to
 $v+(N+1)w$. At time $t=\frac1{N+1}$ the set is $V+w$, so rule~4 gives
-\[
- \delta(V+w)\le\Bigl(1-\frac1{N+1}\Bigr)\delta(V)+\frac1{N+1}\,\delta\bigl(V+(N+1)w\bigr)
- \le\frac N{N+1}\,\delta(V)+\frac C{N+1} .
-\]
+\begin{align*}
+ \delta(V+w)&\le\Bigl(1-\frac1{N+1}\Bigr)\delta(V)+\frac1{N+1}\,\delta\bigl(V+(N+1)w\bigr)\\
+ &\le\frac N{N+1}\,\delta(V)+\frac C{N+1} .
+\end{align*}
 Hence $(N+1)\bigl(\delta(V+w)-\delta(V)\bigr)\le C-\delta(V)$ for every $N$, which is impossible for
 large $N$. So $\delta(V+w)\le\delta(V)$. Applied to $V+w$ and $-w$ this gives the reverse inequality.
 \end{proof}
@@ -1019,4 +1019,173 @@ $\frac{3\sqrt3}2\approx2.60$. Conclude that rule~5 cannot be dropped.
 \section{Optional application: sums of networks at many sites}
 \label{sec:sums-many-sites}
 
-%%SEC3%%
+\emph{No later chapter depends on this section.} Chapter~6 bounded the cost of an \emph{exact}
+network that shares a label at a finite set $V$ of people, with relays allowed, by averaging the cut
+inequalities over all lines (Object~\ref{thm:averaging-cuts}). For sums of networks the cut
+inequalities say too little (Object~\ref{prop:cuts-cannot-see}). Under the assumption of this
+chapter we can treat sums at any finite set of people.
+
+Let $V$ be a finite set of at least two points, the \emph{people}. A network in the sense of
+Object~\ref{def:ch3-network} has its sites at distinct points of the plane, among them the people;
+the other sites are \emph{relays}. Its contraction \emph{realizes} $G_V(q)$ if each person has $q$
+output values, each relay has one, and the contraction equals $G_V(q)$ with the space $K$ at the
+relays. The \emph{cost} of the network is $\sum_e|e|\log d_e$, where $|e|$ is the length of the wire
+$e$ and $d_e$ its dimension.
+
+\begin{bookobject}[Networks are restrictions of their wires: classical]
+\objectidentity{lem:plane-network-wires}{ATG.Geometry.ForcedPrice.contract_le_wires}
+\draftgap{Lean proof and correspondence review pending}{48}
+The contraction of a network is a restriction of the product of its wires, each placed at its two
+ends. Under Object~\ref{assume:planar-flat}, its price is at most the cost of the network.
+\end{bookobject}
+
+\begin{proof}
+In the product of the wires, a site $v$ holds the basis vector $e_{x|_v}$ for each way $x$ of giving
+the wires values, where $x|_v$ lists the values on the wires at $v$. Apply at $v$ the linear map that
+sends $e_{x|_v}$ to $\sum_{i_v}t^{(v)}_{i_v,x|_v}\,e_{i_v}$. The result has coefficient
+$\sum_x\prod_vt^{(v)}_{i_v,x|_v}$, which is the contraction. This is the proof of
+Object~\ref{lem:network-wires} for any graph. Prices do not increase under restriction and add over
+products, and a wire costs $|e|\log d_e$ by Object~\ref{prop:flat-label-price}.
+\end{proof}
+
+\begin{bookobject}[Sums of networks at many sites: recent]
+\objectidentity{thm:sums-many-sites}{ATG.Geometry.ForcedPrice.sum_cost_ge_meanWidth}
+\draftgap{Depends on Object~\ref{assume:planar-flat}. Lean proof and correspondence review pending}{48}
+Assume Object~\ref{assume:planar-flat}. Suppose a sum of $m$ networks realizes $G_V(q)$, and all
+their sites lie in a finite set $S$ of points. Then
+\[
+ W(V)\log q\le\max_r\mathrm{cost}_r+W(S)\log m .
+\]
+If every relay lies in the convex hull of $V$, the largest cost is at least $W(V)(\log q-\log m)$.
+\end{bookobject}
+
+\begin{proof}
+Let $T_1,\dots,T_m$ be the contractions, placed in $S$, and let $F=F_S$ and $c=c_S=W(S)$, using
+Objects~\ref{prop:flat-label-price} and~\ref{thm:forced-price}. They have the same spaces as
+$G_V(q)$, so by Object~\ref{lem:sum-restriction} their sum is a restriction of their direct sum. Hence
+\[
+ F(G_V(q))\le\sum_rF(T_r)\le m\max_rF(T_r)\le m\max_r2^{\mathrm{cost}_r/c},
+\]
+where the last step is Object~\ref{lem:plane-network-wires}. Take logarithms and multiply by $c$. The
+left side becomes $H(G_V(q))=W(V)\log q$. If the relays lie in the hull of $V$, then $W(S)=W(V)$ by
+Object~\ref{claim:mean-width-hull}.
+\end{proof}
+
+For the unit triangle without relays this is Object~\ref{cor:forced-sums}. For a single network,
+$m=1$, it is the bound of Chapter~6, and then relays may be anywhere. For example, a sum of $m$
+networks at the corners of the unit square that realizes a label with $q$ values has a summand of cost
+at least $2(\log q-\log m)$, even with relays inside the square.
+
+\paragraph{Sources.} The bound for ordinary sums is in the paragraph ``Ordinary sums'' of Section~2.2 of~\cite{OpenAI2026Euclidean},
+and the paper uses it with the formula for shared labels, as here. The statement with relays and the
+examples are arranged for this book.
+
+\paragraph{Recap.} Under the assumption, a sum of $m$ networks that shares a label at $V$ needs a
+summand whose wires, weighted by their lengths, carry at least $W(V)(\log q-\log m)$ bits, as long
+as its relays stay in the hull of $V$. The correction $\log m$ is needed, because $q$ networks
+without wires realize the label.
+
+\begin{sectionexercises}
+\begin{exercise}
+\objectidentity{ex:square-sums}{ATG.Exercises.ForcedPrice.square_sums}
+\draftgap{Lean solution pending}{48}
+(Difficulty 1.) A sum of $m=2^{n/4}$ networks at the corners of the unit square, without relays,
+realizes a label with $2^n$ values. Bound its largest cost from below.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:hexagon-sums}{ATG.Exercises.ForcedPrice.hexagon_sums}
+\draftgap{Lean solution pending}{48}
+(Difficulty 1.) Eight networks at the corners of a regular hexagon with sides $1$ add up to a label
+with $2^{30}$ values. Bound the largest cost from below.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:cable-free-many}{ATG.Exercises.ForcedPrice.cable_free_many}
+\draftgap{Lean solution pending}{48}
+(Difficulty 2.) For any finite set $V$ of at least two points, show that $G_V(q)$ is a sum of $q$
+networks without wires. Check that Object~\ref{thm:sums-many-sites} is an equality for this sum.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:star-sums}{ATG.Exercises.ForcedPrice.star_sums}
+\draftgap{Lean solution pending}{48}
+(Difficulty 2.) Exercise~\ref{ex:relay-star} joined a relay at the centre of the unit triangle to the
+three corners. What is the cost per bit of that network? What does
+Object~\ref{thm:sums-many-sites} say about sums of $m$ networks with relays inside the triangle?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:far-relay}{ATG.Exercises.ForcedPrice.far_relay}
+\draftgap{Lean solution pending}{48}
+(Difficulty 2.) Let $V=\{(0,0),(1,0)\}$ and allow one relay at $(0,h)$ with $h>0$. Compute $W(S)$
+for $S=V\cup\{(0,h)\}$. What does Object~\ref{thm:sums-many-sites} give for $m=1$ and for $m=2$?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:two-labels}{ATG.Exercises.ForcedPrice.two_labels}
+\draftgap{Lean solution pending}{48}
+(Difficulty 2.) Under Object~\ref{assume:planar-flat}, find the price of the product, grouped by
+site, of a label with $q$ values shared at $V$ and a label with $q'$ values shared at $V'$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:ordinary-sum}{ATG.Exercises.ForcedPrice.ordinary_sum}
+\draftgap{Lean solution pending}{48}
+(Difficulty 3.) Let $T_1,\dots,T_m$ be nonzero tensors with the same spaces, placed in a finite set
+$S$ of at least two points, and suppose $T=\sum_rT_r\ne0$. Show that
+\[
+ H(T)\le c_S\log\sum_r2^{H(T_r)/c_S}\le\max_rH(T_r)+c_S\log m .
+\]
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:triangle-345}{ATG.Exercises.ForcedPrice.triangle_345}
+\draftgap{Lean solution pending}{48}
+(Difficulty 3.) The people stand at the corners of a triangle with sides $3$, $4$ and $5$. A sum of $m$
+networks without relays realizes a label with $q$ values. Show that some summand has
+$3\log d_3+4\log d_4+5\log d_5\ge6(\log q-\log m)$, where $d_\ell$ is the dimension of the side of
+length $\ell$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:regular-polygon}{ATG.Exercises.ForcedPrice.regular_polygon}
+\draftgap{Lean solution pending}{48}
+(Difficulty 3.) Place $n\ge3$ people at the corners of a regular polygon inscribed in the unit circle.
+Find $W(V)$ and its limit as $n\to\infty$. Compare it with the cost per bit of the network that joins
+the people along $n-1$ sides of the polygon, each wire with the dimension $q$ of the label.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:prices-beat-cuts}{ATG.Exercises.ForcedPrice.prices_beat_cuts}
+\draftgap{Lean solution pending}{48}
+(Difficulty 4.) In Object~\ref{prop:cuts-cannot-see}, three networks on the unit triangle, each with a
+single cable of dimension $d-1$, satisfy the cut inequalities for a shared label with $2d-1$ values.
+Under Object~\ref{assume:planar-flat}, show that for $d\ge3$ no sum of three networks with these costs
+realizes $\Delta_3(2d-1)$.
+\end{exercise}
+\end{sectionexercises}
+
+\section*{Looking back}
+\addcontentsline{toc}{section}{Looking back}
+
+\paragraph{Chapter summary.} We assumed one thing about tensors placed in the plane: their prices
+come from spectral points, a wire costs its length, and prices are convex when all the legs move at
+once. From this the price per bit of a shared label obeys five rules. The triangle rule comes from
+the networks of Chapter~4, and the copying rule from a restriction followed by two steps that drop
+the terms of positive weight. Any function obeying the five rules is the mean width. So a label shared
+at the corners of a convex polygon costs half its perimeter per bit, one spectral point prices all
+subsets of a finite planar set, and a sum of fewer than exponentially many networks on the unit
+triangle cannot beat $\frac32$ per bit.
+
+\paragraph{History and further reading.} Strassen introduced spectral points to study large tensor
+powers~\cite{Strassen1988Spectrum}, and Chapter~5 used his support functional. The idea of placing
+the sites of a tensor in a geometric space, and of asking that wires cost their lengths, is from the
+recent preprint~\cite{OpenAI2026Euclidean}. Its main theorem gives the mean width in every
+dimension, and even in infinite-dimensional Hilbert spaces. Most of the paper proves that the
+spectral flats we assumed exist. The formula for the mean width of a convex polygon goes back at
+least to Crofton~\cite{Crofton1868}, and Chapter~6 gives its history.
+
+\paragraph{Where this leads.} Chapter~9 uses Object~\ref{thm:planar-spectral-point} for the sunflower
+problem. Chapter~8 treats other dimensions, where the polygon argument of this chapter no longer
+applies and the paper's approximation by triangles is needed.

@@ -299,10 +299,11 @@ $\sin\theta$ integrate to $0$ over a full turn, both alone and multiplied by $\c
 By translation we may take $a=0$, and write $b=|b|u_\varphi$. Then
 $h(\theta)=|b|\max(\cos(\theta-\varphi),0)$. Put $\psi=\theta-\varphi$. Since
 $\cos3\theta=\cos3\psi\cos3\varphi-\sin3\psi\sin3\varphi$,
-\[
+\begin{align*}
  \int_0^{2\pi}\max(\cos\psi,0)\cos3\theta\,d\theta
- =\cos3\varphi\cdot0-\sin3\varphi\int_0^{2\pi}\max(\cos\psi,0)\sin3\psi\,d\psi=0,
-\]
+ &=\cos3\varphi\cdot0-\sin3\varphi\int_0^{2\pi}\max(\cos\psi,0)\sin3\psi\,d\psi\\
+ &=0,
+\end{align*}
 where the last integral vanishes because its integrand is odd in $\psi$. Also
 $\int_0^{2\pi}\max(\cos\psi,0)\,d\psi=2$. So $\delta(\{a,b\})=\frac12|b|\cdot2=|b|$.
 \end{solution}
@@ -313,11 +314,11 @@ $\int_0^{2\pi}\max(\cos\psi,0)\,d\psi=2$. So $\delta(\{a,b\})=\frac12|b|\cdot2=|
 \draftgap{Lean solution and correspondence review pending}{48}
 For $|\theta|\le\frac\pi3$ the nearest corner is the one at angle $0$, so $h_V(\theta)=\cos\theta$,
 and $h_V$ repeats with period $\frac{2\pi}3$, as does $\cos3\theta$. Hence
-\[
- \int_0^{2\pi}h_V\,d\theta=3\int_{-\pi/3}^{\pi/3}\cos\theta\,d\theta=3\sqrt3,\qquad
- \int_0^{2\pi}h_V\cos3\theta\,d\theta=\frac32\int_{-\pi/3}^{\pi/3}(\cos2\theta+\cos4\theta)\,d\theta
+\begin{align*}
+ \int_0^{2\pi}h_V\,d\theta&=3\int_{-\pi/3}^{\pi/3}\cos\theta\,d\theta=3\sqrt3,\\
+ \int_0^{2\pi}h_V\cos3\theta\,d\theta&=\frac32\int_{-\pi/3}^{\pi/3}(\cos2\theta+\cos4\theta)\,d\theta
  =\frac{3\sqrt3}8 .
-\]
+\end{align*}
 So $\delta(V)=\frac{3\sqrt3}2+\frac{3\sqrt3}{16}$. For $-V$, $h_{-V}(\theta)=h_V(\theta+\pi)$ and
 $\cos3\theta=-\cos3(\theta+\pi)$, so the second term changes sign. The sides have length $\sqrt3$,
 so half the perimeter is $\frac{3\sqrt3}2$. By parts (a) and (b), $\delta$ satisfies rules 1 to 4,
@@ -326,4 +327,94 @@ Object~\ref{thm:forced-price} fails. The one-sided function $h_V$ matters here. 
 $h_V(\theta)+h_V(\theta+\pi)$ in its place the extra term would cancel.
 \end{solution}
 
-%%SOL3%%
+\begin{solution}[Exercise~\ref{ex:square-sums}]
+\objectidentity{sol:square-sums}{ATG.Exercises.ForcedPrice.square_sums}
+\solutionfor{ex:square-sums}
+\draftgap{Lean solution and correspondence review pending}{48}
+Here $W(V)=2$, $\log q=n$ and $\log m=\frac n4$, so some summand costs at least
+$2\cdot\frac{3n}4=\frac32n$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:hexagon-sums}]
+\objectidentity{sol:hexagon-sums}{ATG.Exercises.ForcedPrice.hexagon_sums}
+\solutionfor{ex:hexagon-sums}
+\draftgap{Lean solution and correspondence review pending}{48}
+Here $W(V)=3$, $\log q=30$ and $\log m=3$, so the largest cost is at least $3\cdot27=81$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:cable-free-many}]
+\objectidentity{sol:cable-free-many}{ATG.Exercises.ForcedPrice.cable_free_many}
+\solutionfor{ex:cable-free-many}
+\draftgap{Lean solution and correspondence review pending}{48}
+For $r=1,\dots,q$ let network $r$ have no wires, and let every person output the basis vector $e_r$.
+Its contraction is $E_V(r)$, and the sum over $r$ is $G_V(q)$. Every cost is $0$ and $S=V$, so the
+theorem says $W(V)\log q\le0+W(V)\log q$, which is an equality.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:star-sums}]
+\objectidentity{sol:star-sums}{ATG.Exercises.ForcedPrice.star_sums}
+\solutionfor{ex:star-sums}
+\draftgap{Lean solution and correspondence review pending}{48}
+The centre is at distance $1/\sqrt3$ from each corner, so the three wires of dimension $q$ cost
+$3\cdot\frac1{\sqrt3}\log q=\sqrt3\log q$, about $1.73$ per bit. For sums of $m$ networks with relays
+inside the triangle, some summand costs at least $\frac32(\log q-\log m)$. So relays in the triangle
+do not help a sum of few networks to beat $\frac32$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:far-relay}]
+\objectidentity{sol:far-relay}{ATG.Exercises.ForcedPrice.far_relay}
+\solutionfor{ex:far-relay}
+\draftgap{Lean solution and correspondence review pending}{48}
+The three points form a right triangle with legs $1$ and $h$, so
+$W(S)=\frac12\bigl(1+h+\sqrt{1+h^2}\bigr)$. For $m=1$ the theorem gives $\log q\le\mathrm{cost}$,
+whatever $h$ is. For $m=2$ it gives $\log q\le\max_r\mathrm{cost}_r+W(S)$, which gets weaker as $h$
+grows. The theorem does not say that a distant relay helps, only that this proof charges for it.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:two-labels}]
+\objectidentity{sol:two-labels}{ATG.Exercises.ForcedPrice.two_labels}
+\solutionfor{ex:two-labels}
+\draftgap{Lean solution and correspondence review pending}{48}
+Place both in $S=V\cup V'$, choosing one more point if $S$ has only one. The spectral point $F_S$ is
+multiplicative, so prices add, and the price is $W(V)\log q+W(V')\log q'$ by
+Object~\ref{thm:forced-price}.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:ordinary-sum}]
+\objectidentity{sol:ordinary-sum}{ATG.Exercises.ForcedPrice.ordinary_sum}
+\solutionfor{ex:ordinary-sum}
+\draftgap{Lean solution and correspondence review pending}{48}
+By Object~\ref{lem:sum-restriction}, $T$ is a restriction of the direct sum of the $T_r$, so
+$F_S(T)\le\sum_rF_S(T_r)$, and $F_S(T_r)=2^{H(T_r)/c_S}$ by Property~1. Take logarithms and multiply
+by $c_S$ for the first inequality. For the second, the sum is at most $m$ times its largest term.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:triangle-345}]
+\objectidentity{sol:triangle-345}{ATG.Exercises.ForcedPrice.triangle_345}
+\solutionfor{ex:triangle-345}
+\draftgap{Lean solution and correspondence review pending}{48}
+The mean width of the triangle is half its perimeter, $6$. With no relays $S=V$, and
+Object~\ref{thm:sums-many-sites} gives some summand with cost
+$3\log d_3+4\log d_4+5\log d_5\ge6(\log q-\log m)$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:regular-polygon}]
+\objectidentity{sol:regular-polygon}{ATG.Exercises.ForcedPrice.regular_polygon}
+\solutionfor{ex:regular-polygon}
+\draftgap{Lean solution and correspondence review pending}{48}
+Each side has length $2\sin\frac\pi n$, so $W(V)=n\sin\frac\pi n$, which tends to $\pi$, half the
+circumference of the circle. The path along $n-1$ sides realizes the label, because each person passes
+the label on, and it costs $2(n-1)\sin\frac\pi n$ per bit. This is $\frac{2(n-1)}n$ times $W(V)$, so
+for large $n$ it is almost twice the price.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:prices-beat-cuts}]
+\objectidentity{sol:prices-beat-cuts}{ATG.Exercises.ForcedPrice.prices_beat_cuts}
+\solutionfor{ex:prices-beat-cuts}
+\draftgap{Lean solution and correspondence review pending}{48}
+Each network costs $\log(d-1)$. If three such networks realized $\Delta_3(2d-1)$,
+Object~\ref{cor:forced-sums} would give $\log(d-1)\ge\frac32\bigl(\log(2d-1)-\log3\bigr)$, that is,
+$27(d-1)^2\ge(2d-1)^3$. For $d=3$ this says $108\ge125$, which is false. The difference
+$(2d-1)^3-27(d-1)^2$ has derivative $6(2d-1)^2-54(d-1)$, which is positive for $d\ge3$, so the
+inequality fails for every $d\ge3$. The cuts cannot rule out these networks, but the price can.
+\end{solution}
