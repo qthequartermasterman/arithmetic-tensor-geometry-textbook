@@ -565,3 +565,119 @@ most $r/\sqrt2$ on $\Sigma$. Comparing the thresholds: for $j=11$ they are about
 $94928$ and $54359$. So $r=2^{12}$ is the least power of two for which the transfer threshold is smaller, and from then
 on the determinant threshold grows exponentially in $j$ while the other grows linearly.
 \end{solution}
+
+\begin{solution}[Exercise~\ref{ex:liouville-577}]
+\objectidentity{sol:liouville-577}{ATG.Exercises.NumberFields.liouville_577}
+\solutionfor{ex:liouville-577}
+\draftgap{Lean solution and correspondence review pending}{91}
+$577^2-2\cdot408^2=332929-332928=1$, so $|\sqrt2-577/408|=\frac1{408^2(577/408+\sqrt2)}\approx2.124\times10^{-6}$. The bound is
+$\frac1{(2\sqrt2+1)\cdot408^2}\approx1.569\times10^{-6}$, which is smaller, as it must be.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:liouville-cube-root}]
+\objectidentity{sol:liouville-cube-root}{ATG.Exercises.NumberFields.liouville_cube_root}
+\solutionfor{ex:liouville-cube-root}
+\draftgap{Lean solution and correspondence review pending}{91}
+Let $\gamma=\sqrt[3]2$. If $|\gamma-p/q|>1$ there is nothing to prove with $c\le1$. Otherwise $u=p/q\in[\gamma-1,\gamma+1]$, and
+$|p^3-2q^3|\ge1$ because $\gamma$ is irrational. Since $p^3-2q^3=q^3(u-\gamma)(u^2+\gamma u+\gamma^2)$ and
+$u^2+\gamma u+\gamma^2\le(\gamma+1)^2+\gamma(\gamma+1)+\gamma^2\approx9.542$ on that interval, we get
+$|\gamma-p/q|\ge1/(9.55q^3)$. So $c=\frac1{10}$ works. For $p/q=\frac54$: $|\gamma-1.25|\approx0.00992$, while
+$\frac1{10\cdot64}\approx0.00156$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:liouville-golden}]
+\objectidentity{sol:liouville-golden}{ATG.Exercises.NumberFields.liouville_golden}
+\solutionfor{ex:liouville-golden}
+\draftgap{Lean solution and correspondence review pending}{91}
+$N(p-q\varphi)=(p-q\varphi)(p-q\varphi')=p^2-pq-q^2$, a nonzero integer since $\varphi$ is irrational. If $|\varphi-p/q|\le1$, then
+$|p-q\varphi'|=q|p/q-\varphi'|\le q(1+\varphi-\varphi')=q(1+\sqrt5)$, so $|p-q\varphi|\ge1/(q(1+\sqrt5))$ and
+$|\varphi-p/q|\ge1/((1+\sqrt5)q^2)$. For $8/5$: $0.01803\ge0.01236$. For $13/8$: $0.00697\ge0.00483$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:one-by-one-transfer}]
+\objectidentity{sol:one-by-one-transfer}{ATG.Exercises.NumberFields.one_by_one_transfer}
+\solutionfor{ex:one-by-one-transfer}
+\draftgap{Lean solution and correspondence review pending}{91}
+By Object~\ref{prop:conjugates-product}, $D^{-d}\le\prod_\tau|\tau(x)|\le2^{-Q|\Sigma|}2^{h(d-|\Sigma|)}$. Taking logarithms and dividing
+by $d$, $-\log D\le-\rho Q+(1-\rho)h\le-\rho Q+h$, so $\rho Q\le h+\log D$. For $x=\frac{3+2\sqrt2}6$ we may take $D=6$, $h=0$,
+$\Sigma=\{\sigma\}$ and $\rho=\frac12$, so $Q\le2\log6\approx5.17$; in fact $|\sigma(x)|\approx0.0286=2^{-5.13}$, so the bound is
+nearly attained.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:mathlib-form}]
+\objectidentity{sol:mathlib-form}{ATG.Exercises.NumberFields.mathlib_form}
+\solutionfor{ex:mathlib-form}
+\draftgap{Lean solution and correspondence review pending}{91}
+Given $p$ and $q\ge1$, take $a=p$ and $b=q-1$. Then $1\le q^{\deg f}|\alpha-p/q|A$, that is, $|\alpha-p/q|\ge A^{-1}q^{-\deg f}$.
+With $f$ the minimal polynomial this is Object~\ref{thm:liouville} with $c=1/A$. For a general $f$ the exponent $\deg f$ may
+exceed $n$, so the statement is weaker, but it is easier to apply: one needs some integer polynomial vanishing at $\alpha$,
+not the minimal one. The proof uses the mean value theorem for $f$ near $\alpha$, where $f$ has no other root, together
+with $|f(p/q)|\ge q^{-\deg f}$ when $f(p/q)\ne0$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:dirichlet}]
+\objectidentity{sol:dirichlet}{ATG.Exercises.NumberFields.dirichlet}
+\solutionfor{ex:dirichlet}
+\draftgap{Lean solution and correspondence review pending}{91}
+Divide $[0,1)$ into $Q$ intervals of length $\frac1Q$. Two of the $Q+1$ fractional parts $\{j\alpha\}$, $0\le j\le Q$, lie in one
+interval, say for $j<j'$. Then $q=j'-j\in[1,Q]$ and $p=\lfloor j'\alpha\rfloor-\lfloor j\alpha\rfloor$ give $|q\alpha-p|<\frac1Q$, so
+$|\alpha-p/q|<\frac1{qQ}\le\frac1{q^2}$. If only finitely many $p/q$ satisfied this, then $\min|q\alpha-p|$ over them would be
+positive, since $\alpha$ is irrational; choosing $Q$ larger than its reciprocal gives a new fraction, a contradiction.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:liouville-constant}]
+\objectidentity{sol:liouville-constant}{ATG.Exercises.NumberFields.liouville_constant}
+\solutionfor{ex:liouville-constant}
+\draftgap{Lean solution and correspondence review pending}{91}
+The parts give the classical example of a Liouville number.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:liouville-constant-close}]
+\objectidentity{sol:liouville-constant-close}{ATG.Exercises.NumberFields.liouville_constant_close}
+\solutionfor{ex:liouville-constant-close}
+\draftgap{Lean solution and correspondence review pending}{91}
+$L-p/q=\sum_{k>N}10^{-k!}$, which is positive and at most $10^{-(N+1)!}\sum_{i\ge0}10^{-i}<2\cdot10^{-(N+1)!}$, since
+$(k+1)!-k!\ge1$. And $10^{-(N+1)!}=(10^{N!})^{-(N+1)}=q^{-(N+1)}$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:liouville-constant-transcendental}]
+\objectidentity{sol:liouville-constant-transcendental}{ATG.Exercises.NumberFields.liouville_constant_transcendental}
+\solutionfor{ex:liouville-constant-transcendental}
+\draftgap{Lean solution and correspondence review pending}{91}
+If $L$ were algebraic of degree $n\ge2$, Object~\ref{thm:liouville} would give $c/q^n\le L-p/q<2/q^{N+1}$ for every $N$, so
+$c<2q^{n-N-1}$, which tends to $0$ as $N\to\infty$. If $L=u/v$ were rational, then $L\ne p/q$ by the first part, so
+$|L-p/q|\ge\frac1{vq}$, contradicting $L-p/q<2q^{-(N+1)}$ for large $N$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:exponent-compare}]
+\objectidentity{sol:exponent-compare}{ATG.Exercises.NumberFields.exponent_compare}
+\solutionfor{ex:exponent-compare}
+\draftgap{Lean solution and correspondence review pending}{91}
+$\frac n2+1<n$ exactly when $n>2$. For $n=2$ both exponents are $2$, and by Exercise~\ref{ex:dirichlet} no exponent below $2$
+is possible, so Liouville's theorem is already optimal for quadratic irrationals.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:effective-search}]
+\objectidentity{sol:effective-search}{ATG.Exercises.NumberFields.effective_search}
+\solutionfor{ex:effective-search}
+\draftgap{Lean solution and correspondence review pending}{91}
+Let $\gamma=\sqrt[3]2$. Then $p^3-2q^3=(p-\gamma q)(p^2+\gamma pq+\gamma^2q^2)$ and
+$p^2+\gamma pq+\gamma^2q^2=(p+\gamma q/2)^2+\frac34\gamma^2q^2\ge\frac34\gamma^2q^2\approx1.19q^2$. So $|p-\gamma q|\le5/(1.19q^2)$ and
+$|\gamma-p/q|\le4.2/q^3$. Liouville gives $|\gamma-p/q|\ge0.1/q^3$, which is compatible with this for every $q$, so it bounds
+nothing. A bound $|\gamma-p/q|\ge c''/q^\mu$ with $\mu<3$ would give $q^{3-\mu}\le4.2/c''$, an explicit bound on $q$ if $c''$ is
+explicit, after which a finite search finds all solutions. If $c''$ exists but cannot be computed, we still learn that
+$q$ is bounded, so there are finitely many solutions, but not how far to search.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:liouville-from-norms}]
+\objectidentity{sol:liouville-from-norms}{ATG.Exercises.NumberFields.liouville_from_norms}
+\solutionfor{ex:liouville-from-norms}
+\draftgap{Lean solution and correspondence review pending}{91}
+If $f=\sum_ia_ix^i$ with $a_n=a$, then $a\alpha$ is a root of $a^{n-1}f(y/a)=y^n+a_{n-1}y^{n-1}+a_{n-2}ay^{n-2}+\dots$, a monic
+integer polynomial, so $a\alpha\in\mathcal O_K$. Hence $D x=aq\alpha-ap\in\mathcal O_K$ with $D=aq$, and $x\ne0$ since $\alpha$ is
+irrational. We may assume $|\alpha-p/q|\le1$; then $|\tau(x)|\le|\tau(\alpha)|+|\alpha|+1\le2^h$ for a constant $h$ depending only on
+$\alpha$. With $\Sigma$ the one real embedding, $\rho=\frac1n$, and $2^{-Q}=|\alpha-p/q|$, the exercise gives
+$Q\le n(h+\log a+\log q)$, that is, $|\alpha-p/q|\ge(2^ha)^{-n}q^{-n}$. Exercise~\ref{ex:one-by-one-transfer} did not use $\iota$
+at all: the nonvanishing of $x$ was assumed directly. The assumption $\iota\notin\Sigma$ matters only in the transfer theorem,
+where $\iota$ is the place at which $T$ is close to $X$.
+\end{solution}

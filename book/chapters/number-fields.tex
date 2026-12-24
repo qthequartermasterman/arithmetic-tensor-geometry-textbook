@@ -1231,3 +1231,204 @@ $h=\frac12\log r+1$? Find the least $r$, a power of two, for which the threshold
 smaller.
 \end{exercise}
 \end{sectionexercises}
+
+\section{Optional: rational approximation}
+\label{sec:rational-approximation}
+
+\noindent\textit{This section is optional. Nothing later depends on it. It needs only Section~\ref{sec:fields-trace}.}
+
+The norm argument of Object~\ref{prop:conjugates-product} is a century and a half older than tensors. It is how
+Liouville proved that algebraic numbers cannot be approximated too well by rationals, and how he produced the first
+explicit transcendental numbers~\cite{Liouville1851}. We have not opened Liouville's papers for this draft, so the
+historical attributions in this section are pending.
+
+\begin{bookobject}[Liouville's theorem: classical]
+\objectidentity{thm:liouville}{Liouville.exists_pos_real_of_irrational_root}
+\draftgap{Mathlib statement differs in form; correspondence review pending; historical source not yet opened}{91}
+Let $\alpha$ be a real algebraic number of degree $n\ge2$. There is $c>0$ such that $|\alpha-p/q|\ge c/q^n$ for all
+integers $p$ and $q\ge1$.
+\end{bookobject}
+
+\begin{proof}
+Let $f=a\prod_\tau(x-\tau(\alpha))\in\mathbb Z[x]$ be the minimal polynomial of $\alpha$ with integer coefficients and leading
+coefficient $a\ge1$, and let $K=\mathbb Q(\alpha)$ with the embedding $\iota$ that sends $\alpha$ to the real number $\alpha$. If
+$|\alpha-p/q|>1$, the claim holds with $c=1$. Otherwise $|p/q|\le|\alpha|+1$. Consider $qx-p$ for $x=\alpha$:
+\[
+ \prod_\tau|q\tau(\alpha)-p|=q^n\prod_\tau|\tau(\alpha)-p/q|=\frac{|q^nf(p/q)|}a\ge\frac1a,
+\]
+because $q^nf(p/q)$ is an integer and is not $0$, since $f$ is irreducible of degree at least $2$ and has no rational
+root. Each factor with $\tau\ne\iota$ is at most $q(|\tau(\alpha)|+|\alpha|+1)$. So
+$q|\alpha-p/q|=|q\alpha-p|\ge1/(aq^{n-1}M)$ with $M=\prod_{\tau\ne\iota}(|\tau(\alpha)|+|\alpha|+1)$, and $c=\min(1,1/(aM))$ works.
+\end{proof}
+
+The proof is the product formula of Object~\ref{prop:conjugates-product} in disguise: $q\alpha-p$ is close to $0$ at
+$\iota$, so it must be far from $0$ at the other embeddings, and it cannot be far, because $p/q$ is close to $\alpha$.
+
+\begin{bookobject}[Worked example: the square root of two]
+\objectidentity{example:liouville-sqrt2}{ATG.NumberTheory.Transfer.liouville_sqrt_two}
+\draftgap{Lean check pending}{91}
+For $\alpha=\sqrt2$, $|p^2-2q^2|\ge1$ gives $|\sqrt2-p/q|\ge1/\bigl(q^2(\sqrt2+p/q)\bigr)\ge1/\bigl((2\sqrt2+1)q^2\bigr)$ whenever
+$p/q\le\sqrt2+1$. For $p/q=99/70$, where $99^2-2\cdot70^2=1$, the distance is $\frac1{4900(99/70+\sqrt2)}\approx7.215\times10^{-5}$,
+and the bound is $\frac1{(2\sqrt2+1)\cdot4900}\approx5.33\times10^{-5}$.
+\end{bookobject}
+
+Mathlib proves Liouville's theorem as \texttt{Liouville.exists\_pos\_real\_of\_irrational\_root} in the file
+\texttt{Mathlib/NumberTheory/Transcendental/Liouville/Basic.lean}, at the revision \texttt{d13f23b} pinned by the
+companion. Its form is different: for an irrational root $\alpha$ of a nonzero $f\in\mathbb Z[x]$ there is $A>0$ with
+$1\le(b+1)^{\deg f}\,|\alpha-a/(b+1)|\,A$ for all $a\in\mathbb Z$ and $b\in\mathbb N$. Its proof uses the mean value theorem for $f$
+rather than norms. The same file proves \texttt{Liouville.transcendental}: a Liouville number, one with
+$|x-a/b|<b^{-n}$ for some $a/b\ne x$ with $b>1$ for every $n$, is transcendental.
+
+\subsection*{Better exponents}
+
+Liouville's exponent $n$ was improved many times. We state the improvements for orientation only. Their sources
+have not been opened for this draft, so their statements and attributions are pending.
+
+\begin{bookobject}[Improvements of Liouville's exponent: classical]
+\objectidentity{rem:better-exponents}{ATG.NumberTheory.Transfer.better_exponents_remark}
+\draftgap{Stated for orientation; sources not yet opened; no Lean counterpart planned}{91}
+Let $\alpha$ be real algebraic of degree $n\ge3$ and $\varepsilon>0$. Then $|\alpha-p/q|\ge c/q^\mu$ for all $p/q$, with a
+constant $c=c(\alpha,\varepsilon)>0$, where $\mu=\frac n2+1+\varepsilon$ (Thue~\cite{Thue1909}), $\mu$ about $2\sqrt n$ for large $n$
+(Siegel~\cite{Siegel1921}), and $\mu=2+\varepsilon$ (Roth~\cite{Roth1955}). Schmidt's subspace theorem extends Roth's
+theorem to simultaneous approximation~\cite{Schmidt1980}.
+\end{bookobject}
+
+The exponent $2$ cannot be lowered: every irrational $\alpha$ has infinitely many $p/q$ with $|\alpha-p/q|<1/q^2$
+(Exercise~\ref{ex:dirichlet}). Unlike Liouville's, the constants in Thue's, Siegel's and Roth's theorems are not
+computable from their proofs.
+
+\paragraph{What the transfer theorem does not do.} Object~\ref{thm:rank-transfer} is not a theorem in Diophantine
+approximation. It does not improve Liouville's exponent, and nothing in it is ineffective: every constant is
+explicit. Its point is different. The determinant argument of Object~\ref{prop:determinant-transfer} is Liouville's
+argument for one minor, with a threshold proportional to $r$, and the tensor power argument replaces $r$ by $\log r$.
+There is a loose analogy with the auxiliary constructions of Thue and his successors, which also gain by passing to
+higher powers, but we make no claim beyond the analogy.
+
+\paragraph{Recap.} Liouville's theorem is the norm argument of Section~\ref{sec:fields-trace}: $q\alpha-p$ cannot be
+small at one embedding without being large at another. It gives the exponent $n$ with an explicit constant. Thue,
+Siegel and Roth lowered the exponent to $2+\varepsilon$ at the cost of effectivity. The transfer theorem of this chapter
+is effective and concerns rank, not exponents.
+
+\begin{sectionexercises}
+Difficulty runs from 1 (direct practice) to 5 (extended challenge). Solutions are in
+Appendix~\ref{ch:number-fields-solutions}.
+
+\begin{exercise}
+\objectidentity{ex:liouville-577}{ATG.Exercises.NumberFields.liouville_577}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) Check the bound of Object~\ref{example:liouville-sqrt2} for $p/q=577/408$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:liouville-cube-root}{ATG.Exercises.NumberFields.liouville_cube_root}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Find an explicit $c>0$ with $|\sqrt[3]2-p/q|\ge c/q^3$ for all $p/q$, and test it on $p/q=5/4$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:liouville-golden}{ATG.Exercises.NumberFields.liouville_golden}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Let $\varphi=\frac{1+\sqrt5}2$. Using $N(p-q\varphi)=p^2-pq-q^2$, show that $|\varphi-p/q|\ge1/\bigl((\sqrt5+1)q^2\bigr)$
+whenever $|\varphi-p/q|\le1$, and test it on the ratios of consecutive Fibonacci numbers $8/5$ and $13/8$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:one-by-one-transfer}{ATG.Exercises.NumberFields.one_by_one_transfer}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Let $\Sigma$ be any nonempty set of embeddings, $\rho=|\Sigma|/d$, and let $x\ne0$ in $K$ with
+$Dx\in\mathcal O_K$, $|\tau(x)|\le2^h$ for every $\tau$, and $|\sigma(x)|\le2^{-Q}$ for every $\sigma\in\Sigma$. Show that $\rho Q\le h+\log D$. Check the bound against Object~\ref{example:core-quadratic}.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:mathlib-form}{ATG.Exercises.NumberFields.mathlib_form}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Show that the Mathlib form of Liouville's theorem implies the form of Object~\ref{thm:liouville}, and
+explain why the Mathlib form allows any nonzero $f$ with root $\alpha$ rather than the minimal polynomial.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:dirichlet}{ATG.Exercises.NumberFields.dirichlet}
+\draftgap{Lean solution pending}{91}
+(Difficulty 3.) Let $\alpha$ be irrational and $Q\ge1$ an integer. By the pigeonhole principle applied to the fractional
+parts of $0,\alpha,\dots,Q\alpha$, show that there are integers $p$ and $1\le q\le Q$ with $|q\alpha-p|<\frac1Q$. Deduce that
+$|\alpha-p/q|<1/q^2$ for infinitely many $p/q$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:liouville-constant}{ATG.Exercises.NumberFields.liouville_constant}
+\draftgap{Lean solution pending}{91}
+(Difficulty 3.) Let $L=\sum_{k\ge1}10^{-k!}$.
+\begin{exercisepart}
+\objectidentity{ex:liouville-constant-close}{ATG.Exercises.NumberFields.liouville_constant_close}
+\draftgap{Lean solution pending}{91}
+Let $p/q$ be the $N$th partial sum, with $q=10^{N!}$. Show that $0<L-p/q<2q^{-(N+1)}$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:liouville-constant-transcendental}{ATG.Exercises.NumberFields.liouville_constant_transcendental}
+\draftgap{Lean solution pending}{91}
+Deduce from Object~\ref{thm:liouville} that $L$ is not algebraic of any degree $n\ge2$, and show directly that it is not
+rational.
+\end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:exponent-compare}{ATG.Exercises.NumberFields.exponent_compare}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) For which degrees $n$ is Thue's exponent $\frac n2+1$ smaller than Liouville's exponent $n$? What do the
+two exponents give for $n=2$, and why is the case $n=2$ already settled by Liouville?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:effective-search}{ATG.Exercises.NumberFields.effective_search}
+\draftgap{Lean solution pending}{91}
+(Difficulty 3.) Show that every solution of $|p^3-2q^3|\le5$ in integers with $q\ge1$ satisfies
+$|\sqrt[3]2-p/q|\le c'/q^3$ for an explicit constant $c'$. Explain why Liouville's exponent $3$ gives no bound on $q$, why
+an exponent $\mu<3$ with an explicit constant would bound $q$ and reduce the problem to a finite search, and why an
+exponent $\mu<3$ with a constant that is not computable shows only that there are finitely many solutions.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:liouville-from-norms}{ATG.Exercises.NumberFields.liouville_from_norms}
+\draftgap{Lean solution pending}{91}
+(Difficulty 3.) Let $\alpha$ be real algebraic of degree $n\ge2$ with minimal polynomial of leading coefficient $a$, and
+let $K=\mathbb Q(\alpha)$. Apply Exercise~\ref{ex:one-by-one-transfer} to $x=\alpha-p/q$, with $\Sigma$ the real embedding
+sending $\alpha$ to $\alpha$ and $D=aq$, to prove Liouville's theorem again. (You will need that $a\alpha$ is an algebraic
+integer.) Why does this application not satisfy the standing assumption $\iota\notin\Sigma$, and why is that harmless?
+\end{exercise}
+\end{sectionexercises}
+
+\section*{Looking back}
+\addcontentsline{toc}{section}{Looking back}
+
+\paragraph{Chapter summary.} A number field has several embeddings, and the trace adds them up. A nonzero element
+with bounded denominator cannot be small at every embedding, so accuracy at one embedding costs largeness elsewhere.
+For matrices, the covering lemma supplies a multiplier that is divisible by $2^qD^t$, close to $1$ at $\iota$ and tiny
+where we know nothing; the trace of the multiplier times $T^{\otimes t}$ is an integer matrix divisible by $2^q$. Rounding
+by digits keeps the low-rank part of low rank, and Chapter~11 then forbids it. The result, Object~\ref{thm:rank-transfer},
+says that a very good approximation of a product of shared labels at one embedding forbids approximations of smaller
+rank on a set of embeddings of positive weight, with a threshold that depends on $\log r$ rather than on $r$. Its planar
+version is pending.
+
+\paragraph{History.} Liouville's theorem dates from the 1840s~\cite{Liouville1851}, and the exponent was lowered by
+Thue~\cite{Thue1909}, Siegel~\cite{Siegel1921} and Roth~\cite{Roth1955}; these attributions are pending until the
+sources are checked. Minkowski's geometry of numbers, which underlies the covering lemma, dates from
+1896~\cite[Remark~4.20]{MilneANT}. Banaszczyk's transference theorem~\cite{Banaszczyk1993} gives the sharp covering
+estimate used in the general covering lemma. The combination with tensor powers and the two-error rank bound is
+from~\cite[Section~16]{OpenAI2026Arithmetic}.
+
+\paragraph{Further reading.} Milne's notes~\cite[Chapters~2 and~4]{MilneANT} cover rings of integers, traces,
+discriminants and Minkowski's lattice embedding. The source~\cite[Section~16]{OpenAI2026Arithmetic} treats the planar
+functional, the congruence variant of the transfer theorem, and transfer at finite places
+\cite[Theorem~16.7, Corollaries~16.8 and~16.9]{OpenAI2026Arithmetic}. For Diophantine approximation, see Schmidt's
+lecture notes~\cite{Schmidt1980}.
+
+\paragraph{An open question.} The threshold of Object~\ref{thm:rank-transfer} is $128\Lambda/(\rho g^2)$, and the
+source's is of the form $H/g^4$. We do not know the best possible dependence on $g$, and we know of no source that
+settles it. Object~\ref{example:pell-matrices} shows only that the threshold must grow with $\log D$.
+
+\paragraph{Project.} Write a program that, for $K=\mathbb Q(\sqrt2)$, finds the multiplier of Object~\ref{cor:multiplier}
+by the proof of Object~\ref{prop:covering-sqrt2}: reduce the center modulo the lattice, then rebalance with powers of
+$1+\sqrt2$. Compare $|\sigma(\xi)|$ with the bound $2^a$ for many $m$ and $c$, and with the lower bound of
+Exercise~\ref{ex:precision-cost}. Then implement the rounding of Object~\ref{lem:low-rank-rounding} for random real
+matrices of rank $R$, and measure the rank of the output for several $K$ and $b$. Report how far the two bounds are
+from the observed values.
