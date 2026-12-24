@@ -137,3 +137,94 @@ For the original price, joint convexity and $\delta(\{0\})=0$ make $\delta(tC)/t
 (Difficulty 3.) Why does the planar price theorem alone not give the price of a nonplanar tetrahedron?
 \end{exercise}
 \end{sectionexercises}
+
+\section{Four people at a tetrahedron}
+
+We can now return to four people. A formula in three-dimensional convex geometry turns the mean width into a calculation with edges and face normals.
+
+\begin{bookobject}[Mean width from edges: classical]
+\objectidentity{thm:polyhedron-edge-width}{ATG.Geometry.HigherDimensions.polyhedronEdgeWidth}
+\draftgap{Exact locator and Lean statement pending; verify this cited formula}{85}
+Let $C$ be a three-dimensional convex polyhedron. For each edge $e$, let $\alpha_e$ be the angle between the outward unit normals of its two adjacent faces. Then
+\[
+ W(C)=\frac1{2\pi}\sum_e |e|\,\alpha_e .
+\]
+\end{bookobject}
+
+The ordinary average of the projected width over directions on the unit sphere is $\frac1{4\pi}\sum_e |e|\alpha_e$. Our normalization is twice that average: a uniform direction on the sphere has first coordinate uniformly distributed on $[-1,1]$, so a unit segment has average projected width $\mathbb E|U_1|=1/2$, whereas $W$ assigns it width $1$. The formula and the exact locator in \cite{Schneider2013} remain to be checked.
+
+\begin{bookobject}[A unit regular tetrahedron]
+\objectidentity{ex:high-tetrahedron}{ATG.Geometry.HigherDimensions.regularTetrahedron}
+\draftgap{Depends on the pending edge formula; Lean proof and correspondence pending}{85}
+At the four vertices of a regular tetrahedron of side $1$, a shared $q$-valued label has spectral price
+\[
+ \frac{3\arccos(-1/3)}{\pi}\log_2 q
+ \approx 1.8245\log_2q .
+\]
+\end{bookobject}
+\begin{proof}
+Take the four points $(1,1,1)$, $(1,-1,-1)$, $(-1,1,-1)$ and $(-1,-1,1)$, scaled by $1/(2\sqrt2)$. Every pair is distance $1$. The origin lies inside their hull. The outward normal to the face opposite a vertex points in the opposite direction from that vertex: the three vertices on that face have the same negative scalar product with it. Any two distinct unscaled vertices have dot product $-1$ and squared length $3$. Thus the angle between the outward normals of any two faces is $\alpha=\arccos(-1/3)$.
+
+There are six unit edges. The edge formula gives $W=6\alpha/(2\pi)=3\alpha/\pi$. Object~\ref{thm:higher-forced-price} gives the price of the label.
+\end{proof}
+
+\paragraph{Networks and prices.} A tree of three unit wires realizes the label for cost $3\log_2q$. The spectral price supplies a lower bound; it does not construct a network of that cost. For one exact network on these four sites with no relays, the four singleton cuts each carry at least $\log_2q$. Adding the four cut bounds counts every wire twice, so its cost is at least $2\log_2q$. The cut bound applies to one exact network; the spectral price also applies in the price comparison for sums.
+
+\paragraph{Recap.} The tetrahedron has six edges and exterior normal angle $\arccos(-1/3)$. The resulting spectral price is about $1.8245$ per bit. The tree and singleton cuts bound the cost of a single exact network from above and below, respectively.
+\begin{sectionexercises}
+\begin{exercise}
+\objectidentity{ex:tetra-edges}{ATG.Exercises.HigherDimensions.tetra_edges}
+\draftgap{Lean solution pending}{85}
+(Difficulty 1.) How many edges does a tetrahedron have? How many faces meet at each edge?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:tetra-dot}{ATG.Exercises.HigherDimensions.tetra_dot}
+\draftgap{Lean solution pending}{85}
+(Difficulty 1.) For $v=(1,1,1)$ and $w=(1,-1,-1)$, compute $v\cdot w$ and the angle between them.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:tetra-scale}{ATG.Exercises.HigherDimensions.tetra_scale}
+\draftgap{Lean solution pending}{85}
+(Difficulty 1.) Show that the four points in the example become unit distance apart after scaling by $1/(2\sqrt2)$.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:tetra-bits}{ATG.Exercises.HigherDimensions.tetra_bits}
+\draftgap{Lean solution pending}{85}
+(Difficulty 1.) Using the stated edge formula, find the spectral price of a $2^{10}$-valued label at the unit tetrahedron.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:tetra-tree}{ATG.Exercises.HigherDimensions.tetra_tree}
+\draftgap{Lean solution pending}{85}
+(Difficulty 2.) Explain why a three-edge tree of $q$-dimensional unit wires realizes a shared label at the four vertices.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:tetra-cuts}{ATG.Exercises.HigherDimensions.tetra_cuts}
+\draftgap{Lean solution pending}{85}
+(Difficulty 2.) Why does adding the four singleton cut bounds count each wire twice?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:tetra-rescale}{ATG.Exercises.HigherDimensions.tetra_rescale}
+\draftgap{Lean solution pending}{85}
+(Difficulty 2.) A regular tetrahedron has side length $s$. Find its spectral price per bit.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:tetra-width-average}{ATG.Exercises.HigherDimensions.tetra_width_average}
+\draftgap{Lean solution pending}{85}
+(Difficulty 2.) Show that a uniform point $U$ on the unit sphere in $\mathbb R^3$ satisfies $\mathbb E|U_1|=1/2$.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:tetra-hull}{ATG.Exercises.HigherDimensions.tetra_hull}
+\draftgap{Lean solution pending}{85}
+(Difficulty 3.) What happens to the shared-label price if the tetrahedron's centroid is added as a fifth site?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:tetra-scope}{ATG.Exercises.HigherDimensions.tetra_scope}
+\draftgap{Lean solution pending}{85}
+(Difficulty 3.) Why do the lower bounds $1.8245$ and $2$ per bit not contradict each other?
+\end{exercise}
+\end{sectionexercises}
+\section*{Looking back}
+\addcontentsline{toc}{section}{Looking back}
+The higher-dimensional price follows from the same spectral rules, a triangle-density lemma and an endpoint argument. The tetrahedron illustrates the difference between a spectral price and the cost of one exact network.
+
+\paragraph{History and further reading.} The spectral-flat theorem, the triangle-density argument and the endpoint construction appear in \cite[Sections~2 and~5]{OpenAI2026Euclidean}. The cited edge formula belongs to classical convex geometry; its precise source locator remains pending.
