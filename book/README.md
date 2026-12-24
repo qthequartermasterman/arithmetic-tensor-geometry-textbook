@@ -16,11 +16,26 @@ Tectonic runs LaTeX, BibTeX and the necessary reference passes. The manuscript u
 diagnostics in the same ignored directory. The script clears prior outputs first and rejects unresolved
 references and citations and multiply defined labels. Draft builds report gaps in the log. Every gap blocks publication.
 
-This build uses Tectonic's default v33 TeX bundle and its Latin Modern fonts.
+The build pins Tectonic 0.17.0's v33 TeX bundle by passing
+`--bundle https://relay.fullyjustified.net/default_bundle_v33.tar`. Tectonic
+0.17.0 accepts a bundle URL, and this is its versioned default bundle URL. It
+redirects to `tlextras-2022.0r0.tar`; Tectonic's maintainers state that
+published bundles are immutable. `pdffonts` on both generated PDFs reports
+embedded Latin Modern Roman and Mono faces for prose and identifiers, and
+Computer Modern math faces (`CMR`, `CMMI`, `CMSY`, `CMEX`) plus `MSBM` for
+formulae. There is no separate digest option in Tectonic's CLI, so the
+immutable versioned URL is the pin. This is the same bundle selected by the
+default configuration, so it adds no extra build pass or bundle download.
+
 A first build requires network access to fetch uncached bundle resources.
-Tectonic 0.17.0 and the bundle version document the tested setup, but the bundle
-still needs a content digest to make exact bundle retrieval reproducible.
-GitHub Actions installs that Tectonic release and retains the PDF and logs.
+Tectonic caches resources locally by bundle-content digest; its prefetch
+manifest is keyed by bundle URL. GitHub Actions does not restore or save that
+local cache, so a fresh runner fetches the resources it needs. The workflow
+pins the Tectonic 0.17.0 executable and retains the PDF and logs. See the upstream
+[CLI documentation](https://github.com/tectonic-typesetting/tectonic/blob/tectonic%400.17.0/docs/src/ref/v1cli.md),
+[bundle release discussion](https://github.com/tectonic-typesetting/tectonic/issues/948),
+[bundle specification](https://github.com/tectonic-typesetting/tectonic/blob/tectonic%400.17.0/bundles/bundles/README.md),
+and [cache implementation](https://github.com/tectonic-typesetting/tectonic/blob/tectonic%400.17.0/crates/bundles/src/cache.rs).
 
 `atg.sty` provides numbered object, exercise, exercise part and solution
 environments, an unnumbered prose assertion environment,

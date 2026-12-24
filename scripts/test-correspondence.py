@@ -11,6 +11,7 @@ import unittest
 
 
 CHECK = Path(__file__).with_name("check-correspondence.py")
+BUNDLE_URL = "https://relay.fullyjustified.net/default_bundle_v33.tar"
 OBJECT = r"\atgentry{def:wire}{ATG.Wire}{object}{1.2.3}{}{a.tex:3}"
 EXERCISE = r"\atgentry{ex:wire}{ATG.wire}{exercise}{1.2.1}{}{a.tex:9}"
 SOLUTION = r"\atgentry{sol:wire}{ATG.wire}{solution}{2.1.1}{ex:wire}{s.tex:2}"
@@ -140,7 +141,10 @@ class DraftNoticeTests(unittest.TestCase):
             if chapter is not None:
                 (root / "chapter.tex").write_text(chapter, encoding="utf-8")
             latex = run(
-                ["tectonic", "--keep-intermediates", "book.tex"],
+                [
+                    "tectonic", "--bundle", BUNDLE_URL,
+                    "--keep-intermediates", "book.tex",
+                ],
                 cwd=root, capture_output=True, text=True, check=False,
             )
             self.assertEqual(latex.returncode, 0, latex.stderr)
@@ -295,7 +299,10 @@ class PartsAndClaimsTests(unittest.TestCase):
         for name, text in {"book": source, **files}.items():
             (root / f"{name}.tex").write_text(text, encoding="utf-8")
         latex = run(
-            ["tectonic", "--keep-intermediates", "--keep-logs", "book.tex"],
+            [
+                "tectonic", "--bundle", BUNDLE_URL, "--keep-intermediates",
+                "--keep-logs", "book.tex",
+            ],
             cwd=root, capture_output=True, text=True, check=False,
         )
         self.assertEqual(latex.returncode, 0, latex.stderr)

@@ -29,8 +29,28 @@ On 23 December 2026, a copy of this directory with no `.lake` and an empty
 `lake exe cache get` downloaded 8,908 files and took about 90 seconds; the
 following build and audit took about 20 seconds. Afterwards `.lake/` occupied
 7.6 GiB and the compressed cache 448 MiB. Times depend on the network and the
-machine. GitHub Actions fetches the same cache before building; that workflow
-change has not yet been measured on a GitHub-hosted runner.
+machine. GitHub Actions fetches the same cache before building, without
+restoring a prior project build cache.
+
+### CI cache policy
+
+The workflow pins
+[`lean-action` v1.8.0](https://github.com/leanprover/lean-action/blob/841eaf6e2f0625d0822542fb7d8c2ebde453927c/README.md)
+and sets `use-github-cache: false`. This disables its GitHub Actions cache for
+`.lake`, so the Lean job neither restores nor saves that build cache. If enabled,
+the action's primary cache key would include the runner OS, architecture, Lake
+manifest and commit; its fallback key omits only the commit.
+
+The workflow separately sets `use-mathlib-cache: true`. This runs
+`lake exe cache get` against Mathlib's remote cache to download precompiled
+Mathlib and dependency artifacts. At the pinned Mathlib revision, the cache
+root hash combines `lakefile.lean`, `lean-toolchain`, `lake-manifest.json`, the
+Lean compiler hash and a generation counter. Each artifact hash also includes
+its package-relative path, source content and imported-file hashes; see the
+[pinned cache documentation](https://github.com/leanprover-community/mathlib4/blob/d13f23b723b8a846827a245b89c10fc7d3f11612/Cache/README.md#file-hashing).
+Thus a fresh GitHub runner builds the companion without a restored project
+`.lake` cache, but it does use the shared, content-addressed Mathlib cache.
+This is not a full Mathlib-from-source build.
 
 The library target includes every `ATG` submodule, including unimported
 exercises. This was tested with the earlier dependency-free scaffold on Lean
