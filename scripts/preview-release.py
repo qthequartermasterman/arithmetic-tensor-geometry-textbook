@@ -127,15 +127,20 @@ def create_archive(root, commit, prefix, archive):
 
 
 def extract_archive(archive, stage):
-    """Extract regular files and directories only, all inside stage."""
+    """Extract regular files and directories only, all inside stage.
+
+    Symbolic links stay in the archive but are not extracted: the links to the
+    review skills are for coding agents, and the build does not follow links.
+    """
     with tarfile.open(archive) as tar:
-        for member in tar.getmembers():
+        members = [member for member in tar.getmembers() if not member.issym()]
+        for member in members:
             path = PurePosixPath(member.name)
             if path.is_absolute() or '..' in path.parts or not (member.isfile() or member.isdir()):
                 raise ValueError(f'unsupported archive entry: {member.name}')
         # Older patch releases of Python have no extraction filters.
         options = {'filter': 'data'} if hasattr(tarfile, 'data_filter') else {}
-        tar.extractall(stage, **options)
+        tar.extractall(stage, members=members, **options)
 
 
 def recover_gaps(log):

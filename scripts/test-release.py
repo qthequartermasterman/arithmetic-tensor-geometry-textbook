@@ -39,6 +39,8 @@ class ReleaseCase(unittest.TestCase):
         self.write('book/main.log', 'clean\n')
         for name in ('preview-release.py', 'publish-release.py', 'check-correspondence.py'):
             shutil.copyfile(ROOT / 'scripts' / name, self.root / 'scripts' / name)
+        # The repository links to its review skills in the same way.
+        (self.root / 'link').symlink_to('scripts')
         (self.tmp / 'bin').mkdir()
         for name in ('tectonic', 'lake', 'gh'):
             tool = self.tmp / 'bin' / name

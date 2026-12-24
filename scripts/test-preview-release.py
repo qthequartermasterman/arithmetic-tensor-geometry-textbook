@@ -77,9 +77,15 @@ class ArchiveTests(unittest.TestCase):
             stage = self.extract(directory, "source/build.sh", mode=0o755)
             self.assertTrue((stage / "source/build.sh").stat().st_mode & 0o100)
 
+    def test_leaves_out_symbolic_links(self):
+        for link in ("target", "../outside", "/absolute"):
+            with self.subTest(link=link), TemporaryDirectory() as directory:
+                stage = self.extract(directory, "source/link", tarfile.SYMTYPE, link=link)
+                self.assertFalse((stage / "source/link").is_symlink())
+
     def test_rejects_unsafe_entries(self):
         cases = [("/absolute", tarfile.REGTYPE), ("../outside", tarfile.REGTYPE),
-                 ("source/../../outside", tarfile.REGTYPE), ("source/link", tarfile.SYMTYPE),
+                 ("source/../../outside", tarfile.REGTYPE),
                  ("source/hard", tarfile.LNKTYPE), ("source/pipe", tarfile.FIFOTYPE),
                  ("source/device", tarfile.CHRTYPE)]
         for name, kind in cases:
