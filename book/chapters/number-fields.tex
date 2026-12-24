@@ -158,10 +158,10 @@ injective and $x\ne0$. So $D^d\prod_\tau|\tau(x)|=|N(Dx)|\ge1$.
 \draftgap{Lean check pending}{91}
 Let $K=\mathbb Q(\sqrt2)$ and $x=\frac{3+2\sqrt2}6$. Then $6x=3+2\sqrt2$ has norm $9-8=1$, so it is a unit of
 $\mathcal O_K$, and
-\[
- \iota(x)=\frac{3+2\sqrt2}6\approx0.97140,\qquad \sigma(x)=\frac{3-2\sqrt2}6\approx0.02860,\qquad
+\begin{gather*}
+ \iota(x)=\frac{3+2\sqrt2}6\approx0.97140,\qquad \sigma(x)=\frac{3-2\sqrt2}6\approx0.02860,\\
  \iota(x)\,\sigma(x)=\frac1{36}.
-\]
+\end{gather*}
 Object~\ref{prop:conjugates-product} with $D=6$ says $\iota(x)\sigma(x)\ge\frac1{36}$, so here it holds with
 equality. If we insisted that $x$ be within $\frac1{100}$ of $0$ at $\sigma$ and within $\frac1{10}$ of $1$ at
 $\iota$, every such $x$ with $Dx\in\mathcal O_K$ would need $D^2\ge\frac1{1.1\cdot0.01}$, so $D\ge10$.
@@ -414,10 +414,10 @@ $c\ge0$ and
  \rho a\ \ge\ c+\log m+\beta_K .
 \]
 Then there is $\xi\in m\mathcal O_K$ with
-\[
- |\iota(\xi)-1/e_\iota|\le2^{-c},\qquad |\tau(\xi)|\le2^{-c}\ (\tau\notin\Sigma,\ \tau\ne\iota,\bar\iota),\qquad
+\begin{gather*}
+ |\iota(\xi)-1/e_\iota|\le2^{-c},\qquad |\tau(\xi)|\le2^{-c}\ (\tau\notin\Sigma,\ \tau\ne\iota,\bar\iota),\\
  |\sigma(\xi)|\le2^a\ (\sigma\in\Sigma).
-\]
+\end{gather*}
 \end{bookobject}
 
 \begin{proof}
@@ -434,9 +434,10 @@ real.
 Take $K=\mathbb Q(\sqrt2)$, $\Sigma=\{\sigma\}$, $m=16$ and $c=10$. Then $\rho=\frac12$, and
 Object~\ref{cor:multiplier} asks for $\frac a2\ge10+4+\frac52$, so it promises some $\xi\in16\mathbb Z[\sqrt2]$ with
 $|\iota(\xi)-1|\le2^{-10}$ and $|\sigma(\xi)|\le2^{33}$. A search finds a much smaller one:
-\[
- \xi=16(-2414+1707\sqrt2),\qquad \iota(\xi)\approx1.000816,\qquad \sigma(\xi)\approx-77249.0008\approx-2^{16.24}.
-\]
+\begin{gather*}
+ \xi=16(-2414+1707\sqrt2),\\
+ \iota(\xi)\approx1.000816,\qquad \sigma(\xi)\approx-77249.0008\approx-2^{16.24}.
+\end{gather*}
 Its trace is $\iota(\xi)+\sigma(\xi)=-77248=16\cdot(-4828)$. The lemma is generous here; the price of precision is
 nonetheless real, since every $\xi\in16\mathbb Z[\sqrt2]$ with $|\iota(\xi)-1|\le2^{-10}$ has $|\sigma(\xi)|\ge1023$
 (Exercise~\ref{ex:precision-cost}).
@@ -645,9 +646,10 @@ $P(y_k)=y_k^{2s}A(y_k)B(y_k)$, and so is $Z_0$. Each $A(y_k)$ has $R$ columns, s
 $R$. Hence $\operatorname{rank}Z_0\le(K+2s+1)R=(3K+2b+1)R$.
 
 \emph{The error.} First, by the triangle inequality and $\|CD\|_F\le\|C\|_F\|D\|_F$,
-\[
- \|Z-A'B'\|_F\le\|A-A'\|_F\|B\|_F+\|A'\|_F\|B-B'\|_F\le2^{-s}\sqrt{nR}\,2^K+\sqrt R\cdot2^{-s}\sqrt{Rn'}\le2R\sqrt{nn'}\,2^{-b},
-\]
+\begin{align*}
+ \|Z-A'B'\|_F&\le\|A-A'\|_F\|B\|_F+\|A'\|_F\|B-B'\|_F\\
+ &\le2^{-s}\sqrt{nR}\,2^K+\sqrt R\cdot2^{-s}\sqrt{Rn'}\le2R\sqrt{nn'}\,2^{-b},
+\end{align*}
 using $\|A'\|_F\le\|A\|_F=\sqrt R$ and $s=K+b$. Second, $A'B'-Z_0=\sum_{l=-2s}^{-b-1}2^lc_l$, and each $c_l$ has
 Frobenius norm at most $(s+1)R\sqrt{nn'}$, so
 \[
@@ -873,8 +875,10 @@ rows of $X$, and similarly for columns.
 \end{proof}
 
 At the embeddings in $\Sigma$, the power $\sigma(T)^{\otimes t}$ is close to $V_\sigma^{\otimes t}$, whose rank is at most
-$2^{-gt}r^t$. A plain telescoping estimate would multiply the error $2^{-Q}$ by about $t\,2^{ht}$, which is too
-expensive, so we keep a few correction terms.
+$2^{-gt}r^t$. A plain telescoping estimate bounds the error by about $t\,2^{(h+1)t}2^{-Q}$, so it would need $Q$ to
+grow in proportion to $t$. If we keep the terms with at most $k$ factors of the error, every omitted term has at least
+$k+1$ factors of size $2^{-Q}$, and only $Q(k+1)$ must grow in proportion to $t$. With $k$ about $g^2t/64$, this is
+what makes the threshold for $Q$ in the theorem independent of $t$.
 
 \begin{bookobject}[Truncated power: recent]
 \objectidentity{lem:truncated-power}{ATG.NumberTheory.Transfer.truncated_kronecker_pow}
@@ -883,9 +887,10 @@ Let $S=V+E$ be complex matrices with $\operatorname{rank}V\le2^{-g}r$, $\operato
 $\|E\|_F\le2^{-Q}$, where $0<g\le1$, $A\ge1$ and $Q>0$. Let $0\le k\le t$, and let $Z$ be the sum, over the sets
 $J\subseteq\{1,\dots,t\}$ with $|J|\le k$, of the Kronecker product of $t$ factors with $E$ in the positions of $J$ and
 $V$ elsewhere. Then
-\[
- \operatorname{rank}Z\le2^{-gt}r^t\sum_{j=0}^k\binom tj6^j,\qquad \|Z\|_F\le(3A)^t,\qquad \|S^{\otimes t}-Z\|_F\le(4A)^t2^{-Q(k+1)}.
-\]
+\begin{gather*}
+ \operatorname{rank}Z\le2^{-gt}r^t\sum_{j=0}^k\binom tj6^j,\\
+ \|Z\|_F\le(3A)^t,\qquad \|S^{\otimes t}-Z\|_F\le(4A)^t2^{-Q(k+1)}.
+\end{gather*}
 \end{bookobject}
 
 \begin{proof}
@@ -974,9 +979,10 @@ holds because $t\ge3$ and $3\cdot2^{-6}<\frac1{10}$, and $t2^{-2t}$ decreases.
 (P4) If $k=0$ the sum is $1$. Otherwise $6^j\le6^k$ and the standard estimate
 $\sum_{j\le k}\binom tj\le(et/k)^k$ (Exercise~\ref{ex:binomial-sum}) give a sum at most $(6et/k)^k$. The function
 $x\mapsto x\log(6e/x)$ increases for $0<x\le6$, and $k/t\le g^2/64$, so
-\[
- k\log\frac{6et}k\le t\,\frac{g^2}{64}\log\frac{6e\cdot64}{g^2}=\frac{gt}{64}\Bigl(g\log(384e)+2g\log\frac1g\Bigr)\le\frac{gt}{64}(10.1+1.1)\le\frac{gt}2,
-\]
+\begin{align*}
+ k\log\frac{6et}k&\le t\,\frac{g^2}{64}\log\frac{6e\cdot64}{g^2}=\frac{gt}{64}\Bigl(g\log(384e)+2g\log\frac1g\Bigr)\\
+ &\le\frac{gt}{64}(10.1+1.1)\le\frac{gt}2,
+\end{align*}
 using $g\le1$ and $g\log(1/g)\le1/(e\ln2)<0.54$.
 
 (P5) By (P1), $3K+2q+1\le6L_0+2L_0+1\le9L_0$, so $\frac{32}3d(3K+2q+1)\le96d\,t\Lambda/\rho$. Put $x=gt/2$, so $x\ge2C_0$
@@ -986,8 +992,8 @@ exceeds $C_0$ because $2^{C_0}>2C_0$ for $C_0>10$.
 \end{proof}
 
 \begin{proof}[Proof of Object~\ref{thm:rank-transfer}]
-Suppose that $T$ has properties (a)--(d). Let $A=\max\bigl(1,\max_\tau\|\tau(T)\|_F\bigr)$, so $1\le A\le2^h$, and take the
-parameters of Object~\ref{lem:transfer-parameters}. Note $q\ge t\ell\ge2$. Let $U=T^{\otimes t}$.
+Suppose that $T$ has properties (a)--(d). Let $A$ be the largest of $1$ and the norms $\|\tau(T)\|_F$, so that
+$1\le A\le2^h$, and take the parameters of Object~\ref{lem:transfer-parameters}. Note $q\ge t\ell\ge2$. Let $U=T^{\otimes t}$.
 
 \emph{Step 1: the multiplier.} Let $m=2^qD^t$, so $\log m=q+t\log D$ and $\rho a\ge c_1+\log m+\beta_K$. By
 Object~\ref{cor:multiplier} there is $\xi\in m\mathcal O_K$ with $|\iota(\xi)-1/e_\iota|\le2^{-c_1}$, with
@@ -1000,10 +1006,10 @@ matrix of Object~\ref{lem:truncated-power} for $S=\sigma(T)$, so $S^{\otimes t}=
 $\operatorname{rank}Z_\sigma\le2^{-gt/2}r^t$.
 
 \emph{Step 3: the decomposition.} Since $G=\sum_\tau\tau(\xi)\tau(U)$, we have
-\[
- X^{\otimes t}=G-\sum_{\sigma\in\Sigma}\sigma(\xi)Z_\sigma+M,\qquad
+\begin{gather*}
+ X^{\otimes t}=G-\sum_{\sigma\in\Sigma}\sigma(\xi)Z_\sigma+M,\quad\text{where}\\
  M=X^{\otimes t}-\sum_{\tau\notin\Sigma}\tau(\xi)\tau(U)-\sum_{\sigma\in\Sigma}\sigma(\xi)\bigl(\sigma(U)-Z_\sigma\bigr).
-\]
+\end{gather*}
 $X^{\otimes t}$ and $G$ are real, so taking real parts gives $X^{\otimes t}=G+Z+L$ with
 $Z=-\operatorname{Re}\sum_{\sigma\in\Sigma}\sigma(\xi)Z_\sigma$ and $L=\operatorname{Re}M$.
 
@@ -1023,9 +1029,10 @@ $d\,2^a(4A)^t2^{-Q(k+1)}\le2^{\log d+a+t(h+2)-Q(k+1)}\le\frac1{10}$. So $\|L\|_F
 \emph{Step 5: rounding.} $Z$ is real, $\|Z\|_F\le\sum_{\sigma\in\Sigma}2^a(3A)^t\le2^K$, and by Exercise~\ref{ex:real-part-rank},
 $\operatorname{rank}Z\le2|\Sigma|2^{-gt/2}r^t\le2d\,2^{-gt/2}r^t$. Also $\operatorname{rank}Z\le\min(n_1^t,n_2^t)\le2^{\ell t/2}$. Apply
 Object~\ref{lem:low-rank-rounding} with $b=q$ (if $Z=0$, take $Z_0=0$). It gives $Z_0$ with entries in $2^{-q}\mathbb Z$,
-\[
- \operatorname{rank}Z_0\le(3K+2q+1)\,2d\,2^{-gt/2}r^t,\qquad \|Z-Z_0\|_F\le(K+q+3)2^{\ell t/2}2^{\ell t/2}2^{-q}=(K+q+3)2^{-e}\le\tfrac1{10}
-\]
+\begin{gather*}
+ \operatorname{rank}Z_0\le(3K+2q+1)\,2d\,2^{-gt/2}r^t,\\
+ \|Z-Z_0\|_F\le(K+q+3)2^{\ell t/2}2^{\ell t/2}2^{-q}=(K+q+3)2^{-e}\le\tfrac1{10}
+\end{gather*}
 by (P3).
 
 \emph{Step 6: Chapter~11.} Now $X^{\otimes t}=Z_0+G+E$ with $E=(Z-Z_0)+L$ and $\|E\|_F\le\frac25$. By
@@ -1272,9 +1279,11 @@ $p/q\le\sqrt2+1$. For $p/q=99/70$, where $99^2-2\cdot70^2=1$, the distance is $\
 and the bound is $\frac1{(2\sqrt2+1)\cdot4900}\approx5.33\times10^{-5}$.
 \end{bookobject}
 
-Mathlib proves Liouville's theorem as \texttt{Liouville.exists\_pos\_real\_of\_irrational\_root} in the file
-\texttt{Mathlib/NumberTheory/Transcendental/Liouville/Basic.lean}, at the revision \texttt{d13f23b} pinned by the
-companion. Its form is different: for an irrational root $\alpha$ of a nonzero $f\in\mathbb Z[x]$ there is $A>0$ with
+Mathlib proves Liouville's theorem at the revision \texttt{d13f23b} pinned by the companion, in the file
+\begin{center}
+\texttt{Mathlib/NumberTheory/Transcendental/Liouville/Basic.lean},
+\end{center}
+under the name \texttt{Liouville.exists\_pos\_real\_of\_irrational\_root}. Its form is different: for an irrational root $\alpha$ of a nonzero $f\in\mathbb Z[x]$ there is $A>0$ with
 $1\le(b+1)^{\deg f}\,|\alpha-a/(b+1)|\,A$ for all $a\in\mathbb Z$ and $b\in\mathbb N$. Its proof uses the mean value theorem for $f$
 rather than norms. The same file proves \texttt{Liouville.transcendental}: a Liouville number, one with
 $|x-a/b|<b^{-n}$ for some $a/b\ne x$ with $b>1$ for every $n$, is transcendental.

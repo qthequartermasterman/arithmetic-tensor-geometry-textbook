@@ -280,10 +280,10 @@ hypothesis of the covering lemma says $w_1w_2\ge20m^2$, which exceeds $\varphi^3
 \draftgap{Lean solution and correspondence review pending}{91}
 Let $B=[-w_1,w_1]\times[-w_2,w_2]$ and let $P$ be a fundamental parallelogram, so the translates $P-\ell$ for
 $\ell\in L$ tile the plane. Then
-\[
- \int_P\#\bigl(L\cap(c+B)\bigr)\,dc=\sum_{\ell\in L}\operatorname{area}\bigl(P\cap(\ell-B)\bigr)
- =\sum_{\ell\in L}\operatorname{area}\bigl((P-\ell)\cap(-B)\bigr)=\operatorname{area}(B)=4w_1w_2 .
-\]
+\begin{align*}
+ \int_P\#\bigl(L\cap(c+B)\bigr)\,dc&=\sum_{\ell\in L}\operatorname{area}\bigl(P\cap(\ell-B)\bigr)\\
+ &=\sum_{\ell\in L}\operatorname{area}\bigl((P-\ell)\cap(-B)\bigr)=\operatorname{area}(B)=4w_1w_2 .
+\end{align*}
 If $4w_1w_2<2\sqrt2m^2=\operatorname{area}(P)$, the average number of lattice points in $c+B$ over $c\in P$ is less than
 $1$. The number is a nonnegative integer, so it is $0$ for some $c$. Thus $w_1w_2\ge m^2/\sqrt2$ is necessary for
 every box to contain a point, while $w_1w_2\ge\lambda^3m^2$ is sufficient; the two differ by a factor of about $20$.
@@ -636,8 +636,10 @@ The parts give the classical example of a Liouville number.
 \objectidentity{sol:liouville-constant-close}{ATG.Exercises.NumberFields.liouville_constant_close}
 \solutionfor{ex:liouville-constant-close}
 \draftgap{Lean solution and correspondence review pending}{91}
-$L-p/q=\sum_{k>N}10^{-k!}$, which is positive and at most $10^{-(N+1)!}\sum_{i\ge0}10^{-i}<2\cdot10^{-(N+1)!}$, since
-$(k+1)!-k!\ge1$. And $10^{-(N+1)!}=(10^{N!})^{-(N+1)}=q^{-(N+1)}$.
+Since $(k+1)!-k!\ge1$,
+\[
+ 0<L-\frac pq=\sum_{k>N}10^{-k!}\le10^{-(N+1)!}\sum_{i\ge0}10^{-i}<2\cdot10^{-(N+1)!}.
+\] And $10^{-(N+1)!}=(10^{N!})^{-(N+1)}=q^{-(N+1)}$.
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:liouville-constant-transcendental}]
