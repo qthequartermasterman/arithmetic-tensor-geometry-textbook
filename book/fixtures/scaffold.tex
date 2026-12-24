@@ -37,12 +37,22 @@ This is a typesetting fixture, not a mathematical claim.
 \draftgap{The declaration and correspondence have not been created; the name is provisional}{3}
 \end{bookobject}
 \end{minipage}
-Object~\ref{fixture:object} demonstrates a cross-reference. The bibliography test cites the \LaTeX{} user guide~\cite{latex-guide}.
+\begin{proseassertion}
+\objectidentity{fixture:assertion}{ATG.Fixture.injective_comp}
+The composition of injective functions is injective. This marked prose assertion
+uses the same checked declaration as the object above.
+\end{proseassertion}
+Object~\ref{fixture:object} and the prose claim~\ref{fixture:assertion} demonstrate cross-references. The bibliography test cites the \LaTeX{} user guide~\cite{latex-guide}.
 \begin{sectionexercises}
 \begin{exercise}
 \objectidentity{fixture:exercise}{ATG.Fixture.exercise}
 Difficulty 1. This fixture exercises the numbered exercise environment.
 \draftgap{No formal exercise exists; the name is provisional}{3}
+\begin{exercisepart}
+\objectidentity{fixture:exercise-part}{ATG.Fixture.exercisePart}
+This part tests the separate part registry.
+\draftgap{No formal exercise part exists; the name is provisional}{3}
+\end{exercisepart}
 \end{exercise}
 \end{sectionexercises}
 \chapter{Fixture solutions}
@@ -51,6 +61,12 @@ Difficulty 1. This fixture exercises the numbered exercise environment.
 \solutionfor{fixture:exercise}
 This fixture solution refers to Exercise~\ref{fixture:exercise}.
 \draftgap{No written or formal solution exists; the name is provisional}{3}
+\end{solution}
+\begin{solution}
+\objectidentity{fixture:part-solution}{ATG.Fixture.partSolution}
+\solutionfor{fixture:exercise-part}
+This fixture solution refers to part~\ref{fixture:exercise-part}.
+\draftgap{No written or formal part solution exists; the name is provisional}{3}
 \end{solution}
 \bibliographystyle{plain}
 \bibliography{references}
