@@ -10,10 +10,10 @@ an error divisible by a large power of two? Questions like these motivate
 
 The book aims to help readers reconstruct the central proofs and understand
 how they enter recent work in computational complexity and number theory.
-The initial target is a one-semester course. Applications will follow the
-tools they depend on.
+It is one book that classes can take at different speeds, with a substantial
+result every few chapters. Applications appear as soon as their tools do.
 
-**Project status — foundations.** The initial survey and semester plan are
+**Project status — foundations.** The initial survey and chapter plan are
 under review. One pilot section, on how much wire a shared label needs, is
 drafted with checked solutions to test the format.
 
@@ -33,7 +33,7 @@ follow the same mathematical argument.
 
 | Milestone | Tracked work |
 | --- | --- |
-| Establish the course | [Survey sources and Lean coverage](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/1) · [Plan the semester](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/2) |
+| Establish the course | [Survey sources and Lean coverage](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/1) · [Plan the chapters](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/2) |
 | Build the manuscript and companion | [LaTeX and BibTeX](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/3) · [Lean dependencies](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/4) · [GitHub Actions](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/5) |
 | Verify and distribute | [Coverage and axiom checks](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/6) · [Versioned releases](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/7) |
 | Test the teaching approach | [Review skills](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/12) · [Reader instructions](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/13) · [Pilot section](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/14) |
@@ -44,7 +44,7 @@ teaching approach, source policy and verification requirements. The
 also covers longer-term navigation and web features.
 
 The [initial source survey](docs/source-survey.md) records revisions and formal
-coverage. The [semester plan](docs/semester-plan.md) proposes a route through
+coverage. The [chapter plan](docs/chapter-plan.md) proposes a route through
 the central proofs and their applications.
 
 ## Building locally

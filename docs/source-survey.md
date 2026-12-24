@@ -32,7 +32,7 @@ reports selected checks. A complete corrections search remains open.
 The proof map records the [proposed first theorem](core-proof-map.md#proposed-theorem-for-the-first-section)
 with a [source for each step](core-proof-map.md#source-map-for-the-first-section),
 the [arithmetic statements found in Lean](core-proof-map.md#arithmetic-statements-found-in-lean)
-and a recommendation on [Theorem 2.1](core-proof-map.md#theorem-21-as-a-first-semester-destination).
+and a step-by-step map of [Theorem 2.1](core-proof-map.md#theorem-21-as-the-first-arithmetic-result).
 Lean files at the pinned revision state versions of Theorems 6.1 and 8.1. No
 proof of either was found, so their formal status remains open.
 
@@ -61,11 +61,11 @@ review are separate checks.
 | Square matrix multiplication exponent | `OAI.LinearAlgebra.SpectralBooks.square_exponent` gives `formalOmega F 1 1 1 = (9 : ℝ) / 4` for any field. The proof uses an equality between the formal circuit exponent and the rank model before invoking the exponent result in that model. [Lean source](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean#L10-L12) |
 | Dedekind zeta zeros | `OAI.NumberTheory.ERH.extended_riemann_hypothesis` takes an arbitrary number field and proves the formal extended hypothesis via a characterized continuation of its zeta function. Verify the continuation predicate and the strip and zero quantifiers before using the statement in the manuscript. [Lean source](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/NumberTheory/ExtendedRiemannHypothesis/FormalConjectures.lean#L221-L252) |
 
-See the [semester plan](semester-plan.md) for the order in which these
+See the [chapter plan](chapter-plan.md) for the order in which these
 arguments could be taught. The first proof milestone is a cut-rank lower bound
 for an exact wire network. The comparison that allows both real error and
 divisibility error is the later target. For the latter, locate a tractable
-checked case before committing to its use in the first-semester text.
+checked case before committing to its use in the text.
 
 ## License and outstanding work
 

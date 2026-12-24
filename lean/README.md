@@ -199,8 +199,9 @@ in counterclockwise order, with no three on a line.
 `ATG.Tensor.RankStability` proves the third step of the paper's Theorem 2.1, over
 the real or complex numbers: an r × r matrix E with squared Frobenius norm
 ‖E‖² satisfies rank(1 − E) ≥ r − ‖E‖². The
-[proof map](../docs/core-proof-map.md#theorem-21-as-a-first-semester-destination)
-uses this step in both the recommended plan and the fallback.
+[proof map](../docs/core-proof-map.md#theorem-21-as-the-first-arithmetic-result)
+shows where it fits. The [chapter plan](../docs/chapter-plan.md) teaches the theorem
+in chapter 11.
 
 | Step | Declaration |
 | --- | --- |

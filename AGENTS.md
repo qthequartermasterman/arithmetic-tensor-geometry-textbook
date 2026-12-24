@@ -14,7 +14,7 @@ mathematics or reviewing correspondence. This file applies throughout the reposi
   with an optional scope. Use `feat` for additions, `fix` for corrections,
   and types such as `docs`, `test` or `ci` for the work they describe.
   For a squash merge, use a Conventional Commit subject for the final commit.
-- The first milestone is a source survey and a teachable semester plan. Complete
+- The first milestone is a source survey and a teachable chapter plan. Complete
   the survey before drafting chapters. Consult the author before adding a major
   prerequisite, extending the course, or committing to a long application proof.
 - When delegating, prefer Terra or a less expensive model. Give each worker a
