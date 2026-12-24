@@ -117,7 +117,8 @@ stated in other terms could have been missed.
 ## Theorem 2.1 as a first-semester destination
 
 The proof in [lines 432–519](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex#L432-L519) was read step by step for this map.
-No gap was found. It has not been formalized or independently reviewed.
+No gap was found. Only step 3 has been formalized, and the proof has not been
+independently reviewed.
 
 | Step | Argument | Beyond the course baseline |
 | --- | --- | --- |
@@ -150,7 +151,8 @@ hours: one for steps 1–2, one for step 3, one and a half for step 4, one for
 steps 5–6 and half an hour for a worked example. That is a judgment from the
 length of the argument, not a classroom measurement.
 
-The recommendation depends on a checked Lean proof, which does not exist yet. A
+The recommendation depends on a checked Lean proof. Only step 3 has one so far:
+`ATG.Tensor.RankStability`, described in the [Lean README](../lean/README.md#rank-under-a-small-error). A
 name search of the pinned Mathlib found no determinant form of Hadamard's
 inequality. Upstream has `norm_det_le_prod_row_norm` for complex square
 matrices. [Source](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/NumberTheory/SiegelZeros/EntireFunctions/Hadamard.lean#L18-L19)
