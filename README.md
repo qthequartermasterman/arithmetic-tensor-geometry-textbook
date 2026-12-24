@@ -78,6 +78,50 @@ Draft releases will use 0.x.y versions. Version 1.0.0 will be the first
 publishable edition, with matching sources and PDFs on GitHub. Explicitly
 marked verification gaps are permitted in drafts and block publication.
 
+### Textbook review passes
+
+Ask a skill-enabled agent for one pass at a time, for example: “Use
+`review-lean-correspondence` to review this PR against its base. Include
+affected manuscript IDs, Lean declarations, and any unverified checks.”
+The [repository skills](.github/skills) cover mathematics and source fidelity,
+Lean correspondence, undergraduate accessibility, exercises, and typesetting.
+Give each reviewer the diff and relevant sources; for typesetting, also
+provide the PDF and logs for the reviewed revision. Keep the reports separate.
+These passes supplement the LaTeX, Lean, and correspondence jobs in CI;
+they do not replace them.
+
+#### Review smoke test
+
+The [review fixture](tests/review-fixture) is intentionally flawed and excluded
+from the textbook and companion builds. To repeat the smoke test, give the two
+sample files to five fresh reviewers, one per skill, before showing them the
+findings below. From the repository root, render the sample twice to settle
+references, then check its self-contained Lean file with the pinned toolchain:
+
+```sh
+fixture="$PWD/tests/review-fixture"
+out=$(mktemp -d)
+pdflatex -halt-on-error -interaction=nonstopmode -output-directory="$out" \
+  "$fixture/review-sample.tex" &&
+pdflatex -halt-on-error -interaction=nonstopmode -output-directory="$out" \
+  "$fixture/review-sample.tex" &&
+pdftoppm -gray -png "$out/review-sample.pdf" "$out/sample-gray" &&
+(cd "$PWD/lean" && lean "$fixture/ReviewFixture.lean")
+```
+
+In the initial smoke test ([#12](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/12)),
+Lean 4.34.1 compiled the sample and both pdfLaTeX passes produced a PDF.
+The intentionally unresolved reference still emitted a warning; the project
+book build treats such warnings as failures. The five passes found:
+
+| Pass | Stable ID or location | Severity / kind | Evidence and proposed remedy |
+| --- | --- | --- | --- |
+| Mathematics | `sample:cancel` | Blocker / correctness and source fidelity | With `a = 0`, `b = 0`, and `c = 1`, the products agree but the factors do not. `Nat.add_comm` is addition commutativity. Require a positive multiplier and cite `Nat.mul_left_cancel` from the pinned Lean source. |
+| Lean correspondence | `sample:add-zero` | Major / proof mismatch | The manuscript teaches induction; `ReviewFixture.add_zero` invokes `Nat.add_zero` directly. Formalize the taught steps instead. Part (a)'s solution, which applies the identity on both sides, was a matching comparison. |
+| Undergraduate accessibility | Opening paragraph; `sample:cancel` | Major / audience judgment | Localization is assumed without an introduction, and cancellation is stated without a motivating question. Replace the opening with a concrete cancellation problem at the reader's level. |
+| Exercises | `sample:addition-b`; `sample:addition` | Major / coverage; minor / difficulty judgment | Part (b) has neither a written nor a Lean solution. Supply both; rate the direct computations as practice rather than an extended challenge. |
+| Typesetting | `sample:cancel` (p. 1), `fig:cases` (p. 2), diagram heading (p. 1) | Major / reference and accessibility defects; minor / layout judgment | `Figure ??` points to an undefined label. Correct or remove the reference. The color-only caption cannot identify the gray swatches; label the cases directly. Remove the forced page break that separates the heading from the figure. |
+
 ## License
 
 Original project material is available under the [MIT License](LICENSE).
