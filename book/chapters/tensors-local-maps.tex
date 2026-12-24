@@ -62,13 +62,12 @@ A network wire joins a space to its dual. Contracting the wire evaluates the cov
 Let $V$ and $W$ be finite-dimensional $K$-spaces. The \emph{contraction} of $V$ against $V^*$ is the linear map $W\otimes V\otimes V^*\to W$ that sends $w\otimes v\otimes\varphi$ to $\varphi(v)w$. It is well defined by the universal property, because $\varphi(v)w$ is linear in each of $w$, $v$ and $\varphi$.
 \end{bookobject}
 
-The factors $V$ and $V^*$ need not be written last. If there are several dual pairs, we first move the one we want to the end.
+The factors $V$ and $V^*$ need not be written last. Reordering the factors of a tensor product is a linear map, again by the universal property, so we may put them in any convenient order. If there are several dual pairs, we first move the one we want to the end.
 \begin{proseassertion}
 \objectidentity{claim:ch2-isolate-pair}{ATG.Tensor.LocalMaps.isolatePair_simple}
-\draftgap{Proved in Lean; independent correspondence review pending}{30}
 For each $r$, there is a linear map on $W\otimes(V_1\otimes V_1^*)\otimes\cdots\otimes(V_m\otimes V_m^*)$ that moves pair $r$ to the end. It sends $w\otimes x_1\otimes\cdots\otimes x_m$, with $x_i\in V_i\otimes V_i^*$, to $w\otimes x_1\otimes\cdots\otimes x_{r-1}\otimes x_{r+1}\otimes\cdots\otimes x_m\otimes x_r$.
 \end{proseassertion}
-This follows from the universal property, because the result is linear in each factor.
+It is one of these reorderings.
 
 To compute a contraction we usually choose a basis and sum over its labels. The following calculation explains why the answer does not depend on which basis names the wire values.
 \begin{bookobject}[Basis independence of contraction: classical]
@@ -82,7 +81,6 @@ For a simple tensor the displayed sum is $w\sum_i e^i(v)\varphi(e_i)=w\,\varphi(
 A network usually has more than one wire. We need to know that the order of contraction does not matter, and that we may sum over the labels of all the wires together. Chapter 3 uses both facts to separate the wires that cross a cut from the others.
 \begin{bookobject}[Contracting several wires: classical]
 \objectidentity{thm:ch2-several-wires}{ATG.Tensor.LocalMaps.several_wires}
-\draftgap{Proved in Lean; independent correspondence review pending}{30}
 Let $m\ge1$, let $V_1,\dots,V_m$ and $W$ be finite-dimensional $K$-spaces, and let
 \[
 X\in W\otimes(V_1\otimes V_1^*)\otimes\cdots\otimes(V_m\otimes V_m^*).
@@ -103,7 +101,6 @@ by the calculation in the proof of Object~\ref{thm:ch2-contraction-basis}. All t
 We can now return to the triangle. Chapter 1 defined its contraction by a formula in coordinates. The next result shows that this formula contracts three dual pairs. Orient $AB$ from $A$ to $B$, $AC$ from $A$ to $C$, and $BC$ from $B$ to $C$. Put a space at the tail of each edge and its dual at the head, so that every wire has one end of each kind.
 \begin{bookobject}[The triangle of Chapter 1: arranged for this book]
 \objectidentity{prop:ch2-triangle}{ATG.Tensor.LocalMaps.triangle_contraction}
-\draftgap{Proved in Lean; independent correspondence review pending}{30}
 Let the wire spaces $E_{AB}$, $E_{AC}$ and $E_{BC}$ have bases $(e_x)$, $(f_y)$ and $(g_z)$, with dual bases $(e^x)$, $(f^y)$ and $(g^z)$. Let the output spaces at $A$, $B$ and $C$ have bases $(\rho_i)$, $(\sigma_j)$ and $(\tau_k)$. Turn the matrices $a$, $b$ and $c$ of a three-site network into the tensors
 \begin{align*}
 \mathbf a&=\sum_{i,x,y}a_{i,(x,y)}\,\rho_i\otimes e_x\otimes f_y,\\
@@ -113,13 +110,12 @@ Let the wire spaces $E_{AB}$, $E_{AC}$ and $E_{BC}$ have bases $(e_x)$, $(f_y)$ 
 Contracting the three dual pairs in $\mathbf a\otimes\mathbf b\otimes\mathbf c$ gives $\sum_{i,j,k}T_{ijk}\,\rho_i\otimes\sigma_j\otimes\tau_k$, where $T$ is the contraction in Object~\ref{def:network-contraction}.
 \end{bookobject}
 \begin{proof}
-Expand $\mathbf a\otimes\mathbf b\otimes\mathbf c$, using $x,y$ for the labels in $\mathbf a$, $x',z$ for those in $\mathbf b$, and $y',z'$ for those in $\mathbf c$. The term with these labels has coefficient $a_{i,(x,y)}b_{j,(x',z)}c_{k,(y',z')}$. Contracting its three pairs multiplies it by $e^{x'}(e_x)\,f^{y'}(f_y)\,g^{z'}(g_z)$. This is $1$ if $x'=x$, $y'=y$ and $z'=z$, and $0$ otherwise. The remaining coefficient of $\rho_i\otimes\sigma_j\otimes\tau_k$ is $\sum_{x,y,z}a_{i,(x,y)}b_{j,(x,z)}c_{k,(y,z)}=T_{ijk}$.
+Expand $\mathbf a\otimes\mathbf b\otimes\mathbf c$, using $x,y$ for the labels in $\mathbf a$, $x',z$ for those in $\mathbf b$, and $y',z'$ for those in $\mathbf c$. The two ends of a wire lie in different site tensors, so first reorder the factors: put the three output factors first, and then the dual pairs of $AB$, $AC$ and $BC$. The term with these labels has coefficient $a_{i,(x,y)}b_{j,(x',z)}c_{k,(y',z')}$. Contracting its three pairs multiplies it by $e^{x'}(e_x)\,f^{y'}(f_y)\,g^{z'}(g_z)$. This is $1$ if $x'=x$, $y'=y$ and $z'=z$, and $0$ otherwise. The remaining coefficient of $\rho_i\otimes\sigma_j\otimes\tau_k$ is $\sum_{x,y,z}a_{i,(x,y)}b_{j,(x,z)}c_{k,(y,z)}=T_{ijk}$.
 \end{proof}
 
 Describing a wire in a new basis changes the coordinates at both of its ends. The next result says how, and why the two changes cancel.
 \begin{bookobject}[Changing the basis of a wire: classical]
 \objectidentity{prop:ch2-tail-head-basis}{ATG.Tensor.LocalMaps.tail_head_basis_change}
-\draftgap{Proved in Lean; independent correspondence review pending}{30}
 Let $V$, $S$ and $R$ be finite-dimensional $K$-spaces. Let $(e_i)$ and $(f_j)$ be bases of $V$, with dual bases $(e^i)$ and $(f^j)$, and write $f_j=\sum_i P_{ij}e_i$. Write a tensor at the tail and a tensor at the head of the wire in both bases,
 \[
 \sum_i s_i\otimes e_i=\sum_j s'_j\otimes f_j\in S\otimes V,\qquad

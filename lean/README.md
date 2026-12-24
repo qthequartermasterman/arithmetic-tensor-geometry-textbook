@@ -261,7 +261,7 @@ All names below are in the namespace `ATG.Tensor.LocalMaps`.
 | `thm:ch2-contraction-basis`: expand `v` in the basis, then extend because simple tensors span | `dual_basis_sum`, `basisContraction_eq`, `contraction_basis_independent` |
 | `claim:ch2-isolate-pair` | `isolatePair`, `isolatePair_simple` |
 | Contract one pair of several, then all of them in a chosen order | `contractPair`, `contractPair_simple`, `ContractionOrder`, `contractInOrder` |
-| `thm:ch2-several-wires`: multiply the scalars, then factor the sum over all labels | `contractInOrder_simple`, `pair_label_sum`, `labelTerm`, `contractInOrder_eq_sum`, `several_wires` |
+| `thm:ch2-several-wires`: multiply the scalars, then factor the sum over all labels | `contractInOrder_simple`, `contractInOrder_order`, `pair_label_sum`, `labelTerm`, `contractInOrder_eq_sum`, `several_wires` |
 | `prop:ch2-triangle`: expand, evaluate each term, keep matching labels | `siteA`, `siteB`, `siteC`, `gatherTriangle`, `contract_triangle_term`, `triangle_contraction` |
 | `prop:ch2-tail-head-basis`: `P⁻¹` at the tail, `P` at the head, then cancel | `tail_head_basis_change` |
 
@@ -273,7 +273,8 @@ The coordinate construction of tensor products (`def:ch2-coordinate-tensor`),
 Strassen's calculation and the chapter 2 exercises are not formalized here. The
 declarations in `LocalMaps` had an independent correspondence review on
 [#38](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/38#issuecomment-8043934592).
-Those in `SeveralWires` have not, so their manuscript notices stay.
+Those in `SeveralWires` had one on
+[#55](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/55#issuecomment-8044667303).
 
 ## Prices in the plane
 

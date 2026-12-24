@@ -170,13 +170,26 @@ theorem contractInOrder_eq_sum (o : ContractionOrder m)
       _ = _ := Fintype.prod_sum _
   rw [agree, LinearMap.sum_apply]
 
+omit [∀ r, Fintype (ι r)] [∀ r, DecidableEq (ι r)] in
+/-- The order does not matter. On simple tensors two orders multiply the same scalars, and
+simple tensors span. No basis is chosen. -/
+theorem contractInOrder_order (o o' : ContractionOrder m) (X : W ⊗[K] DualPairs K V) :
+    contractInOrder o V X = contractInOrder o' V X := by
+  have agree : (contractInOrder o V : W ⊗[K] DualPairs K V →ₗ[K] W) = contractInOrder o' V := by
+    apply TensorProduct.ext
+    ext w x
+    change contractInOrder o V (w ⊗ₜ[K] PiTensorProduct.tprod K x) =
+      contractInOrder o' V (w ⊗ₜ[K] PiTensorProduct.tprod K x)
+    rw [contractInOrder_simple, contractInOrder_simple]
+  rw [agree]
+
 /-- **Contracting several wires.** The order does not matter, and the result is the
 sum over the labels of all the wires, in any choice of bases. -/
-theorem several_wires (e : ∀ r, Module.Basis (ι r) K (V r)) (X : W ⊗[K] DualPairs K V) :
+theorem several_wires (X : W ⊗[K] DualPairs K V) :
     (∀ o o' : ContractionOrder m, contractInOrder o V X = contractInOrder o' V X) ∧
-      ∀ o : ContractionOrder m, contractInOrder o V X = ∑ i : ∀ r, ι r, labelTerm e i X :=
-  ⟨fun o o' => (contractInOrder_eq_sum o e X).trans (contractInOrder_eq_sum o' e X).symm,
-    fun o => contractInOrder_eq_sum o e X⟩
+      ∀ (e : ∀ r, Module.Basis (ι r) K (V r)) (o : ContractionOrder m),
+        contractInOrder o V X = ∑ i : ∀ r, ι r, labelTerm e i X :=
+  ⟨fun o o' => contractInOrder_order o o' X, fun e o => contractInOrder_eq_sum o e X⟩
 
 end SeveralWires
 
