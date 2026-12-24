@@ -1,6 +1,6 @@
 # Core source-to-proof map — draft
 
-The [semester plan](semester-plan.md) identifies the teaching goals. This note
+The [chapter plan](chapter-plan.md) identifies the teaching goals. This note
 maps them to the papers and Lean source at OpenAI revision
 [`25d68c071b4859f800ddbe07a3d51f37830104d2`](https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2).
 The full survey and remaining correspondence are tracked in [issue #1](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/1).
@@ -114,7 +114,7 @@ norms and matrix rank, dyadic divisibility or cut-rank bounds. No matrix-level
 counterpart of Theorem 2.1 was found. These were text searches, so a result
 stated in other terms could have been missed.
 
-## Theorem 2.1 as a first-semester destination
+## Theorem 2.1 as the first arithmetic result
 
 The proof in [lines 432–519](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex#L432-L519) was read step by step for this map.
 No gap was found. Only step 3 has been formalized, and the proof has not been
@@ -143,21 +143,20 @@ Points a written proof should make explicit:
   from the paper's argument, so the choice needs the author's approval and must
   be the same in the text and Lean.
 
-**Recommendation.** Make Theorem 2.1 the arithmetic destination of the first
-semester, with the planar two-error theorem as a guided reading. Its proof uses
-elementary linear algebra, both kinds of error have a visible role, and it needs
-neither spectral functionals nor modular flats. The estimate is five class
-hours: one for steps 1–2, one for step 3, one and a half for step 4, one for
-steps 5–6 and half an hour for a worked example. That is a judgment from the
-length of the argument, not a classroom measurement.
+**Use in the book.** Theorem 2.1 is the main result of chapter 11, the first
+chapter on arithmetic. Its proof uses elementary linear algebra, both kinds of
+error have a visible role, and it needs neither spectral functionals nor modular
+flats. The estimate is five class hours: one for steps 1–2, one for step 3, one
+and a half for step 4, one for steps 5–6 and half an hour for a worked example.
+That is a judgment from the length of the argument, not a classroom measurement.
 
-The recommendation depends on a checked Lean proof. Only step 3 has one so far:
+The chapter depends on a checked Lean proof. Only step 3 has one so far:
 `ATG.Tensor.RankStability`, described in the [Lean README](../lean/README.md#rank-under-a-small-error). A
 name search of the pinned Mathlib found no determinant form of Hadamard's
 inequality. Upstream has `norm_det_le_prod_row_norm` for complex square
 matrices. [Source](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/NumberTheory/SiegelZeros/EntireFunctions/Hadamard.lean#L18-L19)
-The [semester plan](semester-plan.md#arithmetic-checkpoint) gives the checkpoint
-and the fallback.
+The [chapter plan](chapter-plan.md#notes-for-particular-chapters) divides the
+proof into stages, so that a class can stop early with a complete theorem.
 
 ## Evidence and remaining work
 
@@ -174,5 +173,5 @@ The focused build imported both `flatDiagonalLaw_chart` and
 only `propext`, `Classical.choice` and `Quot.sound` for each. See the
 [Lean build notes](../lean/README.md) for the build recipe and size. The detailed arithmetic proof,
 subsequent corrections and their written-to-formal correspondence remain
-subject to review. The exact-network section and the
-Theorem 2.1 destination remain proposals for the author to decide.
+subject to review. The place of both results in the book is set out in the
+[chapter plan](chapter-plan.md).
