@@ -22,6 +22,14 @@ hold any element of `V r ⊗ (V r)*`, and `pair_label_sum` extends the one-wire
 calculation to it by linearity. An order of contraction is a value of
 `ContractionOrder m`: a first pair, then an order for the rest. As in `LocalMaps`,
 output spaces may be infinite dimensional and `m` may be zero.
+
+These proofs are written for this book and use Mathlib; no OpenAI code is adapted here.
+In `openai/math` at revision 25d68c0, networks are written in coordinates and their
+contraction is defined as the sum over wire labels, so the statements about dual pairs
+have no counterpart there. The closest result is
+`OAI.LinearAlgebra.SpectralBooks.PortGraph.contraction_eq_wiring` in
+`OAI/LinearAlgebra/SpectralBooks/PortWiring.lean`. It is a coordinate form, for any
+graph, of the step in `triangle_contraction` that drops terms whose labels disagree.
 -/
 
 open scoped BigOperators TensorProduct
@@ -389,7 +397,8 @@ theorem tail_head_basis_change (e f : Module.Basis ι K V) (P : Matrix ι ι K)
   calc ∑ j, s' j ⊗ₜ[K] r' j
       = ∑ i, ∑ l, (∑ j, P l j * P⁻¹ j i) • s i ⊗ₜ[K] r l := by
         simp only [tail', head', TensorProduct.sum_tmul, TensorProduct.tmul_sum,
-          ← TensorProduct.smul_tmul', TensorProduct.tmul_smul, Finset.smul_sum, smul_smul, Finset.sum_smul]
+          ← TensorProduct.smul_tmul', TensorProduct.tmul_smul, Finset.smul_sum, smul_smul,
+          Finset.sum_smul]
         conv_rhs => rw [Finset.sum_comm]
         rw [Finset.sum_comm]
         exact Finset.sum_congr rfl fun l _ => Finset.sum_comm

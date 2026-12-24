@@ -223,7 +223,8 @@ and, for the cost bound, `Real.logb_le_logb_of_le`. The audit reports only
 
 ## Local maps and contraction
 
-`ATG.Tensor.LocalMaps` and `ATG.Tensor.SeveralWires` formalize the results of the first section of chapter 2
+`ATG.Tensor.LocalMaps` and `ATG.Tensor.SeveralWires` formalize results from the
+first section of chapter 2
 ([#30](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/30)),
 over an arbitrary field. Tensors live in
 Mathlib's `PiTensorProduct` for restriction and `TensorProduct` for contraction.
