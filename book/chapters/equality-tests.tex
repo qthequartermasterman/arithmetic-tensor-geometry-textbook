@@ -131,12 +131,12 @@ learned the symbol, and the sources keep one bit shared between them.
 \objectidentity{prop:copy-test}{ATG.Combinatorics.Sunflower.RuleDevices.copy_test}
 \draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
 Fix a spectral point on $S$ and groups, and let $(U,V)\to Z$ be a rule. Suppose there are sites $a\in U$,
-$b\in V$ and $z\in Z$ with $w(\{a,b,z\})=w(\{a,b\})$. Then for every finite alphabet the rule has a test of
+$b\in V$ and $z\in Z$ with $w(\{a,b,z\})=w(\{a,b\})$. Then for every nonempty finite alphabet the rule has a test of
 net cost at most $w(\{a,b\})$.
 \end{bookobject}
 
 \begin{proof}
-Let $\Sigma$ be the alphabet, with $N$ letters numbered $1,\dots,N$. Apply Object~\ref{lem:copy-in-hull} with
+Let $\Sigma$ be the nonempty alphabet, with $N\ge1$ letters numbered $1,\dots,N$. Apply Object~\ref{lem:copy-in-hull} with
 $P=\{a,b\}$, $Z=\{z\}$, $c=1$ and $L=2$: the site $a$ uses the symbol of $U$ as its control and $b$ the
 symbol of $V$. Then let $z$ apply the map $\mathbb C^N\to\mathbb C$ that sends $e_j$ to $1$ if $j$ is its own
 group's symbol and to $0$ otherwise. All other sites keep their scalar. Put $Q=G_P(2^{N-1})$.
@@ -152,7 +152,7 @@ Object~\ref{def:test}, and its net cost is $w(P)\log_22=w(P)$.
 \draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
 \draftgap{Uses the spectral point cited from Chapter~7, which is pending}{48}
 In the placement of Object~\ref{def:placement}, with the spectral point of Object~\ref{thm:planar-spectral-point},
-each rule $(A,B)\to Z_i$ has, for every finite alphabet, a test of net cost at most
+each rule $(A,B)\to Z_i$ has, for every nonempty finite alphabet, a test of net cost at most
 $w(\{a_i,b_i\})=\frac{1+\eta}{2+\eta}<1$.
 \end{bookobject}
 
@@ -209,7 +209,7 @@ wrong terms survive?
 \objectidentity{ex:copy-outside-hull}{ATG.Exercises.EqualityTests.copy_outside_hull}
 \draftgap{Lean solution pending}{71}
 (Difficulty 2.) Drop the assumption $w(P\cup Z)=w(P)$. Show that the same construction still copies the
-symbol, and compute its net cost. How does it depend on $N$?
+symbol, and compute its net cost. How does it depend on $N$ when $w(P\cup Z)>w(P)$, and when equality holds?
 \end{exercise}
 
 \begin{exercise}
@@ -231,7 +231,7 @@ $w(\{a,b,z\})=w(\{a,b\})$ exactly when $z$ lies on the segment from $a$ to $b$.
 \objectidentity{ex:copy-many-targets}{ATG.Exercises.EqualityTests.copy_many_targets}
 \draftgap{Lean solution pending}{71}
 (Difficulty 2.) Compare the cost of copying to $c$ targets at once with the cost of copying to them one at a
-time, using a fresh input for each.
+time, using a fresh input for each. When is copying at once strictly cheaper?
 \end{exercise}
 
 \begin{exercise}
@@ -296,7 +296,7 @@ If all $g_z=u$ and all $v_j=v_1$, both sides are $cu+(a-1)v_1$. Conversely, take
 Equation~\eqref{eq:broadcast-relation} with $u$. Every $v_j$ has the same inner product $\tau$ with $u$, so the
 terms $(a-1)\tau$ on the two sides cancel and $\sum_z\langle g_z,u\rangle=c|u|^2$. By the Cauchy--Schwarz
 inequality $\langle g_z,u\rangle\le|g_z||u|=|u|^2$, so every term is an equality, and since $g_z$ and $u$ have
-the same nonzero norm, $g_z=u$. Now the equation says that $v_1$ is the average of $v_2,\dots,v_a$. With $s$ the
+the same nonzero norm, $g_z=u$. If $a=1$, there are no remaining $v_j$ to compare, so the conclusion follows. Suppose $a\ge2$. Now the equation says that $v_1$ is the average of $v_2,\dots,v_a$. With $s$ the
 common squared norm,
 \[
  \sum_{j=2}^a|v_j-v_1|^2=(a-1)s-2\Bigl\langle\sum_{j\ge2}v_j,v_1\Bigr\rangle+(a-1)s=2(a-1)s-2(a-1)|v_1|^2=0,
@@ -369,8 +369,8 @@ forces an average of points on it to be one of them.
 
 \paragraph{A hand calculation.} Take $|K|=5$, so $\ell=\log_2 10\approx3.32$. For $b=100$: $d=23$, $m=11$ and,
 with $a=3$ and $c=2$, $\log_2L\approx25.0$ and $\log_2|\Gamma|\approx275$, so the input costs about $275\,w(K)$,
-worse than the $100\,w(K)$ of the naive broadcast. For $b=10^4$: $d=187$, $m=60$, $\log_2L=189$ and
-$\log_2|\Gamma|=11340$. The net cost is at most $11340\,w(K)-10^4\,w(P)$, less than the naive $10^4\,w(K)$ as soon as
+worse than the $100\,w(K)$ of the naive broadcast. For $b=10^4$ with $a=c=2$: $d=187$, $m=60$, $L=2^{189}-3$, so $\log_2L<189$ and
+$\log_2|\Gamma|<11340$. The net cost is at most $11340\,w(K)-10^4\,w(P)$, less than the naive $10^4\,w(K)$ as soon as
 $w(P)>0.134\,w(K)$. The saving is real only for long symbols, but the next section needs it for every length.
 
 \paragraph{Recap.} To send a $b$-bit symbol from $P$ to $Z$, the sources solve one vector equation by Fourier
@@ -405,7 +405,7 @@ $g_1=g_2=u$. Then find vectors $g_1\ne g_2$ in $\{0,1,2\}^2$, of different norms
 \begin{exercise}
 \objectidentity{ex:average-on-sphere}{ATG.Exercises.EqualityTests.average_on_sphere}
 \draftgap{Lean solution pending}{71}
-(Difficulty 2.) Without inner products with $u$, show directly that if $v_1$ is the average of $v_2,\dots,v_a$
+(Difficulty 2.) Let $a\ge2$. Without inner products with $u$, show directly that if $v_1$ is the average of $v_2,\dots,v_a$
 and all of them have the same norm, then all are equal. Interpret this geometrically.
 \end{exercise}
 
@@ -624,12 +624,12 @@ below. The source also proves that the least cost per bit tends to $\max\{0,-g\}
 \objectidentity{prop:filter-test}{ATG.Combinatorics.Sunflower.RuleDevices.filter_test}
 \draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
 Fix a spectral point and groups, and let $(U,V)\to Z$ be a rule. Let $P\subseteq U\cup V$ and $T\subseteq Z$ be nonempty
-with $g=g(P,T)>0$. Then for every finite alphabet the rule has a test of net cost at most
+with $g=g(P,T)>0$. Then for every nonempty finite alphabet the rule has a test of net cost at most
 $c\bigl(w(P\cup T),g,\log_2(2|P\cup T|)\bigr)$.
 \end{bookobject}
 
 \begin{proof}
-Let $\Sigma$ be the alphabet. If $|\Sigma|=1$, every assignment is constant and $R=Q=\mathbf 1_S$ with identity maps is a
+Let $\Sigma$ be the nonempty alphabet. If $|\Sigma|=1$, every assignment is constant and $R=Q=\mathbf 1_S$ with identity maps is a
 test of cost $0$. Otherwise let $b=\lceil\log_2|\Sigma|\rceil\ge1$ and fix an injection of $\Sigma$ into $\mathbb F_2^b$.
 Take the filter of Object~\ref{thm:equality-filter}; each site of $P$ uses the symbol of its own group, $U$ or $V$, and
 each site of $T$ the symbol of $Z$, all written in $\mathbb F_2^b$. Sites outside $P\cup T$ keep their scalars. If the
@@ -731,7 +731,7 @@ pending.
 \objectidentity{prop:placement-tests}{ATG.Combinatorics.Sunflower.RuleDevices.exists_devices}
 \draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
 \draftgap{Uses the spectral point cited from Chapter~7, which is pending}{48}
-For every finite alphabet, each rule of Object~\ref{lem:anchor-rules} has a test whose net cost is at most
+For every nonempty finite alphabet, each rule of Object~\ref{lem:anchor-rules} has a test whose net cost is at most
 \begin{enumerate}
 \item $1$ for $(A,B)\to Z_i$;
 \item $430\,M$ for $(A,Z_i)\to B$ and for $(B,Z_i)\to A$;
@@ -841,6 +841,16 @@ Appendix~\ref{ch:equality-tests-solutions}.
 \draftgap{Lean solution pending}{71}
 (Difficulty 1.) Show that for every $r\ge2$ and every $k\ge1$ there is $C$ such that every $r$-sunflower-free family of
 distinct $k$-sets has at most $C^k$ members. Why is this not Object~\ref{thm:fixed-petal-sunflower}?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:fixed-rule-costs}{ATG.Exercises.EqualityTests.fixed_rule_costs}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) For each $r\ge3$, suppose a fixed partition has positive surplus $\rho_r$, and a fixed finite list of rules forces
+admissibility and has fixed nonnegative costs $c_{r,j}$, all chosen using $r$ alone. For every nonempty finite alphabet,
+assume tests with these costs exist. Use Object~\ref{prop:comparison} to choose a single $B_r\ge1$
+before $k$, the alphabet and the family, so every $r$-sunflower-free word family $W$ of length $k\ge1$
+has at most $B_r^k$ members. Include the empty family and state the order of the choices.
 \end{exercise}
 
 \begin{exercise}

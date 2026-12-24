@@ -3,7 +3,7 @@
 
 \paragraph{Question.} Choose many sets of size $k$, from a ground set as large as you like, in
 such a way that no three of them meet in the same core. How many sets can there be? Erd\H{o}s
-and Rado showed in 1960 that $k!\,2^k$ sets always force three such sets, and asked whether the
+and Rado showed in 1960 that more than $k!\,2^k$ sets always force three such sets, and asked whether the
 factorial can be replaced by a number to the power $k$. This chapter turns the question into one
 about tensors. A family of sets becomes a shared label, and the question becomes: how much more
 does it cost to share a label among all the sites than among separate groups of them, and how
@@ -115,7 +115,7 @@ $k!\,(r-1)^k$ members.
 Induction on $k$. For $k=1$ the members are distinct singletons, and any $r$ of them form a
 sunflower with empty core. So there are at most $r-1=1!\,(r-1)^1$.
 
-Let $k\ge2$, and let $\mathcal F$ be an $r$-sunflower-free family of $k$-sets. Choose a
+Let $k\ge2$, and let $\mathcal F$ be an $r$-sunflower-free family of $k$-sets. If $\mathcal F$ is empty, the bound is immediate. Otherwise choose a
 subfamily $\mathcal M$ of pairwise disjoint members that cannot be enlarged. Any $r$ members of
 $\mathcal M$ would form a sunflower with empty core, so $|\mathcal M|\le r-1$, and the union $U$ of
 $\mathcal M$ has at most $k(r-1)$ elements. Every member of $\mathcal F$ meets $U$, since otherwise
@@ -251,7 +251,7 @@ ground set.
 
 \paragraph{Recap.} An $r$-sunflower is $r$ distinct sets with one common pairwise intersection.
 Transversals of $k$ blocks of size $r-1$ show that $(r-1)^k$ sets can avoid sunflowers, and the
-Erd\H{o}s--Rado argument shows that $k!\,(r-1)^k$ cannot. Transversals are words, and a sunflower of
+Erd\H{o}s--Rado argument shows that more than $k!\,(r-1)^k$ cannot. Transversals are words, and a sunflower of
 transversals is a set of words whose columns are constant or pairwise distinct. A coloring argument
 reduces any family of $k$-sets to words at a factor of at most $e^k$, provided the bound for words
 does not depend on the alphabet.
@@ -532,7 +532,7 @@ groups need a tensor device that destroys everything when the rule is violated.
 \begin{bookobject}[Test and net cost, recent]
 \objectidentity{def:test}{ATG.Combinatorics.Sunflower.Device}
 \draftgap{Lean definition, to be adapted from the upstream companion, and correspondence review pending}{70}
-Fix a spectral point on $S$, a rule $(U,V)\to Z$ and a finite alphabet $\Sigma$. A \emph{test} consists
+Fix a spectral point on $S$, a rule $(U,V)\to Z$ and a nonempty finite alphabet $\Sigma$. A \emph{test} consists
 of a tensor $R$ on $S$, a nonzero tensor $Q$ on $S$, and for every site $s$ and every $\sigma\in\Sigma$
 a linear map $M_{s,\sigma}$ from the space of $R$ at $s$ to the space of $Q$ at $s$. For an assignment
 $f$, let $R_f$ be the restriction of $R$ that applies $M_{s,f(J)}$ at each site $s$, where $J$ is the
@@ -569,7 +569,7 @@ Fix a spectral point on $S$ and a partition of $S$ into groups $J_1,\dots,J_r$ w
  \rho=1-\sum_{i=1}^rw(J_i)>0 .
 \]
 Let a list of rules $q_1,\dots,q_n$ force admissibility, and suppose that for each $j$ and every finite
-alphabet there is a test for $q_j$ of net cost at most $c_j$. Then every nonempty $r$-sunflower-free
+nonempty alphabet there is a test for $q_j$ of net cost at most $c_j$. Then every nonempty $r$-sunflower-free
 family $W$ of words of length $k$ over a finite alphabet satisfies
 \[
  \rho\log_2|W|\le k\sum_{j=1}^nc_j .
@@ -653,7 +653,7 @@ vectors, and rename the labels to obtain $G_S(6)$.
 \begin{exercise}
 \objectidentity{ex:net-cost-nonnegative}{ATG.Exercises.Sunflowers.net_cost_nonnegative}
 \draftgap{Lean solution pending}{70}
-(Difficulty 1.) Show that every test has net cost at least $0$.
+(Difficulty 1.) Show that every test has net cost at least $0$. Use the nonempty alphabet to choose a constant assignment.
 \end{exercise}
 
 \begin{exercise}
@@ -699,14 +699,14 @@ if every group lies on one side of the cut, and at most $0$ otherwise.
 \objectidentity{ex:three-rules}{ATG.Exercises.Sunflowers.three_rules}
 \draftgap{Lean solution pending}{70}
 (Difficulty 2.) For $r=3$ the list of Object~\ref{lem:anchor-rules} is $(A,B)\to Z$, $(A,Z)\to B$,
-$(B,Z)\to A$. Show that no two of these three rules force admissibility.
+$(B,Z)\to A$. Over an alphabet with at least two symbols, show that no two of these three rules force admissibility.
 \end{exercise}
 
 \begin{exercise}
 \objectidentity{ex:four-groups}{ATG.Exercises.Sunflowers.four_groups}
 \draftgap{Lean solution pending}{70}
 (Difficulty 2.) Show that the list of Object~\ref{lem:anchor-rules} has $(r-2)(r+3)/2$ rules. For
-$r=4$, show that without the rule $(Z_1,Z_2)\to A$ the list no longer forces admissibility.
+$r=4$ and an alphabet with at least three symbols, show that without the rule $(Z_1,Z_2)\to A$ the list no longer forces admissibility.
 \end{exercise}
 
 \begin{exercise}
@@ -932,7 +932,7 @@ We can now state precisely what Chapter~10 has to supply.
 \draftgap{Depends on the theorem cited from Chapter~7, which is pending}{48}
 Let $r\ge3$, take the placement with its groups and the spectral point of
 Object~\ref{thm:planar-spectral-point}, and the rules of Object~\ref{lem:anchor-rules}. Suppose each rule
-$q$ has a number $c_q$ such that, for every finite alphabet, $q$ has a test of net cost at most $c_q$. Put
+$q$ has a number $c_q$ such that, for every nonempty finite alphabet, $q$ has a test of net cost at most $c_q$. Put
 $\log_2B_r=(32(r-1)^2+1)\sum_qc_q$. Then for every $k\ge1$:
 \begin{enumerate}
 \item every $r$-sunflower-free family of words of length $k$ over any finite alphabet has at most $B_r^k$
@@ -1038,8 +1038,7 @@ placement use segments?
 \objectidentity{ex:far-anchor}{ATG.Exercises.Sunflowers.far_anchor}
 \draftgap{Lean solution pending}{70}
 (Difficulty 3.) Show that the gap of $(B,Z_i)\to A$ in Object~\ref{prop:gaps}(3) is more than $1/(3D)$ for every
-$r\ge3$ and every $i$, and compare with the bound $\eta/D$ for $(A,Z_i)\to B$. Which of the two rules is
-harder to test cheaply?
+$r\ge3$ and every $i$, and compare with the bound $\eta/D$ for $(A,Z_i)\to B$. If a filter-cost upper bound is proportional to $1/g$ with the same numerator for both rules, which rule has the worse guaranteed bound from these gap estimates?
 \end{exercise}
 \end{sectionexercises}
 

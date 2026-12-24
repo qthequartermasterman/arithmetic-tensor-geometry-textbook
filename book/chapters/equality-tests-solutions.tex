@@ -57,8 +57,7 @@ receive a mixture of wrong symbols as well as the right one. For $c=1$ we get $L
 \draftgap{Lean solution and correspondence review pending}{71}
 The computation of the output never used the weights, so the output is still
 $G_P(L^{N-1})\boxtimes E_Z(i)$. The net cost is
-$w(P\cup Z)N\log_2L-w(P)(N-1)\log_2L=w(P)\log_2L+(w(P\cup Z)-w(P))N\log_2L$. It grows linearly in the number $N$
-of symbols, which is far worse than the naive test, whose cost grows like $\log_2N$.
+$w(P\cup Z)N\log_2L-w(P)(N-1)\log_2L=w(P)\log_2L+(w(P\cup Z)-w(P))N\log_2L$. By monotonicity the difference is nonnegative. When it is positive, the cost grows linearly in $N$; when it is zero, the cost is constant in $N$.
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:copy-lower-bound}]
@@ -87,7 +86,7 @@ $W=\frac12(|a-b|+|b-z|+|z-a|)>|a-b|$, by the strict triangle inequality.
 \draftgap{Lean solution and correspondence review pending}{71}
 At once, the net cost is $w(P)\log_2(c+1)$. One at a time, each copy has $c=1$ and costs $w(P)\log_22=w(P)$, in all
 $c\,w(P)$; this needs $w(P\cup\{z\})=w(P)$ for each target, which follows from $w(P\cup Z)=w(P)$ by monotonicity.
-Since $\log_2(c+1)\le c$, with equality only for $c=1$, copying at once is cheaper.
+Since $\log_2(c+1)\le c$ for $c\ge1$, copying at once is no more expensive. It is strictly cheaper when $c>1$ and $w(P)>0$; if $w(P)=0$, both costs are zero.
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:copy-test-three}]
@@ -127,7 +126,7 @@ only $g_1=g_2=u$ works. Without equal norms, $(0,2)+(2,2)=(2,4)$, with squared n
 \objectidentity{sol:average-on-sphere}{ATG.Exercises.EqualityTests.average_on_sphere}
 \solutionfor{ex:average-on-sphere}
 \draftgap{Lean solution and correspondence review pending}{71}
-Let $n=a-1$, $\bar v=\frac1n\sum_{j\ge2}v_j=v_1$ and $s$ the common squared norm. Expanding,
+Since $a\ge2$, let $n=a-1>0$, $\bar v=\frac1n\sum_{j\ge2}v_j=v_1$ and $s$ the common squared norm. Expanding,
 $\frac1n\sum_{j\ge2}|v_j-\bar v|^2=\frac1n\sum_{j\ge2}|v_j|^2-|\bar v|^2=s-|v_1|^2=0$, so every $v_j$ equals $\bar v=v_1$.
 Geometrically, the average of several points of a sphere lies strictly inside the sphere unless the points
 coincide.
@@ -281,6 +280,17 @@ $\log_2(1+3/g)\approx5.2$, so $c\approx320.4$.
 \draftgap{Lean solution and correspondence review pending}{71}
 By Object~\ref{thm:erdos-rado} such a family has at most $k!\,(r-1)^k=C^k$ members with $C=(k!)^{1/k}(r-1)$. This $C$ depends on
 $k$ and tends to infinity with it, since $(k!)^{1/k}\ge k/e$. Object~\ref{thm:fixed-petal-sunflower} chooses $C_r$ before $k$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:fixed-rule-costs}]
+\objectidentity{sol:fixed-rule-costs}{ATG.Exercises.EqualityTests.fixed_rule_costs}
+\solutionfor{ex:fixed-rule-costs}
+\draftgap{Lean solution and correspondence review pending}{71}
+After choosing $r$, set $B_r=2^{(\sum_j c_{r,j})/\rho_r}\ge1$. This choice uses only the fixed rule list,
+its costs and $\rho_r$, so it precedes the choices of $k$, alphabet and family. For nonempty $W$,
+Object~\ref{prop:comparison} gives $\rho_r\log_2|W|\le k\sum_jc_{r,j}$, hence $|W|\le B_r^k$.
+The empty family also satisfies the bound; if the alphabet is empty, $W$ is empty because $k\ge1$. Thus the order is: for every $r$, choose $B_r$; then for every
+$k\ge1$, every finite alphabet and every qualifying $W$, the bound holds.
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:petal-monotone}]

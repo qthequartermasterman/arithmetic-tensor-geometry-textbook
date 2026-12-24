@@ -162,8 +162,7 @@ summands become $e_l\otimes e_l$ for $l=1,\dots,6$, which is $G_S(6)$.
 \objectidentity{sol:net-cost-nonnegative}{ATG.Exercises.Sunflowers.net_cost_nonnegative}
 \solutionfor{ex:net-cost-nonnegative}
 \draftgap{Lean solution and correspondence review pending}{70}
-For a constant assignment $f$, $Q=R_f$ is a restriction of $R$, so $F(Q)\le F(R)$ and
-$h(R)-h(Q)\ge0$; both prices are finite because $Q\ne0$.
+Choose a symbol in the nonempty alphabet and let $f$ assign it to every group. Then $Q=R_f$ is a restriction of $R$, so $F(Q)\le F(R)$ and $h(R)-h(Q)\ge0$. In particular $R\ne0$ because $Q\ne0$, and both prices are finite.
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:three-labels}]
@@ -224,7 +223,7 @@ the sum is $1$, and $\rho\le0$.
 \objectidentity{sol:three-rules}{ATG.Exercises.Sunflowers.three_rules}
 \solutionfor{ex:three-rules}
 \draftgap{Lean solution and correspondence review pending}{70}
-Without $(A,B)\to Z$, take $f(A)=f(B)=1$ and $f(Z)=2$: the other two rules hold because their
+Choose two distinct symbols and call them $1$ and $2$. Without $(A,B)\to Z$, take $f(A)=f(B)=1$ and $f(Z)=2$: the other two rules hold because their
 antecedents $f(A)=f(Z)$ and $f(B)=f(Z)$ fail, but $f$ is neither constant nor injective. Without
 $(A,Z)\to B$, take $f(A)=f(Z)=1$, $f(B)=2$; without $(B,Z)\to A$, take $f(B)=f(Z)=1$, $f(A)=2$. In each
 case the remaining two rules have false antecedents.
@@ -235,7 +234,7 @@ case the remaining two rules have false antecedents.
 \solutionfor{ex:four-groups}
 \draftgap{Lean solution and correspondence review pending}{70}
 There are $3(r-2)$ rules with a satellite $Z_i$ and $\binom{r-2}2$ rules $(Z_i,Z_j)\to A$, in all
-$3(r-2)+\frac{(r-2)(r-3)}2=\frac{(r-2)(r+3)}2$. For $r=4$ this is $7$. Take $f(Z_1)=f(Z_2)=1$,
+$3(r-2)+\frac{(r-2)(r-3)}2=\frac{(r-2)(r+3)}2$. For $r=4$ this is $7$. Choose three distinct symbols $1,2,3$. Take $f(Z_1)=f(Z_2)=1$,
 $f(A)=2$, $f(B)=3$. Every other rule has antecedent pair $(A,B)$, $(A,Z_i)$ or $(B,Z_i)$, whose
 symbols differ, so it holds; but $f$ is neither constant nor injective.
 \end{solution}
@@ -371,9 +370,7 @@ width, such as a segment, is needed for $W(T)$ to pay for the growth from $P$ to
 \draftgap{Lean solution and correspondence review pending}{70}
 As in the proof of Object~\ref{prop:gaps}(3), $D\,g=W(P)-1-\eta\ge\frac{\sqrt{1+4s^2}-1}2-\eta$ with
 $s=1+\eta-t\ge\frac34$, since $t\le\frac14$. So $D\,g\ge\frac{\sqrt{13}-2}4-\frac1{64}\approx0.4014-0.0156>\frac13$.
-The other anchor rule only has $D\,g>\eta=\frac1{16(r-1)^2}$, which is tiny for large $r$. Since the cost of the
-tests of Chapter~10 grows like $1/g$, the rule $(A,Z_i)\to B$ is the harder one: its satellite is so close to
-$A$ that adding it to $A$ barely increases the mean width.
+For the other anchor rule the available estimate is $D\,g>\eta=\frac1{16(r-1)^2}$. Since $\eta<1/3$, substituting these lower bounds into an upper bound proportional to $1/g$ with the same numerator gives the larger guaranteed upper bound for $(A,Z_i)\to B$: $D/\eta$ rather than $3D$, times that numerator. These estimates do not compare the actual test costs or prove either bound is sharp.
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:diagonal-values}]
