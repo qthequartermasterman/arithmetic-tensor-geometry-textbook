@@ -1,0 +1,147 @@
+\chapter{Solutions: number fields and traces}
+\label{ch:number-fields-solutions}
+
+These solutions are for the exercises of Sections~\ref{sec:fields-trace}, \ref{sec:multiplier},
+\ref{sec:rounding}, \ref{sec:transfer} and~\ref{sec:rational-approximation}.
+
+\begin{solution}[Exercise~\ref{ex:embeddings-sqrt2}]
+\objectidentity{sol:embeddings-sqrt2}{ATG.Exercises.NumberFields.embeddings_sqrt2}
+\solutionfor{ex:embeddings-sqrt2}
+\draftgap{Lean solution and correspondence review pending}{91}
+Since $\iota(\sqrt2)=\sqrt2$ and $\sigma(\sqrt2)=-\sqrt2$, we get $\iota(3-2\sqrt2)=3-2\sqrt2\approx0.17157$ and
+$\sigma(3-2\sqrt2)=3+2\sqrt2\approx5.82843$. By the formulas for $\mathbb Q(\sqrt2)$,
+$\operatorname{Tr}(x)=2\cdot\frac36=1$ and $N(x)=\frac{9-8}{36}=\frac1{36}$. Finally
+$\iota(x)+\sigma(x)=\operatorname{Tr}(x)=1$, which matches $0.97140+0.02860=1$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:trace-norm-quadratic}]
+\objectidentity{sol:trace-norm-quadratic}{ATG.Exercises.NumberFields.trace_norm_quadratic}
+\solutionfor{ex:trace-norm-quadratic}
+\draftgap{Lean solution and correspondence review pending}{91}
+An embedding sends $\sqrt m$ to a root of $x^2-m$, so to $\sqrt m$ or $-\sqrt m$, and both occur because there are
+two embeddings. Hence $\operatorname{Tr}(a+b\sqrt m)=(a+b\sqrt m)+(a-b\sqrt m)=2a$ and
+$N(a+b\sqrt m)=(a+b\sqrt m)(a-b\sqrt m)=a^2-mb^2$. Both are integers when $a,b$ are.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:cube-root-places}]
+\objectidentity{sol:cube-root-places}{ATG.Exercises.NumberFields.cube_root_places}
+\solutionfor{ex:cube-root-places}
+\draftgap{Lean solution and correspondence review pending}{91}
+Let $\alpha=\sqrt[3]2$ and $\omega=e^{2\pi i/3}$. The roots of $x^3-2$ are $\alpha$, $\alpha\omega$ and $\alpha\omega^2$,
+so the embeddings send $\alpha$ to these three numbers. The first is real. The other two are complex conjugates of
+each other. So $K$ has one real place, of weight $\frac13$, and one complex place, of weight $\frac23$. Finally
+$\operatorname{Tr}(\alpha)=\alpha(1+\omega+\omega^2)=0$, which is also minus the coefficient of $x^2$ in $x^3-2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:gaussian-place}]
+\objectidentity{sol:gaussian-place}{ATG.Exercises.NumberFields.gaussian_place}
+\solutionfor{ex:gaussian-place}
+\draftgap{Lean solution and correspondence review pending}{91}
+The two embeddings are complex conjugates of each other, so there is one place, of weight $\frac22=1$, and
+$\operatorname{Tr}(a+bi)=2a$. In general $\operatorname{Tr}(\xi)=\iota(\xi)+\overline{\iota(\xi)}=2\operatorname{Re}\iota(\xi)$, so
+$\operatorname{Tr}(\xi)\approx1$ says that $\operatorname{Re}\iota(\xi)\approx\frac12$. When we apply the trace to $\xi A$ with
+$\iota(A)\approx X$ real, we get $2\operatorname{Re}(\iota(\xi)\iota(A))\approx2\operatorname{Re}(\iota(\xi))X-2\operatorname{Im}(\iota(\xi))\operatorname{Im}\iota(A)$.
+To make this close to $X$ without knowing $\operatorname{Im}\iota(A)$ exactly, we want $\iota(\xi)$ close to the real number
+$\frac12$ (compare Exercise~\ref{ex:complex-pair}).
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:weights-sum}]
+\objectidentity{sol:weights-sum}{ATG.Exercises.NumberFields.weights_sum}
+\solutionfor{ex:weights-sum}
+\draftgap{Lean solution and correspondence review pending}{91}
+If $\tau$ is an embedding, so is $\bar\tau$, since complex conjugation is a field automorphism of $\mathbb C$. The map
+$\tau\mapsto\bar\tau$ is an involution on the set of embeddings whose fixed points are exactly the real embeddings.
+So the remaining $d-r_1$ embeddings fall into orbits of size two, say $r_2$ of them, and $r_1+2r_2=d$. The places
+are the $r_1$ real embeddings and the $r_2$ pairs, with total weight $r_1\cdot\frac1d+r_2\cdot\frac2d=1$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:miniature-bound}]
+\objectidentity{sol:miniature-bound}{ATG.Exercises.NumberFields.miniature_bound}
+\solutionfor{ex:miniature-bound}
+\draftgap{Lean solution and correspondence review pending}{91}
+Write $x=(a+b\sqrt2)/D$ with integers $a,b$, not both $0$. Then $\iota(x)\sigma(x)=(a^2-2b^2)/D^2$. The integer
+$a^2-2b^2$ is not $0$: otherwise $b\ne0$ and $\sqrt2=|a/b|$ would be rational. So $|a^2-2b^2|\ge1$ and
+$|\iota(x)\sigma(x)|\ge D^{-2}$. If $|\iota(x)|\le2$, then $|\sigma(x)|\ge D^{-2}/|\iota(x)|\ge\frac1{2D^2}$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:pell-family}]
+\objectidentity{sol:pell-family}{ATG.Exercises.NumberFields.pell_family}
+\solutionfor{ex:pell-family}
+\draftgap{Lean solution and correspondence review pending}{91}
+The two parts compute the family that attains the bound of Object~\ref{prop:conjugates-product}.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:pell-family-norm}]
+\objectidentity{sol:pell-family-norm}{ATG.Exercises.NumberFields.pell_family_norm}
+\solutionfor{ex:pell-family-norm}
+\draftgap{Lean solution and correspondence review pending}{91}
+Since $\sigma$ is a ring homomorphism, $\sigma\bigl((3+2\sqrt2)^k\bigr)=(3-2\sqrt2)^k=P_k-Q_k\sqrt2$. Multiplying,
+$P_k^2-2Q_k^2=\bigl((3+2\sqrt2)(3-2\sqrt2)\bigr)^k=1$. Then $\operatorname{Tr}(x_k)=\frac{2P_k}{2P_k}=1$ and
+$\iota(x_k)\sigma(x_k)=\frac{P_k^2-2Q_k^2}{(2P_k)^2}=\frac1{(2P_k)^2}$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:pell-family-two}]
+\objectidentity{sol:pell-family-two}{ATG.Exercises.NumberFields.pell_family_two}
+\solutionfor{ex:pell-family-two}
+\draftgap{Lean solution and correspondence review pending}{91}
+$(3+2\sqrt2)^2=17+12\sqrt2$, so $P_2=17$ and $x_2=\frac{17+12\sqrt2}{34}$. Then $\iota(x_2)\approx\frac{33.97056}{34}
+\approx0.99913$ and $\sigma(x_2)\approx\frac{0.02944}{34}\approx0.00087$. Their product is $\frac1{34^2}=\frac1{1156}$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:all-small-zero}]
+\objectidentity{sol:all-small-zero}{ATG.Exercises.NumberFields.all_small_zero}
+\solutionfor{ex:all-small-zero}
+\draftgap{Lean solution and correspondence review pending}{91}
+$N(\beta)$ is an integer by Object~\ref{thm:algebraic-integers}, and $|N(\beta)|=\prod_\tau|\tau(\beta)|<1$, so
+$N(\beta)=0$. Some factor $\tau(\beta)$ is then $0$, and $\beta=0$ because $\tau$ is injective. The element
+$\beta=(\sqrt2-1)^8=577-408\sqrt2$ has $\iota(\beta)\approx0.00087<10^{-3}$. It does not contradict the claim, because
+$\sigma(\beta)=577+408\sqrt2\approx1154$ is large: the product is $N(\beta)=1$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:entrywise-trace}]
+\objectidentity{sol:entrywise-trace}{ATG.Exercises.NumberFields.entrywise_trace}
+\solutionfor{ex:entrywise-trace}
+\draftgap{Lean solution and correspondence review pending}{91}
+Write $\xi=6\eta$ with $\eta=-96+68\sqrt2$. Then $\xi\cdot1=\xi\in\mathbb Z[\sqrt2]$, and
+\[
+ \xi x=\eta(3+2\sqrt2)=-288-192\sqrt2+204\sqrt2+272=-16+12\sqrt2\in\mathbb Z[\sqrt2].
+\]
+The off-diagonal entries of $\xi T$ are $0$. So $\operatorname{Tr}(\xi T)=\operatorname{diag}(-1152,-32)=16\operatorname{diag}(-72,-2)$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:complex-pair}]
+\objectidentity{sol:complex-pair}{ATG.Exercises.NumberFields.complex_pair}
+\solutionfor{ex:complex-pair}
+\draftgap{Lean solution and correspondence review pending}{91}
+Entrywise, $\bar\iota(\xi)\bar\iota(A)=\overline{\iota(\xi)\iota(A)}$, and $z+\bar z=2\operatorname{Re}z$. For the bound, write
+\[
+ 2\operatorname{Re}\bigl(\iota(\xi)\iota(A)\bigr)-X=2\operatorname{Re}\bigl((\iota(\xi)-\tfrac12)\iota(A)\bigr)+\operatorname{Re}\bigl(\iota(A)-X\bigr),
+\]
+using that $X$ is real. Taking real parts does not increase the absolute value of any entry, so it does not increase
+the Frobenius norm. The triangle inequality and $\|cB\|_F=|c|\,\|B\|_F$ give the bound.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:golden-integers}]
+\objectidentity{sol:golden-integers}{ATG.Exercises.NumberFields.golden_integers}
+\solutionfor{ex:golden-integers}
+\draftgap{Lean solution and correspondence review pending}{91}
+The parts check the facts about $\mathbb Q(\sqrt5)$ used in Section~\ref{sec:multiplier}.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:golden-integers-ring}]
+\objectidentity{sol:golden-integers-ring}{ATG.Exercises.NumberFields.golden_integers_ring}
+\solutionfor{ex:golden-integers-ring}
+\draftgap{Lean solution and correspondence review pending}{91}
+$\varphi^2=\frac{6+2\sqrt5}4=\frac{3+\sqrt5}2=\varphi+1$. Hence
+$(a+b\varphi)(c+d\varphi)=(ac+bd)+(ad+bc+bd)\varphi$, which lies in $\mathbb Z[\varphi]$. The conjugate of $\varphi$ is
+$\varphi'=\frac{1-\sqrt5}2=1-\varphi$, so $\varphi+\varphi'=1$ and $\varphi\varphi'=-1$. Therefore
+$\operatorname{Tr}(a+b\varphi)=2a+b$ and $N(a+b\varphi)=a^2+ab(\varphi+\varphi')+b^2\varphi\varphi'=a^2+ab-b^2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:golden-integers-disc}]
+\objectidentity{sol:golden-integers-disc}{ATG.Exercises.NumberFields.golden_integers_disc}
+\solutionfor{ex:golden-integers-disc}
+\draftgap{Lean solution and correspondence review pending}{91}
+$\operatorname{Tr}(1)=2$, $\operatorname{Tr}(\varphi)=1$ and $\operatorname{Tr}(\varphi^2)=\operatorname{Tr}(\varphi+1)=3$. So the determinant is
+$2\cdot3-1\cdot1=5$, in agreement with $\Delta=5$ for $m=5\equiv1\pmod4$.
+\end{solution}

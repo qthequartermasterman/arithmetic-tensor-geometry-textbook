@@ -1,0 +1,289 @@
+\chapter{Number fields and traces}
+\label{ch:number-fields}
+
+\paragraph{Question.} The number $x=\frac{3+2\sqrt2}6$ is about $0.9714$. Replace $\sqrt2$ by $-\sqrt2$ and
+it becomes $\frac{3-2\sqrt2}6\approx0.0286$. So one number is close to $1$ when we read $\sqrt2$ one way and close
+to $0$ when we read it the other way. How close can the second reading get to $0$ while the first stays near $1$?
+And what if $x$ is replaced by a large matrix, the target $1$ by the identity, and ``close to $0$'' by ``close to a
+matrix of smaller rank''? This chapter shows that the two readings constrain each other: accuracy at one reading
+must be paid for by large entries or large denominators.
+
+\paragraph{Learning objectives.} After this chapter you should be able to compute the embeddings, traces and norms
+of elements of a number field, and explain why the trace of an algebraic integer is an integer. You should be able to
+choose a multiplier that is divisible by a power of two, close to $1$ at one embedding and small at others, and say
+what the covering lemma guarantees. You should be able to round a matrix of low rank to one with few binary digits
+without raising its rank much. Finally, you should be able to state the transfer theorem for ranks with its
+quantifiers, follow its proof from a trace to Chapter~11, and compare it with Liouville's theorem on rational
+approximation.
+
+\paragraph{What we use.} From Chapter~11 we need products of shared labels (Object~\ref{def:label-product}), their
+identity blocks (Object~\ref{lem:identity-blocks}), the Frobenius norm (Object~\ref{def:frobenius-norm}) and the rank
+bound with a small and a divisible error (Object~\ref{thm:two-errors}). We use finite field extensions, the minimal
+polynomial and the complex numbers, and we review what is needed about number fields in
+Section~\ref{sec:fields-trace}. We also use Lagrange interpolation. The planar extension at the end of
+Section~\ref{sec:transfer} would use Chapters~12--14, which are not yet written, and it is marked pending. The optional
+Section~\ref{sec:rational-approximation} uses only Section~\ref{sec:fields-trace}.
+
+\paragraph{Notation.} Logarithms are to base two. A number field is written $K$, its degree $d$, and its embeddings
+into $\mathbb C$ are $\tau,\sigma,\iota,\dots$. Matrices are complex unless we say otherwise, and $\|A\|_F$ is the
+Frobenius norm. For matrices $A$ and $B$, $A\otimes B$ is the Kronecker product and $A^{\otimes t}$ the $t$th
+Kronecker power.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[box/.style={draw,rounded corners,align=center,font=\small,minimum height=9mm},>=stealth]
+\node[box] (nf) at (0,0) {Number fields\\and the trace\\(Section~\ref{sec:fields-trace})};
+\node[box] (mult) at (4,1) {Choosing a\\multiplier\\(Section~\ref{sec:multiplier})};
+\node[box] (round) at (4,-1) {Rounding a matrix\\of low rank\\(Section~\ref{sec:rounding})};
+\node[box] (ch11) at (4,2.6) {Two kinds of\\error (Ch.~11)};
+\node[box] (trans) at (8,0) {Transfer between\\places\\(Section~\ref{sec:transfer})};
+\node[box,dashed] (app) at (0,-2.4) {Optional: rational\\approximation};
+\node[box,dotted] (plan) at (8,-2.4) {Planar extension\\(needs Ch.~12--14)};
+\draw[->] (nf) -- (mult);
+\draw[->] (nf) -- (round);
+\draw[->] (mult) -- (trans);
+\draw[->] (round) -- (trans);
+\draw[->] (ch11) -- (trans);
+\draw[->,dashed] (nf) -- (app);
+\draw[->,dotted] (trans) -- (plan);
+\end{tikzpicture}
+\caption{How the ideas of this chapter depend on each other. Nothing later needs the dashed box. The dotted box is an
+extension that depends on chapters still to be written.}
+\label{fig:number-fields-dependencies}
+\end{figure}
+
+\section{Number fields, embeddings and the trace}
+\label{sec:fields-trace}
+
+The opening question is about one number read in two ways. To make ``reading'' precise we need the embeddings of a
+number field, and to compare the readings we need the trace and the norm.
+
+\begin{review}{field extensions}
+A field $K\supseteq\mathbb Q$ is a \emph{finite extension} of degree $d=[K:\mathbb Q]$ if it is a $d$-dimensional
+vector space over $\mathbb Q$. Every $\alpha\in K$ is then the root of a unique monic polynomial $f\in\mathbb Q[x]$ of
+least degree, its \emph{minimal polynomial}, which is irreducible. For example $\mathbb Q(\sqrt2)=\{a+b\sqrt2:
+a,b\in\mathbb Q\}$ has degree $2$, and the minimal polynomial of $\sqrt2$ is $x^2-2$. A \emph{field homomorphism}
+$\tau:K\to\mathbb C$ is automatically injective and fixes $\mathbb Q$, so it is determined by where it sends a set of
+generators.
+\end{review}
+
+\begin{bookobject}[Number field and its embeddings: classical]
+\objectidentity{def:number-field}{ATG.NumberTheory.Transfer.NumberField}
+\draftgap{Lean definition and correspondence review pending}{91}
+A \emph{number field} is a finite extension $K$ of $\mathbb Q$. An \emph{embedding} of $K$ is a field homomorphism
+$\tau:K\to\mathbb C$. A number field of degree $d$ has exactly $d$ embeddings. An embedding is \emph{real} if
+$\tau(K)\subseteq\mathbb R$; otherwise it is \emph{complex}, and then its complex conjugate $\bar\tau$ is a different
+embedding.
+\end{bookobject}
+
+The count of embeddings is classical: by the primitive element theorem $K=\mathbb Q(\alpha)$ for some $\alpha$, the
+minimal polynomial of $\alpha$ has $d$ distinct complex roots, and each embedding sends $\alpha$ to one of them; see
+the discussion of~\cite[Corollary~2.20]{MilneANT}. For $\mathbb Q(\sqrt2)$ the two embeddings are both real:
+$\iota(\sqrt2)=1.41421\ldots$ and $\sigma(\sqrt2)=-1.41421\ldots$. For $\mathbb Q(i)$ the two embeddings
+$i\mapsto i$ and $i\mapsto-i$ are complex and conjugate to each other.
+
+\begin{bookobject}[Places and their weights: classical]
+\objectidentity{def:places}{ATG.NumberTheory.Transfer.place_weight}
+\draftgap{Lean definition and correspondence review pending}{91}
+An \emph{archimedean place} of $K$ is either a real embedding or a pair $\{\tau,\bar\tau\}$ of complex conjugate
+embeddings. The \emph{weight} of a place $v$ is $d_v=1/d$ if it is real and $d_v=2/d$ if it is complex, so the
+weight of a place is the fraction of the $d$ embeddings that lie over it. The weight of a set of places is the sum of
+their weights. A set $\Sigma$ of embeddings that is closed under complex conjugation is a union of places, and its
+weight is $|\Sigma|/d$.
+\end{bookobject}
+
+The weights of all places add up to $1$ (Exercise~\ref{ex:weights-sum}). We write $e_v=1$ for a real place and
+$e_v=2$ for a complex place; this is the number of embeddings over $v$.
+
+\subsection*{The trace and the norm}
+
+\begin{bookobject}[Trace and norm: classical]
+\objectidentity{def:trace-norm}{ATG.NumberTheory.Transfer.trace_eq_sum_embeddings}
+\draftgap{Lean definition and correspondence review pending}{91}
+For $\alpha\in K$ put
+\[
+ \operatorname{Tr}(\alpha)=\sum_\tau\tau(\alpha),\qquad N(\alpha)=\prod_\tau\tau(\alpha),
+\]
+the sum and the product over all $d$ embeddings. For a matrix $A$ with entries in $K$, $\tau(A)$ applies $\tau$ to
+every entry, and $\operatorname{Tr}(A)$ is the matrix of the traces of the entries.
+\end{bookobject}
+
+These agree with the trace and the determinant of the $\mathbb Q$-linear map $y\mapsto\alpha y$ on
+$K$~\cite[Corollary~2.20]{MilneANT}. In particular they are rational numbers. The trace is additive and
+$\mathbb Q$-linear, and the norm is multiplicative. For $\mathbb Q(\sqrt2)$,
+\[
+ \operatorname{Tr}(a+b\sqrt2)=2a,\qquad N(a+b\sqrt2)=(a+b\sqrt2)(a-b\sqrt2)=a^2-2b^2 .
+\]
+
+The integers of $K$ play the role that $\mathbb Z$ plays in $\mathbb Q$.
+
+\begin{bookobject}[Algebraic integers: classical]
+\objectidentity{thm:algebraic-integers}{ATG.NumberTheory.Transfer.trace_mem_int}
+\draftgap{Cited from Milne's notes; Lean correspondence with Mathlib's ring of integers pending}{91}
+An element of $K$ is an \emph{algebraic integer} if its minimal polynomial has integer coefficients. The algebraic
+integers of $K$ form a subring $\mathcal O_K$, the \emph{ring of integers}. It has a basis
+$\omega_1,\dots,\omega_d$ over $\mathbb Z$, called an \emph{integral basis}, so that $\mathcal O_K=\mathbb Z\omega_1
+\oplus\dots\oplus\mathbb Z\omega_d$. If $\alpha\in\mathcal O_K$, then $\operatorname{Tr}(\alpha)$ and $N(\alpha)$ lie in
+$\mathbb Z$. The \emph{discriminant} of $K$ is the nonzero integer $\Delta_K=\det\bigl(\operatorname{Tr}(\omega_i\omega_j)\bigr)$,
+which does not depend on the integral basis.
+\end{bookobject}
+
+These facts are~\cite[Theorem~2.1, Corollary~2.21, Proposition~2.29 and Definition~2.32]{MilneANT}, and the
+discriminant is discussed around~\cite[Remark~2.33]{MilneANT}. We prove what we need for $\mathbb Q(\sqrt2)$ and
+$\mathbb Q(\sqrt5)$ directly (Exercises~\ref{ex:trace-norm-quadratic} and~\ref{ex:golden-integers}). For a squarefree
+integer $m\equiv2,3\pmod 4$, the ring of integers of $\mathbb Q(\sqrt m)$ is $\mathbb Z[\sqrt m]$ and $\Delta=4m$; for
+$m\equiv1\pmod4$ it is $\mathbb Z[\frac{1+\sqrt m}2]$ and $\Delta=m$~\cite[Example~2.41]{MilneANT}. So
+$\mathcal O=\mathbb Z[\sqrt2]$ and $\Delta=8$ for $\mathbb Q(\sqrt2)$.
+
+\subsection*{Close at one embedding, far at another}
+
+Here is the simplest form of the constraint between embeddings. It is the engine of this chapter.
+
+\begin{bookobject}[Conjugates cannot all be small: classical]
+\objectidentity{prop:conjugates-product}{ATG.NumberTheory.Transfer.prod_conjugates_ge}
+\draftgap{Lean proof and correspondence review pending}{91}
+Let $D\ge1$ be an integer and let $x\ne0$ be an element of $K$ with $Dx\in\mathcal O_K$. Then
+\[
+ \prod_\tau|\tau(x)|\ \ge\ D^{-d}.
+\]
+\end{bookobject}
+
+\begin{proof}
+$N(Dx)=D^dN(x)$ is an integer by Object~\ref{thm:algebraic-integers}, and it is not $0$ because every $\tau$ is
+injective and $x\ne0$. So $D^d\prod_\tau|\tau(x)|=|N(Dx)|\ge1$.
+\end{proof}
+
+\begin{bookobject}[Worked example: one number, two readings]
+\objectidentity{example:core-quadratic}{ATG.NumberTheory.Transfer.core_example}
+\draftgap{Lean check pending}{91}
+Let $K=\mathbb Q(\sqrt2)$ and $x=\frac{3+2\sqrt2}6$. Then $6x=3+2\sqrt2$ has norm $9-8=1$, so it is a unit of
+$\mathcal O_K$, and
+\[
+ \iota(x)=\frac{3+2\sqrt2}6\approx0.97140,\qquad \sigma(x)=\frac{3-2\sqrt2}6\approx0.02860,\qquad
+ \iota(x)\,\sigma(x)=\frac1{36}.
+\]
+Object~\ref{prop:conjugates-product} with $D=6$ says $\iota(x)\sigma(x)\ge\frac1{36}$, so here it holds with
+equality. If we insisted that $x$ be within $\frac1{100}$ of $0$ at $\sigma$ and within $\frac1{10}$ of $1$ at
+$\iota$, every such $x$ with $Dx\in\mathcal O_K$ would need $D^2\ge\frac1{1.1\cdot0.01}$, so $D\ge10$.
+\end{bookobject}
+
+The same family continues: if $(3+2\sqrt2)^k=P_k+Q_k\sqrt2$, then $x_k=(3+2\sqrt2)^k/(2P_k)$ satisfies
+$\iota(x_k)\sigma(x_k)=1/(2P_k)^2$, so the bound is attained infinitely often (Exercise~\ref{ex:pell-family}).
+Accuracy near $0$ at one embedding costs denominators.
+
+Section~\ref{sec:transfer} replaces the number $x$ by a matrix $T$, the target $1$ by a product of shared labels
+$X$, and ``close to $0$'' by ``close to a matrix of smaller rank''. A norm is no longer available, because a matrix of
+smaller rank is not small. We shall use the trace instead, which is additive, and Chapter~11 in place of the integrality
+of the norm. The trace needs a multiplier, which is the subject of the next section.
+
+\paragraph{Recap.} A number field of degree $d$ has $d$ embeddings into $\mathbb C$, grouped into real and complex
+places with weights $1/d$ and $2/d$. The trace and the norm are the sum and the product over the embeddings, and they
+are integers on algebraic integers. Hence a nonzero element with denominator $D$ has conjugates whose product is at
+least $D^{-d}$: it cannot be close to $0$ everywhere, and accuracy near $0$ at one embedding costs largeness or
+denominators elsewhere.
+
+\begin{sectionexercises}
+Difficulty runs from 1 (direct practice) to 5 (extended challenge). Solutions are in
+Appendix~\ref{ch:number-fields-solutions}.
+
+\begin{exercise}
+\objectidentity{ex:embeddings-sqrt2}{ATG.Exercises.NumberFields.embeddings_sqrt2}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) Let $x=\frac{3+2\sqrt2}6\in\mathbb Q(\sqrt2)$. Compute $\iota(3-2\sqrt2)$, $\sigma(3-2\sqrt2)$,
+$\operatorname{Tr}(x)$ and $N(x)$, and check that $\iota(x)+\sigma(x)=1$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:trace-norm-quadratic}{ATG.Exercises.NumberFields.trace_norm_quadratic}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) Let $m$ be a squarefree integer other than $1$ and $K=\mathbb Q(\sqrt m)$. Show that
+$\operatorname{Tr}(a+b\sqrt m)=2a$ and $N(a+b\sqrt m)=a^2-mb^2$, and deduce that both are integers when $a,b\in\mathbb Z$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:cube-root-places}{ATG.Exercises.NumberFields.cube_root_places}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Let $K=\mathbb Q(\sqrt[3]2)$. List its three embeddings, its places and their weights, and compute
+$\operatorname{Tr}(\sqrt[3]2)$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:gaussian-place}{ATG.Exercises.NumberFields.gaussian_place}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) Let $K=\mathbb Q(i)$. How many places does $K$ have, and what are their weights? Compute
+$\operatorname{Tr}(a+bi)$, and explain why a multiplier $\xi$ with $\operatorname{Tr}(\xi)\approx1$ should have
+$\iota(\xi)\approx\frac12$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:weights-sum}{ATG.Exercises.NumberFields.weights_sum}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Let $K$ have $r_1$ real embeddings. Show that the complex embeddings come in $r_2$ conjugate pairs with
+$r_1+2r_2=d$, and deduce that the weights of all places add up to $1$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:miniature-bound}{ATG.Exercises.NumberFields.miniature_bound}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Let $x\ne0$ lie in $\frac1D\mathbb Z[\sqrt2]$. Prove directly, without
+Object~\ref{thm:algebraic-integers}, that $|\iota(x)\sigma(x)|\ge D^{-2}$. Deduce that if $|\iota(x)|\le2$, then
+$|\sigma(x)|\ge\frac1{2D^2}$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:pell-family}{ATG.Exercises.NumberFields.pell_family}
+\draftgap{Lean solution pending}{91}
+(Difficulty 3.) Write $(3+2\sqrt2)^k=P_k+Q_k\sqrt2$ with $P_k,Q_k$ positive integers, and put
+$x_k=(3+2\sqrt2)^k/(2P_k)$.
+\begin{exercisepart}
+\objectidentity{ex:pell-family-norm}{ATG.Exercises.NumberFields.pell_family_norm}
+\draftgap{Lean solution pending}{91}
+Show that $P_k^2-2Q_k^2=1$, that $\operatorname{Tr}(x_k)=1$ and that $\iota(x_k)\sigma(x_k)=1/(2P_k)^2$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:pell-family-two}{ATG.Exercises.NumberFields.pell_family_two}
+\draftgap{Lean solution pending}{91}
+Compute $x_2$, $\iota(x_2)$ and $\sigma(x_2)$ to five decimal places.
+\end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:all-small-zero}{ATG.Exercises.NumberFields.all_small_zero}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Let $\beta\in\mathcal O_K$ satisfy $|\tau(\beta)|<1$ for every embedding $\tau$. Show that $\beta=0$. Give
+an element of $\mathbb Z[\sqrt2]$ with $|\iota(\beta)|<10^{-3}$, and explain why it does not contradict this.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:entrywise-trace}{ATG.Exercises.NumberFields.entrywise_trace}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Let $\xi=-576+408\sqrt2$ and $T=\operatorname{diag}(1,x)$ with $x$ as in
+Object~\ref{example:core-quadratic}. Show that $\xi T$ has entries in $\mathbb Z[\sqrt2]$ and that $\operatorname{Tr}(\xi T)$
+is a diagonal matrix with entries in $16\mathbb Z$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:complex-pair}{ATG.Exercises.NumberFields.complex_pair}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Let $\iota$ be a complex embedding, $\xi\in K$ and $A$ a matrix over $K$. Show that
+$\iota(\xi)\iota(A)+\bar\iota(\xi)\bar\iota(A)=2\operatorname{Re}\bigl(\iota(\xi)\iota(A)\bigr)$, and that if $X$ is a real
+matrix, then $\|2\operatorname{Re}(\iota(\xi)\iota(A))-X\|_F\le2|\iota(\xi)-\frac12|\,\|\iota(A)\|_F+\|\iota(A)-X\|_F$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:golden-integers}{ATG.Exercises.NumberFields.golden_integers}
+\draftgap{Lean solution pending}{91}
+(Difficulty 3.) Let $\varphi=\frac{1+\sqrt5}2$ in $K=\mathbb Q(\sqrt5)$.
+\begin{exercisepart}
+\objectidentity{ex:golden-integers-ring}{ATG.Exercises.NumberFields.golden_integers_ring}
+\draftgap{Lean solution pending}{91}
+Show that $\varphi^2=\varphi+1$, that $\mathbb Z[\varphi]=\{a+b\varphi:a,b\in\mathbb Z\}$ is closed under multiplication,
+and that $\operatorname{Tr}(a+b\varphi)=2a+b$ and $N(a+b\varphi)=a^2+ab-b^2$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:golden-integers-disc}{ATG.Exercises.NumberFields.golden_integers_disc}
+\draftgap{Lean solution pending}{91}
+Compute $\det\bigl(\operatorname{Tr}(\omega_i\omega_j)\bigr)$ for $\omega_1=1$, $\omega_2=\varphi$.
+\end{exercisepart}
+\end{exercise}
+\end{sectionexercises}
