@@ -167,3 +167,25 @@ Mathlib results it uses, at the pinned revision, are
 `Matrix.rank_le_card_height`, `Matrix.rank_submatrix_le`, `Matrix.rank_one`
 and, for the cost bound, `Real.logb_le_logb_of_le`. The audit reports only
 `propext`, `Classical.choice` and `Quot.sound`.
+
+## Rank under a small error
+
+`ATG.Tensor.RankStability` proves the third step of the paper's Theorem 2.1, over
+the real or complex numbers: an r × r matrix E with squared Frobenius norm
+‖E‖² satisfies rank(1 − E) ≥ r − ‖E‖². The
+[proof map](../docs/core-proof-map.md#theorem-21-as-a-first-semester-destination)
+uses this step in both the recommended plan and the fallback.
+
+| Step | Declaration |
+| --- | --- |
+| Squared Frobenius norm, and its agreement with Mathlib's norm | `frobeniusSq`, `frobeniusSq_eq_norm_sq` |
+| Bessel's inequality for each row of E | `sum_norm_sq_mulVec_le` |
+| E is the identity on the kernel of 1 − E, so the kernel has dimension at most ‖E‖² | `finrank_ker_le` |
+| Rank–nullity | `card_sub_frobeniusSq_le_rank` |
+| Relative error ε: rank at least (1 − ε²)r | `relative_error_rank` |
+
+The paper extends an orthonormal basis of the kernel to the whole space and
+computes ‖E‖² in it. The Lean proof uses only the kernel basis and Bessel's
+inequality, which gives the same bound. A written version should follow the Lean
+argument, or Lean should be changed to match. The other steps of Theorem 2.1
+have no Lean proof yet.
