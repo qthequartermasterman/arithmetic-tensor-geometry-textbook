@@ -1,0 +1,935 @@
+\chapter{Testing equality cheaply}
+\label{ch:equality-tests}
+
+\paragraph{Question.} Two groups of sites each hold a $b$-bit symbol, shared by all the sites of the
+group. They want a tensor device that returns a fixed tensor when the two symbols agree and $0$ when
+they differ. The naive test of Chapter~9 pays about $b$ times a weight. Can the groups check
+agreement at a cost that does not grow with $b$ at all?
+
+\paragraph{Learning objectives.} After this chapter you should be able to copy a shared label to a
+site inside the convex hull of its holders, broadcast a label from one group to another at nearly
+the price of the difference of their weights, build an equality filter whose cost is bounded when the
+gap is positive, and prove the sunflower bound for a fixed number of petals, stating the order of its
+quantifiers exactly.
+
+\paragraph{What we use.} From Chapter~9 we need spectral points on a set of sites
+(Object~\ref{def:spectral-point-sites}), partial diagonals and their prices
+(Objects~\ref{def:partial-diagonal} and~\ref{lem:partial-diagonal-price}), controlled maps
+(Object~\ref{lem:controlled-map}), tests (Object~\ref{def:test}), and, in the last section, the placement,
+its gaps and the conditional theorem of Section~\ref{sec:planar-placement}. From Chapter~2 we need that
+restrictions compose (Object~\ref{thm:ch2-restriction-trans}), and from Chapter~5 that a sum of
+restrictions with common outputs is a restriction of the direct sum (Object~\ref{lem:sum-restriction}).
+Section~\ref{sec:broadcast} reuses the sphere trick of Object~\ref{thm:behrend-sets}. Complex roots of unity
+are reviewed where they are first used. The base field is $\mathbb C$, the infinite field $K$ of Chapter~7. Results using its planar spectral point, including the sunflower bound, assume Object~\ref{assume:planar-flat}; the associated Lean proofs remain pending.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[box/.style={draw,rounded corners,align=center,font=\small,minimum height=9mm},>=stealth]
+\node[box] (copy) at (0,0) {Copying\\inside a hull};
+\node[box] (bc) at (0,-1.9) {Broadcasting\\a label};
+\node[box] (filt) at (4.2,-1.9) {Equality\\filter};
+\node[box] (thm) at (8.4,-0.95) {Sunflower bound,\\fixed petals};
+\node[box,double] (ch9) at (8.4,1.0) {Chapter~9: placement,\\conditional on Chapter~7};
+\draw[->] (bc) -- (filt);
+\draw[->] (copy) -- (thm);
+\draw[->] (filt) -- (thm);
+\draw[->,double] (ch9) -- (thm);
+\end{tikzpicture}
+\caption{How the ideas of this chapter depend on each other. The first three boxes hold for every
+spectral point. The theorem on the right also uses the placement of Chapter~9, whose spectral point is
+from Chapter~7 depends on Object~\ref{assume:planar-flat}; the double frame marks that dependence.}
+\label{fig:equality-tests-dependencies}
+\end{figure}
+
+\section{Copying inside a hull}
+\label{sec:copy-hull}
+
+The rule $(A,B)\to Z_i$ of the placement asks: if the anchors agree, does the satellite agree too? The
+sites $a_i\in A$ and $b_i\in B$ hold the anchors' symbols, and $z_i$ lies on the segment between them.
+If $a_i$ and $b_i$ could hand their common symbol to $z_i$, the satellite could simply compare. Sending
+an arbitrary symbol costs about its number of bits. When the target lies in the hull of the sources,
+however, a short Fourier sum does it at a bounded cost. We first review the one fact about complex
+numbers that it uses.
+
+\begin{review}{roots of unity}
+For $L\ge1$ put $\zeta=e^{2\pi i/L}$, so $\zeta^L=1$ and $\zeta^m=1$ exactly when $L$ divides $m$.
+\begin{bookobject}[Sums of roots of unity, classical]
+\objectidentity{lem:root-sum}{ATG.Combinatorics.Sunflower.Fourier.sum_root_pow}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
+For every integer $m$,
+\[
+ \sum_{s=0}^{L-1}\zeta^{ms}=\begin{cases}L,&L\text{ divides }m,\\0,&\text{otherwise.}\end{cases}
+\]
+\end{bookobject}
+\begin{proof}
+If $L$ divides $m$, every term is $1$. Otherwise $\omega=\zeta^m\ne1$, and the geometric sum is
+$(\omega^L-1)/(\omega-1)=0$ because $\omega^L=(\zeta^L)^m=1$.
+\end{proof}
+\end{review}
+
+\begin{bookobject}[Copying inside a convex hull, recent]
+\objectidentity{lem:copy-in-hull}{ATG.Combinatorics.Sunflower.Copy.copy_in_hull}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
+Fix a spectral point on $S$ and disjoint nonempty sets $P,Z\subseteq S$ with $w(P\cup Z)=w(P)$. Put
+$c=|Z|$ and $L=c+1$. For every $N\ge1$ there are a tensor $R$ and local maps at the sites of $P\cup Z$,
+those at the sites of $P$ controlled by a symbol $i\in\{1,\dots,N\}$, such that whenever every site of $P$
+reads the same $i$ the maps take $R$ to
+\[
+ G_P(L^{N-1})\boxtimes E_Z(i).
+\]
+The net cost is $h(R)-h(G_P(L^{N-1}))=w(P)\log_2(c+1)$.
+\end{bookobject}
+
+Here $E_Z(i)$ holds $e_i\in\mathbb C^N$ at each site of $Z$ and $1$ elsewhere, as in Chapter~9. The
+returned tensor $G_P(L^{N-1})$ does not depend on $i$: the sources pay a fixed price, and the targets
+learn $i$.
+
+\begin{proof}
+\emph{The input.} Let $R=G_{P\cup Z}(L^N)$, with the shared label written as
+$t=(t_1,\dots,t_N)\in(\mathbb Z/L)^N$. Let $\zeta=e^{2\pi i/L}$.
+
+\emph{The maps.} A source reading $i$ deletes the coordinate $t_i$: it sends $e_t$ to $e_{t'}$, where
+$t'\in(\mathbb Z/L)^{N-1}$ lists the other coordinates in order. One chosen source also multiplies by
+$L^{-1}\zeta^{-ct_i}$. Each target sends $e_t$ to $\sum_{j=1}^N\zeta^{t_j}e_j\in\mathbb C^N$, whatever $i$ is.
+
+\emph{The output.} Applying these maps to the summand of $R$ with label $t$ and expanding the targets'
+sums gives, for each choice of $j_z\in\{1,\dots,N\}$ at every target $z$, the term
+\[
+ L^{-1}\zeta^{-ct_i}\prod_{z\in Z}\zeta^{t_{j_z}}\cdot
+ \Bigl(\bigotimes_{s\in P}e_{t'}\Bigr)\otimes\Bigl(\bigotimes_{z\in Z}e_{j_z}\Bigr).
+\]
+Fix $t'$ and the $j_z$, and sum over $t_i$, which appears only in the coefficient. Let $m$ be the number of
+targets with $j_z=i$. The factors with $j_z\ne i$ do not involve $t_i$, and the others give
+$\zeta^{mt_i}$, so the coefficient is
+\[
+ \Bigl(\prod_{j_z\ne i}\zeta^{t_{j_z}}\Bigr)\cdot\frac1L\sum_{s=0}^{L-1}\zeta^{(m-c)s}.
+\]
+By Object~\ref{lem:root-sum} the sum is $0$ unless $L$ divides $m-c$. Since $0\le m\le c<L$, this means
+$m=c$: every target chose $j_z=i$. Then the product is empty and the coefficient is $1$. So the output is
+$\sum_{t'}E_P(t')\boxtimes E_Z(i)=G_P(L^{N-1})\boxtimes E_Z(i)$.
+
+\emph{The cost.} By Object~\ref{lem:partial-diagonal-price} and $w(P\cup Z)=w(P)$,
+$h(R)-h(G_P(L^{N-1}))=w(P)\,N\log_2L-w(P)(N-1)\log_2L=w(P)\log_2L$.
+\end{proof}
+
+The lemma is~\cite[Lemma~``Copying inside a convex hull'', Section~3.1]{OpenAI2026Sunflower}. There $L$ is
+chosen among $c+1$ and $c+2$ so that the characteristic of the field does not divide it; over $\mathbb C$,
+$L=c+1$ always works, and the cost improves from $w(P)\log_2(c+2)$ to $w(P)\log_2(c+1)$.
+
+\paragraph{A hand calculation.} Take one source pair $P=\{a,b\}$, one target $z$, so $c=1$, $L=2$ and
+$\zeta=-1$, and $N=2$ symbols. The input is $G_{\{a,b,z\}}(4)$ with labels $t=(t_1,t_2)\in(\mathbb Z/2)^2$.
+Suppose both sources read $i=1$. They keep $t_2$, and $a$ multiplies by $\frac12(-1)^{t_1}$; the target
+sends $e_t$ to $(-1)^{t_1}e_1+(-1)^{t_2}e_2$. For fixed $t_2$, summing over $t_1$ gives
+\[
+ \tfrac12\sum_{t_1=0}^1(-1)^{t_1}\bigl((-1)^{t_1}e_1+(-1)^{t_2}e_2\bigr)=e_1+0 .
+\]
+The output is $\sum_{t_2}e_{t_2}\otimes e_{t_2}\otimes e_1=G_P(2)\boxtimes E_{\{z\}}(1)$. The target has
+learned the symbol, and the sources keep one bit shared between them.
+
+\begin{bookobject}[A test by copying, recent]
+\objectidentity{prop:copy-test}{ATG.Combinatorics.Sunflower.RuleDevices.copy_test}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
+Fix a spectral point on $S$ and groups, and let $(U,V)\to Z$ be a rule. Suppose there are sites $a\in U$,
+$b\in V$ and $z\in Z$ with $w(\{a,b,z\})=w(\{a,b\})$. Then for every nonempty finite alphabet the rule has a test of
+net cost at most $w(\{a,b\})$.
+\end{bookobject}
+
+\begin{proof}
+Let $\Sigma$ be the nonempty alphabet, with $N\ge1$ letters numbered $1,\dots,N$. Apply Object~\ref{lem:copy-in-hull} with
+$P=\{a,b\}$, $Z=\{z\}$, $c=1$ and $L=2$: the site $a$ uses the symbol of $U$ as its control and $b$ the
+symbol of $V$. Then let $z$ apply the map $\mathbb C^N\to\mathbb C$ that sends $e_j$ to $1$ if $j$ is its own
+group's symbol and to $0$ otherwise. All other sites keep their scalar. Put $Q=G_P(2^{N-1})$.
+
+If the assignment $f$ is constant with value $\sigma$, both sources read $\sigma$, the copy returns
+$Q\boxtimes E_Z(\sigma)$, and $z$ turns it into $Q$. If $f$ violates the rule, then $f(U)=f(V)=\sigma\ne f(Z)$:
+the copy returns $Q\boxtimes E_Z(\sigma)$ and $z$ sends $e_\sigma$ to $0$. So this is a test in the sense of
+Object~\ref{def:test}, and its net cost is $w(P)\log_22=w(P)$.
+\end{proof}
+
+\begin{bookobject}[Copying in the placement, recent]
+\objectidentity{cor:copy-placement}{ATG.Combinatorics.Sunflower.RuleDevices.copy_placement}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
+\draftgap{Depends on Object~\ref{assume:planar-flat}; the planar spectral point has a pending Lean proof and correspondence review}{48}
+Assume Object~\ref{assume:planar-flat} over $K=\mathbb C$. In the placement of Object~\ref{def:placement}, with the spectral point of Object~\ref{thm:planar-spectral-point},
+each rule $(A,B)\to Z_i$ has, for every nonempty finite alphabet, a test of net cost at most
+$w(\{a_i,b_i\})=\frac{1+\eta}{2+\eta}<1$.
+\end{bookobject}
+
+\begin{proof}
+By Object~\ref{prop:gaps}(4), $w(\{a_i,b_i,z_i\})=w(\{a_i,b_i\})$, and $W(\{a_i,b_i\})=1+\eta$. Apply
+Object~\ref{prop:copy-test}.
+\end{proof}
+
+\paragraph{Recap.} If adding $Z$ to $P$ does not raise the weight, the sites of $P$ can send a common symbol
+to $Z$ at the fixed cost $w(P)\log_2(|Z|+1)$, however many symbols there are. A Fourier sum over $\mathbb Z/L$
+cancels every term in which a target guessed wrong. With a comparison at the target this gives a test for
+the rule $(A,B)\to Z_i$ that costs less than $1$.
+
+\begin{sectionexercises}
+Difficulty runs from 1 (direct practice) to 5 (extended challenge). Solutions are in
+Appendix~\ref{ch:equality-tests-solutions}.
+
+\begin{exercise}
+\objectidentity{ex:root-sum-three}{ATG.Exercises.EqualityTests.root_sum_three}
+\draftgap{Lean solution pending}{71}
+(Difficulty 1.) For $L=3$, compute $\sum_{s=0}^2\zeta^{ms}$ for $m=1,2,3$ directly from
+$\zeta=-\frac12+\frac{\sqrt3}2i$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:copy-second-symbol}{ATG.Exercises.EqualityTests.copy_second_symbol}
+\draftgap{Lean solution pending}{71}
+(Difficulty 1.) In the hand calculation after Object~\ref{lem:copy-in-hull}, carry out the computation when
+both sources read $i=2$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:copy-one-symbol}{ATG.Exercises.EqualityTests.copy_one_symbol}
+\draftgap{Lean solution pending}{71}
+(Difficulty 1.) What do the input, the output and the net cost of Object~\ref{lem:copy-in-hull} become for
+$N=1$?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:copy-two-targets}{ATG.Exercises.EqualityTests.copy_two_targets}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) Let $c=2$, so $L=3$. In the proof of Object~\ref{lem:copy-in-hull}, compute the factor
+$\frac13\sum_s\zeta^{(m-2)s}$ for $m=0,1,2$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:copy-small-modulus}{ATG.Exercises.EqualityTests.copy_small_modulus}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) Repeat the construction of Object~\ref{lem:copy-in-hull} with $L=c$ in place of $c+1$. Which
+wrong terms survive?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:copy-outside-hull}{ATG.Exercises.EqualityTests.copy_outside_hull}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) Drop the assumption $w(P\cup Z)=w(P)$. Show that the same construction still copies the
+symbol, and compute its net cost. How does it depend on $N$ when $w(P\cup Z)>w(P)$, and when equality holds?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:copy-lower-bound}{ATG.Exercises.EqualityTests.copy_lower_bound}
+\draftgap{Lean solution pending}{71}
+(Difficulty 3.) Suppose a tensor $R$, a nonzero tensor $Q$ and controlled maps at the sites of $P$ take $R$
+to $Q\boxtimes E_Z(i)$ whenever every site of $P$ reads $i\in\{1,\dots,N\}$. Show that
+$h(R)-h(Q)\ge(w(P\cup Z)-w(P))\log_2N$. \emph{Hint:} supply the control as $G_P(N)$, keeping its labels.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:copy-collinear}{ATG.Exercises.EqualityTests.copy_collinear}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) For the planar spectral point on three distinct points $a,b,z$, show that
+$w(\{a,b,z\})=w(\{a,b\})$ exactly when $z$ lies on the segment from $a$ to $b$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:copy-many-targets}{ATG.Exercises.EqualityTests.copy_many_targets}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) Compare the cost of copying to $c$ targets at once with the cost of copying to them one at a
+time, using a fresh input for each. When is copying at once strictly cheaper?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:copy-test-three}{ATG.Exercises.EqualityTests.copy_test_three}
+\draftgap{Lean solution pending}{71}
+(Difficulty 1.) For $r=3$, give the net cost of the test of Object~\ref{cor:copy-placement} as a fraction.
+\end{exercise}
+\end{sectionexercises}
+
+\section{Broadcasting a label}
+\label{sec:broadcast}
+
+Copying needs the target inside the hull of the sources. In general the target adds weight, and sending
+a $b$-bit symbol from $P$ to $Z$ must cost at least $(w(P\cup Z)-w(P))\,b$
+(Exercise~\ref{ex:broadcast-lower}). This section shows how to come within a lower-order term of that.
+The obvious method pays more.
+
+\begin{bookobject}[The naive broadcast]
+\objectidentity{example:naive-broadcast}{ATG.Combinatorics.Sunflower.Broadcast.naive}
+\draftgap{Lean proof pending}{71}
+Let $P,Z$ be disjoint and nonempty, $K=P\cup Z$ and $N=2^b$. Take $R=G_K(N)\boxtimes G_P(N)$. One source, reading
+$u$, sends the label $e_j$ of the first factor to $1$ if $j=u$ and to $0$ otherwise; the other sources send
+every $e_j$ of the first factor to $1$; the targets keep it. Every site of $P$ keeps the second factor.
+The output is $G_P(N)\boxtimes E_Z(u)$, and the net cost is $w(K)b+w(P)b-w(P)b=w(K)b$.
+\end{bookobject}
+
+The naive broadcast ignores that the sources already agree. The construction below makes the sources
+\emph{use} their agreement: it asks them to produce a diagonal on $P$ as part of the same operation, and a
+diagonal is worth $w(P)b$. We need two tools: a sum over the characters of $(\mathbb Z/L)^m$, and the sphere
+trick of Object~\ref{thm:behrend-sets}.
+
+\begin{bookobject}[Character sums on a box, classical]
+\objectidentity{lem:lattice-sum}{ATG.Combinatorics.Sunflower.Fourier.sum_lattice}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
+Let $L,m\ge1$, $\zeta=e^{2\pi i/L}$ and $\Gamma=\{0,\dots,L-1\}^m$. For $D\in\mathbb Z^m$,
+\[
+ \frac1{|\Gamma|}\sum_{w\in\Gamma}\zeta^{\langle w,D\rangle}
+ =\begin{cases}1,&\text{every coordinate of $D$ is divisible by $L$},\\0,&\text{otherwise}.\end{cases}
+\]
+\end{bookobject}
+
+\begin{proof}
+The sum factors as $\prod_{k=1}^m\sum_{w_k=0}^{L-1}\zeta^{w_kD_k}$. Apply Object~\ref{lem:root-sum} to each
+factor.
+\end{proof}
+
+\begin{bookobject}[Equal norms force equality]
+\objectidentity{lem:sphere-forcing}{ATG.Combinatorics.Sunflower.BroadcastCode.forcing}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
+Let $u\in\mathbb Z^m$ be nonzero, let $H$ be a set of vectors of norm $|u|$, and let $V_u$ be a set of vectors that
+all have one norm and one inner product with $u$. Let $a,c\ge1$, $g_1,\dots,g_c\in H$ and
+$v_1,\dots,v_a\in V_u$. Then
+\begin{equation}
+ \sum_{z=1}^cg_z+(a-1)v_1=cu+\sum_{j=2}^av_j
+ \label{eq:broadcast-relation}
+\end{equation}
+holds if and only if $g_z=u$ for every $z$ and $v_j=v_1$ for every $j$.
+\end{bookobject}
+
+\begin{proof}
+If all $g_z=u$ and all $v_j=v_1$, both sides are $cu+(a-1)v_1$. Conversely, take the inner product of
+Equation~\eqref{eq:broadcast-relation} with $u$. Every $v_j$ has the same inner product $\tau$ with $u$, so the
+terms $(a-1)\tau$ on the two sides cancel and $\sum_z\langle g_z,u\rangle=c|u|^2$. By the Cauchy--Schwarz
+inequality $\langle g_z,u\rangle\le|g_z||u|=|u|^2$, so every term is an equality, and since $g_z$ and $u$ have
+the same nonzero norm, $g_z=u$. If $a=1$, there are no remaining $v_j$ to compare, so the conclusion follows. Suppose $a\ge2$. Now the equation says that $v_1$ is the average of $v_2,\dots,v_a$. With $s$ the
+common squared norm,
+\[
+ \sum_{j=2}^a|v_j-v_1|^2=(a-1)s-2\Bigl\langle\sum_{j\ge2}v_j,v_1\Bigr\rangle+(a-1)s=2(a-1)s-2(a-1)|v_1|^2=0,
+\]
+so $v_j=v_1$ for all $j$.
+\end{proof}
+
+\begin{bookobject}[Broadcasting, recent]
+\objectidentity{lem:broadcast}{ATG.Combinatorics.Sunflower.Broadcast.broadcast}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
+Fix a spectral point on $S$, disjoint nonempty sets $P,Z\subseteq S$ and $b\ge1$. Put $K=P\cup Z$, $N=2^b$
+and $\ell=\log_2(2|K|)$. There are a tensor $R$ and local maps at the sites of $K$, those at the sites of
+$P$ controlled by a symbol $u\in\{1,\dots,N\}$, such that whenever every site of $P$ reads the same $u$ the maps
+take $R$ to $G_P(N)\boxtimes E_Z(u)$. The net cost satisfies
+\[
+ h(R)-h(G_P(N))\le\bigl(w(K)-w(P)\bigr)b+w(K)\bigl(8\sqrt{b\ell}+7\ell+35\bigr).
+\]
+\end{bookobject}
+
+\begin{proof}
+Write $P=\{p_1,\dots,p_a\}$ and $c=|Z|$.
+
+\emph{Parameters.} Put $d=\lceil\sqrt{b\ell}\rceil+4$, $q=2^d$, $m=\lceil b/d\rceil+6$ and
+$V=\{0,\dots,q-1\}^m$. Since $\ell\ge1$, $d\ge\sqrt b$, so $b/d\le\sqrt b\le d$ and $m\le d+7\le2^d=q$. A squared
+norm $|v|^2$ of a vector of $V$, and an inner product $\langle v,u\rangle$ of two vectors of $V$, are whole
+numbers between $0$ and $m(q-1)^2$, so each takes at most $B_0=1+m(q-1)^2\le1+q(q-1)^2\le q^3$ values.
+
+\emph{The code.} By the pigeonhole principle some squared norm is shared by at least $q^m/B_0\ge q^{m-3}\ge N$
+vectors of $V$; let $H$ be $N$ of them, and identify the symbols $1,\dots,N$ with the members of $H$. Since
+$|H|\ge2$, the common norm is positive, so every $u\in H$ is nonzero. For each $u\in H$, some pair of values of
+the squared norm and of the inner product with $u$ is shared by at least $q^m/B_0^2\ge q^{m-6}\ge q^{b/d}=2^b$
+vectors; let $V_u=(v_{u,1},\dots,v_{u,N})$ be $N$ of them, in a fixed order.
+
+\emph{The input.} Let $L=(a+c-1)(q-1)+1$, $\zeta=e^{2\pi i/L}$ and $\Gamma=\{0,\dots,L-1\}^m$. Take
+$R=G_K(|\Gamma|)$ with its shared label written as $w\in\Gamma$.
+
+\emph{The maps.} Each target sends $e_w$ to $\sum_{g\in H}\zeta^{\langle w,g\rangle}e_g$. A source $p_j$ with
+$j\ge2$, reading $u$, sends $e_w$ to $\sum_{n=1}^N\zeta^{-\langle w,v_{u,n}\rangle}e_n$. The source $p_1$, reading
+$u$, sends $e_w$ to $|\Gamma|^{-1}\sum_{n=1}^N\zeta^{\langle w,(a-1)v_{u,n}-cu\rangle}e_n$.
+
+\emph{The output.} Expanding, the output is a sum over all choices of $n_1,\dots,n_a$ at the sources and of
+$g_z\in H$ at the targets of
+\[
+ \Bigl(\frac1{|\Gamma|}\sum_{w\in\Gamma}\zeta^{\langle w,\Delta\rangle}\Bigr)\,
+ e_{n_1}\otimes\dots\otimes e_{n_a}\otimes\bigotimes_ze_{g_z},
+\]
+where
+\[
+ \Delta=\sum_zg_z+(a-1)v_{u,n_1}-cu-\sum_{j\ge2}v_{u,n_j}.
+\]
+Each coordinate of $\sum_zg_z+(a-1)v_{u,n_1}$ and of $cu+\sum_{j\ge2}v_{u,n_j}$ lies between $0$ and
+$(a+c-1)(q-1)<L$, so a coordinate of $\Delta$ is divisible by $L$ only if it is $0$. By
+Object~\ref{lem:lattice-sum} the bracket is $1$ if $\Delta=0$ and $0$ otherwise, and by
+Object~\ref{lem:sphere-forcing} $\Delta=0$ exactly when $g_z=u$ for every target and $n_1=\dots=n_a$. The output is
+$\sum_nE_P(n)\boxtimes E_Z(u)=G_P(N)\boxtimes E_Z(u)$.
+
+\emph{The cost.} Since $L\le|K|q$, $\log_2L\le d+\log_2|K|<d+\ell$, and $m\le b/d+7$. Hence
+\[
+ \log_2|\Gamma|=m\log_2L\le\Bigl(\frac bd+7\Bigr)(d+\ell)=b+\frac{b\ell}d+7d+7\ell\le b+8\sqrt{b\ell}+7\ell+35,
+\]
+using $d\ge\sqrt{b\ell}$ and $d\le\sqrt{b\ell}+5$. By Object~\ref{lem:partial-diagonal-price},
+$h(R)=w(K)\log_2|\Gamma|$ and $h(G_P(N))=w(P)b$, which gives the bound.
+\end{proof}
+
+The lemma is~\cite[Lemma~``Broadcasting'', Section~4]{OpenAI2026Sunflower}, with the constants made explicit.
+The source uses the naive broadcast when $|P|=1$ or $b\le\ell$, and asks for an $L$ not divisible by the
+characteristic; neither is needed here, since the construction above works for every $a\ge1$ and $b\ge1$
+over~$\mathbb C$. Only the sources use their control. As in the proof of Object~\ref{thm:behrend-sets}, a sphere
+forces an average of points on it to be one of them.
+
+\paragraph{A hand calculation.} Take $|K|=5$, so $\ell=\log_2 10\approx3.32$. For $b=100$: $d=23$, $m=11$ and,
+with $a=3$ and $c=2$, $\log_2L\approx25.0$ and $\log_2|\Gamma|\approx275$, so the input costs about $275\,w(K)$,
+worse than the $100\,w(K)$ of the naive broadcast. For $b=10^4$ with $a=c=2$: $d=187$, $m=60$, $L=2^{189}-3$, so $\log_2L<189$ and
+$\log_2|\Gamma|<11340$. The net cost is at most $11340\,w(K)-10^4\,w(P)$, less than the naive $10^4\,w(K)$ as soon as
+$w(P)>0.134\,w(K)$. The saving is real only for long symbols, but the next section needs it for every length.
+
+\paragraph{Recap.} To send a $b$-bit symbol from $P$ to $Z$, the sources solve one vector equation by Fourier
+sums over a box; a sphere forces every solution to give the right symbol to the targets and a common index to the
+sources. The input is a diagonal on $P\cup Z$ with about $2^{b+8\sqrt{b\ell}}$ labels, and the output contains a
+diagonal on $P$ with $2^b$ labels, so the net cost per bit tends to $w(P\cup Z)-w(P)$, the least possible.
+
+\begin{sectionexercises}
+Difficulty runs from 1 (direct practice) to 5 (extended challenge). Solutions are in
+Appendix~\ref{ch:equality-tests-solutions}.
+
+\begin{exercise}
+\objectidentity{ex:lattice-sum-two}{ATG.Exercises.EqualityTests.lattice_sum_two}
+\draftgap{Lean solution pending}{71}
+(Difficulty 1.) For $L=2$ and $m=2$, compute $\sum_{w\in\{0,1\}^2}(-1)^{\langle w,D\rangle}$ for $D=(0,0)$, $(1,0)$,
+$(1,1)$ and $(2,4)$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:naive-broadcast-check}{ATG.Exercises.EqualityTests.naive_broadcast_check}
+\draftgap{Lean solution pending}{71}
+(Difficulty 1.) Check the output and the net cost of the naive broadcast of Object~\ref{example:naive-broadcast}.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:forcing-needs-norms}{ATG.Exercises.EqualityTests.forcing_needs_norms}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) Let $u=(1,2)$, $c=2$ and $a=1$. Show that $g_1+g_2=2u$ with $g_1,g_2\in\{(1,2),(2,1)\}$ forces
+$g_1=g_2=u$. Then find vectors $g_1\ne g_2$ in $\{0,1,2\}^2$, of different norms, with $g_1+g_2=2u$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:average-on-sphere}{ATG.Exercises.EqualityTests.average_on_sphere}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) Let $a\ge2$. Without inner products with $u$, show directly that if $v_1$ is the average of $v_2,\dots,v_a$
+and all of them have the same norm, then all are equal. Interpret this geometrically.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:box-count}{ATG.Exercises.EqualityTests.box_count}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) Show that $1+m(q-1)^2\le q^3$ whenever $1\le m\le q$, and that $d+7\le2^d$ for $d\ge4$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:broadcast-modulus}{ATG.Exercises.EqualityTests.broadcast_modulus}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) Explain why the proof of Object~\ref{lem:broadcast} would fail with $L=(a+c-1)(q-1)$, by finding
+coordinates of the two sides of Equation~\eqref{eq:broadcast-relation} that differ by exactly $L$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:broadcast-lower}{ATG.Exercises.EqualityTests.broadcast_lower}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) Show that any tensor $R$ and controlled maps that take $R$ to $G_P(N)\boxtimes E_Z(u)$ whenever every
+site of $P$ reads $u$ have net cost at least $(w(K)-w(P))b$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:broadcast-single-source}{ATG.Exercises.EqualityTests.broadcast_single_source}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) For a single source, $|P|=1$, compare the naive broadcast with the bound of
+Object~\ref{lem:broadcast}. Which part of Object~\ref{lem:sphere-forcing} is still used?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:broadcast-rate}{ATG.Exercises.EqualityTests.broadcast_rate}
+\draftgap{Lean solution pending}{71}
+(Difficulty 3.) Let $c_b$ be the least net cost of a broadcast of $b$ bits from $P$ to $Z$. Show that
+$c_b/b\to w(K)-w(P)$ as $b\to\infty$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:broadcast-parameters}{ATG.Exercises.EqualityTests.broadcast_parameters}
+\draftgap{Lean solution pending}{71}
+(Difficulty 3.) For $|K|=4$ and $b=400$, compute $d$, $m$, an upper bound for $\log_2L$ with $a=c=2$, and the
+resulting bound for $\log_2|\Gamma|$. Compare with the bound $b+8\sqrt{b\ell}+7\ell+35$ of the lemma.
+\end{exercise}
+\end{sectionexercises}
+
+\section{The equality filter}
+\label{sec:filter}
+
+We now build the device that the anchor and satellite rules need. Throughout this section fix a spectral
+point on $S$ and disjoint nonempty sets $P,T\subseteq S$, and put
+\[
+ K=P\cup T,\qquad\theta=w(K),\qquad g=w(P)+w(T)-\theta,\qquad\ell=\log_2(2|K|),
+\]
+so $g$ is the gap of Object~\ref{def:gap}. Symbols are $b$-bit strings, the elements of $\mathbb F_2^b$, added
+coordinatewise modulo $2$. (This arithmetic only names the labels; the tensors stay complex.)
+
+\begin{bookobject}[Equality filter, recent]
+\objectidentity{def:equality-filter}{ATG.Combinatorics.Sunflower.Filter.IsFilter}
+\draftgap{Lean definition, to be adapted from the upstream companion, and correspondence review pending}{71}
+Let $b\ge0$. An \emph{equality filter} for $b$ bits consists of a tensor $R$, a nonzero tensor $Q$, and local maps
+at the sites of $K$, controlled by a symbol $x\in\mathbb F_2^b$ at each site of $P$ and by $y\in\mathbb F_2^b$ at each
+site of $T$, such that whenever all sites of $P$ read the same $x$ and all sites of $T$ read the same $y$, the maps
+take $R$ to $Q$ if $x=y$ and to $0$ if $x\ne y$. Its \emph{net cost} is $h(R)-h(Q)$.
+\end{bookobject}
+
+For $b=0$ there is one symbol, and $R=Q=\mathbf 1_S$ with identity maps is a filter of cost $0$. Every filter has
+net cost at least $0$, and at least $-gb$ (Exercises~\ref{ex:filter-nonnegative} and~\ref{ex:filter-lower}); so a
+filter of bounded cost for all $b$ can exist only if $g\ge0$. Here is the main result.
+
+\begin{bookobject}[Equality filter of bounded cost, recent]
+\objectidentity{thm:equality-filter}{ATG.Combinatorics.Sunflower.PositiveFilter.positive_filter}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
+If $g>0$, then for every $b\ge1$ there is an equality filter for $b$ bits of net cost at most
+\[
+ c(\theta,g,\ell)=\frac{128\,\theta^2\ell}g+\theta(14\ell+71)+\log_2\Bigl(1+\frac3g\Bigr).
+\]
+\end{bookobject}
+
+The bound does not depend on $b$. The idea is to reduce $b$ bits to $b-1$ by pairing up the symbols. Each pairing
+makes the filter accept one wrong pair, and a correction, built from two broadcasts, cancels it exactly. The
+recursion adds the cost of one correction per bit; the positive gap makes these costs decrease geometrically.
+
+\subsection*{Pairing the symbols}
+
+\begin{bookobject}[Matchings of the cube]
+\objectidentity{lem:matchings}{ATG.Combinatorics.Sunflower.Binary.pairName}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
+Let $b\ge1$. For each nonzero $p\in\mathbb F_2^b$ there is a map $\pi_p:\mathbb F_2^b\to\mathbb F_2^{b-1}$ such that
+$\pi_p(x)=\pi_p(y)$ exactly when $y=x$ or $y=x+p$. Consequently, for all $x,y\in\mathbb F_2^b$,
+\[
+ \{p\ne0:\pi_p(x)=\pi_p(y)\}=\begin{cases}\mathbb F_2^b\setminus\{0\},&x=y,\\\{x+y\},&x\ne y.\end{cases}
+\]
+\end{bookobject}
+
+\begin{proof}
+Let $k$ be the first coordinate with $p_k=1$, and let $\pi_p(x)$ be $x+x_kp$ with its $k$th coordinate, which is
+$0$, deleted. If $y=x+p$, then $y_k=x_k+1$ and $y+y_kp=x+p+(x_k+1)p=x+x_kp$, so $\pi_p(y)=\pi_p(x)$. Conversely, if
+$\pi_p(x)=\pi_p(y)$, then $x+x_kp$ and $y+y_kp$ agree off coordinate $k$ and are both $0$ there, so they are equal
+and $y=x+(x_k+y_k)p$ is $x$ or $x+p$. For the last statement: if $x=y$, every $p$ qualifies; if $x\ne y$, then
+$\pi_p(x)=\pi_p(y)$ means $y=x+p$, that is $p=x+y$.
+\end{proof}
+
+For example, with $b=2$, $x=00$ and $y=11$: for $p=01$ we get $\pi_p(x)=0$ and $\pi_p(y)=1$; for $p=10$, again
+$0$ and $1$; for $p=11$, both names are $0$. Only $p=x+y$ confuses the two symbols.
+
+\subsection*{The correction}
+
+\begin{bookobject}[Correction by two broadcasts, recent]
+\objectidentity{lem:correction}{ATG.Combinatorics.Sunflower.Correction.correction}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
+Let $b\ge1$, $N=2^b$, $L_b=2^b-1$, and $V_b=G_P(N)\boxtimes G_T(N)$. There are a tensor $U_b$ and local maps at
+the sites of $K$, controlled by $x$ at $P$ and $y$ at $T$, such that whenever all sites of $P$ read $x$ and all
+sites of $T$ read $y$, the maps take $U_b$ to $V_b\boxtimes E_K(x+y)$ if $x\ne y$ and to $0$ if $x=y$. Here the
+labels of $E_K$ are the nonzero elements of $\mathbb F_2^b$, so that $E_K(x+y)$ is one of the summands of $G_K(L_b)$.
+Moreover
+\[
+ h(U_b)-h(V_b)\le(\theta-g)\,b+2\theta\bigl(8\sqrt{b\ell}+7\ell+35\bigr).
+\]
+\end{bookobject}
+
+\begin{proof}
+Let $U_b=R'\boxtimes R''$, where $R'$ is the input of the broadcast of Object~\ref{lem:broadcast} from $P$ to $T$ and
+$R''$ that of the broadcast from $T$ to $P$, with $N=2^b$ symbols identified with $\mathbb F_2^b$. Apply three steps.
+\begin{enumerate}
+\item Run the first broadcast, the sites of $P$ using their control $x$. It returns $G_P(N)\boxtimes E_T(x)$.
+\item At each site of $T$, controlled by $y$, apply to the new label the map $e_{x'}\mapsto e_{x'+y}$ for $x'\ne y$
+and $e_y\mapsto0$. This turns $E_T(x)$ into $E_T(x+y)$ if $x\ne y$ and into $0$ if $x=y$.
+\item Run the second broadcast, the sites of $T$ using as control the label just produced, which they keep
+(Object~\ref{lem:controlled-map}). It returns $G_T(N)\boxtimes E_P(x+y)$. Finally, at every site of $K$, discard the
+label $0$ of the factor holding $x+y$.
+\end{enumerate}
+Each step is a restriction, and restrictions compose (Object~\ref{thm:ch2-restriction-trans}). If $x\ne y$ the result
+is $G_P(N)\boxtimes G_T(N)\boxtimes E_P(x+y)\boxtimes E_T(x+y)=V_b\boxtimes E_K(x+y)$, with $x+y\ne0$ untouched by the last
+projection. If $x=y$ it is $0$.
+
+For the cost, Object~\ref{lem:broadcast} with $Z=T$ and then with the roles exchanged gives
+$h(R')\le w(P)b+(\theta-w(P))b+\theta\beta$ and $h(R'')\le w(T)b+(\theta-w(T))b+\theta\beta$, with
+$\beta=8\sqrt{b\ell}+7\ell+35$. Also $h(V_b)=(w(P)+w(T))b$. Subtracting,
+$h(U_b)-h(V_b)\le(2\theta-w(P)-w(T))b+2\theta\beta=(\theta-g)b+2\theta\beta$.
+\end{proof}
+
+\subsection*{Combining two branches}
+
+The recursion runs two devices side by side and subtracts their outputs.
+
+\begin{bookobject}[Adding the outputs of two devices]
+\objectidentity{lem:add-branches}{ATG.Combinatorics.Sunflower.Filter.add_branches}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
+Suppose local maps $M_s$ take $R_1$ to $T_1$ and local maps $M'_s$ take $R_2$ to $T_2$, where $T_1$ and $T_2$ have
+the same space at every site. Then the maps $(v,v')\mapsto M_sv+M'_sv'$ on the direct sums of the local spaces take
+$R_1\oplus R_2$ to $T_1+T_2$. Replacing $M'_s$ by $-M'_s$ at one site gives $T_1-T_2$.
+\end{bookobject}
+
+\begin{proof}
+The block diagonal maps $M_s\oplus M'_s$ take $R_1\oplus R_2$ to $T_1\oplus T_2$, by the second statement of
+Object~\ref{lem:sum-restriction}, and the maps that add the two copies of each local space take $T_1\oplus T_2$ to
+$T_1+T_2$, by its first statement. The composite at each site is $(v,v')\mapsto M_sv+M'_sv'$. A sign at one site
+multiplies every term of $T_2$ by $-1$.
+\end{proof}
+
+\subsection*{The recursion}
+
+\begin{proof}[Proof of Object~\ref{thm:equality-filter}]
+\emph{The filters.} Put $R_0=Q_0=\mathbf 1_S$, the filter for $0$ bits. For $b\ge1$ let $U_b$, $V_b$ and $L_b$ be
+as in Object~\ref{lem:correction}, and define
+\[
+ Q_b=Q_{b-1}\boxtimes V_b\boxtimes G_K(L_b),\qquad
+ R_b=\bigl(R_{b-1}\boxtimes V_b\boxtimes G_K(L_b)\bigr)\oplus\bigl(Q_{b-1}\boxtimes U_b\bigr),
+\]
+where $G_K(L_b)$ has the nonzero elements of $\mathbb F_2^b$ as labels. We show by induction on $b$ that $(R_b,Q_b)$
+is an equality filter for $b$ bits. Suppose all sites of $P$ read $x$ and all sites of $T$ read $y$.
+
+\emph{First branch.} Each site of $K$ reads the label $p$ of its factor $G_K(L_b)$, keeps it, and applies to the factor
+$R_{b-1}$ the map of the filter for $b-1$ bits with control $\pi_p(x)$ at the sites of $P$ and $\pi_p(y)$ at those of
+$T$; the factor $V_b$ is left alone. In the summand with label $p$, all sites of $P$ read the same $\pi_p(x)$ and all
+sites of $T$ the same $\pi_p(y)$, so by induction that summand becomes
+$[\pi_p(x)=\pi_p(y)]\,Q_{b-1}\boxtimes V_b\boxtimes E_K(p)$. By Object~\ref{lem:matchings} the sum over $p$ is $Q_b$ if
+$x=y$ and $Q_{b-1}\boxtimes V_b\boxtimes E_K(x+y)$ if $x\ne y$.
+
+\emph{Second branch.} Leave $Q_{b-1}$ alone and apply to $U_b$ the maps of Object~\ref{lem:correction}. The output is
+$0$ if $x=y$ and $Q_{b-1}\boxtimes V_b\boxtimes E_K(x+y)$ if $x\ne y$.
+
+\emph{Together.} The two outputs lie in the same spaces. By Object~\ref{lem:add-branches}, with a sign at one site,
+the maps take $R_b$ to the difference: $Q_b-0=Q_b$ if $x=y$, and $0$ if $x\ne y$. So $(R_b,Q_b)$ is an equality filter.
+
+\emph{The cost.} Let $F$ be the spectral point and $f_b=F(R_b)/F(Q_b)$; the net cost is $\log_2f_b$. By additivity and
+multiplicativity, and since $F(G_K(L_b))=L_b^{\theta}$ by Object~\ref{lem:partial-diagonal-price},
+\[
+ f_b=\frac{F(R_{b-1})F(V_b)L_b^\theta+F(Q_{b-1})F(U_b)}{F(Q_{b-1})F(V_b)L_b^\theta}
+   =f_{b-1}+\frac{F(U_b)}{F(V_b)\,L_b^\theta},\qquad f_0=1 .
+\]
+The new diagonal $G_K(L_b)$ is supplied and returned by the first branch, so it costs nothing there, while it divides
+the cost of the correction. By Object~\ref{lem:correction} and $L_b\ge2^{b-1}$, the increment is at most
+\[
+ 2^{(\theta-g)b+16\theta\sqrt{b\ell}+\theta(14\ell+70)-\theta(b-1)}=2^{\theta(14\ell+71)}\cdot2^{16\theta\sqrt{b\ell}-gb}.
+\]
+Since $2\sqrt{XY}\le X+Y$, with $X=gb/2$ and $Y=128\theta^2\ell/g$, we have $16\theta\sqrt{b\ell}\le gb/2+128\theta^2\ell/g$.
+Hence the increment is at most $2^E\cdot2^{-gb/2}$ with $E=\theta(14\ell+71)+128\theta^2\ell/g$, and
+\[
+ f_b\le1+2^E\sum_{j\ge1}2^{-gj/2}=1+\frac{2^E}{2^{g/2}-1}\le1+\frac3g\,2^E\le\Bigl(1+\frac3g\Bigr)2^E,
+\]
+because $2^{g/2}-1\ge\frac g2\ln2>\frac g3$ and $2^E\ge1$. Taking $\log_2$ gives the bound $c(\theta,g,\ell)$.
+\end{proof}
+
+\paragraph{Comparison with the source.} This is the upper bound of~\cite[Theorem~``Equality testing'',
+Section~3.1]{OpenAI2026Sunflower} for $g>0$, proved there in Section~5. The source first builds the filter on the sites
+of $K$ alone, where the weights are rescaled so that $K$ has weight $1$, and then pads it to $S$; for that it shows that
+$\psi(X)=F(\iota X)^{1/\theta}$, with $\iota X$ the tensor $X$ padded by scalars, is a spectral point on $K$, by a binomial
+expansion. Here the recursion is run on $S$ from the start, with $\theta=w(K)$ in place of $1$, so $\psi$ is not needed.
+The price is the extra term $\log_2(1+3/g)$, which the source's bound $O(\theta^2\ell/g)$ avoids, and which is harmless
+below. The source also proves that the least cost per bit tends to $\max\{0,-g\}$ for every $g$; we do not need this.
+
+\subsection*{Tests from filters}
+
+\begin{bookobject}[A test from a filter, recent]
+\objectidentity{prop:filter-test}{ATG.Combinatorics.Sunflower.RuleDevices.filter_test}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
+Fix a spectral point and groups, and let $(U,V)\to Z$ be a rule. Let $P\subseteq U\cup V$ and $T\subseteq Z$ be nonempty
+with $g=g(P,T)>0$. Then for every nonempty finite alphabet the rule has a test of net cost at most
+$c\bigl(w(P\cup T),g,\log_2(2|P\cup T|)\bigr)$.
+\end{bookobject}
+
+\begin{proof}
+Let $\Sigma$ be the nonempty alphabet. If $|\Sigma|=1$, every assignment is constant and $R=Q=\mathbf 1_S$ with identity maps is a
+test of cost $0$. Otherwise let $b=\lceil\log_2|\Sigma|\rceil\ge1$ and fix an injection of $\Sigma$ into $\mathbb F_2^b$.
+Take the filter of Object~\ref{thm:equality-filter}; each site of $P$ uses the symbol of its own group, $U$ or $V$, and
+each site of $T$ the symbol of $Z$, all written in $\mathbb F_2^b$. Sites outside $P\cup T$ keep their scalars. If the
+assignment is constant, $x=y$ and the output is $Q$. If it violates the rule, $f(U)=f(V)=\sigma\ne f(Z)$: all sites of
+$P$ read $\sigma$, all sites of $T$ read $f(Z)$, and the output is $0$.
+\end{proof}
+
+\paragraph{Recap.} Pairing the symbols along a direction $p$ halves the alphabet, and among all directions exactly one
+confuses two different symbols. A correction made of two broadcasts produces exactly that confused term, and subtracting
+it gives a filter for one more bit. The cost ratio grows by the correction's price divided by $L_b^\theta$, about
+$2^{-gb}$ times a lower-order factor, so when the gap is positive the costs add up to a bound independent of $b$.
+Reading group symbols at the sites of $P$ and $T$ turns the filter into a test for a rule.
+
+\begin{sectionexercises}
+Difficulty runs from 1 (direct practice) to 5 (extended challenge). Solutions are in
+Appendix~\ref{ch:equality-tests-solutions}.
+
+\begin{exercise}
+\objectidentity{ex:matching-pairs}{ATG.Exercises.EqualityTests.matching_pairs}
+\draftgap{Lean solution pending}{71}
+(Difficulty 1.) For $b=2$ and $p=11$, list the pairs $\{x,x+p\}$ and the names $\pi_p(x)$ given by the proof of
+Object~\ref{lem:matchings}.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:matching-count}{ATG.Exercises.EqualityTests.matching_count}
+\draftgap{Lean solution pending}{71}
+(Difficulty 1.) For $b=2$, $x=01$ and $y=11$, find all $p\ne0$ with $\pi_p(x)=\pi_p(y)$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:filter-nonnegative}{ATG.Exercises.EqualityTests.filter_nonnegative}
+\draftgap{Lean solution pending}{71}
+(Difficulty 1.) Show that every equality filter has net cost at least $0$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:filter-lower}{ATG.Exercises.EqualityTests.filter_lower}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) Show that every equality filter for $b$ bits has net cost at least $-gb$. Deduce that if $g<0$ the
+cost must grow linearly with $b$. \emph{Hint:} supply the controls as $G_P(2^b)\boxtimes G_T(2^b)$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:filter-zero-weight}{ATG.Exercises.EqualityTests.filter_zero_weight}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) Suppose $\theta=w(K)=0$. Show that $g=0$, and build an equality filter of net cost $0$ for every $b$
+from $G_K(2^b)$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:filter-one-bit}{ATG.Exercises.EqualityTests.filter_one_bit}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) Write out $R_1$, $Q_1$ and $f_1$ in the proof of Object~\ref{thm:equality-filter}, and explain why the
+first branch does no work when $b=1$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:am-gm-step}{ATG.Exercises.EqualityTests.am_gm_step}
+\draftgap{Lean solution pending}{71}
+(Difficulty 1.) Check that $2\sqrt{XY}=16\theta\sqrt{b\ell}$ for $X=gb/2$ and $Y=128\theta^2\ell/g$, and prove
+$2\sqrt{XY}\le X+Y$ for $X,Y\ge0$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:geometric-tail}{ATG.Exercises.EqualityTests.geometric_tail}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) Show that $\sum_{j\ge1}2^{-gj/2}=1/(2^{g/2}-1)$ and that $2^{g/2}-1>g/3$ for every $g>0$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:filter-negative-sign}{ATG.Exercises.EqualityTests.filter_negative_sign}
+\draftgap{Lean solution pending}{71}
+(Difficulty 3.) In the recursion, what would the device compute if the sign at one site were omitted? Could the
+resulting device still serve as a test for a rule?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:filter-cost-four}{ATG.Exercises.EqualityTests.filter_cost_four}
+\draftgap{Lean solution pending}{71}
+(Difficulty 3.) For $r=4$ and the rule $(Z_1,Z_2)\to A$ with the sites of Object~\ref{prop:gaps}(1), compute $\theta$,
+$g$, $\ell$ and the bound $c(\theta,g,\ell)$ of Object~\ref{thm:equality-filter}.
+\end{exercise}
+\end{sectionexercises}
+
+\section{The sunflower bound for a fixed number of petals}
+\label{sec:fixed-petals}
+
+Assume Object~\ref{assume:planar-flat} over $K=\mathbb C$. We can now meet the hypothesis of Object~\ref{thm:conditional-sunflower}. Throughout this section $r\ge3$, the sites
+form the placement of Object~\ref{def:placement} with groups $A$, $B$, $Z_1,\dots,Z_{r-2}$, the spectral point is that
+of Object~\ref{thm:planar-spectral-point}, and
+\[
+ D=2+\eta,\qquad M=\frac D\eta=32(r-1)^2+1=\frac1\rho .
+\]
+Everything in this section uses Object~\ref{thm:planar-spectral-point} from Chapter~7, conditional on that assumption.
+
+\begin{bookobject}[Tests for the placement, recent]
+\objectidentity{prop:placement-tests}{ATG.Combinatorics.Sunflower.RuleDevices.exists_devices}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
+\draftgap{Depends on Object~\ref{assume:planar-flat}; the planar spectral point has a pending Lean proof and correspondence review}{48}
+Assume Object~\ref{assume:planar-flat} over $K=\mathbb C$. For every nonempty finite alphabet, each rule of Object~\ref{lem:anchor-rules} has a test whose net cost is at most
+\begin{enumerate}
+\item $1$ for $(A,B)\to Z_i$;
+\item $430\,M$ for $(A,Z_i)\to B$ and for $(B,Z_i)\to A$;
+\item $330\,r$ for $(Z_i,Z_j)\to A$.
+\end{enumerate}
+\end{bookobject}
+
+\begin{proof}
+(1) is Object~\ref{cor:copy-placement}. For the others use Object~\ref{prop:filter-test} with the sites of
+Object~\ref{prop:gaps}; the bound $c(\theta,g,\ell)$ of Object~\ref{thm:equality-filter} decreases as $g$ grows, so a lower
+bound for $g$ gives an upper bound for the cost.
+
+(2) Here $K$ has five points and its hull is the whole rectangle, so $\theta=1$ and $\ell=\log_210<3.33$; and $g>\eta/D=1/M$
+by Object~\ref{prop:gaps}. Hence the cost is less than $128\cdot3.33\,M+14\cdot3.33+71+\log_2(1+3M)$. Since $M\ge129$, we have
+$14\cdot3.33+71<118<M$ and $\log_2(1+3M)<M$, so the cost is less than $426.3M+2M<430M$.
+
+(3) Here $K$ is the set of corners of a $t\times d$ rectangle with $d=|y_i-y_j|$, so $\ell=3$, $\theta=(t+d)/D\le1$ and
+$g=(d-t)/D$. Since $d\ge2t$, $t+d\le\frac32d$ and $d-t\ge\frac d2$, so $\theta^2/g=(t+d)^2/(D(d-t))\le\frac92d/D\le\frac94$, because
+$d<1$ and $D>2$. Also $3/g\le3D/t=6D(r-1)<13r$, so $\log_2(1+3/g)<\log_2(14r)<4+r$. The cost is less than
+$128\cdot3\cdot\frac94+113+4+r=981+r\le330r$, as $r\ge3$.
+\end{proof}
+
+\begin{bookobject}[Sunflower bound for words, recent]
+\objectidentity{thm:fixed-petal-words}{ATG.Combinatorics.Sunflower.fixedBase_words}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
+\draftgap{Depends on Object~\ref{assume:planar-flat}; the planar spectral point has a pending Lean proof and correspondence review}{48}
+Assume Object~\ref{assume:planar-flat} over $K=\mathbb C$. For every $r\ge3$ there is a number $B_r\ge1$ with $\log_2B_r\le10^6r^5$ such that, for every $k\ge1$ and every finite
+alphabet $\Sigma$, every $r$-sunflower-free family $W\subseteq\Sigma^k$ has at most $B_r^k$ members.
+\end{bookobject}
+
+\begin{proof}
+By Object~\ref{prop:placement-tests}, the hypothesis of Object~\ref{thm:conditional-sunflower} holds with these costs. By
+Exercise~\ref{ex:four-groups} there are $r-2$ rules of the first kind, $2(r-2)$ of the second and $\binom{r-2}2\le r^2/2$ of
+the third, so, using $M\le32r^2$,
+\[
+ \sum_qc_q\le r+2r\cdot430\cdot32r^2+\frac{r^2}2\cdot330r\le r^3+27520r^3+165r^3<28000\,r^3 .
+\]
+Object~\ref{thm:conditional-sunflower} gives the bound with $\log_2B_r=M\sum_qc_q\le32r^2\cdot28000r^3<10^6r^5$.
+\end{proof}
+
+\begin{bookobject}[Sunflower bound for a fixed number of petals, recent]
+\objectidentity{thm:fixed-petal-sunflower}{ATG.Combinatorics.Sunflower.erdosRadoSunflower}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
+\draftgap{Depends on Object~\ref{assume:planar-flat}; the planar spectral point has a pending Lean proof and correspondence review}{48}
+Assume Object~\ref{assume:planar-flat} over $K=\mathbb C$. For every $r\ge3$ there is a number $C_r\ge1$, with $\log_2C_r\le10^6r^5+2$, such that for every $k\ge1$, every set $U$ and
+every family $\mathcal F$ of distinct $k$-element subsets of $U$: if $\mathcal F$ has more than $C_r^k$ members, then
+$\mathcal F$ contains an $r$-sunflower.
+\end{bookobject}
+
+\begin{proof}
+Let $C_r=eB_r$, with $B_r$ from Object~\ref{thm:fixed-petal-words}; then $\log_2C_r\le\log_2e+10^6r^5$. If $\mathcal F$
+has more than $C_r^k$ members, choose a finite subfamily $\mathcal F'$ with more than $C_r^k$ members. By
+Object~\ref{thm:fixed-petal-words} and Object~\ref{thm:transversal-reduction} with $M=B_r$, every $r$-sunflower-free family
+of distinct $k$-sets has at most $(eB_r)^k=C_r^k$ members, so $\mathcal F'$, and hence $\mathcal F$, contains an
+$r$-sunflower.
+\end{proof}
+
+\paragraph{The order of the quantifiers.} In symbols the theorem says
+\[
+ \forall r\ge3\;\;\exists C_r\ge1\;\;\forall k\ge1\;\;\forall U\;\;\forall\mathcal F\subseteq\binom Uk:
+\]
+\[
+ |\mathcal F|>C_r^k\ \Longrightarrow\ \mathcal F\text{ contains an $r$-sunflower},
+\]
+where $\binom Uk$ is the set of $k$-element subsets of $U$. The number $C_r$ is chosen once $r$ is known, before $k$, the
+ground set and the family. With the quantifiers $\forall r\;\forall k\;\exists C$ the statement would follow at once from
+Object~\ref{thm:erdos-rado}, with $C=(k!)^{1/k}(r-1)$, which grows with $k$ (Exercise~\ref{ex:quantifier-order}). By
+Exercise~\ref{ex:sunflower-padding}, the same $C_r$ works for families of sets of size at most $k$. The companion's
+upstream statement \texttt{erdosRadoSunflower}, at the revision recorded in the sources, has the same order: a natural
+number $C\ge1$ is chosen, and then the uniformity, the ground type and the family.
+
+\paragraph{What the theorem does not say.}
+\begin{itemize}
+\item It gives no useful numerical value. Even for $r=3$ the base is astronomically large; see the calculation below.
+\item It does not decide whether the best base $b_r$ is at most a constant times $r$, as Erd\H{o}s and Rado asked; that
+question remains open. The proof gives $\log_2b_r=O(r^5)$.
+\item It is not the strongest known form. Part~II of~\cite{OpenAI2026Sunflower} tests many rules together and obtains a
+base $2^{CH^4L^{5/2}}$ with $H=\log_2(2r)$, $L=\log_2(2H)$ and an absolute constant $C$~\cite[Theorem~1.1]{OpenAI2026Sunflower}; this book does not prove that, and the companion's upstream source
+does not formalize it.
+\end{itemize}
+
+\paragraph{The whole chain for three petals.} Take $r=3$ and the family $W=\{1,2\}^2$ of Section~\ref{sec:sunflowers-words}.
+The placement has $t=\frac14$, $\eta=\frac1{64}$, $D=\frac{129}{64}$ and $\rho=\frac1{129}$. The three rules cost:
+\begin{itemize}
+\item $(A,B)\to Z_1$, by copying: $\frac{65}{129}\approx0.50$;
+\item $(A,Z_1)\to B$, by a filter with $\theta=1$, $\ell=\log_210$ and $g\approx0.0434/D\approx0.0215$ from
+Object~\ref{example:placement-three}: $c\approx19751+118+7\approx19876$;
+\item $(B,Z_1)\to A$, with $g\approx0.3988/D\approx0.198$: $c\approx2149+118+4\approx2271$.
+\end{itemize}
+So $\sum_qc_q\approx22147$ and $\log_2B_3\le129\cdot22147\approx2.86\times10^6$. The comparison says that a $3$-sunflower-free
+family of words of length $k$ has at most $2^{2.86\cdot10^6k}$ members, uniformly in the alphabet. For $W=\{1,2\}^2$, which has
+$4$ members and is as large as possible for $k=2$ (Exercise~\ref{ex:words-length-two}), the bound is absurdly weak. Its
+point is the uniformity: Object~\ref{thm:erdos-rado} grows like $k!\,2^k$, and eventually loses
+(Exercise~\ref{ex:three-petal-number}).
+
+\paragraph{Recap.} Copying handles the rule whose target lies between the sources, and equality filters handle the rules
+with positive gaps. Their costs depend on $r$ only, so the comparison of Chapter~9 bounds sunflower-free word families by
+$B_r^k$ with $\log_2B_r\le10^6r^5$, and the transversal reduction gives $C_r=eB_r$ for families of $k$-sets on any ground
+set. The constant comes before $k$, the ground set and the family.
+
+\begin{sectionexercises}
+Difficulty runs from 1 (direct practice) to 5 (extended challenge). Solutions are in
+Appendix~\ref{ch:equality-tests-solutions}.
+
+\begin{exercise}
+\objectidentity{ex:quantifier-order}{ATG.Exercises.EqualityTests.quantifier_order}
+\draftgap{Lean solution pending}{71}
+(Difficulty 1.) Show that for every $r\ge2$ and every $k\ge1$ there is $C$ such that every $r$-sunflower-free family of
+distinct $k$-sets has at most $C^k$ members. Why is this not Object~\ref{thm:fixed-petal-sunflower}?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:fixed-rule-costs}{ATG.Exercises.EqualityTests.fixed_rule_costs}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) For each $r\ge3$, suppose a fixed partition has positive surplus $\rho_r$, and a fixed finite list of rules forces
+admissibility and has fixed nonnegative costs $c_{r,j}$, all chosen using $r$ alone. For every nonempty finite alphabet,
+assume tests with these costs exist. Use Object~\ref{prop:comparison} to choose a single $B_r\ge1$
+before $k$, the alphabet and the family, so every $r$-sunflower-free word family $W$ of length $k\ge1$
+has at most $B_r^k$ members. Include the empty family and state the order of the choices.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:petal-monotone}{ATG.Exercises.EqualityTests.petal_monotone}
+\draftgap{Lean solution pending}{71}
+(Difficulty 1.) Let $b_r$ be the least number such that every $r$-sunflower-free family of distinct $k$-sets has at most
+$b_r^k$ members for every $k$. Show that $b_r\le b_s$ for $3\le r\le s$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:anchor-cost-bound}{ATG.Exercises.EqualityTests.anchor_cost_bound}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) Check that $\log_2(1+3M)<M$ for $M\ge129$, and that $128\log_210<426.3$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:satellite-cost-bound}{ATG.Exercises.EqualityTests.satellite_cost_bound}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) For the rule $(Z_i,Z_j)\to A$, check $\theta^2/g\le\frac94$ directly for $r=4$, and show that
+$6D(r-1)<13r$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:rule-costs-three}{ATG.Exercises.EqualityTests.rule_costs_three}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) For $r=3$, compute the bound of Object~\ref{prop:placement-tests} for $\sum_qc_q$ and compare it with the
+value $22147$ from the exact gaps.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:three-petal-number}{ATG.Exercises.EqualityTests.three_petal_number}
+\draftgap{Lean solution pending}{71}
+(Difficulty 3.) With $\log_2B_3\le2.86\times10^6$, show that the bound $(eB_3)^k$ is smaller than $k!\,2^k$ once
+$\log_2(k/e)>2.86\times10^6+1$. \emph{Hint:} $k!\ge(k/e)^k$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:base-not-linear}{ATG.Exercises.EqualityTests.base_not_linear}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) What bound on $b_r$ does Object~\ref{thm:fixed-petal-sunflower} give, and why does it not answer the
+question whether $b_r$ is at most a constant times $r$?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:where-chapter-seven}{ATG.Exercises.EqualityTests.where_chapter_seven}
+\draftgap{Lean solution pending}{71}
+(Difficulty 3.) List the places in the proof of Object~\ref{thm:fixed-petal-sunflower} where the planar spectral point is
+used, and for each say whether an upper bound on a weight, a lower bound, or an exact value is needed.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:other-placement}{ATG.Exercises.EqualityTests.other_placement}
+\draftgap{Lean solution pending}{71}
+(Difficulty 4.) For $r=3$, keep the anchors but put the satellite at $(t,\frac12)$ with $t=\frac18$ and $\eta=t^2/4$.
+Recompute $\rho$, the gap of $(A,Z_1)\to B$ and the bound for $\log_2B_3$. Is it better or worse than with $t=\frac14$?
+\end{exercise}
+\end{sectionexercises}
+
+\section*{Looking back}
+\addcontentsline{toc}{section}{Looking back}
+
+\paragraph{Chapter summary.} A symbol shared on $P$ can be copied to sites in the hull of $P$ at a fixed cost by a Fourier
+sum over $\mathbb Z/L$. It can be broadcast to any group of sites at nearly the least possible cost per bit, by a sphere code
+and a Fourier sum over a box. Pairing the symbols reduces an equality filter for $b$ bits to one for $b-1$ bits up to a single
+false match, and two broadcasts produce that false match so that it can be subtracted. When the gap is positive the resulting
+costs are bounded independently of $b$. In the placement of Chapter~9 every rule then has a test of cost depending only on
+$r$, and the comparison proves that, for each $r\ge3$, families of $k$-sets with more than $C_r^k$ members contain an
+$r$-sunflower, with $\log_2C_r=O(r^5)$. This bound is conditional on Object~\ref{assume:planar-flat}, used in the planar spectral point of Chapter~7.
+
+\paragraph{History.} The copying and broadcasting lemmas, the equality filter and the placement come from the 2026
+preprint~\cite{OpenAI2026Sunflower}; this chapter follows its Part~I, with explicit constants and with the filter built
+directly on all the sites. The sphere trick goes back to Behrend~\cite{Behrend1946}. For the earlier history of the sunflower
+problem see the end of Chapter~9.
+
+\paragraph{Open question.} Is $b_r$ at most a constant times $r$? The lower bound $b_r\ge r-1$ comes from transversals, and the
+upper bounds proved so far are much larger.
+
+\paragraph{Further reading.} Part~II of~\cite{OpenAI2026Sunflower} replaces the single rules of the placement by many
+implications tested at once, and obtains a base that grows only polylogarithmically in $r$. It uses a degree constraint over a
+field of positive characteristic, which this book does not develop.
+
+\paragraph{Project: smaller constants.} The constants in Objects~\ref{lem:broadcast} and~\ref{thm:equality-filter} were chosen
+for simple proofs. Choose the parameters $d$ and $m$ of the broadcast and the split in the inequality $2\sqrt{XY}\le X+Y$ more
+carefully, and see how small you can make the bound for $\log_2B_3$. Which step dominates?
