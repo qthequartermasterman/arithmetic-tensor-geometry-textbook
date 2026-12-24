@@ -116,7 +116,12 @@ The [openai/math repository](https://github.com/openai/math) was inspected at
 commit [`25d68c071b4859f800ddbe07a3d51f37830104d2`](https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2).
 Its [license](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/LICENSE)
 is Apache 2.0. Check its terms and any third-party dependency licenses before
-redistribution. No upstream material is copied into this companion.
+redistribution.
+
+`ATG.Geometry.GaussianWidth` adapts three proofs from that revision. Its header
+names the source files and the changes. The upstream license text is in
+[LICENSE-Apache-2.0.txt](LICENSE-Apache-2.0.txt). No other module copies
+upstream material.
 
 The upstream [Lake configuration](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/lakefile.lean)
 sets a fixed Lean 4.34.1 toolchain and declares dependencies for its whole
@@ -255,6 +260,18 @@ label: the corners of a convex polygon cost exactly half its perimeter. The
 theorem assumes a price for each finite set of points that satisfies the five
 rules in `IsLabelPrice`. It does not prove that tensors have such prices. The
 companion does not yet connect these rules to tensors.
+
+## Mean width
+
+`ATG.Geometry.MeanWidth` supports the chapter on perimeter and mean width.
+`meanWidth_eq_half_perimeter` covers every convex polygon. It includes a segment,
+whose perimeter counts it twice, and a point. `meanWidth_isLabelPrice` shows that
+the five rules in `IsLabelPrice` are consistent, because mean width satisfies them.
+It says nothing about prices of tensors. `meanWidth_mul_le_cost` averages cut
+inequalities over all lines. The last part covers random lines and bounding boxes.
+
+`ATG.Geometry.GaussianWidth` shows that, for the corners of a convex polygon,
+Gaussian directions give the same number.
 
 | Step | Declaration |
 | --- | --- |

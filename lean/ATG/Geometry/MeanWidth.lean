@@ -659,4 +659,32 @@ theorem box_le_sqrt_two_mul {S : Finset Plane} (hS : S.Nonempty) :
   rw [← mul_assoc, two] at this
   linarith
 
+/-- For a rectangle along the axes, the box is the rectangle itself. -/
+theorem box_rectangle {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    boxHalfPerimeter {!₂[0, 0], !₂[a, 0], !₂[a, b], !₂[0, b]} =
+      meanWidth {!₂[0, 0], !₂[a, 0], !₂[a, b], !₂[0, b]} := by
+  rw [meanWidth_rectangle ha hb]
+  set S : Finset Plane := {!₂[0, 0], !₂[a, 0], !₂[a, b], !₂[0, b]} with hS
+  have hne : S.Nonempty := ⟨!₂[0, 0], by simp [hS]⟩
+  have lower := meanWidth_le_box hne
+  rw [meanWidth_rectangle ha hb] at lower
+  refine le_antisymm ?_ lower
+  have bound : ∀ θ, ∀ m : ℝ, (∀ x ∈ S, 0 ≤ coord θ x ∧ coord θ x ≤ m) → width S θ ≤ m := by
+    intro θ m h
+    obtain ⟨x, hx, ex⟩ := exists_high hne (coord θ)
+    obtain ⟨y, hy, ey⟩ := exists_low hne (coord θ)
+    rw [width, extent, ex, ey]
+    linarith [(h x hx).2, (h y hy).1]
+  have h0 := bound 0 a (by simp [hS, coord_apply, ha.le])
+  have h1 := bound (Real.pi / 2) b (by simp [hS, coord_apply, hb.le])
+  rw [boxHalfPerimeter]; linarith
+
+/-- For the ends of a diagonal of the unit square, the box is `√2` times too large. -/
+theorem box_diagonal :
+    boxHalfPerimeter {!₂[0, 0], !₂[1, 1]} = √2 * meanWidth {!₂[0, 0], !₂[1, 1]} := by
+  rw [meanWidth_pair, boxHalfPerimeter, width_pair, width_pair, EuclideanSpace.dist_eq]
+  have two : √(2 : ℝ) * √2 = 2 := Real.mul_self_sqrt (by norm_num)
+  simp [coord_apply, Fin.sum_univ_two, Real.dist_eq]
+  norm_num [two]
+
 end ATG.Geometry.MeanWidth
