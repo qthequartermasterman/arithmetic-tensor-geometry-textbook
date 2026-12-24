@@ -322,10 +322,17 @@ By Object~\ref{lem:orthonormal-images}, $k\sigma^2\le\|E\|_F^2$. The rank is $r-
 \objectidentity{sol:weighted-labels}{ATG.Exercises.TwoErrors.weighted_labels}
 \solutionfor{ex:weighted-labels}
 \draftgap{Lean solution and correspondence review pending}{63}
-The kernel of $A-E$ has dimension at least $m=r-k$. Choose orthonormal vectors $w_1,\dots,w_m$ in it. By Object~\ref{lem:orthonormal-images},
+The kernel of $A-E$ has dimension at least $m=r-k$. Choose orthonormal vectors $w_1,\dots,w_m$ in
+it. By Object~\ref{lem:orthonormal-images},
 \[\|E\|_F^2\ge\sum_l|Ew_l|^2=\sum_l|Aw_l|^2=\sum_{i=1}^ra_i^2p_i,\qquad p_i=\sum_l(w_l)_i^2 .\]
-The number $(w_l)_i$ is the inner product of $w_l$ with the $i$th standard vector, so $p_i\le1$ by Bessel's inequality. Also $\sum_ip_i=\sum_l|w_l|^2=m$. We compare the sum with the one where $p_i=1$ for $i>k$ and $p_i=0$ for $i\le k$. If $m=0$ there is nothing to show. If $k=0$, then $\sum p_i=r$ forces all $p_i=1$. Otherwise put $a=a_{k+1}$. Then
-\[\sum_ia_i^2p_i-\sum_{i>k}a_i^2=\sum_{i\le k}a_i^2p_i-\sum_{i>k}a_i^2(1-p_i)\ge a^2\Bigl(\sum_{i\le k}p_i-\sum_{i>k}(1-p_i)\Bigr)=a^2(m-m)=0 .\]
+The number $(w_l)_i$ is the inner product of $w_l$ with the $i$th standard vector, so $p_i\le1$ by
+Bessel's inequality. Also $\sum_ip_i=\sum_l|w_l|^2=m$. We compare the sum with the one where $p_i=1$
+for $i>k$ and $p_i=0$ for $i\le k$. If $m=0$ there is nothing to show. If $k=0$, then $\sum p_i=r$
+forces all $p_i=1$. Otherwise put $a=a_{k+1}$. Then
+\[\begin{aligned}
+\sum_ia_i^2p_i-\sum_{i>k}a_i^2&=\sum_{i\le k}a_i^2p_i-\sum_{i>k}a_i^2(1-p_i)\\
+&\ge a^2\Bigl(\sum_{i\le k}p_i-\sum_{i>k}(1-p_i)\Bigr)=a^2(m-m)=0 .
+\end{aligned}\]
 Equality holds for the diagonal matrix $E$ with entries $0,\dots,0,a_{k+1},\dots,a_r$.
 \end{solution}
 
@@ -753,7 +760,8 @@ $X\hat AW=I_r$.
 
 Put $F=\hat A-A$. Then $I_r-XAW=XFW$. Its entries are $\sigma_i^{-1}\langle u_i,Fv_j\rangle$, so
 \[\|XFW\|_F^2\le\sigma^{-2}\sum_j\sum_i\langle u_i,Fv_j\rangle^2\le\sigma^{-2}\sum_j|Fv_j|^2\le\sigma^{-2}\|F\|_F^2\le\frac{\tau^2}{\sigma^2},\]
-by Bessel's inequality twice, once for the $u_i$ and once for the $v_j$ applied to the rows of $F$. Now use Object~\ref{prop:rank-certificate}.
+by Bessel's inequality twice, once for the $u_i$ and once for the $v_j$ applied to the rows of $F$.
+Now use Object~\ref{prop:rank-certificate}.
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:certificate-always-exists}]

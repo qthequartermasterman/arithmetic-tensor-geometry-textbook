@@ -5,9 +5,8 @@
 from zero when a number becomes too large. We put in the entries of a shared label and read out
 something else. Each
 entry may be slightly wrong because of rounding, and wildly wrong because the register wrapped
-around. Yet a wrong
-turn of the register always changes a number by a multiple of the same power of two. How much of the
-rank across a
+around. Yet wrapping
+around always changes a number by a multiple of the same power of two. How much of the rank across a
 cut must survive?
 
 \paragraph{Learning objectives.} After this chapter you should be able to bound a rank from below
@@ -48,10 +47,10 @@ matrices are real.
 \section{A divisible error}
 \label{sec:divisible-error}
 
-Suppose first that the register makes no rounding errors. It reports $101$ where the true entry is
-$1$, and $40$
-where the true entry is $0$. These errors are large, but they are even. Is anything left of the
-original matrix?
+Suppose first that nothing is rounded. A reading is then wrong by a multiple of some power of two.
+Say it is $101$ where the
+true entry is $1$, and $40$ where the true entry is $0$. These errors are large, but they are even.
+Is anything left of the original matrix?
 
 \subsection*{What a cut sees}
 
@@ -718,7 +717,7 @@ Fix a cut, and let $r$ and $R$ be the ranks of the flattenings of $Y$ and $Z$. T
 \[
  R\ \ge\ (1-\varepsilon^2)\,r\;\frac{q-\log_2\bigl(1+\varepsilon/\sqrt{1-\varepsilon^2}\bigr)}{q+b}
 \]
-\cite[Theorem~2.1]{OpenAI2026Arithmetic}.
+This is \cite[Theorem~2.1]{OpenAI2026Arithmetic}.
 \end{bookobject}
 \begin{proof}
 Write $c=1-\varepsilon^2$ and $\lambda=\log_2(1+\varepsilon/\sqrt c)\ge0$. The claim is $R\ge
