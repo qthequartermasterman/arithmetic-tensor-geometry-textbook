@@ -1,0 +1,56 @@
+\documentclass[11pt,oneside]{book}
+\usepackage{atg}
+\title{Arithmetic Tensor Geometry\\Build Fixture}
+\author{Project contributors}
+\date{Draft infrastructure test}
+\begin{document}
+\frontmatter
+\hypersetup{pageanchor=false}
+\maketitle
+\hypersetup{pageanchor=true}
+\tableofcontents
+\mainmatter
+\chapter{Infrastructure fixture}
+This file tests book infrastructure; it is not manuscript content.
+\section{References and identifiers}
+\begin{review}{Build prerequisites}
+This optional review illustrates the convention for skippable prerequisite material.
+\end{review}
+\begin{bookobject}\label{fixture:injective}
+\objectidentity{fixture:injective}{ATG.Fixture.Injective}
+For types $A$ and $B$, a function $f:A\to B$ is injective when, for all
+$x,y\in A$, the equality $f(x)=f(y)$ implies $x=y$.
+\end{bookobject}
+\begin{bookobject}\label{fixture:injective-comp}
+\objectidentity{fixture:injective-comp}{ATG.Fixture.injective_comp}
+If $f:A\to B$ and $g:B\to C$ are injective, then their composition is injective.
+\end{bookobject}
+\begin{proof}
+Suppose $g(f(x))=g(f(y))$. Injectivity of $g$ gives $f(x)=f(y)$;
+then injectivity of $f$ gives $x=y$. This is the same two-step cancellation
+used in the companion fixture.
+\end{proof}
+\noindent\begin{minipage}{\textwidth}
+\begin{bookobject}\label{fixture:object}
+\objectidentity{fixture:object}{ATG.Fixture.An.Example.With.A.Deliberately.Long.Fully.Qualified.Declaration.Name.For.Testing.Line.Breaking}
+This is a typesetting fixture, not a mathematical claim.
+\draftgap{The declaration and correspondence have not been created; the name is provisional}{\#3}
+\end{bookobject}
+\end{minipage}
+Object~\ref{fixture:object} demonstrates a cross-reference. The bibliography test cites the \LaTeX{} user guide~\cite{latex-guide}.
+\begin{sectionexercises}
+\begin{exercise}\label{fixture:exercise}
+\objectidentity{fixture:exercise}{ATG.Fixture.exercise}
+Difficulty 1. This fixture exercises the numbered exercise environment.
+\draftgap{No formal exercise exists; the name is provisional}{\#3}
+\end{exercise}
+\end{sectionexercises}
+\chapter{Fixture solutions}
+\begin{solution}\label{fixture:solution}
+\objectidentity{fixture:solution}{ATG.Fixture.solution}
+This fixture solution refers to Exercise~\ref{fixture:exercise}.
+\draftgap{No written or formal solution exists; the name is provisional}{\#3}
+\end{solution}
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
