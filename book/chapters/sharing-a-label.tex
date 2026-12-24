@@ -79,8 +79,8 @@ work in the same way. The product of the three weights belongs to this one
 pattern of cable values, and $T_{ijk}$ adds the products over all patterns. If
 every weight is $0$ or $1$, the sum counts the patterns that lead to $(i,j,k)$.
 Weights in a general field can also cancel, so networks can do more than cables.
-A lower bound for networks therefore covers the cable plans too. A side of dimension $1$ carries no information:
-its index has only one value.
+A lower bound for networks therefore covers the cable plans too. A side of
+dimension $1$ carries no information: its index has only one value.
 
 Our target is the tensor that detects when all three people hold the same label.
 
@@ -334,10 +334,11 @@ Three hypotheses matter here.
 any one of them. Exercise~\ref{ex:sum-of-networks} finds the bound that survives.
 \item \emph{Exact equality.} The proof uses the exact rank of $\Delta_3(q)$. Small
 errors do less harm than one might fear. The rank of a matrix can jump when an
-entry changes slightly, as in Exercise~\ref{ex:small-change}, but the entries of
-$\Delta_3(q)$ are $0$ and $1$, so its rank cannot fall until the error is fairly
-large. Exercise~\ref{ex:close-network} proves the same cost bound when every entry
-is within $1/q$ of the right value. An error that is large as a real number but
+entry changes slightly, as in Exercise~\ref{ex:small-change}. But the entries of
+$\Delta_3(q)$ are $0$ and $1$, and its flattenings keep rank at least $q$ as long as
+every entry changes by less than $1/q$. Exercise~\ref{ex:close-network} proves this
+and deduces the same cost bound. The allowed error shrinks as $q$ grows.
+An error that is large as a real number but
 divisible by a high power of $2$ is a different matter. Handling both kinds of
 error at once is where arithmetic enters this book.
 \item \emph{Three sites on a triangle.} Other arrangements have other cuts.
