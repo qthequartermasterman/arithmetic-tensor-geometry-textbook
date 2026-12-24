@@ -137,6 +137,8 @@ class LeanAuditRegression(unittest.TestCase):
              "Solutions.lean:1:set_option warn.sorry false in"),
             ("#guard_msgs (drop warning) in\nexample : False := by sorry\n",
              "Solutions.lean:2:example : False := by sorry"),
+            ("#guard_msgs (drop warning) in\nexample : False := sorryAx _ false\n",
+             "Solutions.lean:2:example : False := sorryAx _ false"),
         ):
             with self.subTest(contents=contents):
                 self.hidden_module(contents)
@@ -150,6 +152,16 @@ class LeanAuditRegression(unittest.TestCase):
             result = self.audit()
             self.assertEqual(result.returncode, 0, result.stdout)
             self.assertIn("linter.unusedVariables", result.stdout)
+
+    def test_longer_names_and_other_files_may_contain_sorry(self):
+        self.hidden_module("theorem sorryFree : True := trivial\ntheorem not_sorry : True := trivial\n")
+        (self.lean / "ATG" / "notes.md").write_text("No proof here uses sorry.\n")
+        result = self.audit()
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_whole_word_in_a_lean_comment_fails(self):
+        (self.lean / "ATG.lean").write_text("-- sorry\n")
+        self.assert_audit_failure(self.audit(), "ATG.lean:1:-- sorry", "must not use sorry")
 
 
 if __name__ == "__main__":

@@ -69,8 +69,8 @@ Lean computes transitive axiom dependencies. The accepted foundational axioms
 are `propext`, `Classical.choice`, and `Quot.sound`. Any other axiom,
 including `sorryAx`, fails the check. An `example` leaves no declaration to
 audit, so the script also fails if Lean warns that anything in the companion uses
-`sorry`, or if the word appears in its source, even in a comment. GitHub Actions
-runs the same audit.
+`sorry`, or if `sorry` or `sorryAx` appears as a whole word in one of its
+`.lean` files, even in a comment. GitHub Actions runs the same audit.
 
 ### Which files are checked
 
