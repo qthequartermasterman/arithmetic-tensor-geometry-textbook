@@ -27,6 +27,15 @@ as a separate route. [`BryantTupper2026SpectralDiversities`](https://arxiv.org/a
 The [independent arithmetic survey](https://github.com/bmryggdrasil/goldbach-research/blob/main/literature/classic-survey/digests/openai-2026-arithmetic-tensor-geometry.md)
 reports selected checks. A complete corrections search remains open.
 
+## First section and arithmetic destination
+
+The proof map records the [proposed first theorem](core-proof-map.md#proposed-theorem-for-the-first-section)
+with a [source for each step](core-proof-map.md#source-map-for-the-first-section),
+the [arithmetic statements found in Lean](core-proof-map.md#arithmetic-statements-found-in-lean)
+and a recommendation on [Theorem 2.1](core-proof-map.md#theorem-21-as-a-first-semester-destination).
+Lean files at the pinned revision state versions of Theorems 6.1 and 8.1. No
+proof of either was found, so their formal status remains open.
+
 ## Earlier foundations
 
 Strassen's asymptotic spectrum supplies the algebraic setting for the spectral
