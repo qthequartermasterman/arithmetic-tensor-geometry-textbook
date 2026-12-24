@@ -175,7 +175,9 @@ therefore good.
 \begin{proseassertion}
 \objectidentity{claim:progression-rate}{ATG.Tensor.ManyCopies.progression_rate}
 If $|G|\ge2$ and $B$ is not empty, then
-$\displaystyle\rho(|G|\,|B|)\le\frac{3\log_2|G|}{\log_2|G|+\log_2|B|}$.
+\[
+ \rho(|G|\,|B|)\le\frac{3\log_2|G|}{\log_2|G|+\log_2|B|}.
+\]
 \end{proseassertion}
 If $|B|$ were as large as $|G|$, this would be $\frac32$. Exercise~\ref{ex:whole-group}
 shows that it never is, so the question becomes how close one can come.
@@ -341,7 +343,7 @@ that a two-member set does not beat the path.
 \begin{exercise}
 \objectidentity{ex:ternary-digits}{ATG.Exercises.ManyCopies.ternary_digits}
 \draftgap{Lean solution pending}{33}
-(Difficulty 3.) Let $G$ be the group of vectors of length $k$ with entries modulo $3$,
+(Difficulty 3.) Let $k\ge1$, let $G$ be the group of vectors of length $k$ with entries modulo $3$,
 and let $B$ be the vectors whose entries are all $0$ or $1$. Show that $B$ is
 progression-free. Which bound does Object~\ref{thm:progression-network} give for the
 rate, and why is the answer the same for every $k$?
@@ -378,7 +380,6 @@ adding vectors, and the set $\{1,4,16\}$ inherits the property of the sphere.
 
 \begin{bookobject}[Large progression-free sets: classical]
 \objectidentity{thm:behrend-sets}{ATG.Tensor.ManyCopies.behrend_sets}
-\draftgap{Lean proof, correspondence review and a page check of Behrend's paper pending}{33}
 Let $d\ge1$ and $M\ge2$ be whole numbers and put $m=(2M)^d-1$. The integers modulo $m$
 have a progression-free subset with at least $M^{d-2}/d$ members.
 \end{bookobject}
@@ -410,6 +411,7 @@ agree modulo $m$, they are equal. The numbers $\varphi(v)$ also remain different
 modulo $m$. Therefore the remainders of $\varphi(V)$ modulo $m$ form a
 progression-free set of the same size as $V$.
 \end{proof}
+\draftgap{A page check of Behrend's paper is pending}{33}
 
 The vectors with entries below $M$ use only about half of each digit. That halving
 costs one bit per digit, and restricting to a sphere costs a factor $dM^2$. Both losses become
@@ -418,7 +420,6 @@ them. We take $M=2^d$.
 
 \begin{bookobject}[Blocks from spheres]
 \objectidentity{prop:sphere-block}{ATG.Tensor.ManyCopies.sphere_block}
-\draftgap{Lean proof and correspondence review pending}{33}
 For every whole number $d\ge2$ there is a number of labels $p_d\ge2$ with
 \[
  \rho(p_d)\le\frac{3d(d+1)}{2d^2-d-1-\log_2d}.
@@ -436,11 +437,13 @@ This is at least $4$ when $d=2$, and it increases with $d$, so it is positive. D
 the cost by it.
 \end{proof}
 
-The leading terms are $3d^2$ and $2d^2$, so the bound tends to $\frac32$.
+\begin{proseassertion}
+\objectidentity{claim:sphere-bound-limit}{ATG.Tensor.ManyCopies.sphere_bound_tendsto}
+The leading terms are $3d^2$ and $2d^2$, so the bound tends to $\frac32$ as $d\to\infty$.
+\end{proseassertion}
 
 \begin{bookobject}[Three halves per bit: classical construction]
 \objectidentity{thm:triangle-rate}{ATG.Tensor.ManyCopies.rate_tendsto}
-\draftgap{Lean proof and correspondence review pending. The attribution to Strassen (1987) follows a later paper and has not been checked at the source}{33}
 For every $\varepsilon>0$ there is a number $Q$ such that, for every $q\ge Q$,
 \[
  \tfrac32\le\rho(q)\le\tfrac32+\varepsilon .
@@ -449,7 +452,7 @@ In other words, $\rho(q)\to\frac32$ as $q\to\infty$.
 \end{bookobject}
 \begin{proof}
 The lower bound holds for every $q\ge2$ by Object~\ref{thm:cost-bound}. For the upper
-bound, use Object~\ref{prop:sphere-block} to choose $d$ with
+bound, use Object~\ref{prop:sphere-block} and \hyperref[claim:sphere-bound-limit]{the limit of its bound} to choose $d$ with
 $\rho(p_d)\le\frac32+\frac\varepsilon2$. Keep this block fixed. By
 Object~\ref{thm:repeat-block},
 \[
@@ -458,6 +461,7 @@ Object~\ref{thm:repeat-block},
 The numerator of the last term does not depend on $q$, so the term is at most
 $\frac\varepsilon2$ for all sufficiently large $q$.
 \end{proof}
+\draftgap{The attribution of this construction to Strassen (1987) follows a later paper and has not been checked at the source}{33}
 
 This answers the question we started with. For a long message the lower bound from the cuts is
 the truth, and the path wastes about a quarter of its cost.
@@ -502,10 +506,11 @@ The product of the right sides is $(d_{AB}d_{AC}d_{BC})^2=q^3$, so all three are
 equalities. Dividing them in pairs shows that the dimensions are equal. Call them
 $n$. Then $n^2=q$, and $n\ge2$.
 
-\emph{The matrices $b$ and $c$ are invertible.} Both are $q\times q$ matrices. Redraw the network
-with $B$ in the first position, as in Chapter~1. By Object~\ref{lem:cut-factor}, the flattening of
-$\Delta_3(q)$ at $B$ is then $b$ times another matrix. It has rank $q$, so $b$ has rank $q$. The same
-argument at $C$ applies to $c$.
+\emph{The matrices $b$ and $c$ are invertible.} Both are $q\times q$ matrices. By
+\hyperref[claim:cut-factor-b]{the factorization at $B$ in Chapter~1}, the flattening of $\Delta_3(q)$ at $B$ is $b$ times
+another matrix. It has rank $q$,
+so $b$ has rank $q$. For $C$, \hyperref[claim:redraw-c]{redraw the network with $C$ first}, as in Chapter~1, and use
+Object~\ref{lem:cut-factor}. So $c$ has rank $q$ too.
 
 \emph{Look at one label of $A$.} Fix $i=1$. In $\Delta_3(q)$, the matrix with entries
 $\Delta_3(q)_{1jk}$ has a single nonzero entry, so its rank is $1$. In the network, the
@@ -596,7 +601,7 @@ numbers in arithmetic progression.
 \begin{exercise}
 \objectidentity{ex:need-sphere}{ATG.Exercises.ManyCopies.need_sphere}
 \draftgap{Lean solution pending}{33}
-(Difficulty 2.) Consider all vectors of length $d$ with entries in $\{0,\dots,M-1\}$.
+(Difficulty 2.) Let $d\ge1$, and consider all vectors of length $d$ with entries in ${\{0,\dots,M-1\}}$.
 \begin{exercisepart}
 \objectidentity{ex:need-sphere-two}{ATG.Exercises.ManyCopies.need_sphere_two}
 \draftgap{Lean solution pending}{33}
@@ -719,7 +724,7 @@ entries of $P'+S'$.
 
 \subsection*{The same step for tensors}
 
-The induction is a statement about copies. For $n\ge1$ the matrix multiplication tensor is
+The induction is a statement about copies. For $n\ge1$ the tensor that describes the multiplication of two $n\times n$ matrices is
 \[
  \mu_n=\sum_{i,j,k=1}^nE^{ij}\otimes E^{jk}\otimes E_{ik},
 \]

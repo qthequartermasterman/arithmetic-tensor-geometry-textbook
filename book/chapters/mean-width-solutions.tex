@@ -1,0 +1,336 @@
+\chapter{Solutions: perimeter and mean width}
+\label{ch:mean-width-solutions}
+
+These solutions are for the exercises of Sections~\ref{sec:shadows}, \ref{sec:half-perimeter}
+and~\ref{sec:random-lines}.
+
+\begin{solution}[Exercise~\ref{ex:shadow-of-a-segment}]
+\objectidentity{sol:shadow-of-a-segment}{ATG.Exercises.MeanWidth.shadow_of_segment}
+\solutionfor{ex:shadow-of-a-segment}
+The shadows have lengths $3$ and $4$. In general $w_V(\theta)=5|\cos(\theta-\alpha)|$, where $\alpha$ is the direction of
+$(3,4)$. The largest value is $5$, and $W(V)=5$, the length of the segment.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:points-on-a-line}]
+\objectidentity{sol:points-on-a-line}{ATG.Exercises.MeanWidth.points_on_a_line}
+\solutionfor{ex:points-on-a-line}
+The convex hull is the segment from $(0,0)$ to $(3,0)$, so the mean width is $3$. The point $(1,0)$ lies in the hull of the
+others and can be left out.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:square-by-hand}]
+\objectidentity{sol:square-by-hand}{ATG.Exercises.MeanWidth.square_by_hand}
+\solutionfor{ex:square-by-hand}
+The positions of the corners are $0$, $\cos\theta$, $\sin\theta$ and $\cos\theta+\sin\theta$. The largest is obtained by adding
+those of $\cos\theta$ and $\sin\theta$ that are positive, and the smallest by adding those that are negative. The difference is
+$|\cos\theta|+|\sin\theta|$. Each of the two terms has integral $2$ over $[0,\pi]$, so $W=\frac12(2+2)=2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:plain-average}]
+\objectidentity{sol:plain-average}{ATG.Exercises.MeanWidth.plain_average}
+\solutionfor{ex:plain-average}
+The plain average is $\frac1\pi\int_0^\pi w_V=\frac2\pi$, which is correct. It agrees with
+Object~\ref{lem:segment-shadows}, where the integral itself is $2$. The mean width is $\frac12$ of the integral, not
+$\frac1\pi$ of it, so it is $\frac\pi2$ times the average. The factor is chosen so that the segment has mean width $1$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:moving-the-plane}]
+\objectidentity{sol:moving-the-plane}{ATG.Exercises.MeanWidth.moving_the_plane}
+\solutionfor{ex:moving-the-plane}
+The mean width does not change under translations and rotations, and it is multiplied by $c$ in the last part. The parts
+give the reasons.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:mean-width-translate}]
+\objectidentity{sol:mean-width-translate}{ATG.Exercises.MeanWidth.translate}
+\solutionfor{ex:mean-width-translate}
+Every position grows by the same number $\langle u_\theta,a\rangle$. The largest and the smallest position change equally, so $w$ and
+$W$ stay the same.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:mean-width-rotate}]
+\objectidentity{sol:mean-width-rotate}{ATG.Exercises.MeanWidth.rotate}
+\solutionfor{ex:mean-width-rotate}
+The position of the rotated point in the direction $\theta$ is the position of the original point in the direction
+$\theta-\beta$. So the new shadow length is $w_V(\theta-\beta)$. Because $w_V$ repeats after $\pi$, its integral over
+$[-\beta,\pi-\beta]$ equals the one over $[0,\pi]$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:mean-width-scale}]
+\objectidentity{sol:mean-width-scale}{ATG.Exercises.MeanWidth.scale}
+\solutionfor{ex:mean-width-scale}
+All positions are multiplied by $c\ge0$, which keeps their order. So $w$ and $W$ are multiplied by $c$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:disc-width}]
+\objectidentity{sol:disc-width}{ATG.Exercises.MeanWidth.disc_width}
+\solutionfor{ex:disc-width}
+Every shadow has length $2r$, so $W=\frac12\int_0^\pi2r\,d\theta=\pi r$. This is half the circumference. It fits
+Object~\ref{thm:half-perimeter}, which proves the same for polygons.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:zero-width}]
+\objectidentity{sol:zero-width}{ATG.Exercises.MeanWidth.zero_width}
+\solutionfor{ex:zero-width}
+If $V$ contains two different points $a$ and $b$, then $\{a,b\}\subseteq V$. By Object~\ref{claim:mean-width-hull} and
+Object~\ref{claim:mean-width-segment}, $W(V)\ge|a-b|>0$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:diameter-bounds}]
+\objectidentity{sol:diameter-bounds}{ATG.Exercises.MeanWidth.diameter_bounds}
+\solutionfor{ex:diameter-bounds}
+Let $a$ and $b$ be points of $V$ at distance $D$. Then $W(V)\ge W(\{a,b\})=D$. For the other bound, let $x$ and $y$ be the points
+of $V$ at the ends of a shadow. Then $w_V(\theta)=\langle u_\theta,x-y\rangle\le|x-y|\le D$, and integrating gives
+$W(V)\le\frac\pi2D$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:sum-of-sets}]
+\objectidentity{sol:sum-of-sets}{ATG.Exercises.MeanWidth.sum_of_sets}
+\solutionfor{ex:sum-of-sets}
+The position of $x+x'$ is the sum of the positions of $x$ and $x'$. The two points can be chosen independently, so the largest position in
+$V+V'$ is the sum of the two largest, and similarly for the smallest. Hence $w_{V+V'}=w_V+w_{V'}$ in every direction, and we
+integrate. The corners of the rectangle are $\{(0,0),(a,0)\}+\{(0,0),(0,b)\}$, so its mean width is $a+b$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:joining-sets}]
+\objectidentity{sol:joining-sets}{ATG.Exercises.MeanWidth.joining_sets}
+\solutionfor{ex:joining-sets}
+In every direction the two shadows, filled in to intervals, have a common point. Their union is then an interval whose length is at most the
+sum of the two lengths. So $w_{V\cup V'}\le w_V+w_{V'}$, and we integrate. Two different single points give a counterexample
+without a common point: $W(\{a,b\})=|a-b|>0=W(\{a\})+W(\{b\})$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:right-triangle}]
+\objectidentity{sol:right-triangle}{ATG.Exercises.MeanWidth.right_triangle}
+\solutionfor{ex:right-triangle}
+Half the perimeter is $\frac12(3+4+5)=6$. The cost is at least $6n$. The path along the two shorter sides costs $7n$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:hexagon}]
+\objectidentity{sol:hexagon}{ATG.Exercises.MeanWidth.hexagon}
+\solutionfor{ex:hexagon}
+The perimeter is $6s$, so $W=3s$. The corners lie on a circle of radius $s$, which has mean width $\pi s>3s$. The hexagon had to be smaller: it lies inside the disc, so each of its shadows is at most $2s$ long, the
+length of the disc's shadow. Integrating gives $W\le\pi s$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:dent}]
+\objectidentity{sol:dent}{ATG.Exercises.MeanWidth.dent}
+\solutionfor{ex:dent}
+The length is $4+3+4+\sqrt{2^2+2^2}+\sqrt{2^2+1^2}=11+2\sqrt2+\sqrt5>16$. The point $(2,1)$ lies inside the rectangle formed by
+the others, so the mean width is that of the rectangle, $4+3=7$. The tour is not a convex circuit. Its dent makes it
+longer than the perimeter $14$ of the hull, as Object~\ref{claim:tour-bound} allows.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:diameter-equality}]
+\objectidentity{sol:diameter-equality}{ATG.Exercises.MeanWidth.diameter_equality}
+\solutionfor{ex:diameter-equality}
+Equality holds exactly when the three points lie on a line. If they do, their hull is a segment of length $D$, so $W=D$. If they do not,
+one of the two orders around the triangle is a convex circuit. By Object~\ref{thm:half-perimeter}, $W$ is half the sum of the three
+distances. By the triangle inequality the two other distances add up to more than $D$, so $W>D$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:diagonals-meet}]
+\objectidentity{sol:diagonals-meet}{ATG.Exercises.MeanWidth.diagonals_meet}
+\solutionfor{ex:diagonals-meet}
+The brackets are $[b,c,d]=4$, $[a,b,d]=6$, $[a,c,d]=4$ and $[a,b,c]=6$. The second line says $4+6=4+6$, so $s=10$. In the first line both sides
+are $(12,12)$, since $4a+6c=(12,12)$ and $4b+6d=(12,0)+(0,12)$. Dividing by $10$ gives the point $(\frac65,\frac65)$. The left side writes it as
+$\frac4{10}a+\frac6{10}c$, a point of the diagonal $ac$. The right side writes it as $\frac4{10}b+\frac6{10}d$, a point of the
+diagonal $bd$.
+
+In every convex quadrilateral the four brackets are positive. So after dividing by $s$, each side is a combination with positive coefficients
+that add up to $1$. The left side is a point between $a$ and $c$, the right side is a point between $b$ and $d$, and the two are equal.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:crossing-order}]
+\objectidentity{sol:crossing-order}{ATG.Exercises.MeanWidth.crossing_order}
+\solutionfor{ex:crossing-order}
+Take $f(x)=x_2$. Its values along the tour are $0,1,0,1,0$, so it goes up twice. The changes add up to $4$, but twice the difference between
+the largest and the smallest value is $2$. The corners $(0,0),(1,1),(1,0)$ turn right, since
+$[(0,0),(1,1),(1,0)]=1\cdot0-1\cdot1=-1$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:flat-polygons}]
+\objectidentity{sol:flat-polygons}{ATG.Exercises.MeanWidth.flat_polygons}
+\solutionfor{ex:flat-polygons}
+A segment is the limit of thin polygons, and going around it means going there and back. The parts make this precise.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:flat-rhombus}]
+\objectidentity{sol:flat-rhombus}{ATG.Exercises.MeanWidth.flat_rhombus}
+\solutionfor{ex:flat-rhombus}
+Each side has length $\sqrt{1+h^2}$, so the perimeter is $4\sqrt{1+h^2}$. As $h\to0$ it tends to $4$, which is twice the length $2$ of the
+segment from $(-1,0)$ to $(1,0)$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:flat-wrong}]
+\objectidentity{sol:flat-wrong}{ATG.Exercises.MeanWidth.flat_wrong}
+\solutionfor{ex:flat-wrong}
+Object~\ref{thm:half-perimeter} would be false for $n=2$. The mean width of a segment is its length, but half the perimeter would only be
+half the length.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:adding-a-corner}]
+\objectidentity{sol:adding-a-corner}{ATG.Exercises.MeanWidth.adding_a_corner}
+\solutionfor{ex:adding-a-corner}
+The edge from $a$ to $b$ is replaced by the edges from $a$ to $z$ and from $z$ to $b$. By Object~\ref{thm:half-perimeter} the mean width
+grows by $\frac12(|a-z|+|z-b|-|a-b|)$. Let $V$ be the set of old corners and
+$V'=\{a,z,b\}$. Both sets contain $a$ and $b$, so $W(V\cap V')\ge|a-b|$ by rules 1 and 2. Rule 3 then says that the mean width grows by at
+most $W(\{a,z,b\})-|a-b|$. With rule 5 this is at most the same number. So both rules hold with equality here.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:shadow-range}]
+\objectidentity{sol:shadow-range}{ATG.Exercises.MeanWidth.shadow_range}
+\solutionfor{ex:shadow-range}
+By Object~\ref{thm:half-perimeter} the perimeter is $2W=\int_0^\pi w(\theta)\,d\theta$. The function $w$ lies between $m$ and $M$, so
+the integral lies between $\pi m$ and $\pi M$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:relay-star}]
+\objectidentity{sol:relay-star}{ATG.Exercises.MeanWidth.relay_star}
+\solutionfor{ex:relay-star}
+Suppose that $C$ contains some but not all of the corners. If the relay is not in $C$, the wires from the corners in $C$ are cut. If it is in
+$C$, the wires from the other corners are cut. In both cases at least one wire is cut, with capacity $n$. The distance from the center to a corner is $\frac1{\sqrt3}$, so the cost is
+$\sqrt3\,n<1.74n$. This is less than the cost $2n$ of the path and more than the bound $\frac32n$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:separating-lines}]
+\objectidentity{sol:separating-lines}{ATG.Exercises.MeanWidth.separating_lines}
+\solutionfor{ex:separating-lines}
+A line that meets the triangle but no corner separates exactly one corner from the other two. The lines through a corner have measure zero,
+because for each $\theta$ they have only one value of $p$. Let $\alpha,\beta,\gamma$ be the measures of the lines that separate $A$, $B$ and $C$.
+A line crosses $AB$ exactly when it separates $A$ or $B$. By Object~\ref{lem:segment-shadows}, the lines that cross a segment have measure twice
+its length. So
+\[
+ \alpha+\beta=2r,\qquad\alpha+\gamma=2s,\qquad\beta+\gamma=2t .
+\]
+Adding the first two and subtracting the third gives $\alpha=r+s-t$. In the solution of Exercise~\ref{ex:half-perimeter}, the cut at $A$ has
+weight $\frac{r+s-t}2$, which is $\frac\alpha2$. The weights found there by algebra count the lines that make each cut.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:three-summands}]
+\objectidentity{sol:three-summands}{ATG.Exercises.MeanWidth.three_summands}
+\solutionfor{ex:three-summands}
+The cut at $A$ is crossed by $AB$ and $AC$, so the first two networks send $n$ bits across it and the third sends none. The largest value is $n$. The
+same holds at $B$ and at $C$. So for every cut some network has capacity $n$. But no single network has
+capacity $n$ across all three cuts, so none of them satisfies the assumption of Object~\ref{thm:averaging-cuts} with $L=n$. In fact each costs only $n$. So it is not enough to know that, for each cut
+separately, some summand carries $n$ bits across it.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:two-diagonals}]
+\objectidentity{sol:two-diagonals}{ATG.Exercises.MeanWidth.two_diagonals}
+\solutionfor{ex:two-diagonals}
+Let the corners be $a,b,c,d$ in order, and let $f$ be the position in one direction, with shadow length $w$. We show
+\[
+ w\le|f(a)-f(c)|+|f(b)-f(d)|\le2w .
+\]
+The right inequality is clear, since each term is at most $w$. For the left one, suppose first that the largest and the smallest value occur at
+opposite corners. Then one term equals $w$. Otherwise they occur at neighboring corners. After renaming the corners and perhaps replacing $f$ by $-f$, the largest value is at
+$a$ and the smallest at $b$. By Object~\ref{lem:up-and-down} the four changes add up to $2(f(a)-f(b))$. The change from $a$ to $b$ is half of this, so the other three add up to
+$f(a)-f(b)$. This is possible only if $f(b)\le f(c)\le f(d)\le f(a)$. Therefore
+\[
+ (f(a)-f(c))+(f(d)-f(b))=w+(f(d)-f(c))\ge w .
+\]
+Now integrate over $0\le\theta\le\pi$. The sum $e$ of the two diagonals satisfies $2W\le2e\le4W$. The perimeter is $2W$, so $e$ lies between
+half the perimeter and the perimeter.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:lines-meet-rectangle}]
+\objectidentity{sol:lines-meet-rectangle}{ATG.Exercises.MeanWidth.lines_meet_rectangle}
+\solutionfor{ex:lines-meet-rectangle}
+The first measure is the perimeter, $10$. The second is twice the length, $6$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:diagonal-chance}]
+\objectidentity{sol:diagonal-chance}{ATG.Exercises.MeanWidth.diagonal_chance}
+\solutionfor{ex:diagonal-chance}
+The diagonal has length $\sqrt2$ and lies in the square, whose perimeter is $4$. The probability is $\frac{2\sqrt2}4=\frac{\sqrt2}2$, about
+$0.71$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:box-three-pins}]
+\objectidentity{sol:box-three-pins}{ATG.Exercises.MeanWidth.box_three_pins}
+\solutionfor{ex:box-three-pins}
+The box has width $4$ and height $3$, so $B=7$. The sides of the triangle have lengths $\sqrt{17}$, $\sqrt{13}$ and $\sqrt{10}$, so
+$W=\frac12(\sqrt{17}+\sqrt{13}+\sqrt{10})$, which is about $5.45$. Then $W\le B$, and $\sqrt2\,W$ is about $7.70$, which is more than $B$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:estimate-length}]
+\objectidentity{sol:estimate-length}{ATG.Exercises.MeanWidth.estimate_length}
+\solutionfor{ex:estimate-length}
+The square has perimeter $40$ cm. A line that meets it crosses the wire $2s/40$ times on average, where $s$ is the length in cm. The experiment
+gives $0.36$ crossings per line, so $s$ is about $0.36\cdot20=7.2$ cm.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:random-slope}]
+\objectidentity{sol:random-slope}{ATG.Exercises.MeanWidth.random_slope}
+\solutionfor{ex:random-slope}
+An angle below $\frac\pi8$ means a slope below $\tan\frac\pi8=\sqrt2-1$. So the share is about $0.41$. If the direction is uniform between $0$ and
+$\frac\pi4$, the share is $\frac12$. Our measure treats equal ranges of angles equally, so it agrees with the second choice. The angle between a line and the
+horizontal axis differs from $\theta$ by $\frac\pi2$, which does not affect this comparison. The word ``random'' has a meaning only after the measure is chosen.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:box-triangle}]
+\objectidentity{sol:box-triangle}{ATG.Exercises.MeanWidth.box_triangle}
+\solutionfor{ex:box-triangle}
+At first the box has width $1$ and height $\frac{\sqrt3}2$, so $B/W=\frac{2+\sqrt3}3$, about $1.24$. After the turn, the width is the longest horizontal shadow of a side, which is
+$\cos\beta$. The height is the longest vertical shadow of a side. The sides now make angles $\beta$, $\frac\pi3+\beta$ and
+$\frac{2\pi}3+\beta$ with the horizontal. The one at $\frac\pi3+\beta\le\frac\pi2$ is closest to the vertical, and its vertical shadow is
+$\sin(\frac\pi3+\beta)=\cos(\frac\pi6-\beta)$. Their sum is
+$2\cos\frac\pi{12}\cos(\beta-\frac\pi{12})$. It is largest at $\beta=\frac\pi{12}$, where $B/W=\frac43\cos\frac\pi{12}$, about $1.29$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:tour-by-lines}]
+\objectidentity{sol:tour-by-lines}{ATG.Exercises.MeanWidth.tour_by_lines}
+\solutionfor{ex:tour-by-lines}
+Let $K$ be the convex hull. A line that meets $K$ but contains none of the points $v_i$ has some of them on each side. Otherwise all of
+them, and so $K$, would lie strictly on one side. The tour starts on one side, reaches the other and returns, so it crosses the line at least twice. The lines through a given point have measure zero.
+By Object~\ref{claim:crossings-path}, twice the length of the tour is the measure of the lines counted with their crossings. This is at least
+$2\ell(K)=4W(V)$, by Object~\ref{thm:lines-meeting-hull}. So the length is at least $2W(V)$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:turning-box}]
+\objectidentity{sol:turning-box}{ATG.Exercises.MeanWidth.turning_box}
+\solutionfor{ex:turning-box}
+By the solution of Exercise~\ref{ex:mean-width-rotate}, after a turn by $\beta$ the box has
+$B=w_V(-\beta)+w_V(\frac\pi2-\beta)$. The average of $w_V$ over all angles is $\frac1\pi\int_0^\pi w_V=\frac2\pi W(V)$. Both terms have this
+average, so the average of $B$ is $\frac4\pi W(V)$, and $\frac4\pi$ is about $1.27$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:chip-wires}]
+\objectidentity{sol:chip-wires}{ATG.Exercises.MeanWidth.chip_wires}
+\solutionfor{ex:chip-wires}
+The number $B(V)$ is always a lower bound, and for three pins it is the exact answer.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:chip-lower-bound}]
+\objectidentity{sol:chip-lower-bound}{ATG.Exercises.MeanWidth.chip_lower_bound}
+\solutionfor{ex:chip-lower-bound}
+Let $p$ be a number between the smallest and the largest first coordinate of the pins, but not the first coordinate of any vertical segment. The vertical line
+at $p$ has pins on both sides, and the wires connect them. So it meets a wire, which must be horizontal. Hence the horizontal segments together cover the whole
+range of $p$, apart from finitely many values, and their total length is at least $w_V(0)$. In the same way the vertical segments have total length at least
+$w_V(\frac\pi2)$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:chip-three-pins}]
+\objectidentity{sol:chip-three-pins}{ATG.Exercises.MeanWidth.chip_three_pins}
+\solutionfor{ex:chip-three-pins}
+Let $m$ be the middle one of the three first coordinates and $m'$ the middle one of the second coordinates. Join each pin $(x_1,x_2)$ to $(m,m')$ by a vertical
+segment from $(x_1,x_2)$ to $(x_1,m')$ and a horizontal one from there to $(m,m')$. The horizontal lengths $|x_1-m|$ are $0$ for the middle pin. For the other two they add up to the largest minus the smallest first
+coordinate. The same holds for the vertical lengths. The total is $B(V)$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:chip-four-pins}]
+\objectidentity{sol:chip-four-pins}{ATG.Exercises.MeanWidth.chip_four_pins}
+\solutionfor{ex:chip-four-pins}
+Three sides of the square connect the pins, so $3$ is enough. For the lower bound, let $H$ and $T$ be the total lengths of the horizontal and the vertical segments. By
+Exercise~\ref{ex:chip-lower-bound}, $H\ge1$ and $T\ge1$. If $H\ge2$ or $T\ge2$, we are done. We show that one of these must hold.
+
+Suppose that $H<2$ and $T<2$. Consider the vertical lines at $p$ with $0<p<1$. If all but finitely many of them met at least two horizontal segments, we would have $H\ge2$. So
+infinitely many meet exactly one. In the same way, some horizontal line at height $r$ with $0<r<1$ meets exactly one vertical segment and contains no horizontal segment. Let it
+meet this segment at $(k,r)$. Choose the vertical line at $p$ so that it meets exactly one horizontal segment, contains no vertical segment and has $p\ne k$. Let it meet the wires at $(p,h)$. The horizontal line contains no
+horizontal segment, so $h\ne r$.
+
+The two lines divide the plane into four quarters with one pin in each. The wires pass between left and right only at $(p,h)$, which joins either the two upper or the two lower
+quarters. They pass between top and bottom only at $(k,r)$, which joins either the two left or the two right quarters. One quarter is in neither of these pairs: it lies in the other row and in the other column. No wire enters it from another quarter, but it
+holds a pin. So this pin is not connected to the others. This is a contradiction.
+\end{solution}

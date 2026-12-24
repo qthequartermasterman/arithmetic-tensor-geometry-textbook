@@ -19,9 +19,9 @@ The lower bound `3/2` is the cost bound of chapter 1. By
 
 No upstream code is copied. In openai/math (Apache-2.0, revision
 `25d68c071b4859f800ddbe07a3d51f37830104d2`), the lemma `Triple.tri` in
-`OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Triangle.lean` proves the corresponding
-bound for the prices of that library. It uses Mathlib's `Behrend.roth_lower_bound`, whose
-choice of parameters is sharper than `M = 2^d`.
+`lean/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Triangle.lean` proves the
+corresponding bound for the prices of that library. It uses Mathlib's
+`Behrend.roth_lower_bound`, whose choice of parameters is sharper than `M = 2^d`.
 -/
 
 open Filter Topology
@@ -53,9 +53,11 @@ theorem four_le_sphereBits {d : ℕ} (hd : 2 ≤ d) : 4 ≤ sphereBits d := by
     exact ih.trans increase
 
 /-- **Blocks from spheres.** With `M = 2^d` the modulus is `m = 2^(d(d+1)) - 1`. The block has
-`m |B|` labels and three wires of dimension `m`. -/
-theorem sphere_block (K : Type) [Field K] {d : ℕ} (hd : 2 ≤ d) :
-    ∃ p : ℕ, 2 ≤ p ∧ rate K p ≤ 3 * d * (d + 1) / (2 * (d : ℝ) ^ 2 - d - 1 - Real.logb 2 d) := by
+`m |B|` labels and three wires of dimension `m`. This is its cost per bit. -/
+theorem sphere_network (K : Type) [Field K] {d : ℕ} (hd : 2 ≤ d) :
+    ∃ p m : ℕ, 2 ≤ p ∧ 2 ≤ m ∧ Realizes K p m m m ∧
+      3 * Real.logb 2 m / Real.logb 2 p ≤
+        3 * d * (d + 1) / (2 * (d : ℝ) ^ 2 - d - 1 - Real.logb 2 d) := by
   -- The modulus is `m = 2^(d(d+1)) - 1`.
   have modulus : (2 * 2 ^ d) ^ d = 2 ^ (d * (d + 1)) := by
     rw [← pow_succ', ← pow_mul, mul_comm]
@@ -97,11 +99,26 @@ theorem sphere_block (K : Type) [Field K] {d : ℕ} (hd : 2 ≤ d) :
   have bits : sphereBits d ≤ Real.logb 2 m + Real.logb 2 B.card := by
     unfold sphereBits
     linarith
-  have network := progression_rate K (G := ZMod m) (by rwa [ZMod.card]) free nonempty
+  have network := progression_network K free
   rw [ZMod.card] at network
-  refine ⟨m * B.card, hm2.trans (Nat.le_mul_of_pos_right m nonempty.card_pos), network.trans ?_⟩
+  have labels : Real.logb 2 ((m * B.card : ℕ) : ℝ) = Real.logb 2 m + Real.logb 2 B.card := by
+    have members := nonempty.card_pos
+    push_cast
+    exact Real.logb_mul (by positivity) (by positivity)
+  refine ⟨m * B.card, m, hm2.trans (Nat.le_mul_of_pos_right m nonempty.card_pos), hm2, network, ?_⟩
+  rw [labels]
   exact div_le_div₀ (by positivity) (by linarith)
     (lt_of_lt_of_le (by norm_num) (four_le_sphereBits hd)) bits
+
+/-- The least cost is at most the cost of the block, so its rate has the same bound. -/
+theorem sphere_block (K : Type) [Field K] {d : ℕ} (hd : 2 ≤ d) :
+    ∃ p : ℕ, 2 ≤ p ∧ rate K p ≤ 3 * d * (d + 1) / (2 * (d : ℝ) ^ 2 - d - 1 - Real.logb 2 d) := by
+  obtain ⟨p, m, hp, _, network, bound⟩ := sphere_network K hd
+  refine ⟨p, hp, le_trans ?_ bound⟩
+  refine div_le_div_of_nonneg_right ?_ (logb_pos_of_two_le hp).le
+  refine (leastCost_le network (by omega)).trans_eq ?_
+  unfold cost
+  ring
 
 /-- The leading terms are `3d²` and `2d²`, so the bound tends to `3/2`. -/
 theorem sphere_bound_tendsto :
