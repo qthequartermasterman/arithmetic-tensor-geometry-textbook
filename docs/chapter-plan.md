@@ -118,7 +118,7 @@ can already use it.
 | If students need review in... | Review before... | Refresh... |
 | --- | --- | --- |
 | Proof writing and linear algebra | Chapters 1–3 | Reading definitions and quantifiers; direct proof, induction and contradiction; finite-dimensional vector spaces, bases, linear maps, kernels, images and rank. |
-| Algebra | Chapter 2; the cap-set application in 5; chapter 15 | Groups, rings and fields for the algebraic examples; finite-field arithmetic for cap sets; number fields, embeddings and traces for chapter 15. |
+| Algebra | Chapter 2; the cap-set application in 5; chapter 15 | Groups, rings and fields for the algebraic examples; finite-field arithmetic for cap sets. For chapter 15, number fields, embeddings, completions, normalized absolute values, traces and the product formula (see the [source survey](source-survey.md#editions-and-evidence)). Review Galois theory before relying on it, as required by the [project specification](project-specification.md#readers-and-prerequisites). |
 | Analysis and Euclidean geometry | Chapter 4; chapters 6–8 | Convergence and asymptotic estimates; Euclidean distance, convex hulls, perimeter and convexity. |
 | Discrete mathematics and algorithms | The applications in chapters 2 and 4; selected topics in 16+ | Asymptotic notation, basic complexity classes and the cost of matrix multiplication. |
 
@@ -180,11 +180,13 @@ At the start of semester three, review the chosen endpoint and distinguish the
 exact price system of chapter 7 from the modular price system still to be
 assumed. Then take chapters 12–15, ending with limits on simultaneous
 approximation. Chapters 12–14 assume the existence of a modular spectral flat
-and derive bounds from it; chapter 15 also needs number-field and trace
-background, to be reviewed or cited as appropriate. The route through these
-later chapters is especially provisional. Independent topics in chapter 16
-onward are optional additions only when their stated prerequisites and proofs
-are ready; the Riemann-hypothesis material is an overview, not a proof.
+and derive bounds from it. Chapter 15 also needs the number-field and
+local/adelic background listed above. If the class does not review or cite that
+background, stop at chapter 14 rather than treating chapter 15 as covered. The
+route through these later chapters is especially provisional. Independent
+topics in chapter 16 onward are optional additions only when their stated
+prerequisites and proofs are ready; the Riemann-hypothesis material is an
+overview, not a proof.
 
 For every route, the applications are skippable sections and no later chapter
 depends on them. Keep the chapter dependency chart as the authority when
