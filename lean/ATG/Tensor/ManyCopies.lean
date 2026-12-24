@@ -37,7 +37,8 @@ revision `25d68c071b4859f800ddbe07a3d51f37830104d2`:
   uses the same pattern `(g, g + b, g + 2b)` for whole numbers and wires with `3n` values. Here
   `g` and `b` lie in a finite abelian group and the wires have `|G|` values.
 * `TriangleAPDiagonal.lean` and `TriangleAPComparison.lean`, both in
-  `lean/OAI/LinearAlgebra/SpectralBooks/`, reach the shared label through a degeneration, which is not an exact network.
+  `lean/OAI/LinearAlgebra/SpectralBooks/`, reach the shared label through a
+  degeneration, which is not an exact network.
 -/
 
 open scoped BigOperators

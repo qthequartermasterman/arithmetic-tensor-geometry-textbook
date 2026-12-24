@@ -20,8 +20,8 @@ The lower bound `3/2` is the cost bound of chapter 1. By
 No upstream code is copied. In openai/math (Apache-2.0, revision
 `25d68c071b4859f800ddbe07a3d51f37830104d2`), the lemma `Triple.tri` in
 `lean/OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/Triangle.lean` proves the
-corresponding bound for the prices of that library. It uses Mathlib's `Behrend.roth_lower_bound`, whose
-choice of parameters is sharper than `M = 2^d`.
+corresponding bound for the prices of that library. It uses Mathlib's
+`Behrend.roth_lower_bound`, whose choice of parameters is sharper than `M = 2^d`.
 -/
 
 open Filter Topology
