@@ -29,8 +29,28 @@ On 23 December 2026, a copy of this directory with no `.lake` and an empty
 `lake exe cache get` downloaded 8,908 files and took about 90 seconds; the
 following build and audit took about 20 seconds. Afterwards `.lake/` occupied
 7.6 GiB and the compressed cache 448 MiB. Times depend on the network and the
-machine. GitHub Actions fetches the same cache before building; that workflow
-change has not yet been measured on a GitHub-hosted runner.
+machine. GitHub Actions fetches the same cache before building, without
+restoring a prior project build cache.
+
+### CI cache policy
+
+The workflow pins
+[`lean-action` v1.8.0](https://github.com/leanprover/lean-action/blob/841eaf6e2f0625d0822542fb7d8c2ebde453927c/README.md)
+and sets `use-github-cache: false`. This disables its GitHub Actions cache for
+`.lake`, so the Lean job neither restores nor saves that build cache. If enabled,
+the action's primary cache key would include the runner OS, architecture, Lake
+manifest and commit; its fallback key omits only the commit.
+
+The workflow separately sets `use-mathlib-cache: true`. This runs
+`lake exe cache get` against Mathlib's remote cache to download precompiled
+Mathlib and dependency artifacts. At the pinned Mathlib revision, the cache
+root hash combines `lakefile.lean`, `lean-toolchain`, `lake-manifest.json`, the
+Lean compiler hash and a generation counter. Each artifact hash also includes
+its package-relative path, source content and imported-file hashes; see the
+[pinned cache documentation](https://github.com/leanprover-community/mathlib4/blob/d13f23b723b8a846827a245b89c10fc7d3f11612/Cache/README.md#file-hashing).
+Thus a fresh GitHub runner builds the companion without a restored project
+`.lake` cache, but it does use the shared, content-addressed Mathlib cache.
+This is not a full Mathlib-from-source build.
 
 The library target includes every `ATG` submodule, including unimported
 exercises. This was tested with the earlier dependency-free scaffold on Lean
@@ -115,8 +135,10 @@ tracks an inventory that could automate these checks.
 The [openai/math repository](https://github.com/openai/math) was inspected at
 commit [`25d68c071b4859f800ddbe07a3d51f37830104d2`](https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2).
 Its [license](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/LICENSE)
-is Apache 2.0. Check its terms and any third-party dependency licenses before
-redistribution. No upstream material is copied into this companion.
+is Apache 2.0, with a copy in `lean/licenses/openai-math-LICENSE`. The companion does
+not import the package. Where it adapts upstream code, the module header names the
+source files, the revision and the changes. The upstream NOTICE at this revision covers
+only the `HodgeConjectureCMAbelianVarieties` subtree.
 
 The upstream [Lake configuration](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/lakefile.lean)
 sets a fixed Lean 4.34.1 toolchain and declares dependencies for its whole
@@ -177,12 +199,9 @@ axiom evidence for those declarations under the tested pins. The [core proof
 map](../docs/core-proof-map.md) gives their actual hypotheses and identifies
 which arithmetic statements still need formal counterparts.
 
-A textbook dependency decision remains open in
-[issue #4](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/4).
 The focused probe is local, outside the normal CI build, and did not validate
-the whole upstream package. Before incorporating upstream source into this
-repository or a release, verify the Apache 2.0 notices and the licenses of
-its dependencies.
+the whole upstream package. Before adapting upstream material, check for
+source-level notices and for the licenses of its dependencies.
 
 ## Exact triangle-network pilot
 
