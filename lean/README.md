@@ -390,8 +390,18 @@ It says nothing about prices of tensors. All names below are in the namespace
 | `def:bounding-box`, `prop:box-above`, `prop:box-below` | `boxHalfPerimeter`, `meanWidth_le_box`, `box_le_mirrored`, `box_le_sqrt_two_mul` |
 | `claim:box-rectangle`, `claim:box-diagonal` | `box_rectangle`, `box_diagonal` |
 
-`claim:exact-network-cost`, `claim:lines-invariant` and the exercises are not
+`claim:exact-network-cost` and `claim:lines-invariant` are not formalized yet.
+
+`ATG.Exercises.MeanWidth` proves the exercises of the section "Measuring a shadow",
+following the written solutions. The exercises of the other two sections are not
 formalized yet.
+
+| Exercise | Remark |
+| --- | --- |
+| `ex:points-on-a-line` | It also shows that leaving out an end point changes the mean width. |
+| `ex:mean-width-rotate` | `turned` is the rotation about the origin. |
+| `ex:disc-width` | The shadow of a disc is a set, and its length is its Lebesgue measure, because `width` is defined for finite sets. |
+| `ex:sum-of-sets` | `V + W` is the set of all sums. |
 
 ## Rank under a small error
 

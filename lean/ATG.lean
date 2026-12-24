@@ -1,3 +1,4 @@
+import ATG.Exercises.MeanWidth
 import ATG.Fixture
 import ATG.Geometry.GaussianWidth
 import ATG.Geometry.MeanWidth
