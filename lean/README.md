@@ -67,7 +67,10 @@ or its build.
 
 Lean computes transitive axiom dependencies. The accepted foundational axioms
 are `propext`, `Classical.choice`, and `Quot.sound`. Any other axiom,
-including `sorryAx`, fails the check. GitHub Actions runs the same audit.
+including `sorryAx`, fails the check. An `example` leaves no declaration to
+audit, so the script also fails if Lean warns that anything in the companion uses
+`sorry`, or if `sorry` or `sorryAx` appears as a whole word in one of its
+`.lean` files, even in a comment. GitHub Actions runs the same audit.
 
 ### Which files are checked
 
@@ -103,12 +106,9 @@ pull request, check by hand:
 - **Expected solutions.** Compare the exercises and parts in the manuscript with
   the chapter plan and with `book/build/lean-names-sources.tsv`. That report
   lists only registered entries, and marks the pending ones.
-- **Anonymous examples.** Look for `example` in `ATG/`. An `example` that uses
-  `sorry` only produces a warning and leaves no declaration to audit. Give a
-  solution a named theorem instead.
 
-Issue [#41](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/41)
-tracks these gaps.
+Issue [#6](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/6)
+tracks an inventory that could automate these checks.
 
 ## Focused upstream import
 
