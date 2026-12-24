@@ -48,5 +48,7 @@ mathematics or reviewing correspondence. This file applies throughout the reposi
   outcomes, unrun checks and remaining gaps. Distinguish source inspection
   from successful local verification. Never claim a build passed unless it ran.
 - Request review of correctness, proof correspondence, undergraduate
-  accessibility, exercises and typesetting as applicable. Keep draft releases
-  on 0.x.y. Reserve 1.0.0 for the first publishable edition.
+  accessibility, exercises and typesetting as applicable. Each has a review
+  skill in [.agents/skills](.agents/skills). Run one pass at a time and keep
+  the reports separate.
+- Keep draft releases on 0.x.y. Reserve 1.0.0 for the first publishable edition.

@@ -1,0 +1,44 @@
+\documentclass{article}
+\usepackage{xcolor}
+
+\begin{document}
+\begin{center}
+  \textbf{Intentionally flawed review excerpt --- not textbook material}
+\end{center}
+
+\section{Natural-number arithmetic}
+Recall the localization of the integers at the nonzero elements; we use
+this construction to regard the natural numbers as elements of that field.
+
+\paragraph{Cancellation (\texttt{sample:cancel}).}
+For all natural numbers \(a,b,c\), if \(ab=ac\), then \(b=c\).
+This is the result \texttt{Nat.add\_comm} in Lean 4 v4.34.1.
+See Figure~\ref{fig:missing-cancellation}.
+
+\paragraph{Right identity (\texttt{sample:add-zero}; \texttt{ReviewFixture.add\_zero}).}
+For every natural number \(n\), we have \(n+0=n\).
+Induct on \(n\). The base case is \(0+0=0\). In the successor case,
+commutativity and the recursion rule for addition give
+\((n+1)+0=(n+0)+1\). The induction hypothesis gives \(n+1\).
+
+\section{A diagram of the two cases}
+\newpage
+\begin{figure}[h!]
+  \centering
+  \textcolor{blue}{\rule{2cm}{1cm}}\qquad
+  \textcolor{red}{\rule{2cm}{1cm}}
+  \caption{Blue shows the base case and red shows the successor case.}
+  \label{fig:cases}
+\end{figure}
+
+\section{Exercises}
+\paragraph{Exercise (\texttt{sample:addition}; difficulty 5 of 5).}
+\begin{enumerate}
+  \item (\texttt{sample:addition-a}) Compute \(2+0\).
+  \item (\texttt{sample:addition-b}) Compute \(3+0\).
+\end{enumerate}
+
+\paragraph{Solution to (a) (\texttt{sample:addition-a-sol};
+  \texttt{ReviewFixture.addition\_a}).}
+By the right identity, \(2+0=2\).
+\end{document}
