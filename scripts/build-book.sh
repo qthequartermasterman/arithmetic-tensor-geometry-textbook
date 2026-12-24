@@ -13,25 +13,38 @@ rm -rf build/chapters
 # Build one document and run every check on it before failing: the registry
 # check locates duplicate IDs that LaTeX reports only as multiply defined labels.
 build() {
-  local source=$1 name status=0
+  local source=$1 name extension status=0
   name=$(basename "$source" .tex)
   tectonic -Z search-path=. --keep-intermediates --keep-logs --outdir build "$source"
+  # Draft notices come first so that the reasons for a failure end the output.
+  echo "Draft gaps reported in $name.log:"
+  grep -F 'DRAFT PENDING:' "build/$name.log" || true
+  python3 "$root/scripts/check-correspondence.py" "build/$name.aux" "build/$name-names.txt" || status=1
+  # Tectonic can exit successfully without writing everything the checks read.
+  # Outputs of earlier builds were removed above, so these are current.
+  for extension in aux blg log pdf; do
+    if [[ ! -s build/$name.$extension ]]; then
+      echo "Build of $source failed: missing or empty output build/$name.$extension." >&2
+      status=1
+    fi
+  done
   if grep -Ei 'LaTeX Warning: (There were undefined references|Reference .* undefined|Citation .* undefined|There were multiply-defined labels|Label .* multiply defined)|Package .* Warning:.*(undefined references|undefined citations)|undefined citations' "build/$name.log"; then
     echo "Build of $source failed: resolve the references, citations or duplicate labels above." >&2
     status=1
   fi
-  # BibTeX can report errors in its final log while Tectonic exits successfully.
-  # A missing final log is also a failure, not evidence of a clean bibliography.
-  if [[ ! -f build/$name.blg ]]; then
-    echo "Build of $source failed: missing bibliography log build/$name.blg." >&2
+  # TeX drops a character that the font lacks and carries on. Tectonic's own
+  # warning above gives the file and line; the log names the character and font.
+  if grep -aE '^(! )?Missing character:' "build/$name.log"; then
+    echo "Build of $source failed: the characters above are missing from the PDF. Tectonic's warnings give their source lines." >&2
     status=1
-  elif grep -Ein "(^Warning--I didn't find a database entry|^\(There (was|were) [0-9]+ error messages?\))" "build/$name.blg"; then
+  fi
+  # BibTeX reports lost fields as warnings, and Tectonic ignores its errors.
+  # Print the whole log: it gives the entry or the line of the .bib file.
+  if grep -Eq '^Warning--|^\(There (was|were) [0-9]+ error messages?\)' "build/$name.blg"; then
+    cat "build/$name.blg" >&2
     echo "Build of $source failed: bibliography errors in build/$name.blg." >&2
     status=1
   fi
-  echo "Draft gaps reported in $name.log:"
-  grep -F 'DRAFT PENDING:' "build/$name.log" || true
-  python3 "$root/scripts/check-correspondence.py" "build/$name.aux" "build/$name-names.txt" || status=1
   if (( status )); then
     exit "$status"
   fi
