@@ -144,100 +144,81 @@ Difficulty is graded from 1 to 5, as in Chapter 1. Solutions are in Appendix~\re
 
 \begin{exercise}
 \objectidentity{ex:ch2-1}{ATG.Exercises.ChapterTwo.exercise1}
-\draftgap{Lean solution pending}{30}
 (Difficulty 1.) Compute the image of $\Delta_3(2)$ if the first map sends $e_1$ to $0$ and $e_2$ to $e_1$, and the other maps are identities.
 \end{exercise}
 \begin{exercise}
 \objectidentity{ex:ch2-2}{ATG.Exercises.ChapterTwo.exercise2}
-\draftgap{Lean solution pending}{30}
 (Difficulty 1.) Show that every tensor is a restriction of itself.
 \end{exercise}
 \begin{exercise}
 \objectidentity{ex:ch2-3}{ATG.Exercises.ChapterTwo.exercise3}
-\draftgap{Lean solution pending}{30}
 (Difficulty 1.) If $t$ is a restriction of $s$, show that the zero tensor of the same target type is also a restriction of $s$.
 \end{exercise}
 \begin{exercise}
 \objectidentity{ex:ch2-4}{ATG.Exercises.ChapterTwo.exercise4}
-\draftgap{Lean solution pending}{30}
 (Difficulty 1.) Compute the contraction of $v\otimes\varphi$ for $v=e_1-4e_2$ and $\varphi=2e^1+3e^2$.
 \end{exercise}
 \begin{exercise}
 \objectidentity{ex:ch2-5}{ATG.Exercises.ChapterTwo.exercise5}
-\draftgap{Lean solution pending}{30}
 (Difficulty 1.) For $f_1=e_1+e_2$, $f_2=e_2$, find the dual basis.
 \end{exercise}
 \begin{exercise}
 \objectidentity{ex:ch2-6}{ATG.Exercises.ChapterTwo.exercise6}
-\draftgap{Lean solution pending}{30}
 (Difficulty 1.) Using the preceding basis, evaluate $\sum_i f^i(e_1)f_i$.
 \end{exercise}
 \begin{exercise}
 \objectidentity{ex:ch2-7}{ATG.Exercises.ChapterTwo.exercise7}
-\draftgap{Lean solution pending}{30}
 (Difficulty 2.) Explain why the composition in the transitivity proof has the correct direction.
 \end{exercise}
 \begin{exercise}
 \objectidentity{ex:ch2-8}{ATG.Exercises.ChapterTwo.exercise8}
-\draftgap{Lean solution pending}{30}
 (Difficulty 2.) Give a local map that is not injective but produces a nonzero restriction.
 \end{exercise}
 \begin{exercise}
 \objectidentity{ex:ch2-9}{ATG.Exercises.ChapterTwo.exercise9}
-\draftgap{Lean solution pending}{30}
 (Difficulty 2.) Why does a change of basis require the dual basis to change as well?
 \end{exercise}
 \begin{exercise}
 \objectidentity{ex:ch2-two-wires}{ATG.Exercises.ChapterTwo.two_wires}
-\draftgap{Lean solution pending}{30}
 (Difficulty 2.) Let $E$ have basis $e_1,e_2$ and let $F$ have basis $f_1,f_2$. A network with no outputs has two wires, with spaces $E$ and $F$, and
 \[
 X=(e_1+2e_2)\otimes(3e^1+e^2)\otimes(f_1-f_2)\otimes(2f^1+f^2)+e_2\otimes e^2\otimes f_1\otimes f^1.
 \]
 \begin{exercisepart}
 \objectidentity{ex:ch2-two-wires-first}{ATG.Exercises.ChapterTwo.two_wires_first}
-\draftgap{Lean solution pending}{30}
 Contract the pair $E$, $E^*$ first, and then the pair $F$, $F^*$.
 \end{exercisepart}
 \begin{exercisepart}
 \objectidentity{ex:ch2-two-wires-second}{ATG.Exercises.ChapterTwo.two_wires_second}
-\draftgap{Lean solution pending}{30}
 Contract the two pairs in the other order.
 \end{exercisepart}
 \begin{exercisepart}
 \objectidentity{ex:ch2-two-wires-sum}{ATG.Exercises.ChapterTwo.two_wires_sum}
-\draftgap{Lean solution pending}{30}
 Write the contraction as one sum over the labels $(i,j)$ of both wires. List its four terms and add them.
 \end{exercisepart}
 \end{exercise}
 \begin{exercise}
 \objectidentity{ex:ch2-tail-only}{ATG.Exercises.ChapterTwo.tail_only_error}
-\draftgap{Lean solution pending}{30}
 (Difficulty 3.) Let $K=\mathbb{Q}$, $v=2e_1+e_2$ and $\varphi=3e^1-e^2$, so that $\varphi(v)=5$. A student changes to the basis $f_1=e_1+e_2$, $f_2=e_2$. They write $v$ in the new basis, keep the coordinates $(3,-1)$ of $\varphi$, multiply matching coordinates and add. What do they get? Find the mistake and correct the calculation.
 \end{exercise}
 \begin{exercise}
 \objectidentity{ex:ch2-composition}{ATG.Exercises.ChapterTwo.contraction_composition}
-\draftgap{Lean solution pending}{30}
 (Difficulty 3.) Let $U$, $V$ and $W$ be finite dimensional. A tensor in $W\otimes V^*$ gives a linear map $V\to W$ by letting $w\otimes\varphi$ send $v$ to $\varphi(v)w$ and extending linearly. In the same way a tensor in $V\otimes U^*$ gives a map $U\to V$. Let $X\in W\otimes V^*$ give $g$ and $Y\in V\otimes U^*$ give $h$. Show that contracting the pair $V^*$, $V$ in $X\otimes Y$ gives a tensor in $W\otimes U^*$ whose map is $g\circ h$, and that no other tensor in $W\otimes U^*$ gives this map.
 \end{exercise}
 \begin{exercise}
 \objectidentity{ex:ch2-move-map}{ATG.Exercises.ChapterTwo.move_map_along_wire}
-\draftgap{Lean solution pending}{30}
 (Difficulty 3.) Let $M:V\to V'$ be a linear map between finite-dimensional spaces, and let $X\in W\otimes V\otimes(V')^*$.
 \begin{exercisepart}
 \objectidentity{ex:ch2-move-map-slide}{ATG.Exercises.ChapterTwo.move_map_slide}
-\draftgap{Lean solution pending}{30}
 Show that applying $M$ to the factor $V$ and then contracting gives the same result as applying $\psi\mapsto\psi\circ M$ to the factor $(V')^*$ and then contracting.
 \end{exercisepart}
 \begin{exercisepart}
 \objectidentity{ex:ch2-move-map-inverse}{ATG.Exercises.ChapterTwo.move_map_inverse}
-\draftgap{Lean solution pending}{30}
 Deduce that for an invertible $N:V\to V$, applying $N$ at the tail of a wire and $\varphi\mapsto\varphi\circ N^{-1}$ at its head does not change the contraction.
 \end{exercisepart}
 \end{exercise}
 \begin{exercise}
 \objectidentity{ex:ch2-shared-label-order}{ATG.Exercises.ChapterTwo.shared_label_restriction_iff}
-\draftgap{Lean solution pending}{30}
 (Difficulty 4.) Let $p,q\ge1$. Show that $\Delta_3(q)$ is a restriction of $\Delta_3(p)$ if and only if $q\le p$. \emph{Hint.} For one direction, flatten at the first site and use Object~\ref{lem:shared-label-rank} and Exercise~\ref{ex:rank-of-sum}.
 \end{exercise}
 \end{sectionexercises}
@@ -247,7 +228,7 @@ Deduce that for an invertible $N:V\to V$, applying $N$ at the tail of a wire and
 Can local linear combinations reduce the number of scalar multiplications needed to multiply two $2\times2$ matrices? Strassen's construction does exactly that \cite{Strassen1969}. Additions and scalar signs are not counted as multiplications here.
 \begin{bookobject}[Strassen's calculation: classical]
 \objectidentity{ex:ch2-strassen}{ATG.Tensor.LocalMaps.strassen}
-\draftgap{Lean verification and precise source-page check pending}{30}
+\draftgap{Proved in Lean; independent correspondence review and precise source-page check pending}{30}
 Let $A=\begin{pmatrix}a&b\\c&d\end{pmatrix}$ and $B=\begin{pmatrix}e&f\\g&h\end{pmatrix}$. Compute
 \begin{align*}
 p_1&=(a+d)(e+h),&p_2&=(c+d)e,&p_3&=a(f-h),\\
@@ -303,72 +284,72 @@ Difficulty is graded from 1 to 5, as in Chapter 1. Solutions are in Appendix~\re
 
 \begin{exercise}
 \objectidentity{ex:ch2-15}{ATG.Exercises.ChapterTwo.exercise15}
-\draftgap{Lean solution pending}{30}
+\draftgap{Proved in Lean; independent correspondence review pending}{30}
 (Difficulty 1.) How many products of input-dependent linear forms occur?
 \end{exercise}
 \begin{exercise}
 \objectidentity{ex:ch2-16}{ATG.Exercises.ChapterTwo.exercise16}
-\draftgap{Lean solution pending}{30}
+\draftgap{Proved in Lean; independent correspondence review pending}{30}
 (Difficulty 2.) Why does each input space contribute a dual factor to the matrix multiplication tensor?
 \end{exercise}
 \begin{exercise}
 \objectidentity{ex:ch2-17}{ATG.Exercises.ChapterTwo.exercise17}
-\draftgap{Lean solution pending}{30}
+\draftgap{Proved in Lean; independent correspondence review pending}{30}
 (Difficulty 2.) Suppose a different seven-product formula were correct over $\mathbb{Q}$, but one entry of some $C_r$ were $\frac12$, with all other coefficients integers. Which step of the argument for all fields would fail? Over which fields would that argument still work?
 \end{exercise}
 \begin{exercise}
 \objectidentity{ex:ch2-18}{ATG.Exercises.ChapterTwo.exercise18}
-\draftgap{Lean solution pending}{30}
+\draftgap{Proved in Lean; independent correspondence review pending}{30}
 (Difficulty 2.) Which output entries use $p_5$, and with which coefficients? In each of these entries, say which terms of $p_5$ cancel, and against which other products.
 \end{exercise}
 \begin{exercise}
 \objectidentity{ex:ch2-19}{ATG.Exercises.ChapterTwo.exercise19}
-\draftgap{Lean solution pending}{30}
+\draftgap{Proved in Lean; independent correspondence review pending}{30}
 (Difficulty 2.) If $A$ is the zero matrix, what are all seven products?
 \end{exercise}
 \begin{exercise}
 \objectidentity{ex:ch2-20}{ATG.Exercises.ChapterTwo.exercise20}
-\draftgap{Lean solution pending}{30}
+\draftgap{Proved in Lean; independent correspondence review pending}{30}
 (Difficulty 2.) Does this calculation alone prove that seven is the smallest possible number?
 \end{exercise}
 \begin{exercise}
 \objectidentity{ex:ch2-strassen-numbers}{ATG.Exercises.ChapterTwo.strassen_numbers}
-\draftgap{Lean solution pending}{30}
+\draftgap{Proved in Lean; independent correspondence review pending}{30}
 (Difficulty 2.) Let $K=\mathbb{Q}$, $A=\begin{pmatrix}1&2\\3&4\end{pmatrix}$ and $B=\begin{pmatrix}5&6\\7&8\end{pmatrix}$. Compute the seven products and use them to find $AB$. Check your answer by multiplying the matrices directly.
 \end{exercise}
 \begin{exercise}
 \objectidentity{ex:ch2-strassen-sign}{ATG.Exercises.ChapterTwo.strassen_sign_error}
-\draftgap{Lean solution pending}{30}
+\draftgap{Proved in Lean; independent correspondence review pending}{30}
 (Difficulty 3.) A program uses $(b+d)(g+h)$ in place of $p_7=(b-d)(g+h)$.
 \begin{exercisepart}
 \objectidentity{ex:ch2-strassen-sign-error}{ATG.Exercises.ChapterTwo.strassen_sign_difference}
-\draftgap{Lean solution pending}{30}
+\draftgap{Proved in Lean; independent correspondence review pending}{30}
 Which entries of the output can be wrong, and by how much?
 \end{exercisepart}
 \begin{exercisepart}
 \objectidentity{ex:ch2-strassen-sign-example}{ATG.Exercises.ChapterTwo.strassen_sign_example}
-\draftgap{Lean solution pending}{30}
+\draftgap{Proved in Lean; independent correspondence review pending}{30}
 Find two matrix units $A$ and $B$ that reveal the mistake over $\mathbb{Q}$.
 \end{exercisepart}
 \begin{exercisepart}
 \objectidentity{ex:ch2-strassen-sign-fields}{ATG.Exercises.ChapterTwo.strassen_sign_fields}
-\draftgap{Lean solution pending}{30}
+\draftgap{Proved in Lean; independent correspondence review pending}{30}
 Over which fields does the program still give the right answer for all inputs?
 \end{exercisepart}
 \end{exercise}
 \begin{exercise}
 \objectidentity{ex:ch2-standard-algorithm}{ATG.Exercises.ChapterTwo.standard_restriction}
-\draftgap{Lean solution pending}{30}
+\draftgap{Proved in Lean; independent correspondence review pending}{30}
 (Difficulty 3.) For $n\ge1$, the $n\times n$ matrix multiplication tensor is $\mu_n=\sum_{i,j,k=1}^nE^{ij}\otimes E^{jk}\otimes E_{ik}$. Show that $\mu_n$ is a restriction of $\Delta_3(n^3)$. Which algorithm does your restriction describe?
 \end{exercise}
 \begin{exercise}
 \objectidentity{ex:ch2-strassen-blocks}{ATG.Exercises.ChapterTwo.strassen_blocks}
-\draftgap{Lean solution pending}{30}
+\draftgap{Proved in Lean; independent correspondence review pending}{30}
 (Difficulty 4.) Show that the expansions in the proof of Object~\ref{ex:ch2-strassen} stay valid when $a,\dots,h$ belong to a ring whose multiplication need not be commutative. Deduce that two $4\times4$ matrices over $K$ can be multiplied using $49$ products of input-dependent linear forms.
 \end{exercise}
 \begin{exercise}
 \objectidentity{ex:ch2-product-lower-bound}{ATG.Exercises.ChapterTwo.matrix_multiplication_not_three}
-\draftgap{Lean solution pending}{30}
+\draftgap{Proved in Lean; independent correspondence review pending}{30}
 (Difficulty 4.) Show that the $2\times2$ matrix multiplication tensor $\mu$ is not a restriction of $\Delta_3(3)$. \emph{Hint.} Adapt the argument for Exercise~\ref{ex:ch2-shared-label-order}. What does this say about the smallest possible number of products?
 \end{exercise}
 \end{sectionexercises}
