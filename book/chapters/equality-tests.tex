@@ -712,3 +712,212 @@ resulting device still serve as a test for a rule?
 $g$, $\ell$ and the bound $c(\theta,g,\ell)$ of Object~\ref{thm:equality-filter}.
 \end{exercise}
 \end{sectionexercises}
+
+\section{The sunflower bound for a fixed number of petals}
+\label{sec:fixed-petals}
+
+We can now meet the hypothesis of Object~\ref{thm:conditional-sunflower}. Throughout this section $r\ge3$, the sites
+form the placement of Object~\ref{def:placement} with groups $A$, $B$, $Z_1,\dots,Z_{r-2}$, the spectral point is that
+of Object~\ref{thm:planar-spectral-point}, and
+\[
+ D=2+\eta,\qquad M=\frac D\eta=32(r-1)^2+1=\frac1\rho .
+\]
+Everything in this section rests on Object~\ref{thm:planar-spectral-point}, which is cited from Chapter~7 and still
+pending.
+
+\begin{bookobject}[Tests for the placement, recent]
+\objectidentity{prop:placement-tests}{ATG.Combinatorics.Sunflower.RuleDevices.exists_devices}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
+\draftgap{Uses the spectral point cited from Chapter~7, which is pending}{48}
+For every finite alphabet, each rule of Object~\ref{lem:anchor-rules} has a test whose net cost is at most
+\begin{enumerate}
+\item $1$ for $(A,B)\to Z_i$;
+\item $430\,M$ for $(A,Z_i)\to B$ and for $(B,Z_i)\to A$;
+\item $330\,r$ for $(Z_i,Z_j)\to A$.
+\end{enumerate}
+\end{bookobject}
+
+\begin{proof}
+(1) is Object~\ref{cor:copy-placement}. For the others use Object~\ref{prop:filter-test} with the sites of
+Object~\ref{prop:gaps}; the bound $c(\theta,g,\ell)$ of Object~\ref{thm:equality-filter} decreases as $g$ grows, so a lower
+bound for $g$ gives an upper bound for the cost.
+
+(2) Here $K$ has five points and its hull is the whole rectangle, so $\theta=1$ and $\ell=\log_210<3.33$; and $g>\eta/D=1/M$
+by Object~\ref{prop:gaps}. Hence the cost is less than $128\cdot3.33\,M+14\cdot3.33+71+\log_2(1+3M)$. Since $M\ge129$, we have
+$14\cdot3.33+71<118<M$ and $\log_2(1+3M)<M$, so the cost is less than $426.3M+2M<430M$.
+
+(3) Here $K$ is the set of corners of a $t\times d$ rectangle with $d=|y_i-y_j|$, so $\ell=3$, $\theta=(t+d)/D\le1$ and
+$g=(d-t)/D$. Since $d\ge2t$, $t+d\le\frac32d$ and $d-t\ge\frac d2$, so $\theta^2/g=(t+d)^2/(D(d-t))\le\frac92d/D\le\frac94$, because
+$d<1$ and $D>2$. Also $3/g\le3D/t=6D(r-1)<13r$, so $\log_2(1+3/g)<\log_2(14r)<4+r$. The cost is less than
+$128\cdot3\cdot\frac94+113+4+r=981+r\le330r$, as $r\ge3$.
+\end{proof}
+
+\begin{bookobject}[Sunflower bound for words, recent]
+\objectidentity{thm:fixed-petal-words}{ATG.Combinatorics.Sunflower.fixedBase_words}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
+\draftgap{Uses the spectral point cited from Chapter~7, which is pending}{48}
+For every $r\ge3$ there is a number $B_r\ge1$ with $\log_2B_r\le10^6r^5$ such that, for every $k\ge1$ and every finite
+alphabet $\Sigma$, every $r$-sunflower-free family $W\subseteq\Sigma^k$ has at most $B_r^k$ members.
+\end{bookobject}
+
+\begin{proof}
+By Object~\ref{prop:placement-tests}, the hypothesis of Object~\ref{thm:conditional-sunflower} holds with these costs. By
+Exercise~\ref{ex:four-groups} there are $r-2$ rules of the first kind, $2(r-2)$ of the second and $\binom{r-2}2\le r^2/2$ of
+the third, so, using $M\le32r^2$,
+\[
+ \sum_qc_q\le r+2r\cdot430\cdot32r^2+\frac{r^2}2\cdot330r\le r^3+27520r^3+165r^3<28000\,r^3 .
+\]
+Object~\ref{thm:conditional-sunflower} gives the bound with $\log_2B_r=M\sum_qc_q\le32r^2\cdot28000r^3<10^6r^5$.
+\end{proof}
+
+\begin{bookobject}[Sunflower bound for a fixed number of petals, recent]
+\objectidentity{thm:fixed-petal-sunflower}{ATG.Combinatorics.Sunflower.erdosRadoSunflower}
+\draftgap{Lean proof, to be adapted from the upstream companion, and correspondence review pending}{71}
+\draftgap{Uses the spectral point cited from Chapter~7, which is pending}{48}
+For every $r\ge3$ there is a number $C_r\ge1$, with $\log_2C_r\le10^6r^5+2$, such that for every $k\ge1$, every set $U$ and
+every family $\mathcal F$ of distinct $k$-element subsets of $U$: if $\mathcal F$ has more than $C_r^k$ members, then
+$\mathcal F$ contains an $r$-sunflower.
+\end{bookobject}
+
+\begin{proof}
+Let $C_r=eB_r$, with $B_r$ from Object~\ref{thm:fixed-petal-words}; then $\log_2C_r\le\log_2e+10^6r^5$. If $\mathcal F$
+has more than $C_r^k$ members, choose a finite subfamily $\mathcal F'$ with more than $C_r^k$ members. By
+Object~\ref{thm:fixed-petal-words} and Object~\ref{thm:transversal-reduction} with $M=B_r$, every $r$-sunflower-free family
+of distinct $k$-sets has at most $(eB_r)^k=C_r^k$ members, so $\mathcal F'$, and hence $\mathcal F$, contains an
+$r$-sunflower.
+\end{proof}
+
+\paragraph{The order of the quantifiers.} In symbols the theorem says
+\[
+ \forall r\ge3\;\;\exists C_r\ge1\;\;\forall k\ge1\;\;\forall U\;\;\forall\mathcal F\subseteq\binom Uk:\quad
+ |\mathcal F|>C_r^k\ \Longrightarrow\ \mathcal F\text{ contains an $r$-sunflower},
+\]
+where $\binom Uk$ is the set of $k$-element subsets of $U$. The number $C_r$ is chosen once $r$ is known, before $k$, the
+ground set and the family. With the quantifiers $\forall r\;\forall k\;\exists C$ the statement would follow at once from
+Object~\ref{thm:erdos-rado}, with $C=(k!)^{1/k}(r-1)$, which grows with $k$ (Exercise~\ref{ex:quantifier-order}). By
+Exercise~\ref{ex:sunflower-padding}, the same $C_r$ works for families of sets of size at most $k$. The companion's
+upstream statement \texttt{erdosRadoSunflower}, at the revision recorded in the sources, has the same order: a natural
+number $C\ge1$ is chosen, and then the uniformity, the ground type and the family.
+
+\paragraph{What the theorem does not say.}
+\begin{itemize}
+\item It gives no useful numerical value. Even for $r=3$ the base is astronomically large; see the calculation below.
+\item It does not decide whether the best base $b_r$ is at most a constant times $r$, as Erd\H{o}s and Rado asked; that
+question remains open. The proof gives $\log_2b_r=O(r^5)$.
+\item It is not the strongest known form. Part~II of~\cite{OpenAI2026Sunflower} tests many rules together and obtains a
+base $2^{CH^4L^{5/2}}$ with $H=\log_2(2r)$, $L=\log_2(2H)$ and an absolute constant $C$~\cite[Theorem~1.1]{OpenAI2026Sunflower}; this book does not prove that, and the companion's upstream source
+does not formalize it.
+\end{itemize}
+
+\paragraph{The whole chain for three petals.} Take $r=3$ and the family $W=\{1,2\}^2$ of Section~\ref{sec:sunflowers-words}.
+The placement has $t=\frac14$, $\eta=\frac1{64}$, $D=\frac{129}{64}$ and $\rho=\frac1{129}$. The three rules cost:
+\begin{itemize}
+\item $(A,B)\to Z_1$, by copying: $\frac{65}{129}\approx0.50$;
+\item $(A,Z_1)\to B$, by a filter with $\theta=1$, $\ell=\log_210$ and $g\approx0.0434/D\approx0.0215$ from
+Object~\ref{example:placement-three}: $c\approx19751+118+7\approx19876$;
+\item $(B,Z_1)\to A$, with $g\approx0.3988/D\approx0.198$: $c\approx2149+118+4\approx2271$.
+\end{itemize}
+So $\sum_qc_q\approx22147$ and $\log_2B_3\le129\cdot22147\approx2.86\times10^6$. The comparison says that a $3$-sunflower-free
+family of words of length $k$ has at most $2^{2.86\cdot10^6k}$ members, uniformly in the alphabet. For $W=\{1,2\}^2$, which has
+$4$ members and is as large as possible for $k=2$ (Exercise~\ref{ex:words-length-two}), the bound is absurdly weak. Its
+point is the uniformity: Object~\ref{thm:erdos-rado} grows like $k!\,2^k$, and eventually loses
+(Exercise~\ref{ex:three-petal-number}).
+
+\paragraph{Recap.} Copying handles the rule whose target lies between the sources, and equality filters handle the rules
+with positive gaps. Their costs depend on $r$ only, so the comparison of Chapter~9 bounds sunflower-free word families by
+$B_r^k$ with $\log_2B_r\le10^6r^5$, and the transversal reduction gives $C_r=eB_r$ for families of $k$-sets on any ground
+set. The constant comes before $k$, the ground set and the family.
+
+\begin{sectionexercises}
+Difficulty runs from 1 (direct practice) to 5 (extended challenge). Solutions are in
+Appendix~\ref{ch:equality-tests-solutions}.
+
+\begin{exercise}
+\objectidentity{ex:quantifier-order}{ATG.Exercises.EqualityTests.quantifier_order}
+\draftgap{Lean solution pending}{71}
+(Difficulty 1.) Show that for every $r\ge2$ and every $k\ge1$ there is $C$ such that every $r$-sunflower-free family of
+distinct $k$-sets has at most $C^k$ members. Why is this not Object~\ref{thm:fixed-petal-sunflower}?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:petal-monotone}{ATG.Exercises.EqualityTests.petal_monotone}
+\draftgap{Lean solution pending}{71}
+(Difficulty 1.) Let $b_r$ be the least number such that every $r$-sunflower-free family of distinct $k$-sets has at most
+$b_r^k$ members for every $k$. Show that $b_r\le b_s$ for $3\le r\le s$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:anchor-cost-bound}{ATG.Exercises.EqualityTests.anchor_cost_bound}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) Check that $\log_2(1+3M)<M$ for $M\ge129$, and that $128\log_210<426.3$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:satellite-cost-bound}{ATG.Exercises.EqualityTests.satellite_cost_bound}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) For the rule $(Z_i,Z_j)\to A$, check $\theta^2/g\le\frac94$ directly for $r=4$, and show that
+$6D(r-1)<13r$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:rule-costs-three}{ATG.Exercises.EqualityTests.rule_costs_three}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) For $r=3$, compute the bound of Object~\ref{prop:placement-tests} for $\sum_qc_q$ and compare it with the
+value $22147$ from the exact gaps.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:three-petal-number}{ATG.Exercises.EqualityTests.three_petal_number}
+\draftgap{Lean solution pending}{71}
+(Difficulty 3.) With $\log_2B_3\le2.86\times10^6$, show that the bound $(eB_3)^k$ is smaller than $k!\,2^k$ once
+$\log_2(k/e)>2.86\times10^6+1$. \emph{Hint:} $k!\ge(k/e)^k$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:base-not-linear}{ATG.Exercises.EqualityTests.base_not_linear}
+\draftgap{Lean solution pending}{71}
+(Difficulty 2.) What bound on $b_r$ does Object~\ref{thm:fixed-petal-sunflower} give, and why does it not answer the
+question whether $b_r$ is at most a constant times $r$?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:where-chapter-seven}{ATG.Exercises.EqualityTests.where_chapter_seven}
+\draftgap{Lean solution pending}{71}
+(Difficulty 3.) List the places in the proof of Object~\ref{thm:fixed-petal-sunflower} where the planar spectral point is
+used, and for each say whether an upper bound on a weight, a lower bound, or an exact value is needed.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:other-placement}{ATG.Exercises.EqualityTests.other_placement}
+\draftgap{Lean solution pending}{71}
+(Difficulty 4.) For $r=3$, keep the anchors but put the satellite at $(t,\frac12)$ with $t=\frac18$ and $\eta=t^2/4$.
+Recompute $\rho$, the gap of $(A,Z_1)\to B$ and the bound for $\log_2B_3$. Is it better or worse than with $t=\frac14$?
+\end{exercise}
+\end{sectionexercises}
+
+\section*{Looking back}
+\addcontentsline{toc}{section}{Looking back}
+
+\paragraph{Chapter summary.} A symbol shared on $P$ can be copied to sites in the hull of $P$ at a fixed cost by a Fourier
+sum over $\mathbb Z/L$. It can be broadcast to any group of sites at nearly the least possible cost per bit, by a sphere code
+and a Fourier sum over a box. Pairing the symbols reduces an equality filter for $b$ bits to one for $b-1$ bits up to a single
+false match, and two broadcasts produce that false match so that it can be subtracted. When the gap is positive the resulting
+costs are bounded independently of $b$. In the placement of Chapter~9 every rule then has a test of cost depending only on
+$r$, and the comparison proves that, for each $r\ge3$, families of $k$-sets with more than $C_r^k$ members contain an
+$r$-sunflower, with $\log_2C_r=O(r^5)$. This rests on the theorem of Chapter~7 that the draft still cites as pending.
+
+\paragraph{History.} The copying and broadcasting lemmas, the equality filter and the placement come from the 2026
+preprint~\cite{OpenAI2026Sunflower}; this chapter follows its Part~I, with explicit constants and with the filter built
+directly on all the sites. The sphere trick goes back to Behrend~\cite{Behrend1946}. For the earlier history of the sunflower
+problem see the end of Chapter~9.
+
+\paragraph{Open question.} Is $b_r$ at most a constant times $r$? The lower bound $b_r\ge r-1$ comes from transversals, and the
+upper bounds proved so far are much larger.
+
+\paragraph{Further reading.} Part~II of~\cite{OpenAI2026Sunflower} replaces the single rules of the placement by many
+implications tested at once, and obtains a base that grows only polylogarithmically in $r$. It uses a degree constraint over a
+field of positive characteristic, which this book does not develop.
+
+\paragraph{Project: smaller constants.} The constants in Objects~\ref{lem:broadcast} and~\ref{thm:equality-filter} were chosen
+for simple proofs. Choose the parameters $d$ and $m$ of the broadcast and the split in the inequality $2\sqrt{XY}\le X+Y$ more
+carefully, and see how small you can make the bound for $\log_2B_3$. Which step dominates?

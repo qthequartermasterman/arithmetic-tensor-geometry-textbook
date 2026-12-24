@@ -274,3 +274,83 @@ $\theta=(t+d)/D=\frac{72}{289}\approx0.249$, $g=(d-t)/D=\frac{24}{289}\approx0.0
 $128\theta^2\ell/g=\frac{128\cdot3\cdot72^2}{289\cdot24}\approx287.0$, $\theta(14\ell+71)\approx28.2$ and
 $\log_2(1+3/g)\approx5.2$, so $c\approx320.4$.
 \end{solution}
+
+\begin{solution}[Exercise~\ref{ex:quantifier-order}]
+\objectidentity{sol:quantifier-order}{ATG.Exercises.EqualityTests.quantifier_order}
+\solutionfor{ex:quantifier-order}
+\draftgap{Lean solution and correspondence review pending}{71}
+By Object~\ref{thm:erdos-rado} such a family has at most $k!\,(r-1)^k=C^k$ members with $C=(k!)^{1/k}(r-1)$. This $C$ depends on
+$k$ and tends to infinity with it, since $(k!)^{1/k}\ge k/e$. Object~\ref{thm:fixed-petal-sunflower} chooses $C_r$ before $k$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:petal-monotone}]
+\objectidentity{sol:petal-monotone}{ATG.Exercises.EqualityTests.petal_monotone}
+\solutionfor{ex:petal-monotone}
+\draftgap{Lean solution and correspondence review pending}{71}
+By Exercise~\ref{ex:more-petals}, applied $s-r$ times, an $r$-sunflower-free family is $s$-sunflower-free, so it has at most
+$b_s^k$ members. Thus $b_s$ is one of the numbers whose least value defines $b_r$, and $b_r\le b_s$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:anchor-cost-bound}]
+\objectidentity{sol:anchor-cost-bound}{ATG.Exercises.EqualityTests.anchor_cost_bound}
+\solutionfor{ex:anchor-cost-bound}
+\draftgap{Lean solution and correspondence review pending}{71}
+For $M=129$, $\log_2388\approx8.6<129$, and the derivative of $\log_2(1+3M)$ is $3/((1+3M)\ln2)<1$, so the difference
+$M-\log_2(1+3M)$ grows. Also $128\log_210\approx128\cdot3.3219\approx425.2<426.3$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:satellite-cost-bound}]
+\objectidentity{sol:satellite-cost-bound}{ATG.Exercises.EqualityTests.satellite_cost_bound}
+\solutionfor{ex:satellite-cost-bound}
+\draftgap{Lean solution and correspondence review pending}{71}
+For $r=4$, Exercise~\ref{ex:filter-cost-four} gives $\theta=\frac{72}{289}$ and $g=\frac{24}{289}$, so
+$\theta^2/g=\frac{72^2}{289\cdot24}\approx0.75\le\frac94$. Since $\eta\le\frac1{64}$, $6D(r-1)\le6\cdot2.016(r-1)<12.1(r-1)<13r$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:rule-costs-three}]
+\objectidentity{sol:rule-costs-three}{ATG.Exercises.EqualityTests.rule_costs_three}
+\solutionfor{ex:rule-costs-three}
+\draftgap{Lean solution and correspondence review pending}{71}
+For $r=3$ there is one copying rule, two anchor rules and no satellite rule, and $M=129$. The bound is
+$1+2\cdot430\cdot129=110941$, five times the value $22147$ obtained from the exact gaps: the proposition uses only $g>1/M$, while
+the actual gaps are about $2.8/M$ and $25.5/M$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:three-petal-number}]
+\objectidentity{sol:three-petal-number}{ATG.Exercises.EqualityTests.three_petal_number}
+\solutionfor{ex:three-petal-number}
+\draftgap{Lean solution and correspondence review pending}{71}
+The inequality $(eB_3)^k<k!\,2^k$ follows from $k(\log_2e+2.86\times10^6)<k\log_2(k/e)+k$, using $k!\ge(k/e)^k$; that is, from
+$\log_2(k/e)>2.86\times10^6+\log_2e-1$. Since $\log_2e-1<1$, it suffices that $\log_2(k/e)>2.86\times10^6+1$. So the new bound wins
+only for $k$ beyond $e\cdot2^{2.86\times10^6}$, but from then on it wins by a factor that grows faster than any exponential.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:base-not-linear}]
+\objectidentity{sol:base-not-linear}{ATG.Exercises.EqualityTests.base_not_linear}
+\solutionfor{ex:base-not-linear}
+\draftgap{Lean solution and correspondence review pending}{71}
+It gives $b_r\le C_r\le2^{10^6r^5+2}$, a number that grows like an exponential of $r^5$. A bound of the form $b_r\le Cr$ would need
+a proof that loses only a constant factor per petal; this one loses the factor $1/\rho\approx32r^2$ and costs of order $r^3$ in the
+exponent.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:where-chapter-seven}]
+\objectidentity{sol:where-chapter-seven}{ATG.Exercises.EqualityTests.where_chapter_seven}
+\solutionfor{ex:where-chapter-seven}
+\draftgap{Lean solution and correspondence review pending}{71}
+The surplus (Object~\ref{prop:surplus}) needs $w(S)=1$ and upper bounds on the weights of the groups. The gaps
+(Object~\ref{prop:gaps}) need lower bounds on $w(P)$ and $w(T)$ and an upper bound on $w(K)$. Copying
+(Object~\ref{cor:copy-placement}) needs $w(\{a_i,b_i,z_i\})\le w(\{a_i,b_i\})$, an upper bound, with the value of $w(\{a_i,b_i\})$
+for the cost. The filter costs (Object~\ref{prop:placement-tests}) need an upper bound on $\theta=w(K)$. So both directions are used,
+which is why the chapter needs exact values: every weight is $W(P)/W(S)$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:other-placement}]
+\objectidentity{sol:other-placement}{ATG.Exercises.EqualityTests.other_placement}
+\solutionfor{ex:other-placement}
+\draftgap{Lean solution and correspondence review pending}{71}
+Now $\eta=\frac1{256}$, $D=2+\eta$ and $\rho=\eta/D=\frac1{513}$. For $(A,Z_1)\to B$, $W(P)=\frac12\bigl(1+2\sqrt{\frac14+\frac1{64}}\bigr)\approx1.0154$,
+so $D\,g\approx0.0115$ and $g\approx0.0057$. For $(B,Z_1)\to A$, $s=1+\eta-t\approx0.879$, $W(P)\approx1.5112$ and $g\approx0.253$. The costs
+are about $74336$, $1801$ and $0.50$, in all about $76138$, and $\log_2B_3\le513\cdot76138\approx3.9\times10^7$. This is worse than
+$2.86\times10^6$: moving the satellite closer to $A$ shrinks both the surplus and the critical gap.
+\end{solution}
