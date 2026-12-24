@@ -2,7 +2,7 @@
 
 \paragraph{Question.} Chapter 1 shared a label among three sites by joining them with wires. If each site changes its own output, can we predict the new tensor without redrawing the whole network? And when a wire is described using different coordinates, does the network itself change?
 
-\paragraph{Goals and dependencies.} Starting with the shared label and triangle contraction of Chapter 1, we develop local maps, prove that restrictions compose, and explain why contracting a dual pair is independent of basis. We use finite-dimensional linear algebra over a field $K$. The final application can be skipped.
+\paragraph{Goals and dependencies.} Starting with the shared label and triangle contraction of Chapter 1, we develop local maps, prove that restrictions compose, explain why contracting a dual pair is independent of basis, and contract several wires at once. The last step recovers the triangle formula of Chapter 1. We use finite-dimensional linear algebra over a field $K$. The final application can be skipped.
 
 \paragraph{Dependency diagram.} Shared label $\longrightarrow$ local maps $\longrightarrow$ restriction; dual bases $\longrightarrow$ contraction $\longrightarrow$ networks. The optional matrix multiplication application uses local maps and sums of simple tensors.
 
@@ -26,10 +26,18 @@ For local linear maps $A_i$, their values on tuples of vectors give a multilinea
 
 The shared label $\Delta_3(q)=\sum_{i=1}^q e_i\otimes e_i\otimes e_i$ correlates three outputs. If each site independently relabels its output by a linear map, the resulting tensor is still assembled from the same $q$ shared choices. This makes local transformations a way to compare resources.
 
+For linear maps $A_i:U_i\to V_i$, write $A_1\otimes\cdots\otimes A_d$ for the linear product map constructed above. It acts on a simple tensor one site at a time.
+\begin{proseassertion}
+\objectidentity{claim:ch2-product-map-simple}{ATG.Tensor.LocalMaps.product_map_simple}
+\draftgap{Lean proof and correspondence review pending}{30}
+The product map sends $u_1\otimes\cdots\otimes u_d$ to $A_1u_1\otimes\cdots\otimes A_du_d$.
+\end{proseassertion}
+Since simple tensors span, this rule and linearity determine the product map.
+
 \begin{bookobject}[Local maps and restriction]
 \objectidentity{def:ch2-restriction}{ATG.Tensor.LocalMaps.restriction}
 \draftgap{The general definition and its Lean correspondence have not yet been checked}{30}
-For $d\geq1$, finite-dimensional $K$-spaces $U_i,V_i$ and $s\in U_1\otimes\cdots\otimes U_d$, say that $t\in V_1\otimes\cdots\otimes V_d$ is a \emph{restriction} of $s$ when linear maps $A_i:U_i\to V_i$ satisfy $t=(A_1\otimes\cdots\otimes A_d)s$. On a simple tensor the product map sends $u_1\otimes\cdots\otimes u_d$ to $A_1u_1\otimes\cdots\otimes A_du_d$, and it extends linearly. Maps need not be injective or surjective. For at least two sites, this convention agrees with the direction of local maps in \cite[Section 3, ``Restrictions and spectral points'']{OpenAI2026Arithmetic}.
+For $d\geq1$, finite-dimensional $K$-spaces $U_i,V_i$ and $s\in U_1\otimes\cdots\otimes U_d$, say that $t\in V_1\otimes\cdots\otimes V_d$ is a \emph{restriction} of $s$ when linear maps $A_i:U_i\to V_i$ satisfy $t=(A_1\otimes\cdots\otimes A_d)s$. The maps need not be injective or surjective. For at least two sites, this convention agrees with the direction of local maps in \cite[Section 3, ``Restrictions and spectral points'']{OpenAI2026Arithmetic}.
 \end{bookobject}
 
 \begin{bookobject}[Restriction is transitive: classical]
@@ -38,7 +46,7 @@ For $d\geq1$, finite-dimensional $K$-spaces $U_i,V_i$ and $s\in U_1\otimes\cdots
 If $t$ is a restriction of $s$ and $r$ is a restriction of $t$, then $r$ is a restriction of $s$.
 \end{bookobject}
 \begin{proof}
-Choose local maps $A_i$ sending $s$ to $t$ and $B_i$ sending $t$ to $r$. On each simple tensor, applying the product of the $A_i$ and then that of the $B_i$ gives $\bigotimes_i B_i(A_i u_i)$. Simple tensors span the tensor product, so the two successive product maps equal $\bigotimes_i(B_i\circ A_i)$ on every tensor. These composites witness the restriction from $s$ to $r$.
+Choose local maps $A_i$ sending $s$ to $t$ and $B_i$ sending $t$ to $r$. By the rule for simple tensors, applying the product of the $A_i$ and then that of the $B_i$ to $u_1\otimes\cdots\otimes u_d$ gives $\bigotimes_i B_i(A_i u_i)$. Simple tensors span the tensor product, so the two successive product maps equal $\bigotimes_i(B_i\circ A_i)$ on every tensor. These composites witness the restriction from $s$ to $r$.
 \end{proof}
 
 \begin{bookobject}[A shared label after local maps]
@@ -53,19 +61,92 @@ For maps $A,B,C$ from $K^q$, the image of $\Delta_3(q)$ is $\sum_i Ae_i\otimes B
 Let $V$ have basis $e_1,e_2$. The dual space $V^*$ consists of linear maps $V\to K$. Its dual basis $e^1,e^2$ is defined by $e^i(e_j)=1$ when $i=j$ and $0$ otherwise. For $v=2e_1+e_2$ and $\varphi=3e^1-e^2$, evaluation gives $\varphi(v)=3\cdot2-1=5$ in $K$. Equivalently, the coordinate sum $\sum_i e^i(v)\varphi(e_i)$ is $2\cdot3+1\cdot(-1)=5$.
 \end{bookobject}
 
-A network wire joins an output space to its dual. Its contraction evaluates a vector against a covector. The following calculation explains why a coordinate sum does not depend on which basis names the wire values.
+A network wire joins a space to its dual. Contracting the wire evaluates the covector at one end on the vector at the other.
+\begin{bookobject}[Contraction of a dual pair]
+\objectidentity{def:ch2-contraction}{ATG.Tensor.LocalMaps.contraction}
+\draftgap{The definition and its Lean correspondence have not yet been checked}{30}
+Let $V$ be finite dimensional and $W$ a $K$-space. The \emph{contraction} of $V$ against $V^*$ is the linear map $W\otimes V\otimes V^*\to W$ that sends $w\otimes v\otimes\varphi$ to $\varphi(v)w$. It is well defined by the universal property, because $\varphi(v)w$ is linear in each of $w$, $v$ and $\varphi$.
+\end{bookobject}
+
+The factors $V$ and $V^*$ need not be written last. Reordering the factors of a tensor product is a linear map, again by the universal property, so we first move the pair to the end.
+
+To compute a contraction we usually choose a basis and sum over its labels. The following calculation explains why the answer does not depend on which basis names the wire values.
 \begin{bookobject}[Basis independence of contraction: classical]
 \objectidentity{thm:ch2-contraction-basis}{ATG.Tensor.LocalMaps.contraction_basis_independent}
 \draftgap{Lean proof and correspondence review pending}{30}
-Let $V$ be finite dimensional, $W$ a $K$-space, and $X\in W\otimes V\otimes V^*$. Define contraction on simple tensors by $w\otimes v\otimes\varphi\mapsto\varphi(v)w$ and extend linearly. If $(e_i)$ is any basis with dual basis $(e^i)$, the value is also $\sum_i (1_W\otimes e^i\otimes\operatorname{ev}_{e_i})(X)$, where $\operatorname{ev}_{e_i}(\varphi)=\varphi(e_i)$. Thus this sum is independent of the basis.
+Let $V$ be finite dimensional, $W$ a $K$-space, and $X\in W\otimes V\otimes V^*$. If $(e_i)$ is any basis of $V$ with dual basis $(e^i)$, the contraction of $X$ is $\sum_i (1_W\otimes e^i\otimes\operatorname{ev}_{e_i})(X)$, where $\operatorname{ev}_{e_i}(\varphi)=\varphi(e_i)$. Thus this sum is independent of the basis.
 \end{bookobject}
 \begin{proof}
-For a simple tensor the displayed sum is $w\sum_i e^i(v)\varphi(e_i)=w\,\varphi(\sum_i e^i(v)e_i)=\varphi(v)w$. Both expressions are linear in $X$, and simple tensors span. The same calculation works for every basis, so all basis sums agree. For several wires, contract one dual pair at a time; the finite sums can be reordered. For the triangle, orient $AB$ from $A$ to $B$, $AC$ from $A$ to $C$, and $BC$ from $B$ to $C$. Put a wire space $E$ at the tail of each edge and its dual $E^*$ at its head. Site $A$ then has wire factors $E_{AB}\otimes E_{AC}$, $B$ has $E_{AB}^*\otimes E_{BC}$, and $C$ has $E_{AC}^*\otimes E_{BC}^*$. Give each tail space a basis and each head space the matching dual basis. Contracting these three pairs gives exactly the coordinate sum in Chapter 1. A basis change at a tail requires the corresponding dual change at the head, on that same wire.
+For a simple tensor the displayed sum is $w\sum_i e^i(v)\varphi(e_i)=w\,\varphi(\sum_i e^i(v)e_i)=\varphi(v)w$. Both expressions are linear in $X$, and simple tensors span. The same calculation works for every basis, so all basis sums agree.
 \end{proof}
 
-\paragraph{Recap.} Local maps compose site by site, giving transitivity. Contraction uses evaluation, not an identification of a space with its dual: the basis and its dual change together. These facts let us change local descriptions while preserving the network operation. Chapter 3 uses such descriptions to study cuts.
+A network usually has more than one wire. We need to know that the order of contraction does not matter, and that we may sum over the labels of all the wires together. Chapter 3 uses both facts to separate the wires that cross a cut from the others.
+\begin{bookobject}[Contracting several wires: classical]
+\objectidentity{thm:ch2-several-wires}{ATG.Tensor.LocalMaps.several_wires}
+\draftgap{Lean statement, proof and correspondence review pending}{30}
+Let $m\ge1$, let $V_1,\dots,V_m$ be finite dimensional and $W$ a $K$-space, and let
+\[
+X\in W\otimes(V_1\otimes V_1^*)\otimes\cdots\otimes(V_m\otimes V_m^*).
+\]
+Contracting the $m$ dual pairs one at a time gives the same element of $W$ in every order. If $(e_{r,i})_i$ is a basis of $V_r$ with dual basis $(e_r^i)_i$ for each $r$, this element is
+\[
+\sum_{i_1,\dots,i_m}\bigl(1_W\otimes e_1^{i_1}\otimes\operatorname{ev}_{e_{1,i_1}}\otimes\cdots\otimes e_m^{i_m}\otimes\operatorname{ev}_{e_{m,i_m}}\bigr)(X).
+\]
+\end{bookobject}
+\begin{proof}
+Take a simple tensor $X=w\otimes v_1\otimes\varphi_1\otimes\cdots\otimes v_m\otimes\varphi_m$. Contracting pair $r$ removes $v_r\otimes\varphi_r$ and multiplies the rest by the scalar $\varphi_r(v_r)$. After all $m$ steps the result is $\varphi_1(v_1)\cdots\varphi_m(v_m)\,w$. Scalars commute, so the order does not matter. The displayed sum for this $X$ is a product of $m$ separate sums,
+\[
+w\prod_{r=1}^m\Bigl(\sum_i e_r^i(v_r)\varphi_r(e_{r,i})\Bigr)=w\prod_{r=1}^m\varphi_r(v_r),
+\]
+by the calculation in the proof of Object~\ref{thm:ch2-contraction-basis}. All these expressions are linear in $X$, and simple tensors span.
+\end{proof}
+
+We can now return to the triangle. Chapter 1 defined its contraction by a formula in coordinates. The next result shows that this formula contracts three dual pairs. Orient $AB$ from $A$ to $B$, $AC$ from $A$ to $C$, and $BC$ from $B$ to $C$. Put a space at the tail of each edge and its dual at the head, so that every wire has one end of each kind.
+\begin{bookobject}[The triangle of Chapter 1: arranged for this book]
+\objectidentity{prop:ch2-triangle}{ATG.Tensor.LocalMaps.triangle_contraction}
+\draftgap{Lean statement, proof and correspondence review pending}{30}
+Let the wire spaces $E_{AB}$, $E_{AC}$ and $E_{BC}$ have bases $(e_x)$, $(f_y)$ and $(g_z)$, with dual bases $(e^x)$, $(f^y)$ and $(g^z)$. Let the output spaces at $A$, $B$ and $C$ have bases $(\rho_i)$, $(\sigma_j)$ and $(\tau_k)$. Turn the matrices $a$, $b$ and $c$ of a three-site network into the tensors
+\begin{align*}
+\mathbf a&=\sum_{i,x,y}a_{i,(x,y)}\,\rho_i\otimes e_x\otimes f_y,\\
+\mathbf b&=\sum_{j,x,z}b_{j,(x,z)}\,\sigma_j\otimes e^x\otimes g_z,\\
+\mathbf c&=\sum_{k,y,z}c_{k,(y,z)}\,\tau_k\otimes f^y\otimes g^z.
+\end{align*}
+Contracting the three dual pairs in $\mathbf a\otimes\mathbf b\otimes\mathbf c$ gives $\sum_{i,j,k}T_{ijk}\,\rho_i\otimes\sigma_j\otimes\tau_k$, where $T$ is the contraction in Object~\ref{def:network-contraction}.
+\end{bookobject}
+\begin{proof}
+Expand $\mathbf a\otimes\mathbf b\otimes\mathbf c$, using $x,y$ for the labels in $\mathbf a$, $x',z$ for those in $\mathbf b$, and $y',z'$ for those in $\mathbf c$. The term with these labels has coefficient $a_{i,(x,y)}b_{j,(x',z)}c_{k,(y',z')}$. Contracting its three pairs multiplies it by $e^{x'}(e_x)\,f^{y'}(f_y)\,g^{z'}(g_z)$. This is $1$ if $x'=x$, $y'=y$ and $z'=z$, and $0$ otherwise. The remaining coefficient of $\rho_i\otimes\sigma_j\otimes\tau_k$ is $\sum_{x,y,z}a_{i,(x,y)}b_{j,(x,z)}c_{k,(y,z)}=T_{ijk}$.
+\end{proof}
+
+Describing a wire in a new basis changes the coordinates at both of its ends. The next result says how, and why the two changes cancel.
+\begin{bookobject}[Changing the basis of a wire: classical]
+\objectidentity{prop:ch2-tail-head-basis}{ATG.Tensor.LocalMaps.tail_head_basis_change}
+\draftgap{Lean statement, proof and correspondence review pending}{30}
+Let $(e_i)$ and $(f_j)$ be bases of $V$, with dual bases $(e^i)$ and $(f^j)$, and write $f_j=\sum_i P_{ij}e_i$. Let $S$ and $R$ be $K$-spaces. Write a tensor at the tail and a tensor at the head of the wire in both bases,
+\[
+\sum_i s_i\otimes e_i=\sum_j s'_j\otimes f_j\in S\otimes V,\qquad
+\sum_i r_i\otimes e^i=\sum_j r'_j\otimes f^j\in R\otimes V^*.
+\]
+Then
+\[
+s'_j=\sum_i(P^{-1})_{ji}s_i,\qquad r'_j=\sum_i P_{ij}r_i,\qquad
+\sum_j s'_j\otimes r'_j=\sum_i s_i\otimes r_i.
+\]
+\end{bookobject}
+\begin{proof}
+The matrix $P$ is invertible because it relates two bases, and $e_i=\sum_j(P^{-1})_{ji}f_j$. Substituting this at the tail gives $s'_j$. At the head, the coefficient of $f^j$ in $e^i$ is $e^i(f_j)=P_{ij}$, which gives $r'_j$. Finally,
+\[
+\sum_j s'_j\otimes r'_j=\sum_{i,l}\Bigl(\sum_j P_{lj}(P^{-1})_{ji}\Bigr)s_i\otimes r_l=\sum_i s_i\otimes r_i,
+\]
+since the inner sum is the $(l,i)$ entry of $PP^{-1}$.
+\end{proof}
+
+The tail uses $P^{-1}$ and the head uses $P$. Changing the coordinates at only one end would leave one of these matrices without its partner, and the sum would usually change. Exercise~\ref{ex:ch2-tail-only} gives an example.
+
+\paragraph{Recap.} Local maps compose site by site, giving transitivity. Contraction uses evaluation, not an identification of a space with its dual: the basis and its dual change together, at the two ends of the same wire. Several wires can be contracted in any order, or by one sum over all their labels, and for the triangle this sum is the formula of Chapter 1. Chapter 3 uses such descriptions to study cuts.
 
 \begin{sectionexercises}
+Difficulty is graded from 1 to 5, as in Chapter 1. Solutions are in Appendix~\ref{ch:tensors-local-maps-solutions}.
+
 \begin{exercise}
 \objectidentity{ex:ch2-1}{ATG.Exercises.ChapterTwo.exercise1}
 \draftgap{Lean solution pending}{30}
@@ -112,9 +193,24 @@ For a simple tensor the displayed sum is $w\sum_i e^i(v)\varphi(e_i)=w\,\varphi(
 (Difficulty 2.) Why does a change of basis require the dual basis to change as well?
 \end{exercise}
 \begin{exercise}
-\objectidentity{ex:ch2-10}{ATG.Exercises.ChapterTwo.exercise10}
+\objectidentity{ex:ch2-tail-only}{ATG.Exercises.ChapterTwo.tail_only_error}
 \draftgap{Lean solution pending}{30}
-(Difficulty 2.) Show that independent wire contractions commute.
+(Difficulty 3.) Let $K=\mathbb{Q}$, $v=2e_1+e_2$ and $\varphi=3e^1-e^2$, so that $\varphi(v)=5$. A student changes to the basis $f_1=e_1+e_2$, $f_2=e_2$. They write $v$ in the new basis, keep the coordinates $(3,-1)$ of $\varphi$, multiply matching coordinates and add. What do they get? Find the mistake and correct the calculation.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch2-composition}{ATG.Exercises.ChapterTwo.contraction_composition}
+\draftgap{Lean solution pending}{30}
+(Difficulty 3.) Let $U$, $V$ and $W$ be finite dimensional. A tensor in $W\otimes V^*$ gives a linear map $V\to W$ by letting $w\otimes\varphi$ send $v$ to $\varphi(v)w$ and extending linearly. In the same way a tensor in $V\otimes U^*$ gives a map $U\to V$. Let $X\in W\otimes V^*$ give $g$ and $Y\in V\otimes U^*$ give $h$. Show that contracting the pair $V^*$, $V$ in $X\otimes Y$ gives the tensor in $W\otimes U^*$ whose map is $g\circ h$.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch2-move-map}{ATG.Exercises.ChapterTwo.move_map_along_wire}
+\draftgap{Lean solution pending}{30}
+(Difficulty 3.) Let $M:V\to V'$ be a linear map between finite-dimensional spaces, and let $X\in W\otimes V\otimes(V')^*$. Show that applying $M$ to the factor $V$ and then contracting gives the same result as applying $\psi\mapsto\psi\circ M$ to the factor $(V')^*$ and then contracting. Deduce that for an invertible $N:V\to V$, applying $N$ at the tail of a wire and $\varphi\mapsto\varphi\circ N^{-1}$ at its head does not change the contraction.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch2-shared-label-order}{ATG.Exercises.ChapterTwo.shared_label_restriction_iff}
+\draftgap{Lean solution pending}{30}
+(Difficulty 4.) Let $p,q\ge1$. Show that $\Delta_3(q)$ is a restriction of $\Delta_3(p)$ if and only if $q\le p$. \emph{Hint.} For one direction, flatten at the first site and use Object~\ref{lem:shared-label-rank} and Exercise~\ref{ex:rank-of-sum}.
 \end{exercise}
 \end{sectionexercises}
 
@@ -157,7 +253,7 @@ Here, for example, $a$ denotes the coordinate functional $A\mapsto a$; similarly
 \[
 L(z_r)=\alpha_r\in M^*,\qquad R(z_r)=\beta_r\in M^*,\qquad O(z_r)=C_r\in M.
 \]
-They extend linearly. Thus $(L\otimes R\otimes O)\Delta_3(7)=\sum_r\alpha_r\otimes\beta_r\otimes C_r=\mu$. For example, the third summand evaluates to $a(f-h)(E_{12}+E_{22})$, so $p_3$ contributes to the upper-right and lower-right entries. The identity is valid over every field, including characteristic two.
+They extend linearly. Thus $(L\otimes R\otimes O)\Delta_3(7)=\sum_r\alpha_r\otimes\beta_r\otimes C_r=\mu$, so $\mu$ is a restriction of $\Delta_3(7)$. For example, the third summand evaluates to $a(f-h)(E_{12}+E_{22})$, so $p_3$ contributes to the upper-right and lower-right entries. The identity is valid over every field, including characteristic two.
 \end{bookobject}
 \begin{proof}
 The four combinations expand as follows:
@@ -173,28 +269,10 @@ Consequently evaluating the displayed sum of seven simple tensors on arbitrary $
 \end{proof}
 
 \paragraph{History and further reading.} Strassen's 1969 paper introduced the seven-product algorithm; recursion and asymptotic cost belong to a later chapter. The coordinate model of local maps in \cite[Section 3, ``Restrictions and spectral points'']{OpenAI2026Arithmetic} provides the setting for the later network results.
-\paragraph{Chapter summary.} Restriction expresses what local maps can produce; composition proves it is transitive. Dual evaluation gives basis-independent contraction. Strassen's calculation illustrates how local linear forms turn a shared label into an algorithm.
+\paragraph{Chapter summary.} Restriction expresses what local maps can produce; composition proves it is transitive. Dual evaluation gives basis-independent contraction, for one wire or several, and recovers the triangle formula of Chapter 1. Strassen's calculation illustrates how local linear forms turn a shared label into an algorithm.
 \begin{sectionexercises}
-\begin{exercise}
-\objectidentity{ex:ch2-11}{ATG.Exercises.ChapterTwo.exercise11}
-\draftgap{Lean solution pending}{30}
-(Difficulty 1.) Expand $p_3+p_5$.
-\end{exercise}
-\begin{exercise}
-\objectidentity{ex:ch2-12}{ATG.Exercises.ChapterTwo.exercise12}
-\draftgap{Lean solution pending}{30}
-(Difficulty 1.) Expand $p_2+p_4$.
-\end{exercise}
-\begin{exercise}
-\objectidentity{ex:ch2-13}{ATG.Exercises.ChapterTwo.exercise13}
-\draftgap{Lean solution pending}{30}
-(Difficulty 1.) Expand $p_1-p_2+p_3+p_6$.
-\end{exercise}
-\begin{exercise}
-\objectidentity{ex:ch2-14}{ATG.Exercises.ChapterTwo.exercise14}
-\draftgap{Lean solution pending}{30}
-(Difficulty 1.) Expand $p_1+p_4-p_5+p_7$.
-\end{exercise}
+Difficulty is graded from 1 to 5, as in Chapter 1. Solutions are in Appendix~\ref{ch:tensors-local-maps-solutions}.
+
 \begin{exercise}
 \objectidentity{ex:ch2-15}{ATG.Exercises.ChapterTwo.exercise15}
 \draftgap{Lean solution pending}{30}
@@ -224,5 +302,30 @@ Consequently evaluating the displayed sum of seven simple tensors on arbitrary $
 \objectidentity{ex:ch2-20}{ATG.Exercises.ChapterTwo.exercise20}
 \draftgap{Lean solution pending}{30}
 (Difficulty 2.) Does this calculation alone prove that seven is the smallest possible number?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch2-strassen-numbers}{ATG.Exercises.ChapterTwo.strassen_numbers}
+\draftgap{Lean solution pending}{30}
+(Difficulty 2.) Let $K=\mathbb{Q}$, $A=\begin{pmatrix}1&2\\3&4\end{pmatrix}$ and $B=\begin{pmatrix}5&6\\7&8\end{pmatrix}$. Compute the seven products and use them to find $AB$. Check your answer by multiplying the matrices directly.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch2-strassen-sign}{ATG.Exercises.ChapterTwo.strassen_sign_error}
+\draftgap{Lean solution pending}{30}
+(Difficulty 3.) A program uses $(b+d)(g+h)$ in place of $p_7=(b-d)(g+h)$. Which entries of the output can be wrong, and by how much? Find two matrix units $A$ and $B$ that reveal the mistake over $\mathbb{Q}$. Over which fields does the program still give the right answer for all inputs?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch2-standard-algorithm}{ATG.Exercises.ChapterTwo.standard_restriction}
+\draftgap{Lean solution pending}{30}
+(Difficulty 3.) For $n\ge1$, the $n\times n$ matrix multiplication tensor is $\mu_n=\sum_{i,j,k=1}^nE^{ij}\otimes E^{jk}\otimes E_{ik}$. Show that $\mu_n$ is a restriction of $\Delta_3(n^3)$. Which algorithm does your restriction describe?
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch2-strassen-blocks}{ATG.Exercises.ChapterTwo.strassen_blocks}
+\draftgap{Lean solution pending}{30}
+(Difficulty 4.) Show that the expansions in the proof of Object~\ref{ex:ch2-strassen} stay valid when $a,\dots,h$ belong to a ring whose multiplication need not be commutative. Deduce that two $4\times4$ matrices over $K$ can be multiplied using $49$ products of input-dependent linear forms.
+\end{exercise}
+\begin{exercise}
+\objectidentity{ex:ch2-product-lower-bound}{ATG.Exercises.ChapterTwo.matrix_multiplication_not_three}
+\draftgap{Lean solution pending}{30}
+(Difficulty 4.) Show that the $2\times2$ matrix multiplication tensor $\mu$ is not a restriction of $\Delta_3(3)$. \emph{Hint.} Adapt the argument for Exercise~\ref{ex:ch2-shared-label-order}. What does this say about the smallest possible number of products?
 \end{exercise}
 \end{sectionexercises}
