@@ -13,7 +13,7 @@ its Lean file with the pinned toolchain:
 
 ```sh
 out=$(mktemp -d)
-tectonic --keep-logs --outdir "$out" tests/review-fixture/review-sample.tex
+python3 scripts/tectonic.py --keep-logs --outdir "$out" tests/review-fixture/review-sample.tex
 (cd lean && lean ../tests/review-fixture/ReviewFixture.lean)
 ```
 

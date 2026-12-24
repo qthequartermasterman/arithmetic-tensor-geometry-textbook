@@ -388,6 +388,46 @@ The definitions and results in the table had an independent correspondence revie
 [#61](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/61#issuecomment-8045004518).
 The proof of `thm:ch3-ghz-w-rank` was then reworded to match Lean.
 
+## Price systems
+
+`ATG.Tensor.PriceSystems` and the three modules below it formalize the start of the
+chapter 5 draft
+([#66](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/66),
+steps 1 to 5), over an arbitrary field. `LittleCW` has the worked example of a sum whose
+networks are cheap although its cut ranks are large. `SpectralPoints` has direct sums and
+the axioms, and `FlatteningRanks` proves that the flattening ranks satisfy them. All names
+below are in the namespace `ATG.Tensor.PriceSystems`.
+
+| Stable ID and step | Declarations |
+| --- | --- |
+| `def:sum-of-networks`; the largest cost is attained | `SumOfNetworks`, `SumOfNetworks.tensor`, `SumOfNetworks.largestCost`, `SumOfNetworks.largestCost_isGreatest` |
+| `prop:cable-free-sum`: the networks, and their sum | `cableFreeLabel`, `sharedLabel_cable_free_sum` |
+| `thm:cuts-for-sums`: flattening is linear, the rank of a sum, the cut bound for each network | `flattenA_tensor`, `flattenB_tensor`, `flattenC_tensor`, `rank_sum_le`, `rank_flattenA_sum_le` |
+| `claim:cable-free-needs-q` | `le_sum_crossing`, `cable_free_sum_card` |
+| `prop:cut-sum-cost` | `cut_sum_cost_lower` |
+| `example:little-cw`: the six terms, the matrix, the three networks | `littleCW`, `little_cw_three` |
+| `prop:cuts-cannot-see`: a column of its own for every row, and the symmetry | `rank_flattenA_littleCW`, `littleCW_exchange`, `littleCW_rotate`, `rank_flattenings_littleCW` |
+| Collect the terms by the site with the special label; the crossing products | `threeCables`, `sum_readCable`, `threeCables_tensor`, `cuts_cannot_see` |
+| `claim:cuts-one-per-bit` | `tendsto_cost_per_bit`, `cut_data_one_per_bit` |
+| Restriction in coordinates, and its agreement with chapter 2 | `Restricts`, `restricts_iff_restriction` |
+| `def:direct-sum`, for two tensors and for `m` | `directSum`, `directSums`, `directSums_succ` |
+| `lem:sum-restriction`: add the copies, then block diagonal maps | `sum_restricts_directSums`, `directSum_mono`, `add_restricts_directSum` |
+| `def:spectral-point` | `IsSpectralPoint` |
+| `prop:spectral-basics`: shared labels, zero tensors, nonzero tensors | `IsSpectralPoint.sharedLabel_value`, `IsSpectralPoint.zero`, `IsSpectralPoint.one_le`, `spectral_basics` |
+| `lem:kronecker-rank`: `M = PQ` with one-sided inverses, then both bounds | `exists_rank_factorization`, `rank_kronecker` |
+| `thm:rank-spectral`: monotone by `thm:ch3-restriction-rank` | `cutRank_family`, `rank_flattenA_mono` |
+| Two diagonal blocks and zero columns; a Kronecker product; the other two sites | `rank_flattenA_directSum`, `rank_flattenA_siteProduct`, `IsSpectralPoint.exchange`, `IsSpectralPoint.rotate`, `flattenA_rank_isSpectralPoint` |
+
+`rank_flattenA_sum_le` and `flattenA_rank_isSpectralPoint` each state the result for all
+three sites. The price `log₂ F(T)` in `def:spectral-point` has no definition here yet.
+
+The local maps in `sum_restricts_directSums`, the list of axioms in `IsSpectralPoint` and
+the lemma `rank_fromBlocks_diagonal` are adapted from openai/math (Apache-2.0). The module
+headers give the files and the changes.
+
+The rest of the chapter is not formalized here. No independent correspondence review has
+been done yet.
+
 ## Prices in the plane
 
 `ATG.Geometry.PlanarPrice` proves that geometry forces the price of a shared
