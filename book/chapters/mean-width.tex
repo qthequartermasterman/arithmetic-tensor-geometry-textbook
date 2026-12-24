@@ -12,8 +12,9 @@ and the cost of an exact network, and say which step fails for a sum of networks
 
 \paragraph{What we use.} The geometry stands alone. It needs the integral of the cosine
 and dot products in the plane. The last part of Section~\ref{sec:half-perimeter} uses
-the cut inequalities of Chapter~1 and mentions sums of networks from Chapter~5.
-\draftgap{Chapters 2 to 5 are still being written or reviewed, so they are named here without links}{47}
+the cut inequalities of Chapters~1 and~3 (Object~\ref{cor:ch3-shared-label-cuts}) and two results
+of Chapter~5 on sums of networks.
+\draftgap{Chapter 5 is still in review, so its results are named here by stable ID without links}{47}
 
 \begin{figure}[ht]
 \centering
@@ -503,22 +504,24 @@ Object~\ref{lem:segment-shadows} the right side becomes $2\sum_ec_e|a_e-b_e|$.
 \end{proof}
 
 For an exact network that shares $q$ labels among the people at $V$, the cut bound supplies the
-assumption with $L=\log_2q$. Chapter~1 proves it for the triangle and Chapter~3 for every
-network, including networks with extra sites.
+assumption with $L=\log_2q$. Chapter~1 proves it for the triangle. For every
+network it is Object~\ref{cor:ch3-shared-label-cuts}, once we take logarithms.
 \begin{proseassertion}
 \objectidentity{claim:exact-network-cost}{ATG.Geometry.MeanWidth.exact_network_cost}
 So such a network costs at least $W(V)\log_2q$.
-\draftgap{The Lean link from the cut bound for general networks in Chapter 3 is pending}{47}
+\draftgap{The Lean proof waits for that of the cut bound for general networks in Chapter 3}{47}
 \end{proseassertion}
 For the unit triangle this is $\frac32\log_2q$, and we have found the meaning of the number. It is
 the average, over all lines, of what the cuts demand.
 
 \paragraph{Where this stops.} The argument needs one network that satisfies all the cut
-inequalities. For a sum of networks, Chapter~5 showed that a cut limits only the summand with the
-largest rank across that cut. Another cut may be handled by another summand. There is then no
+inequalities. For a sum of networks, a cut bounds the total over the summands. So it forces only some
+summand to carry a lot across that cut, and Chapter~5 (\texttt{prop:cuts-cannot-see}) shows that this
+summand can change from cut to cut. There is then no
 single list of capacities to put in Object~\ref{thm:averaging-cuts}.
 Exercise~\ref{ex:three-summands} gives an example. To treat sums we need a price that already
-sees the whole triangle.
+sees the whole triangle. For the unit triangle Chapter~5 gives one, assuming the existence of Strassen's support
+functional (\texttt{cor:three-halves-sum}). For other arrangements of points we do not have one yet.
 
 \subsection*{A model for prices}
 
@@ -576,9 +579,9 @@ $\mathbb E|\langle g,x\rangle|=|x|\sqrt{2/\pi}$. Altogether the right side is
 $\sqrt{2\pi}\cdot\frac14\sqrt{2/\pi}\,\sum_i|v_i-v_{i+1}|=\frac12\sum_i|v_i-v_{i+1}|$. This is the normalization used
 in~\cite{OpenAI2026Euclidean}.
 
-\paragraph{Sources.} The formula for the mean width is a classical result about convex sets, and
-\cite{Schneider2013} is a standard reference.
-\draftgap{The exact section of Schneider's book, and the original source of the formula, have not been checked}{47}
+\paragraph{Sources.} The formula for the mean width is classical. Crofton states it in 1868 for every convex
+boundary, in terms of the average distance between two parallel
+tangents~\cite[second footnote on p.~185]{Crofton1868}. The paper does not say whether the formula is older, and we have not looked for an earlier source.
 For three points, the Lean library that accompanies \cite{OpenAI2026Euclidean} integrates the same
 identity for shadows against Gaussian directions. The step through convex circuits, the averaged
 cut bound and the order of the arguments are arranged for this book. We do not claim that they are
@@ -678,7 +681,7 @@ did these numbers appear in Exercise~\ref{ex:half-perimeter}?
 (Difficulty 3.) Three networks on the unit triangle each have a single wire that carries $n$ bits. The wire
 is $AB$ in the first, $AC$ in the second and $BC$ in the third. For each cut that separates one corner, find
 the largest total capacity that any of the three networks sends across it. Explain why Object~\ref{thm:averaging-cuts}
-does not show that some network costs at least $\frac32n$.
+does not show that some network costs at least $\frac32n$. Compare Chapter~5, \texttt{prop:cuts-cannot-see}.
 \end{exercise}
 
 \begin{exercise}
@@ -727,7 +730,8 @@ A line with direction $\theta$ and position $p$ meets $K$ exactly when $p$ lies 
 Object~\ref{claim:shadow-of-hull} this shadow is an interval of length $w_V(\theta)$. Integrate.
 \end{proof}
 
-By Object~\ref{thm:half-perimeter}, the measure of the lines that meet a convex polygon is its perimeter. This
+By Object~\ref{thm:half-perimeter}, the measure of the lines that meet a convex polygon is its perimeter.
+Crofton proved this for every convex boundary, with this measure~\cite[Article~4, pp.~184--185]{Crofton1868}. This
 settles the question about the stick.
 \begin{proseassertion}
 \objectidentity{claim:share-of-lines}{ATG.Geometry.MeanWidth.share_of_lines}
@@ -757,8 +761,8 @@ The path may bend as much as it likes.
 On a chip, wires run horizontally and vertically. Suppose that a set $V$ of pins has to be connected. Before the
 wires are drawn, a designer wants a quick estimate of their length. A common choice is half the
 perimeter of the \emph{bounding box}, the smallest rectangle with horizontal and vertical sides that
-contains $V$~\cite{KahngLienigMarkovHu2011}.
-\draftgap{The page of the textbook on chip design that introduces this estimate has not been checked}{47}
+contains $V$. Caldwell and his coauthors call it the typical choice for programs that improve a placement step by
+step, and note that it gives the exact shortest length for two and three pins~\cite[Section~1]{CaldwellEtAl1998}.
 
 \begin{bookobject}[Half the perimeter of the bounding box]
 \objectidentity{def:bounding-box}{ATG.Geometry.MeanWidth.boxHalfPerimeter}
@@ -909,15 +913,18 @@ connect them have total length at least $3$, and that $3$ is enough.
 length. For a convex polygon it is half the perimeter, because every linear function goes up once and down
 once around it. That explains the number $\frac32$ for the unit triangle: it is what the cuts demand on average over
 all lines. For exact networks this gives a cost bound for every arrangement of points in the plane. For
-sums of networks a new idea is needed. In Chapter~7 the rules for prices will force the price to equal the mean width.
+sums of networks the argument fails, because no single summand has to satisfy all the cuts. In Chapter~7 the rules for prices will force the price to equal the mean width.
 
-\paragraph{History.} The use of random lines to measure curves goes back to Crofton, who wrote about
-straight lines drawn at random in the plane in 1868~\cite{Crofton1868}. The subject is now called integral geometry. Santal\'o's
-book is a standard account~\cite{Santalo2004}.
-\draftgap{Crofton's paper and Santal\'o's book have not been opened, so the statements about them need a check}{47}
+\paragraph{History.} The use of random lines to measure curves was studied by Crofton in 1868~\cite{Crofton1868}. The paper traces the subject back to a question
+of Buffon: a rod is thrown at random on a floor with equally spaced parallel lines, and we ask for the chance that it crosses
+one of them. In the 1930s Blaschke and his school in Hamburg took up such measures for their use in geometry, under the
+title ``Integral Geometry''~\cite[Preface]{Santalo2004}.
 
-\paragraph{Further reading.} Santal\'o~\cite{Santalo2004} develops measures for lines, planes and motions.
-Schneider~\cite{Schneider2013} treats mean width in every dimension, which we shall need in Chapter~8.
+\paragraph{Further reading.} Articles 1 to 4 of Crofton's paper~\cite{Crofton1868} can be read with what this chapter
+provides. Santal\'o's book~\cite{Santalo2004} builds geometry on measures that do not change under motions. Schneider's
+book~\cite{Schneider2013} treats convex sets in every dimension, and the book by Kahng, Lienig, Markov and
+Hu~\cite{KahngLienigMarkovHu2011} is an introduction to chip design.
+\draftgap{The books by Schneider and by Kahng et al. were not accessible, so no section is given. Only the preface of Santal\'o's book was read}{47}
 
 \paragraph{Project: a length from random lines.} Write a short program that draws random lines through a square, with
 $\theta$ uniform between $0$ and $\pi$ and $p$ uniform over an interval that contains every shadow of the square. Discard the

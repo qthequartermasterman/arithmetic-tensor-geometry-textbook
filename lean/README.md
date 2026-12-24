@@ -67,7 +67,10 @@ or its build.
 
 Lean computes transitive axiom dependencies. The accepted foundational axioms
 are `propext`, `Classical.choice`, and `Quot.sound`. Any other axiom,
-including `sorryAx`, fails the check. GitHub Actions runs the same audit.
+including `sorryAx`, fails the check. An `example` leaves no declaration to
+audit, so the script also fails if Lean warns that anything in the companion uses
+`sorry`, or if `sorry` or `sorryAx` appears as a whole word in one of its
+`.lean` files, even in a comment. GitHub Actions runs the same audit.
 
 ### Which files are checked
 
@@ -103,12 +106,9 @@ pull request, check by hand:
 - **Expected solutions.** Compare the exercises and parts in the manuscript with
   the chapter plan and with `book/build/lean-names-sources.tsv`. That report
   lists only registered entries, and marks the pending ones.
-- **Anonymous examples.** Look for `example` in `ATG/`. An `example` that uses
-  `sorry` only produces a warning and leaves no declaration to audit. Give a
-  solution a named theorem instead.
 
-Issue [#41](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/41)
-tracks these gaps.
+Issue [#6](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/6)
+tracks an inventory that could automate these checks.
 
 ## Focused upstream import
 
@@ -120,7 +120,7 @@ redistribution.
 
 `ATG.Geometry.GaussianWidth` adapts three proofs from that revision. Its header
 names the source files and the changes. The upstream license text is in
-[LICENSE-Apache-2.0.txt](LICENSE-Apache-2.0.txt). No other module copies
+[`licenses/openai-math-LICENSE`](licenses/openai-math-LICENSE). No other module copies
 upstream material.
 
 The upstream [Lake configuration](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/lakefile.lean)
@@ -270,6 +270,42 @@ makes `V` finite dimensional in the contraction results.
 The coordinate construction of tensor products, contraction of several wires,
 Strassen's calculation and the chapter 2 exercises are not formalized here. The
 correspondence has not been independently reviewed.
+
+## Many copies
+
+`ATG.Tensor.ManyCopies` and `ATG.Tensor.ManyCopies.NeverAttained` formalize the
+blocks of the chapter 4 draft and its proof that no network costs exactly 3/2 per
+bit ([#50](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/50),
+part 1), over an arbitrary field. They use `contract` and `sharedLabel` from
+`ATG.Tensor.ExactNetwork`. All names below are in the namespace
+`ATG.Tensor.ManyCopies`.
+
+| Stable ID and step | Declarations |
+| --- | --- |
+| A network with given dimensions, and its cost | `Realizes`, `cost` |
+| `def:least-cost`, and the proof that the minimum exists | `leastCost`, `rate`, `leastCost_isLeast` |
+| `claim:rate-range` | `rate_range` |
+| A network read from a table of patterns | `acceptMap`, `contract_accept`, `table_realizes` |
+| `example:six-labels`: each site's list, equal differences, the columns, the costs | `six_list_A`, `six_list_B`, `six_list_C`, `six_differences`, `six_columns`, `six_agree`, `six_labels`, `six_labels_rate` |
+| `def:progression-free`, and its agreement with Mathlib | `ProgressionFree`, `progressionFree_iff_threeAPFree` |
+| `thm:progression-network`, `claim:progression-rate` | `progression_agree`, `progression_network`, `progression_rate` |
+| `def:site-product` | `siteProduct`, `sitePower`, `sitePower_succ` |
+| `lem:labels-multiply` | `sharedLabel_product` |
+| `lem:network-product` | `layer`, `contract_layer`, `cost_mul`, `contract_product` |
+| `lem:fewer-labels`, and its restatement as a chapter 2 restriction | `Realizes.mono`, `leastCost_mono`, `sharedLabel_restriction` |
+| `thm:repeat-block`, `claim:six-label-blocks` | `leastCost_pow_le`, `rate_le_of_block`, `six_label_blocks` |
+| `thm:never-attained`: the wires are equal | `cuts_tight`, `wires_equal` |
+| The site matrices `b` and `c` have rank `q` and are invertible | `rank_siteB`, `rank_siteC`, `isUnit_of_rank_eq_card`, `rank_mul_eq_of_full_rank` |
+| One slice, its rank on both sides, and the contradiction | `sliceA_contract`, `rank_sliceA_sharedLabel`, `rank_diagonalCopies`, `card_eq_one_of_square`, `rate_gt` |
+
+`leastCost` is defined as an infimum, and `leastCost_isLeast` shows that it is a
+minimum for `q ≥ 1`. Lean sets `log₂ 0 = 0`, so the costs in `contract_product`
+add only for nonempty wires. The labels 1 to 6 of the text are 0 to 5 in Lean.
+
+No upstream code is copied. The module headers name the related proofs in
+openai/math and explain how they differ. Behrend's construction, the limit of the
+rate, the Strassen section and the chapter 4 exercises are not formalized here.
+The correspondence has not been independently reviewed.
 
 ## Prices in the plane
 

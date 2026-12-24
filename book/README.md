@@ -58,6 +58,39 @@ grep -F 'ATG.Fixture.injective_comp' book/build/lean-names-sources.tsv
 For a publishable manuscript, add `--release` when invoking
 `scripts/check-correspondence.py` on its auxiliary file to reject draft gaps.
 
+### Gap report
+
+CI compares the draft gaps with those of the parent commit, which for a pull
+request is the tip of the base branch. The report names that commit. If its book
+does not build, the report says that the base is unavailable, and the check
+still passes. CI writes
+`gap-report.md` and `gap-report.json`, which are attached to the run as
+`gap-report` and shown on its summary page. To make the report locally after
+building the book:
+
+```sh
+lean/check-axioms.sh book/build/lean-names.txt > book/build/lean-audit.txt
+python3 scripts/gap-report.py --audit book/build/lean-audit.txt
+```
+
+Add `--check-issues` to look up each tracking issue with the `gh` command, and
+`--base DIR` to compare with another copy of the repository whose book has been
+built. Put its commit in `DIR/built-commit.txt`. Run `python3 scripts/test-gap-report.py` to test the report.
+
+- **Added and resolved gaps** are listed separately for the manuscript and the
+  fixture. Neither fails the check. A gap is matched by stable ID and issue, or
+  by its wording and issue if it is in prose, so rewording a prose notice lists
+  it as both added and resolved.
+- **Removed objects** are stable IDs that the base has and this version lacks.
+  Deleting a pending object does not count as resolving its gap.
+- **Tracking issues** of manuscript gaps must exist and be open, or the check
+  fails. Remove the notice before closing its issue. Reviewers must check that
+  the issue, whose title is shown, covers the missing work. The fixture's
+  notices are permanent samples and are not looked up.
+- **Object status** is `pending` if the object has a notice, and otherwise
+  `compiled`, meaning that its Lean declaration passed the audit. Neither says
+  that anyone has compared the text with the declaration.
+
 ### Exercise parts and prose claims
 
 Mark each individual part with `exercisepart`, nested directly inside an
