@@ -403,8 +403,8 @@ theorem two_wires (e : ∀ r, Module.Basis (Fin 2) K (V r)) :
       ∑ i : Fin 2 → Fin 2, labelTerm e i (twoWires e) = 6 := by
   refine ⟨(two_wires_first e).2, (two_wires_second e).2, ?_⟩
   rw [← contractInOrder_eq_sum (.next 0 (.next 0 .done)) e]
-  obtain ⟨-, -, -, -, sum, -⟩ := two_wires_sum e
-  exact (sum _).1.trans (sum (.next 0 (.next 0 .done))).2
+  obtain ⟨-, -, -, -, sum, value⟩ := two_wires_sum e
+  exact (sum _).trans value
 
 end TwoWires
 

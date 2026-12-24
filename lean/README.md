@@ -469,7 +469,7 @@ values, a case the text excludes. The manuscript states the last section over `â
 The definitions and results in the table had an independent correspondence review on
 [#61](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/61#issuecomment-8045004518).
 The proof of `thm:ch3-ghz-w-rank` was then reworded to match Lean.
-The claim `claim:ch3-two-site-rank` was proved later and has not been reviewed.
+The claim `claim:ch3-two-site-rank` was proved later and reviewed with the exercises below.
 
 ### Chapter 3 exercises
 
@@ -499,7 +499,10 @@ A tree is a connected graph in which no wire has a second route between its ends
 of its wires comes from Mathlib's theorem on trees. `rank_le_iff_minors` proves the fact about
 minors that `ex:ch3-cut-limit` lets the reader use. No upstream code is copied.
 
-No independent correspondence review of the exercises has taken place.
+The exercises and `claim:ch3-two-site-rank` had an independent correspondence review on
+[#82](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/82#issuecomment-8046028200),
+and the review of the fixes is
+[in the same pull request](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/82#issuecomment-8046103155).
 
 ## Price systems
 
