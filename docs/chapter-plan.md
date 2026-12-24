@@ -4,6 +4,8 @@ This is one book, not one book per semester. Instructors choose how far to go.
 Expect a class to cover between half a chapter and one and a half chapters a
 week, so fourteen weeks reach somewhere from chapter 7 to chapter 21. The plan
 therefore puts a substantial result every few chapters, the first by chapter 7.
+A class that needs more time can take the [slower semester](#a-slower-semester),
+which ends with chapter 4.
 The route past chapter 15 is provisional.
 
 This is a working draft. Chapter boundaries, order and pacing will change as
@@ -122,10 +124,11 @@ can already use it.
 | Analysis and Euclidean geometry | Chapter 4; chapters 6–8 | Convergence and asymptotic estimates; Euclidean distance, convex hulls, perimeter and convexity. |
 | Discrete mathematics and algorithms | The applications in chapters 2 and 4; selected topics in 16+ | Asymptotic notation, basic complexity classes and the cost of matrix multiplication. |
 
-These are reviews of prerequisites, not extra chapters in the route. With less
-preparation or mathematical maturity, spend longer on chapters 1–3 and the
-proofs in 4–7; omit marked applications before omitting a dependency or a main
-argument. With stronger preparation, shorten or skip reviews after a diagnostic
+These are reviews of prerequisites, not extra chapters in the route. The
+one-semester routes have no spare weeks for them. If a class needs more than an
+occasional review, take the [slower semester](#a-slower-semester) and stop
+earlier. On any route, omit marked applications before omitting a dependency or
+a main argument. With stronger preparation, shorten or skip reviews after a diagnostic
 exercise, and use the optional branches below, but keep the motivating examples
 and core proofs.
 
@@ -147,6 +150,30 @@ chapter 8. The target stopping point is the fixed-petal sunflower theorem.
 Chapters 9–10 need chapter 7 but not chapter 8, as the dependency chart shows.
 This route still assumes the chapter 7 spectral flat and leaves chapters 8
 and 11–15, including the higher-dimensional and arithmetic results, for later.
+
+### A slower semester
+
+A class that needs regular review of proofs or linear algebra can take chapters
+1–4 and stop there.
+
+| Weeks | Material | Review to include |
+| --- | --- | --- |
+| 1–3 | Chapter 1 | Quantifiers, proof by contradiction, matrix rank |
+| 4–6 | Chapter 2 | Bases, linear maps and dual spaces |
+| 7–9 | Chapter 3 | Rank of a product, kernels and images |
+| 10–13 | Chapter 4 | Logarithms, limits, remainders modulo *m* |
+| 14 | Recap or student presentations | |
+
+The stopping point is **three halves per bit**: for long messages, networks on
+the triangle come as close to 3/2 per bit as we like, and none reaches it. This
+answers the opening question for single exact networks.
+
+This route leaves out sums of networks, the price axioms and the half-perimeter
+theorem of chapters 5–7, so students do not see why the perimeter sets the price.
+Say so at the end, and point to the opening of chapter 5. If time runs short,
+skip the optional section on fast multiplication in chapter 4 first, then the
+applications in chapters 2 and 3. If a second semester follows, take chapters
+5–7 at the same pace.
 
 ### Two semesters
 
