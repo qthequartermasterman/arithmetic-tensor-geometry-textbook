@@ -288,12 +288,36 @@ All names below are in the namespace `ATG.Tensor.LocalMaps`.
 infinite-dimensional spaces, which the manuscript excludes. A `Fintype` index
 makes `V` finite dimensional in the contraction results.
 
-The coordinate construction of tensor products (`def:ch2-coordinate-tensor`),
-Strassen's calculation and the chapter 2 exercises are not formalized here. The
+The coordinate construction of tensor products (`def:ch2-coordinate-tensor`) and the
+exercises on local maps and contraction are not formalized here. The
 declarations in `LocalMaps` had an independent correspondence review on
 [#38](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/38#issuecomment-8043934592).
 Those in `SeveralWires` had one on
 [#55](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/55#issuecomment-8044667303).
+
+### Seven multiplications
+
+`ATG.Tensor.LocalMaps.Strassen` formalizes the optional section of chapter 2, and
+`ATG.Exercises.ChapterTwo.Strassen` solves its exercises, parts included.
+
+| Stable ID and step | Declarations |
+| --- | --- |
+| `ex:ch2-strassen`: the products and the four expansions | `strassenProducts`, `strassenOutput`, `strassen_formula` |
+| The table of `α_r`, `β_r` and `C_r` | `leftForm`, `rightForm`, `outputMatrix`, `strassenProducts_eq`, `strassenOutput_eq_sum`, `mul_eq_sum_products` |
+| The tensor `μ_n` in `M* ⊗ M* ⊗ M`, and evaluating it on `A` and `B` | `Factor`, `simpleFactors`, `matrixMultiplication`, `evaluate`, `evaluate_matrixMultiplication` |
+| Values on matrix units identify every coefficient | `factorBasis`, `coefficient_eq_evaluate`, `ext_evaluate` |
+| The local maps, and the conclusion | `tableMaps`, `map_tableMaps`, `strassen` |
+
+The products `p₁` to `p₇` have the indices 0 to 6 in Lean. The expansions exchange no
+factors, so `strassen_formula` holds over every ring, as `ex:ch2-strassen-blocks` asks.
+Three exercises ask for a reason, and Lean states what the answer rests on:
+
+- `exercise17`: `1/2` has an image in a field exactly when `2 ≠ 0`. In that case a formula
+  whose only denominators are `2` passes from `ℚ` to the field.
+- `exercise20`: eight products are enough as well, and eight is not the smallest number.
+- `matrix_multiplication_not_three` also shows that the smallest number is from 4 to 7.
+
+No upstream code is copied. No independent correspondence review has taken place.
 
 ## Many copies
 

@@ -1,3 +1,4 @@
+import ATG.Exercises.ChapterTwo.Strassen
 import ATG.Fixture
 import ATG.Geometry.PlanarPrice
 import ATG.Tensor.Cuts
@@ -5,6 +6,7 @@ import ATG.Tensor.Cuts.Examples
 import ATG.Tensor.Cuts.GHZW
 import ATG.Tensor.ExactNetwork
 import ATG.Tensor.LocalMaps
+import ATG.Tensor.LocalMaps.Strassen
 import ATG.Tensor.ManyCopies
 import ATG.Tensor.ManyCopies.NeverAttained
 import ATG.Tensor.ManyCopies.SphereSets
