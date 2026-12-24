@@ -19,9 +19,12 @@ package resolution. The scaffold has no external package dependencies. Lake
 stores generated files under `.lake/`, which is ignored. On a machine without
 that toolchain installed, elan needs network access to install it.
 
-On this machine, `lake clean && lake build` completed successfully with Lean 4.36.0. The library target includes every `ATG` submodule, including unimported exercises. A temporary, unimported `ATG/Exercises/BuildCheck.lean` containing `def broken : Nat := "wrong"` made `lake build` fail with a type mismatch; it was removed before the clean rebuild. The
-build includes `#print axioms ATG.Fixture.injective_comp`, which reported that
-the theorem does not depend on any axioms. Issue [#6](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/6)
+Locally, `lake clean && lake build` passed with Lean 4.36.0. The library
+target includes every `ATG` submodule, including unimported exercises. A
+temporary, unimported `ATG/Exercises/BuildCheck.lean` containing
+`def broken : Nat := "wrong"` made the build fail with a type mismatch.
+The clean rebuild passed after removing that module. Lean reported no axiom
+dependencies for `ATG.Fixture.injective_comp`. Issue [#6](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/6)
 tracks automated coverage and transitive axiom checks.
 
 ## Upstream evaluation pending
@@ -42,9 +45,7 @@ usable. The upstream dependency and a relevant import have not been built or
 audited; their evaluation remains pending. A direct sandboxed `git ls-remote` attempt was
 blocked by DNS resolution. With network access approved, a temporary Lake package
 requiring the exact Git revision and `lean` subdirectory ran `lake update` for
-45 seconds: it began fetching and checking out OAI, but timed out before
-resolution completed. No import or upstream build was reached, so no complete
-compute or storage requirement can be inferred from this bounded attempt.
-Choose compatible pins and check
-specific declarations, transitive axioms, and proof correspondence before using
-upstream results.
+45 seconds. It fetched the repository and began checkout before reaching the
+time limit. Dependency resolution, a relevant import and the expected
+resource cost still need testing. Check specific declarations, transitive
+axioms and proof correspondence before using upstream results.

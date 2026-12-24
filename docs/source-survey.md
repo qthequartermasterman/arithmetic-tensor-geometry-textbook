@@ -17,6 +17,18 @@ The principal snapshot is OpenAI's repository at commit [`0a7d702ba75db81ba09de7
 
 The [independent reading notes by Bai](https://www.cs.columbia.edu/~baitian/writing/asymptotic-spectrum/2026-12-16-diary-01.html) provide a competing exposition of spectral points and their background; they are not an independent correctness certification of the long arguments. [Euclidean Tensor Geometry and Diversity Theory](https://arxiv.org/abs/2612.34058) is a subsequent preprint offering another perspective; check its version and dependencies before relying on it. The [independent arithmetic survey](https://github.com/bmryggdrasil/goldbach-research/blob/main/literature/classic-survey/digests/openai-2026-arithmetic-tensor-geometry.md) reports selected checks, not a complete proof review. No exhaustive corrections search or comparison with current upstream has been completed.
 
+## Earlier foundations
+
+Strassen's asymptotic spectrum supplies the algebraic setting for the spectral
+axioms. Cite `Strassen1988Spectrum` when introducing this background.
+[Strassen, 1988](https://doi.org/10.1515/crll.1988.384.102).
+
+Bryant and Tupper use normalized mean width of convex hulls to assign a value
+to finite point sets. Their construction is relevant to the geometry of the
+diagonal valuation. Cite `BryantTupper2014Diversities` when introducing that
+geometric quantity and check the normalization in each source.
+[Bryant and Tupper, 2014](https://dmtcs.episciences.org/articles/2080).
+
 ## Verified source locators
 
 The following declaration names and statements were inspected at the pinned
