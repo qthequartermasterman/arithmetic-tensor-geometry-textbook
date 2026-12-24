@@ -93,10 +93,6 @@ Object~\ref{claim:mean-width-segment}, $W(V)\ge|a-b|>0$.
 Let $a$ and $b$ be points of $V$ at distance $D$. Then $W(V)\ge W(\{a,b\})=D$. For the other bound, let $x$ and $y$ be the points
 of $V$ at the ends of a shadow. Then $w_V(\theta)=\langle u_\theta,x-y\rangle\le|x-y|\le D$, and integrating gives
 $W(V)\le\frac\pi2D$.
-
-For three points, Object~\ref{thm:half-perimeter} says that $W$ is half the sum of the three distances if the points are not on a line. The two
-shorter distances then add up to more than $D$, so $W>D$. If the points lie on a line, the hull is a segment of length $D$ and $W=D$.
-Equality holds exactly for points on a line.
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:sum-of-sets}]
@@ -128,8 +124,8 @@ Half the perimeter is $\frac12(3+4+5)=6$. The cost is at least $6n$. The path al
 \objectidentity{sol:hexagon}{ATG.Exercises.MeanWidth.hexagon}
 \solutionfor{ex:hexagon}
 \draftgap{Lean solution and correspondence review pending}{47}
-The perimeter is $6s$, so $W=3s$. The corners lie on a circle of radius $s$, which has mean width $\pi s>3s$. The hexagon lies
-inside the disc, so it had to be smaller.
+The perimeter is $6s$, so $W=3s$. The corners lie on a circle of radius $s$, which has mean width $\pi s>3s$. The hexagon had to be smaller: it lies inside the disc, so each of its shadows is at most $2s$ long, the
+length of the disc's shadow, and we integrate.
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:dent}]
@@ -139,6 +135,28 @@ inside the disc, so it had to be smaller.
 The length is $4+3+4+\sqrt{2^2+2^2}+\sqrt{2^2+1^2}=11+2\sqrt2+\sqrt5>16$. The point $(2,1)$ lies inside the rectangle formed by
 the others, so the mean width is that of the rectangle, $4+3=7$. The tour is not a convex circuit. Its dent makes it
 longer than the perimeter $14$ of the hull, as Object~\ref{claim:tour-bound} allows.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:diameter-equality}]
+\objectidentity{sol:diameter-equality}{ATG.Exercises.MeanWidth.diameter_equality}
+\solutionfor{ex:diameter-equality}
+\draftgap{Lean solution and correspondence review pending}{47}
+Equality holds exactly when the three points lie on a line. If they do, their hull is a segment of length $D$, so $W=D$. If they do not,
+one of the two orders around the triangle is a convex circuit. By Object~\ref{thm:half-perimeter}, $W$ is half the sum of the three
+distances. By the triangle inequality the two other distances add up to more than $D$, so $W>D$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:diagonals-meet}]
+\objectidentity{sol:diagonals-meet}{ATG.Exercises.MeanWidth.diagonals_meet}
+\solutionfor{ex:diagonals-meet}
+\draftgap{Lean solution and correspondence review pending}{47}
+The brackets are $[b,c,d]=4$, $[a,b,d]=6$, $[a,c,d]=4$ and $[a,b,c]=6$. The second line says $4+6=4+6$, so $s=10$. In the first line both sides
+are $(12,12)$, since $4a+6c=(12,12)$ and $4b+6d=(12,0)+(0,12)$. Dividing by $10$ gives the point $(\frac65,\frac65)$. The left side writes it as
+$\frac4{10}a+\frac6{10}c$, a point of the diagonal $ac$. The right side writes it as $\frac4{10}b+\frac6{10}d$, a point of the
+diagonal $bd$.
+
+In every convex quadrilateral the four brackets are positive. So after dividing by $s$, each side is a combination with positive coefficients
+that add up to $1$. The left side is a point between $a$ and $c$, the right side is a point between $b$ and $d$, and the two are equal.
 \end{solution}
 
 \begin{solution}[Exercise~\ref{ex:crossing-order}]
@@ -288,7 +306,9 @@ horizontal axis differs from $\theta$ by $\frac\pi2$, which does not affect this
 \solutionfor{ex:box-triangle}
 \draftgap{Lean solution and correspondence review pending}{47}
 At first the box has width $1$ and height $\frac{\sqrt3}2$, so $B/W=\frac{2+\sqrt3}3$, about $1.24$. After the turn, the width is the longest horizontal shadow of a side, which is
-$\cos\beta$. The height is the longest vertical shadow of a side, which is $\cos(\frac\pi6-\beta)$. Their sum is
+$\cos\beta$. The height is the longest vertical shadow of a side. The sides now make angles $\beta$, $\frac\pi3+\beta$ and
+$\frac{2\pi}3+\beta$ with the horizontal. The one at $\frac\pi3+\beta\le\frac\pi2$ is closest to the vertical, and its vertical shadow is
+$\sin(\frac\pi3+\beta)=\cos(\frac\pi6-\beta)$. Their sum is
 $2\cos\frac\pi{12}\cos(\beta-\frac\pi{12})$. It is largest at $\beta=\frac\pi{12}$, where $B/W=\frac43\cos\frac\pi{12}$, about $1.29$.
 \end{solution}
 

@@ -12,7 +12,8 @@ and the cost of an exact network, and say which step fails for a sum of networks
 
 \paragraph{What we use.} The geometry stands alone. It needs the integral of the cosine
 and dot products in the plane. The last part of Section~\ref{sec:half-perimeter} uses
-the cut inequalities of Chapters~1 and~3 (Object~\ref{cor:ch3-shared-label-cuts}) and two results
+the cut inequalities of Chapters~1 and~3 (Objects~\ref{thm:ch3-cut-bound}
+and~\ref{cor:ch3-shared-label-cuts}). It also mentions the networks of Chapter~4 and two results
 of Chapter~5 on sums of networks.
 \draftgap{Chapter 5 is still in review, so its results are named here by stable ID without links}{47}
 
@@ -41,8 +42,9 @@ dashed box.}
 \section{Measuring a shadow}
 \label{sec:shadows}
 
-Hold a triangle in the sunlight above a straight wall. Its shadow is an interval. Turn
-the sun, and the length of the shadow changes. A thin triangle can have a very short
+Let parallel rays of light in the plane fall on a straight line, at right angles to it. A triangle
+in their way casts a shadow on the line, and the shadow is an interval. Turn the line and the
+light together, and the length of the shadow changes. A thin triangle can have a very short
 shadow from one side and a long one from another. No single direction tells us how large
 the triangle is, so we shall use them all.
 
@@ -50,7 +52,9 @@ the triangle is, so we shall use them all.
 
 For an angle $\theta$ let $u_\theta=(\cos\theta,\sin\theta)$. The shadow of a point $x$
 on a line with this direction is at position
-$\langle u_\theta,x\rangle=x_1\cos\theta+x_2\sin\theta$.
+$\langle u_\theta,x\rangle=x_1\cos\theta+x_2\sin\theta$. The \emph{shadow} of a set $K$ in the
+direction $\theta$ is the set of the positions of its points. When $K$ is finite, we measure
+from the smallest position to the largest, as if the gaps were filled.
 
 \begin{bookobject}[Shadow length]
 \objectidentity{def:shadow-length}{ATG.Geometry.MeanWidth.width}
@@ -118,7 +122,15 @@ $[-\frac\pi2,\frac\pi2]$ the cosine is not negative, and its integral is
 $\sin\frac\pi2-\sin(-\frac\pi2)=2$.
 \end{proof}
 
-The answer does not depend on the direction of $x$, as it should not. If we divide by
+\begin{review}{averages by integration}
+If a quantity $f(\theta)$ depends on an angle, its average over $0\le\theta\le\pi$ is
+$\frac1\pi\int_0^\pi f(\theta)\,d\theta$. Averages respect sums and inequalities. If
+$f(\theta)\le g(\theta)$ for every $\theta$, then $\int_0^\pi f\le\int_0^\pi g$. We use
+this repeatedly. We prove something about each direction, where everything happens on a
+line, and then integrate.
+\end{review}
+
+The integral in Object~\ref{lem:segment-shadows} does not depend on the direction of $x$, as it should not. If we divide by
 $2$, a segment gets its own length. That fixes the scale.
 
 \begin{bookobject}[Mean width]
@@ -134,6 +146,11 @@ The integral exists because $w_V$ is continuous: it is a maximum of finitely man
 continuous functions minus a minimum. The plain average of $w_V$ is
 $\frac1\pi\int_0^\pi w_V$, so $W(V)$ is $\frac\pi2$ times the average shadow. The factor
 is chosen to make the next two statements true.
+
+\emph{A warning about names.} Many books call the plain average the mean width. Ours is
+$\frac\pi2$ times that number, scaled so that a segment has its own length. For the unit
+triangle the plain average is $\frac3\pi$, and our mean width will be $\frac32$. Check the
+definition before you compare a formula from another source.
 \begin{bookobject}[Mean width of a segment]
 \objectidentity{claim:mean-width-segment}{ATG.Geometry.MeanWidth.meanWidth_pair}
 For two points $a$ and $b$, $W(\{a,b\})=|a-b|$.
@@ -146,14 +163,6 @@ Use Object~\ref{lem:segment-shadows} with $x=a-b$.
 A single point has mean width $0$.
 \end{proseassertion}
 
-\begin{review}{averages by integration}
-If a quantity $f(\theta)$ depends on an angle, its average over $0\le\theta\le\pi$ is
-$\frac1\pi\int_0^\pi f(\theta)\,d\theta$. Averages respect sums and inequalities. If
-$f(\theta)\le g(\theta)$ for every $\theta$, then $\int_0^\pi f\le\int_0^\pi g$. We use
-this repeatedly. We prove something about each direction, where everything happens on a
-line, and then integrate.
-\end{review}
-
 \begin{bookobject}[Smaller sets have smaller mean width]
 \objectidentity{claim:mean-width-hull}{ATG.Geometry.MeanWidth.meanWidth_le_of_subset_hull}
 If every point of $V$ lies in the convex hull of $V'$, then $W(V)\le W(V')$.
@@ -165,12 +174,18 @@ Object~\ref{claim:shadow-of-hull} it is at most $w_{V'}(\theta)$ long. Integrate
 So $W$ depends only on the convex hull. A person standing inside the triangle of the
 others does not change it.
 
-\paragraph{Try the triangle by hand.} Take the triangle with sides of length one. At
-every angle, its shadow is as long as the longest shadow of a side, because the two
-points at the ends of the shadow are joined by a side. The sides point in directions
-that differ by $\frac\pi3$. So the angles divide into three intervals of length
-$\frac\pi3$. On each of them one side wins, and the shadow has length $\cos\varphi$, where
-$\varphi$ runs from $-\frac\pi6$ to $\frac\pi6$. Therefore
+\paragraph{Try the triangle by hand.} Take the triangle with sides of length one, and fix a
+direction $u_\theta$. The two ends of the shadow come from two corners, and these are joined by a
+side. So the shadow of the triangle is as long as the longest shadow of a side. If a side and
+$u_\theta$ form an angle $\varphi$ with $|\varphi|\le\frac\pi2$, the shadow of that side has
+length $\cos\varphi$, because the side has length one. This is largest for the side closest in
+direction to $u_\theta$.
+
+Which side is that? Directions of lines repeat after $\pi$, and the three sides have
+directions $\frac\pi3$ apart. So they divide the half turn into three equal intervals of
+length $\frac\pi3$, each centered at the direction of one side. While $\theta$ is in such an
+interval, its side is the closest, and the angle $\varphi$ runs from $-\frac\pi6$ to
+$\frac\pi6$. Each interval contributes the same integral, and therefore
 \[
  W=\frac12\cdot3\int_{-\pi/6}^{\pi/6}\cos\varphi\,d\varphi
   =\frac32\Bigl(\sin\frac\pi6-\sin\bigl(-\frac\pi6\bigr)\Bigr)=\frac32 .
@@ -239,7 +254,8 @@ Every point is multiplied by a number $c\ge0$.
 \begin{exercise}
 \objectidentity{ex:disc-width}{ATG.Exercises.MeanWidth.disc_width}
 \draftgap{Lean solution pending}{47}
-(Difficulty 2.) Use the same definition for a disc of radius $r$. What is its mean width, and
+(Difficulty 2.) The definition of $W$ also makes sense for a disc of radius $r$, if $w(\theta)$ is the length of its
+shadow. What is its mean width, and
 how is it related to the circumference?
 \end{exercise}
 
@@ -253,8 +269,7 @@ how is it related to the circumference?
 \objectidentity{ex:diameter-bounds}{ATG.Exercises.MeanWidth.diameter_bounds}
 \draftgap{Lean solution pending}{47}
 (Difficulty 3.) Let $D$ be the largest distance between two points of $V$. Show that
-$D\le W(V)\le\frac\pi2D$. For which sets does equality hold on the left when $V$ has three
-points?
+$D\le W(V)\le\frac\pi2D$.
 \end{exercise}
 
 \begin{exercise}
@@ -318,7 +333,8 @@ A closed tour $v_0,\dots,v_{n-1}$ is a \emph{convex circuit} if $[v_i,v_j,v_k]>0
 $0\le i<j<k\le n-1$.
 \end{bookobject}
 
-For $n\ge3$ this lists the corners of a convex polygon counterclockwise. The definition
+For $n\ge3$ this is our precise meaning of ``a convex polygon with its corners listed
+counterclockwise''. The definition
 asks for a left turn at \emph{every} three corners in order, not only at three
 consecutive ones. Otherwise a path that winds around twice, such as a five-pointed star,
 would qualify.
@@ -335,16 +351,29 @@ positive. Let $f$ be a linear function and $M$ a number with $f(a)\le M$, $f(c)\
 $f(d)>M$. Then $f(b)\le M$.
 \end{bookobject}
 \begin{proof}
-The idea is that the diagonals $ac$ and $bd$ of the quadrilateral meet. At the meeting
-point $f$ is at most $M$, because the point lies between $a$ and $c$. It cannot also be
-more than $M$ all along $bd$. In formulas, expanding both sides gives
+The picture is that the diagonals $ac$ and $bd$ of the quadrilateral cross. At the crossing
+point $f$ is at most $M$, because the point lies between $a$ and $c$. If $f$ were more than $M$ at
+both $b$ and $d$, it would be more than $M$ there. The proof turns this picture into an identity,
+and it uses only that the four brackets are positive. The identity is
 \begin{align*}
- [b,c,d]\,f(a)+[a,b,d]\,f(c)&=[a,c,d]\,f(b)+[a,b,c]\,f(d),\\
+ [b,c,d]\,a+[a,b,d]\,c&=[a,c,d]\,b+[a,b,c]\,d,\\
  [b,c,d]+[a,b,d]&=[a,c,d]+[a,b,c].
 \end{align*}
-Call the number in the second line $s$. Dividing the first line by $s$ writes the value of $f$
-at the meeting point in two ways. If $f(b)>M$, the right side of the first line is more than
-$sM$. The left side is at most $sM$, a contradiction.
+To check it, start with $a=0$ and write $\det(x,y)=x_1y_2-x_2y_1$. Then
+$[a,x,y]=\det(x,y)$, and $[b,c,d]=\det(c,d)-\det(b,d)+\det(b,c)$ by expanding, which is the second
+line. The first line says
+\[
+ \det(b,d)\,c=\det(c,d)\,b+\det(b,c)\,d ,
+\]
+and multiplying out the two coordinates confirms it. In general, translate all four points so
+that $a$ moves to $0$. The brackets do not change. By the second line, both sides of the first line
+change by the same vector.
+
+Now let $s$ be the number in the second line. It is positive. Apply $f$ to the first line:
+\[
+ [b,c,d]\,f(a)+[a,b,d]\,f(c)=[a,c,d]\,f(b)+[a,b,c]\,f(d).
+\]
+The left side is at most $sM$. If $f(b)>M$, the right side is more than $sM$, a contradiction.
 \end{proof}
 
 \begin{figure}[ht]
@@ -392,7 +421,8 @@ one. So $S_{m+1}=S_m\le2R_m\le2R_{m+1}$.
 
 \emph{Case 2: $f(z)$ is larger than $M=\max(f(v_0),f(v_m))$.} The sum grows by
 $2(f(z)-M)$. We claim that $M$ was the largest value so far. For $0<j<m$, apply
-Object~\ref{lem:no-alternation} to $v_0,v_j,v_m,z$ in this order. It gives $f(v_j)\le M$. So
+Object~\ref{lem:no-alternation} to $v_0,v_j,v_m,z$. These corners appear in this order on the
+circuit, so all four brackets are positive. The lemma gives $f(v_j)\le M$. So
 the largest value grows from $M$ to $f(z)$, and the smallest does not change. Hence
 $R_{m+1}=R_m+f(z)-M$ and $S_{m+1}=S_m+2(f(z)-M)\le2R_{m+1}$.
 
@@ -469,18 +499,19 @@ inside a small square can be as long as we like.
 
 We return to the networks. Draw a line across the triangle that misses the corners. It
 separates one person from the other two, so it is a cut. By Chapter~1, the wires it crosses
-must carry at least $\log_2q$ bits. Every line gives such an inequality. We now average them
-all, just as we averaged shadows.
+must carry at least $\log_2q$ bits. Every line gives such an inequality. We now integrate them
+all, just as we integrated shadows.
 
-Suppose that sites stand at points of the plane and that a wire $e$ runs straight from $a_e$
-to $b_e$. Let $c_e\ge0$ be its capacity. For a wire of dimension $d_e$ this is $\log_2d_e$. The
+The sites of the network are points of the plane. The people stand at the points of a set $V$ of
+sites. There may be other sites, which we call \emph{relays}: they pass information on, but nobody
+there needs the label. A wire $e$ runs straight from the site $a_e$ to the site $b_e$. Let $c_e\ge0$ be its capacity. For a wire of dimension $d_e$ this is $\log_2d_e$. The
 cost of the network is $\sum_ec_e|a_e-b_e|$. We say that a set $C$ of sites \emph{cuts} the
 wire $e$ if exactly one of its ends is in $C$.
 
 \begin{bookobject}[Averaging the cuts: arranged for this book]
 \objectidentity{thm:averaging-cuts}{ATG.Geometry.MeanWidth.meanWidth_mul_le_cost}
-Let $V$ be a finite nonempty set of points and $L$ a number. Suppose that, for every set $C$
-that contains at least one point of $V$ but not all of them, the wires cut by $C$ have total
+Let $V$ be a finite nonempty set of sites and $L$ a number. Suppose that, for every set $C$ of
+sites that contains at least one point of $V$ but not all of them, the wires cut by $C$ have total
 capacity at least $L$. Then
 \[
  \sum_ec_e\,|a_e-b_e|\ \ge\ L\cdot W(V).
@@ -488,8 +519,9 @@ capacity at least $L$. Then
 \end{bookobject}
 \begin{proof}
 Fix a direction and let $f(x)=\langle u_\theta,x\rangle$. Let $p$ be a number with
-$\min_Vf\le p<\max_Vf$, and let $C_p$ be the set of points $x$ with $f(x)\le p$. It contains the
-point of $V$ where $f$ is smallest but not the one where $f$ is largest. So the wires cut by $C_p$
+$\min_Vf\le p<\max_Vf$, and let $C_p$ be the set of all sites $x$ with $f(x)\le p$, relays
+included. It contains the point of $V$ where $f$ is smallest but not the one where $f$ is
+largest. So the assumption applies to it, and the wires cut by $C_p$
 have capacity at least $L$.
 
 Integrate this inequality over all such $p$. The left side gives $L\,w_V(\theta)$. On the right, a
@@ -505,14 +537,20 @@ Object~\ref{lem:segment-shadows} the right side becomes $2\sum_ec_e|a_e-b_e|$.
 
 For an exact network that shares $q$ labels among the people at $V$, the cut bound supplies the
 assumption with $L=\log_2q$. Chapter~1 proves it for the triangle. For every
-network it is Object~\ref{cor:ch3-shared-label-cuts}, once we take logarithms.
+network in which all sites hold the label, it is Object~\ref{cor:ch3-shared-label-cuts}, once we take
+logarithms. A network with relays needs one more remark, because a relay holds no label: its output index has only one
+value. Let $C$ contain some of the people but not all. In the flattening for $C$, keep the $q$ rows in
+which the people in $C$ hold equal labels and the $q$ columns in which the others do. The relays
+offer no choice, so this is again a $q\times q$ identity matrix. By Object~\ref{thm:ch3-cut-bound}, the
+wires cut by $C$ have dimensions whose product is at least $q$.
 \begin{proseassertion}
 \objectidentity{claim:exact-network-cost}{ATG.Geometry.MeanWidth.exact_network_cost}
 So such a network costs at least $W(V)\log_2q$.
 \draftgap{The Lean proof waits for that of the cut bound for general networks in Chapter 3}{47}
 \end{proseassertion}
-For the unit triangle this is $\frac32\log_2q$, and we have found the meaning of the number. It is
-the average, over all lines, of what the cuts demand.
+For the unit triangle this is $\frac32\log_2q$, and we have found the meaning of the number. Every
+line that separates the people demands one bit of capacity per shared bit, and $\frac32$ adds up these
+demands over all lines, with the scale of Object~\ref{def:mean-width}.
 
 \paragraph{Where this stops.} The argument needs one network that satisfies all the cut
 inequalities. For a sum of networks, a cut bounds the total over the summands. So it forces only some
@@ -526,7 +564,25 @@ functional (\texttt{cor:three-halves-sum}). For other arrangements of points we 
 \subsection*{A model for prices}
 
 Which rules should such a price obey? Write $\delta(V)$ for the price per bit of a label shared at
-$V$. Chapter~7 works with five rules. Mean width satisfies them all.
+$V$. Chapter~7 works with five rules. Networks suggest each of them.
+\begin{enumerate}
+\item \emph{Fewer people cost no more.} A label shared at $V'$ is also shared at every smaller set
+$V$.
+\item \emph{Two people need one straight wire}, which carries one bit per shared bit.
+\item \emph{A common point joins two sets.} Share a label at $V$ and another at $V'$. A person who
+belongs to both sets can combine the two into a label for $V\cup V'$. The rule asks for more. When the
+sets have several common points, these have been paid for twice, and the rule gives back
+the price of sharing among them.
+\item \emph{Moving everyone gradually has no surprises.} Keep one network and move all its sites along
+straight lines. The length of each wire at time $t$ is at most the matching mixture of its
+lengths at the start and at the end. The rule asks the same of the best price, although the best
+network may change on the way.
+\item \emph{Three people need at most half the perimeter.} For the unit triangle, the networks of Chapter~4 come
+as close to $\frac32$ as we like (Object~\ref{thm:triangle-rate}).
+\end{enumerate}
+These are reasons to hope for the rules, not proofs. In rules 3 and 4 the step from networks to
+prices needs an argument, which Chapter~7 takes up. Here we check only that mean width satisfies
+all five.
 
 \begin{bookobject}[Mean width obeys the rules for prices]
 \objectidentity{prop:mean-width-rules}{ATG.Geometry.MeanWidth.meanWidth_isLabelPrice}
@@ -563,7 +619,9 @@ consistent, because at least one $\delta$ satisfies them. It does \emph{not} sho
 tensors obey them. That is a separate claim about tensors, which needs its own proof. It also does
 not say that $W$ is the only $\delta$ with these properties. Chapter~7 takes up that question.
 
-\paragraph{Another way to average.} In higher dimensions there is a convenient substitute for the
+\paragraph{Another way to average.} The paper behind Chapter~7 averages over directions in a
+different way~\cite{OpenAI2026Euclidean}. A reader who opens it will meet the factor $\sqrt{2\pi}$, so we show
+that the two averages agree in the plane. The other way also makes sense in higher dimensions, where a direction is no longer given by one
 angle. Choose a vector $g=(g_1,g_2)$ whose coordinates are independent standard normal random
 variables, and look in the direction of $g$.
 \begin{proseassertion}
@@ -596,6 +654,9 @@ cost bound $W(V)\log_2q$ for exact networks. The argument breaks down for sums. 
 the rules that Chapter~7 will assume of a price.
 
 \begin{sectionexercises}
+Difficulty runs from 1 (direct practice) to 5 (extended challenge). Solutions are in
+Appendix~\ref{ch:mean-width-solutions}.
+
 \begin{exercise}
 \objectidentity{ex:right-triangle}{ATG.Exercises.MeanWidth.right_triangle}
 \draftgap{Lean solution pending}{47}
@@ -616,6 +677,21 @@ that of the circle through its corners, using Exercise~\ref{ex:disc-width}.
 \draftgap{Lean solution pending}{47}
 (Difficulty 2.) Consider the tour $(0,0),(4,0),(4,3),(0,3),(2,1)$ and back to $(0,0)$. Find its length and the
 mean width of its points. Why is half the length not the mean width?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:diameter-equality}{ATG.Exercises.MeanWidth.diameter_equality}
+\draftgap{Lean solution pending}{47}
+(Difficulty 2.) Exercise~\ref{ex:diameter-bounds} shows that $W(V)$ is at least the largest distance $D$ between two points of
+$V$. For which sets $V$ of three points does $W(V)=D$ hold?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:diagonals-meet}{ATG.Exercises.MeanWidth.diagonals_meet}
+\draftgap{Lean solution pending}{47}
+(Difficulty 2.) Let $a=(0,0)$, $b=(3,0)$, $c=(2,2)$ and $d=(0,2)$. Compute the four brackets in
+Object~\ref{lem:no-alternation} and check both lines of the identity in its proof. Then divide the first line by the number $s$ in the second. Which point
+do you get, and why does it lie on both diagonals? Explain why this works for every convex quadrilateral.
 \end{exercise}
 
 \begin{exercise}
@@ -662,7 +738,8 @@ between $\pi m$ and $\pi M$.
 \objectidentity{ex:relay-star}{ATG.Exercises.MeanWidth.relay_star}
 \draftgap{Lean solution pending}{47}
 (Difficulty 2.) Put a relay at the center of the unit triangle and join it to each corner by a wire that
-carries $n$ bits. Check that every cut allows $n$ shared bits. Compare the cost with the path and with
+carries $n$ bits. Check that every set $C$ of sites that contains some but not all of the corners cuts
+wires of total capacity at least $n$. Compare the cost with the path and with
 the bound of Object~\ref{thm:averaging-cuts}.
 \end{exercise}
 
@@ -687,8 +764,8 @@ does not show that some network costs at least $\frac32n$. Compare Chapter~5, \t
 \begin{exercise}
 \objectidentity{ex:two-diagonals}{ATG.Exercises.MeanWidth.two_diagonals}
 \draftgap{Lean solution pending}{47}
-(Difficulty 4.) Show that the lengths of the two diagonals of a convex quadrilateral add up to at least half
-its perimeter and at most its perimeter. \emph{Hint.} Compare shadows in one direction, and use
+(Difficulty 4.) Use shadows to show that the lengths of the two diagonals of a convex quadrilateral add up to at least half
+its perimeter and at most its perimeter. Do not use the triangle inequality for lengths. \emph{Hint.} Compare shadows in one direction, and use
 Object~\ref{lem:up-and-down} when the largest and smallest positions are at neighboring corners.
 \end{exercise}
 \end{sectionexercises}
@@ -733,11 +810,19 @@ Object~\ref{claim:shadow-of-hull} this shadow is an interval of length $w_V(\the
 By Object~\ref{thm:half-perimeter}, the measure of the lines that meet a convex polygon is its perimeter.
 Crofton proved this for every convex boundary, with this measure~\cite[Article~4, pp.~184--185]{Crofton1868}. This
 settles the question about the stick.
-\begin{proseassertion}
+A \emph{random line} that meets a polygon is chosen with probability proportional to this measure. The
+lines through one given point have measure zero, because for each $\theta$ they have only one value
+of $p$. So we may ignore the lines through a corner.
+\begin{bookobject}[The share of random lines]
 \objectidentity{claim:share-of-lines}{ATG.Geometry.MeanWidth.share_of_lines}
-If one convex polygon lies inside another, then among the lines that meet the outer one the share that also
-meets the inner one is the ratio of their perimeters.
-\end{proseassertion}
+Let one convex polygon lie inside another, and let the outer one have at least two different corners. Among the lines
+that meet the outer polygon, the share that also meets the inner one is the ratio of the inner perimeter to the outer one.
+\end{bookobject}
+\begin{proof}
+A line that meets the inner polygon also meets the outer one. So the lines that meet both are the
+lines that meet the inner one, and their measure is its perimeter. The lines that meet the outer
+polygon have its perimeter as their measure. That is not zero, because the polygon has two different corners.
+\end{proof}
 The shape and the position of the inner polygon do not matter. For a segment, the perimeter is
 twice the length.
 \begin{proseassertion}
@@ -761,8 +846,8 @@ The path may bend as much as it likes.
 On a chip, wires run horizontally and vertically. Suppose that a set $V$ of pins has to be connected. Before the
 wires are drawn, a designer wants a quick estimate of their length. A common choice is half the
 perimeter of the \emph{bounding box}, the smallest rectangle with horizontal and vertical sides that
-contains $V$. Caldwell and his coauthors call it the typical choice for programs that improve a placement step by
-step, and note that it gives the exact shortest length for two and three pins~\cite[Section~1]{CaldwellEtAl1998}.
+contains $V$. To \emph{place} the components of a chip is to choose their positions. Caldwell and his coauthors call
+this estimate the typical choice for programs that improve a placement step by step, and note that it gives the exact shortest length for two and three pins~\cite[Section~1]{CaldwellEtAl1998}.
 
 \begin{bookobject}[Half the perimeter of the bounding box]
 \objectidentity{def:bounding-box}{ATG.Geometry.MeanWidth.boxHalfPerimeter}
@@ -825,6 +910,9 @@ counting how often random lines cross a path estimates its length. Half the peri
 of them. It is at least the mean width and at most $\sqrt2$ times as large.
 
 \begin{sectionexercises}
+Difficulty runs from 1 (direct practice) to 5 (extended challenge). Solutions are in
+Appendix~\ref{ch:mean-width-solutions}.
+
 \begin{exercise}
 \objectidentity{ex:lines-meet-rectangle}{ATG.Exercises.MeanWidth.lines_meet_rectangle}
 \draftgap{Lean solution pending}{47}
@@ -911,8 +999,8 @@ connect them have total length at least $3$, and that $3$ is enough.
 
 \paragraph{Chapter summary.} The mean width is the average shadow, scaled to give a segment its
 length. For a convex polygon it is half the perimeter, because every linear function goes up once and down
-once around it. That explains the number $\frac32$ for the unit triangle: it is what the cuts demand on average over
-all lines. For exact networks this gives a cost bound for every arrangement of points in the plane. For
+once around it. That explains the number $\frac32$ for the unit triangle: it adds up what the cuts demand over all
+lines. For exact networks this gives a cost bound for every arrangement of points in the plane. For
 sums of networks the argument fails, because no single summand has to satisfy all the cuts. In Chapter~7 the rules for prices will force the price to equal the mean width.
 
 \paragraph{History.} The use of random lines to measure curves was studied by Crofton in 1868~\cite{Crofton1868}. The paper traces the subject back to a question
@@ -923,7 +1011,8 @@ title ``Integral Geometry''~\cite[Preface]{Santalo2004}.
 \paragraph{Further reading.} Articles 1 to 4 of Crofton's paper~\cite{Crofton1868} can be read with what this chapter
 provides. Santal\'o's book~\cite{Santalo2004} builds geometry on measures that do not change under motions. Schneider's
 book~\cite{Schneider2013} treats convex sets in every dimension, and the book by Kahng, Lienig, Markov and
-Hu~\cite{KahngLienigMarkovHu2011} is an introduction to chip design.
+Hu~\cite{KahngLienigMarkovHu2011} is an introduction to chip design. When you read about mean width elsewhere, remember that it usually means the plain
+average of the shadows. For a convex polygon that is the perimeter divided by $\pi$, not by $2$.
 \draftgap{The books by Schneider and by Kahng et al. were not accessible, so no section is given. Only the preface of Santal\'o's book was read}{47}
 
 \paragraph{Project: a length from random lines.} Write a short program that draws random lines through a square, with

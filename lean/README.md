@@ -120,8 +120,9 @@ redistribution.
 
 `ATG.Geometry.GaussianWidth` adapts three proofs from that revision. Its header
 names the source files and the changes. The upstream license text is in
-[`licenses/openai-math-LICENSE`](licenses/openai-math-LICENSE). No other module copies
-upstream material.
+[`licenses/openai-math-LICENSE`](licenses/openai-math-LICENSE). In
+`ATG.Tensor.ManyCopies.SphereSets`, the short lemma `eq_of_natCast_eq` is adapted
+from the same revision. No other module copies upstream material.
 
 The upstream [Lake configuration](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/lakefile.lean)
 sets a fixed Lean 4.34.1 toolchain and declares dependencies for its whole
@@ -343,18 +344,6 @@ theorem assumes a price for each finite set of points that satisfies the five
 rules in `IsLabelPrice`. It does not prove that tensors have such prices. The
 companion does not yet connect these rules to tensors.
 
-## Mean width
-
-`ATG.Geometry.MeanWidth` supports the chapter on perimeter and mean width.
-`meanWidth_eq_half_perimeter` covers every convex polygon. It includes a segment,
-whose perimeter counts it twice, and a point. `meanWidth_isLabelPrice` shows that
-the five rules in `IsLabelPrice` are consistent, because mean width satisfies them.
-It says nothing about prices of tensors. `meanWidth_mul_le_cost` averages cut
-inequalities over all lines. The last part covers random lines and bounding boxes.
-
-`ATG.Geometry.GaussianWidth` shows that, for the corners of a convex polygon,
-Gaussian directions give the same number.
-
 | Step | Declaration |
 | --- | --- |
 | Points inside the convex hull are free | `price_le_of_subset_hull` |
@@ -371,6 +360,38 @@ The paper uses the mirror image for triangles and reaches other shapes by
 approximation. Here it is applied to the polygon itself, which avoids the
 approximation lemma in the plane. `IsConvexPolygon` takes at least three corners
 in counterclockwise order, with no three on a line.
+
+## Mean width
+
+`ATG.Geometry.MeanWidth` supports the chapter on perimeter and mean width
+([#47](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/47)).
+`meanWidth_eq_half_perimeter` covers every convex polygon. It includes a segment,
+whose perimeter counts it twice, and a point. `meanWidth_isLabelPrice` shows that
+the five rules in `IsLabelPrice` are consistent, because mean width satisfies them.
+It says nothing about prices of tensors. All names below are in the namespace
+`ATG.Geometry.MeanWidth` unless another is given.
+
+| Stable ID and step | Declarations |
+| --- | --- |
+| `def:shadow-length`, `claim:shadow-of-hull` | `width`, `coord_image_hull` |
+| `lem:segment-shadows` | `integral_abs_coord` |
+| `def:mean-width`, for two points, one point and a smaller set | `meanWidth`, `meanWidth_pair`, `meanWidth_singleton`, `meanWidth_le_of_subset_hull` |
+| `lem:tour-shadows`, `claim:tour-bound` | `two_extent_le_steps`, `meanWidth_le_half_tour` |
+| `def:convex-circuit`, `lem:no-alternation` | `IsConvexCircuit`, `PlanarPrice.no_alternation` |
+| `lem:up-and-down`: add one corner at a time | `PlanarPrice.variation_le`, `steps_eq_two_extent` |
+| `thm:half-perimeter`: integrate over directions | `integral_steps`, `meanWidth_eq_half_perimeter` |
+| `example:unit-triangle-width`, `example:rectangle-width` | `meanWidth_unit_triangle`, `meanWidth_rectangle` |
+| `claim:perimeter-shortest`, `claim:perimeter-monotone` | `perimeter_le_tour`, `perimeter_mono` |
+| `thm:averaging-cuts`: one direction, then all | `width_mul_le`, `meanWidth_mul_le_cost` |
+| `prop:mean-width-rules` | `width_submod`, `width_convex`, `meanWidth_isLabelPrice` |
+| `claim:gaussian-width` | `GaussianWidth.gaussianWidth_eq_meanWidth` |
+| `def:lines-meeting`, `thm:lines-meeting-hull`, `claim:lines-meeting-segment`, `claim:crossings-path` | `linesMeeting`, `linesMeeting_hull`, `linesMeeting_segment`, `crossings_path` |
+| `claim:share-of-lines`: lines that meet both polygons | `linesMeetingBoth`, `linesMeetingBoth_of_subset`, `share_of_lines` |
+| `def:bounding-box`, `prop:box-above`, `prop:box-below` | `boxHalfPerimeter`, `meanWidth_le_box`, `box_le_mirrored`, `box_le_sqrt_two_mul` |
+| `claim:box-rectangle`, `claim:box-diagonal` | `box_rectangle`, `box_diagonal` |
+
+`claim:exact-network-cost`, `claim:lines-invariant` and the exercises are not
+formalized yet.
 
 ## Rank under a small error
 

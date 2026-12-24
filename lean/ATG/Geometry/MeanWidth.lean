@@ -257,7 +257,7 @@ theorem integral_steps (v : ℕ → Plane) (n : ℕ) :
   simp only [← map_sub, integral_abs_coord, dist_eq_norm]
 
 /-- A closed tour is at least twice as long as the mean width of its stops. -/
-theorem meanWidth_le_half_tour (v : ℕ → Plane) {n : ℕ} (hn : 0 < n) (closed : v n = v 0) :
+theorem meanWidth_stops_le_half_tour (v : ℕ → Plane) {n : ℕ} (hn : 0 < n) (closed : v n = v 0) :
     meanWidth ((range n).image v) ≤ (∑ i ∈ range n, dist (v i) (v (i + 1))) / 2 := by
   have h := integral_mono (continuous_const.mul (continuous_width _))
     (continuous_finsetSum _ fun i _ => continuous_step (v i) (v (i + 1)))
@@ -265,6 +265,13 @@ theorem meanWidth_le_half_tour (v : ℕ → Plane) {n : ℕ} (hn : 0 < n) (close
   simp only [Pi.mul_apply] at h
   rw [integral_steps, intervalIntegral.integral_const_mul] at h
   rw [meanWidth]; linarith
+
+/-- A closed tour that visits every point of `V`, and perhaps others, is at least twice as
+long as the mean width of `V`. -/
+theorem meanWidth_le_half_tour {V : Finset Plane} (hV : V.Nonempty) (v : ℕ → Plane) {n : ℕ}
+    (hn : 0 < n) (closed : v n = v 0) (visits : V ⊆ (range n).image v) :
+    meanWidth V ≤ (∑ i ∈ range n, dist (v i) (v (i + 1))) / 2 :=
+  (meanWidth_mono hV visits).trans (meanWidth_stops_le_half_tour v hn closed)
 
 /-- **Mean width is half the perimeter**, for convex polygons, segments counted twice,
 and points. -/
@@ -274,8 +281,8 @@ theorem meanWidth_eq_half_perimeter {v : ℕ → Plane} {n : ℕ} (hv : IsConvex
   simp only [steps_eq_two_extent hv, intervalIntegral.integral_const_mul] at h
   simp only [meanWidth, width]; linarith
 
-/-- The unit triangle has mean width `3 / 2`. -/
-theorem meanWidth_unit_triangle {a b c : Plane} (left : 0 < turn a b c) (hab : dist a b = 1)
+/-- The unit triangle, with its corners listed counterclockwise. -/
+theorem meanWidth_unit_triangle_of_left {a b c : Plane} (left : 0 < turn a b c) (hab : dist a b = 1)
     (hbc : dist b c = 1) (hca : dist c a = 1) : meanWidth {a, b, c} = 3 / 2 := by
   let v : ℕ → Plane := fun i => ![a, b, c] (Fin.ofNat 3 i)
   have hv : IsConvexCircuit v 3 := by
@@ -289,6 +296,32 @@ theorem meanWidth_unit_triangle {a b c : Plane} (left : 0 < turn a b c) (hab : d
   rw [corners] at h
   rw [h]
   simp [sum_range_succ, v, Fin.ofNat, hab, hbc, hca]; norm_num
+
+/-- The unit triangle has mean width `3 / 2`. -/
+theorem meanWidth_unit_triangle {a b c : Plane} (hab : dist a b = 1) (hbc : dist b c = 1)
+    (hca : dist c a = 1) : meanWidth {a, b, c} = 3 / 2 := by
+  have square : ∀ {x y : Plane}, dist x y = 1 → (x 0 - y 0) ^ 2 + (x 1 - y 1) ^ 2 = 1 := by
+    intro x y h
+    have := EuclideanSpace.dist_sq_eq x y
+    rw [h, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs] at this
+    linarith
+  have h1 := square hab
+  have h2 := square hbc
+  have h3 := square hca
+  have dot : (b 0 - a 0) * (c 0 - a 0) + (b 1 - a 1) * (c 1 - a 1) = 1 / 2 := by linarith
+  have area : turn a b c ^ 2 = 3 / 4 := by
+    have lagrange : turn a b c ^ 2 + ((b 0 - a 0) * (c 0 - a 0) + (b 1 - a 1) * (c 1 - a 1)) ^ 2 =
+        ((a 0 - b 0) ^ 2 + (a 1 - b 1) ^ 2) * ((c 0 - a 0) ^ 2 + (c 1 - a 1) ^ 2) := by
+      rw [turn]; ring
+    rw [dot, h1, h3] at lagrange
+    linarith
+  rcases lt_trichotomy (turn a b c) 0 with h | h | h
+  · have left : 0 < turn a c b := by rw [turn] at h ⊢; linarith
+    rw [pair_comm b c]
+    exact meanWidth_unit_triangle_of_left left (by rwa [dist_comm]) (by rwa [dist_comm])
+      (by rwa [dist_comm])
+  · rw [h] at area; norm_num at area
+  · exact meanWidth_unit_triangle_of_left h hab hbc hca
 
 /-- A rectangle with sides `a` and `b` has mean width `a + b`. -/
 theorem meanWidth_rectangle {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
@@ -345,9 +378,9 @@ theorem perimeter_mono {v w : ℕ → Plane} {n m : ℕ} (hv : IsConvexCircuit v
 theorem perimeter_le_tour {v w : ℕ → Plane} {n m : ℕ} (hv : IsConvexCircuit v n) (hm : 0 < m)
     (closed : w m = w 0) (visits : (range n).image v ⊆ (range m).image w) :
     ∑ i ∈ range n, dist (v i) (v (i + 1)) ≤ ∑ i ∈ range m, dist (w i) (w (i + 1)) := by
-  have h1 := meanWidth_mono ⟨v 0, mem_image_of_mem _ (mem_range.mpr hv.pos)⟩ visits
-  have h2 := meanWidth_le_half_tour w hm closed
-  rw [meanWidth_eq_half_perimeter hv] at h1
+  have h := meanWidth_le_half_tour ⟨v 0, mem_image_of_mem _ (mem_range.mpr hv.pos)⟩ w hm closed
+    visits
+  rw [meanWidth_eq_half_perimeter hv] at h
   linarith
 
 /-! ### Averaging the cut bound over all lines -/
@@ -480,7 +513,6 @@ theorem meanWidth_isLabelPrice : IsLabelPrice meanWidth where
   triangle := by
     intro a b c
     let v : ℕ → Plane := fun i => ![a, b, c] (Fin.ofNat 3 i)
-    have h := meanWidth_le_half_tour v (n := 3) (by norm_num) rfl
     have corners : ({a, b, c} : Finset Plane) ⊆ (range 3).image v := by
       intro p hp
       simp only [mem_insert, mem_singleton] at hp
@@ -488,7 +520,7 @@ theorem meanWidth_isLabelPrice : IsLabelPrice meanWidth where
       · exact mem_image.mpr ⟨0, by simp, rfl⟩
       · exact mem_image.mpr ⟨1, by simp, rfl⟩
       · exact mem_image.mpr ⟨2, by simp, rfl⟩
-    refine (meanWidth_mono ⟨a, by simp⟩ corners).trans (h.trans_eq ?_)
+    refine (meanWidth_le_half_tour ⟨a, by simp⟩ v (n := 3) (by norm_num) rfl corners).trans_eq ?_
     simp [sum_range_succ, v, Fin.ofNat]
 
 /-! ### Application: random lines
@@ -533,17 +565,41 @@ theorem crossings_path (v : ℕ → Plane) (n : ℕ) :
       2 * ∑ i ∈ range n, dist (v i) (v (i + 1)) := by
   simp only [linesMeeting_segment, mul_sum]
 
-/-- Among the lines that meet a convex circuit, the share that also meets a convex circuit
-inside it is the ratio of the perimeters. -/
+/-- The measure of the lines that meet both of two sets. -/
+noncomputable def linesMeetingBoth (K K' : Set Plane) : ℝ :=
+  ∫ θ in (0 : ℝ)..Real.pi, volume.real (coord θ '' K ∩ coord θ '' K')
+
+/-- Every line that meets a set also meets each larger set. -/
+theorem linesMeetingBoth_of_subset {K K' : Set Plane} (h : K' ⊆ K) :
+    linesMeetingBoth K K' = linesMeeting K' := by
+  simp only [linesMeetingBoth, linesMeeting, Set.inter_eq_right.mpr (Set.image_mono h)]
+
+/-- Let the convex circuit `v` lie inside the convex circuit `w`, which is not a single
+point. The lines that meet the outer polygon have positive measure, and the share of them
+that also meets the inner one is the ratio of the perimeters. -/
 theorem share_of_lines {v w : ℕ → Plane} {n m : ℕ} (hv : IsConvexCircuit v n)
-    (hw : IsConvexCircuit w m) :
-    linesMeeting (convexHull ℝ (((range n).image v : Finset Plane) : Set Plane)) /
+    (hw : IsConvexCircuit w m)
+    (inside : (((range n).image v : Finset Plane) : Set Plane) ⊆
+      convexHull ℝ (((range m).image w : Finset Plane) : Set Plane))
+    (corners : ∃ i < m, ∃ j < m, w i ≠ w j) :
+    0 < linesMeeting (convexHull ℝ (((range m).image w : Finset Plane) : Set Plane)) ∧
+    linesMeetingBoth (convexHull ℝ (((range m).image w : Finset Plane) : Set Plane))
+          (convexHull ℝ (((range n).image v : Finset Plane) : Set Plane)) /
         linesMeeting (convexHull ℝ (((range m).image w : Finset Plane) : Set Plane)) =
       (∑ i ∈ range n, dist (v i) (v (i + 1))) / ∑ i ∈ range m, dist (w i) (w (i + 1)) := by
-  rw [linesMeeting_hull ⟨v 0, mem_image_of_mem _ (mem_range.mpr hv.pos)⟩,
-    linesMeeting_hull ⟨w 0, mem_image_of_mem _ (mem_range.mpr hw.pos)⟩,
-    meanWidth_eq_half_perimeter hv, meanWidth_eq_half_perimeter hw]
-  congr 1 <;> ring
+  rw [linesMeetingBoth_of_subset (convexHull_min inside (convex_convexHull ℝ _)),
+    linesMeeting_hull ⟨v 0, mem_image_of_mem _ (mem_range.mpr hv.pos)⟩,
+    linesMeeting_hull ⟨w 0, mem_image_of_mem _ (mem_range.mpr hw.pos)⟩]
+  constructor
+  · obtain ⟨i, hi, j, hj, ne⟩ := corners
+    have two : ({w i, w j} : Finset Plane) ⊆ (range m).image w := by
+      simp only [insert_subset_iff, singleton_subset_iff]
+      exact ⟨mem_image_of_mem _ (mem_range.mpr hi), mem_image_of_mem _ (mem_range.mpr hj)⟩
+    have := meanWidth_mono ⟨w i, by simp⟩ two
+    rw [meanWidth_pair] at this
+    linarith [dist_pos.mpr ne]
+  · rw [meanWidth_eq_half_perimeter hv, meanWidth_eq_half_perimeter hw]
+    congr 1 <;> ring
 
 /-! ### Application: half the perimeter of the bounding box -/
 
