@@ -16,11 +16,38 @@ Tectonic runs LaTeX, BibTeX and the necessary reference passes. The manuscript u
 diagnostics in the same ignored directory. The script clears prior outputs first and rejects unresolved
 references and citations and multiply defined labels. Draft builds report gaps in the log. Every gap blocks publication.
 
-This build uses Tectonic's default v33 TeX bundle and its Latin Modern fonts.
-A first build requires network access to fetch uncached bundle resources.
-Tectonic 0.17.0 and the bundle version document the tested setup, but the bundle
-still needs a content digest to make exact bundle retrieval reproducible.
-GitHub Actions installs that Tectonic release and retains the PDF and logs.
+The fonts and packages come from a TeX bundle, the file `tlextras-2022.0r0.tar`.
+`scripts/tex-bundle.json` records its address and its content digest, and
+`scripts/tectonic.py` runs Tectonic with that address. After each run it compares
+the digest that Tectonic recorded for the bundle with the one in the file, and
+fails if they differ. `build-book.sh`, the correspondence tests and the release
+script all run Tectonic this way. To change the bundle, edit `tex-bundle.json`.
+
+- Tectonic's default address, `default_bundle_v33.tar`, only redirects to this
+  file, and the redirect can change. In 2022 `default_bundle_v32.tar` was moved
+  to a newer file. The maintainers say that a
+  [published bundle file does not change](https://github.com/tectonic-typesetting/tectonic/issues/948#issuecomment-1287515835).
+- Tectonic takes the digest from the `SHA256SUM` file inside the bundle. It does
+  not compute it, and it
+  [accepts a new digest without a warning](https://github.com/tectonic-typesetting/tectonic/blob/tectonic%400.17.0/crates/bundles/src/cache.rs).
+  Our check therefore notices a different bundle. It would not notice a file that
+  was damaged or altered while `SHA256SUM` stayed the same.
+- Checking every byte would mean downloading the whole bundle, 2,881,562,112
+  bytes, in every job, while a build with an empty cache kept about 400 files, 22 MB.
+  We downloaded it once, on 24 December 2026. Its SHA-256 was
+  `425685e124746c15ba9bb8e0596bdaad98fce886afa347fbcf9ec0e9acd7fe79`, and all
+  439 files in one local cache matched it.
+
+According to `pdffonts`, both PDFs embed Latin Modern Roman and Mono for prose and
+identifiers, and Computer Modern faces for formulas. The manuscript also uses `MSBM`
+for formulas and `CMSS` for a few labels.
+
+A first build needs network access. Tectonic keeps the files it has used in a
+local cache, and asks for the bundle's digest again after seven days. GitHub
+Actions does not save that cache, so each job fetches the files and the digest
+again. The workflow checks the SHA-256 of the Tectonic 0.17.0 download and keeps
+the PDF and logs. See also the
+[Tectonic command line reference](https://github.com/tectonic-typesetting/tectonic/blob/tectonic%400.17.0/docs/src/ref/v1cli.md).
 
 `atg.sty` provides numbered object, exercise, exercise part and solution
 environments, an unnumbered prose assertion environment,
@@ -129,12 +156,3 @@ The checker validates marked records. Inspect the manuscript for unmarked
 claims and parts during review. The registry checks name syntax and
 `lean/check-axioms.sh` resolves the names and audits their axioms. Reviewers
 compare the written statements and proof steps with their Lean counterparts.
-
-### Integrating chapter drafts
-
-PRs #32 and #36 also edit `main.tex`. When integrating them with this build,
-use `\input` for their chapter and solution files as well, preserving Chapter 2
-before Chapter 3 and the corresponding solution order. Do not restore the
-chapter-level `\include` calls: they cause Tectonic to run BibTeX on incomplete
-auxiliary files. Preserve the existing stable IDs and Lean names, then rebuild
-and run the bibliography and correspondence checks on the combined manuscript.

@@ -30,7 +30,7 @@ strict convexity of a Euclidean ball, uses base `2M - 1` in step 3, and stays wi
 numbers, so it has no step 4.
 
 `eq_of_natCast_eq` is adapted from `natCast_injective_below` in
-`OAI/LinearAlgebra/MatrixMultiplication/JointExtraction/APFree.lean` of openai/math, revision
+`lean/OAI/LinearAlgebra/MatrixMultiplication/JointExtraction/APFree.lean` of openai/math, revision
 `25d68c071b4859f800ddbe07a3d51f37830104d2`, Apache-2.0. The name and layout were changed. That
 file also passes to remainders, but starts from Mathlib's sets of whole numbers below `m / 2`.
 -/
