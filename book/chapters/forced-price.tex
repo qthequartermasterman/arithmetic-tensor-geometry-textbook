@@ -545,4 +545,478 @@ use?
 \section{The price is half the perimeter}
 \label{sec:forced}
 
-%%SEC2%%
+We now forget tensors. In this section $\delta$ is \emph{any} function on finite nonempty sets of
+points of the plane that satisfies rules 1 to 5. Chapter~6 showed that mean width is one such
+function (Object~\ref{prop:mean-width-rules}). We show that it is the only one. By
+Object~\ref{thm:rules-from-flat}, this applies to the price of a shared label.
+
+Two consequences of the rules are used throughout. Rule~2 with $a=b$ gives $\delta(\{a\})=0$, and then
+rule~1 gives $\delta(V)\ge0$. For a set $V$ and a vector $w$ we write $V+w$ for the set of the points
+$v+w$ with $v\in V$, and $-V$ for the set of the points $-v$.
+
+\subsection*{A hand calculation}
+
+Before the general argument, here it is for the corners $K$ of the unit square, with perimeter $4$.
+Each line is one of the six steps below.
+\begin{itemize}
+\item Walking around the square and adding one corner at a time gives $\delta(K)\le2$ (step~2).
+\item The mirror image $-K$ is the square moved by $(-1,-1)$, so $\delta(-K)=\delta(K)$ (step~3).
+\item The halves of the differences $\frac12(v-v')$ of corners are the nine points of the grid
+$\{-\frac12,0,\frac12\}^2$. Call this set $M$. Moving each corner $v$ of one copy of $K$ halfway to
+each corner $-v'$ of $-K$ gives $M$, so rule~4 with $t=\frac12$ gives $\delta(M)\le\frac12\delta(K)+
+\frac12\delta(-K)=\delta(K)$.
+\item The half edges $(\frac12,0)$, $(0,\frac12)$, $(-\frac12,0)$, $(0,-\frac12)$ have length $\frac12$
+each. All sums of some of them again form $M$ (step~5). Adding them one at a time as segments gives
+$\delta(M)\ge4\cdot\frac12=2$ (step~4).
+\end{itemize}
+Together, $2\le\delta(M)\le\delta(K)\le2$. So $\delta(K)=2$, half the perimeter, whatever $\delta$ is.
+The square was lucky, because its mirror image is a translate. A triangle is not, and then we need
+both upper bounds, for $K$ and for $-K$.
+
+\subsection*{Six steps}
+
+\begin{bookobject}[Step 1: points in the hull are free: recent]
+\objectidentity{lem:hull-free}{ATG.Geometry.PlanarPrice.price_le_of_subset_hull}
+\draftgap{Correspondence review pending}{48}
+Let $V$ and $V'$ be finite sets with $V'$ nonempty. If every point of $V'$ lies in the convex hull of
+$V$, then $\delta(V')\le\delta(V)$.
+\end{bookobject}
+
+\begin{proof}
+First let $V'$ be one point $z$. The set $C$ of points $w$ with $\delta(V\cup\{w\})\le\delta(V)$
+is convex. Indeed, if $x,y\in C$, move the points of $V$ nowhere and one more point from $x$ to $y$.
+Rule~4 gives $\delta(V\cup\{(1-t)x+ty\})\le(1-t)\delta(V\cup\{x\})+t\,\delta(V\cup\{y\})\le\delta(V)$.
+Every point of $V$ lies in $C$. The convex hull is the smallest convex set containing $V$, so it lies
+in $C$, and $z\in C$.
+
+In general, add the points of $V'$ to $V$ one at a time. Each lies in the hull of $V$, hence in the
+hull of the larger set reached so far, so no step raises $\delta$. This gives $\delta(V\cup V')\le
+\delta(V)$, and rule~1 gives $\delta(V')\le\delta(V\cup V')$.
+\end{proof}
+
+\begin{bookobject}[Step 2: one corner at a time: recent]
+\objectidentity{lem:tour-upper}{ATG.Geometry.PlanarPrice.price_le_half_path}
+\draftgap{Correspondence review pending}{48}
+For any points $v_0,\dots,v_m$, in any order,
+\[
+ \delta(\{v_0,\dots,v_m\})\le\frac12\Bigl(\sum_{i=0}^{m-1}|v_i-v_{i+1}|+|v_m-v_0|\Bigr).
+\]
+\end{bookobject}
+
+\begin{proof}
+The right side is half the length of the closed tour $v_0,v_1,\dots,v_m,v_0$. For $m=0$ both sides
+are $0$. Suppose the bound holds for $V=\{v_0,\dots,v_m\}$, and add $v_{m+1}$. Apply rule~3 to $V$ and
+$V'=\{v_m,v_{m+1},v_0\}$. Their union is $\{v_0,\dots,v_{m+1}\}$, and their intersection contains
+$v_m$ and $v_0$, so by rules 1 and 2 its price is at least $|v_m-v_0|$. With rule~5 for $V'$,
+\[
+ \delta(V\cup V')\le\delta(V)+\tfrac12\bigl(|v_m-v_{m+1}|+|v_{m+1}-v_0|+|v_0-v_m|\bigr)-|v_m-v_0| .
+\]
+By the induction hypothesis the right side is at most half the length of the tour through
+$v_{m+1}$: the edge from $v_m$ back to $v_0$ is replaced by the detour through $v_{m+1}$.
+\end{proof}
+
+In words, inserting a corner $z$ between two neighbours $a$ and $b$ of a tour costs at most
+$\frac12(|a-z|+|z-b|-|a-b|)$.
+
+\begin{bookobject}[Step 3: moving everything: recent]
+\objectidentity{lem:translation}{ATG.Geometry.PlanarPrice.price_translate}
+\draftgap{Correspondence review pending}{48}
+For every finite nonempty $V$ and every vector $w$, $\delta(V+w)=\delta(V)$.
+\end{bookobject}
+
+\begin{proof}
+\emph{A bound.} There is a number $C$ with $\delta(V+w)\le C$ for all $w$. Indeed, list the points of
+$V$ as $v_1,\dots,v_k$ and add the points $v_i+w$ one at a time. Rule~3, applied to the set reached so
+far and to $\{v_i+w,v_{i+1}+w\}$, shows that adding $v_{i+1}+w$ raises the price by at most
+$|v_i-v_{i+1}|$, since the price of the intersection is at least $0$. So we may take
+$C=\sum_{i<k}|v_i-v_{i+1}|$, which does not depend on $w$.
+
+\emph{Convexity.} Suppose $\delta(V+w)>\delta(V)$, and let $N\ge1$. Move every point $v$ of $V$ to
+$v+(N+1)w$. At time $t=\frac1{N+1}$ the set is $V+w$, so rule~4 gives
+\[
+ \delta(V+w)\le\Bigl(1-\frac1{N+1}\Bigr)\delta(V)+\frac1{N+1}\,\delta\bigl(V+(N+1)w\bigr)
+ \le\frac N{N+1}\,\delta(V)+\frac C{N+1} .
+\]
+Hence $(N+1)\bigl(\delta(V+w)-\delta(V)\bigr)\le C-\delta(V)$ for every $N$, which is impossible for
+large $N$. So $\delta(V+w)\le\delta(V)$. Applied to $V+w$ and $-w$ this gives the reverse inequality.
+\end{proof}
+
+The proof shows that a convex function on a line that is bounded above is constant
+(Exercise~\ref{ex:bounded-convex}). Here the function is $s\mapsto\delta(V+sw)$.
+
+\begin{bookobject}[Step 4: a segment costs its length: recent]
+\objectidentity{lem:segment-price}{ATG.Geometry.PlanarPrice.price_add_segment}
+\draftgap{Correspondence review pending}{48}
+For every finite nonempty $V$ and every vector $w$, $\delta(V)+|w|\le\delta\bigl(V\cup(V+w)\bigr)$.
+\end{bookobject}
+
+\begin{proof}
+Put $D=\delta(V\cup(V+w))$, and for $m\ge0$ let $U_m$ be the union of the sets $V+jw$ for
+$j=0,1,\dots,m$, a row of $m+1$ copies of $V$.
+
+\emph{Upper bound.} We show $\delta(U_m)\le\delta(V)+m\bigl(D-\delta(V)\bigr)$ by induction. For
+$m=0$ it is an equality. The set $U_{m+1}$ is the union of $U_m$ and $B=(V\cup(V+w))+mw$. Both
+contain $V+mw$. By rule~3, rule~1 and step~3,
+\[
+ \delta(U_{m+1})\le\delta(U_m)+\delta(B)-\delta(V+mw)=\delta(U_m)+D-\delta(V).
+\]
+
+\emph{Lower bound.} For a point $a$ of $V$, the set $U_m$ contains $a$ and $a+mw$, so rules 1 and 2
+give $m|w|\le\delta(U_m)$.
+
+Together, $m|w|\le\delta(V)+m(D-\delta(V))$. Divide by $m$ and let $m\to\infty$. This gives
+$|w|\le D-\delta(V)$.
+\end{proof}
+
+Adding several segments one after the other gives the form we use.
+
+\begin{bookobject}[Sums of segments: recent]
+\objectidentity{cor:segment-sums}{ATG.Geometry.PlanarPrice.sum_norm_le_price}
+\draftgap{Correspondence review pending}{48}
+Let $e_0,\dots,e_{m-1}$ be vectors, and let $Q$ be the set of all sums $\sum_{i\in P}e_i$ over
+subsets $P\subseteq\{0,\dots,m-1\}$, including the empty sum $0$. Then $\sum_i|e_i|\le\delta(Q)$.
+\end{bookobject}
+
+\begin{proof}
+For $m=0$, $Q=\{0\}$ and both sides are $0$. Let $Q'$ be the set for $e_0,\dots,e_{m-1}$, and add
+$e_m$. The new set contains $Q'\cup(Q'+e_m)$. By step~4 and rule~1,
+$\delta(Q')+|e_m|\le\delta(Q'\cup(Q'+e_m))$, which is at most the price of the new set. Induction
+completes the proof.
+\end{proof}
+
+The fifth step is pure geometry, and it is the only place where the polygon must be convex. We need
+one fact about convex hulls.
+
+\begin{review}{separating a point from a hull}
+Let $D$ be a finite set of points and $p$ a point outside its convex hull. Then there is a linear
+function $f$ with $f(p)>f(d)$ for every $d\in D$. To see this, note that the hull is closed and
+bounded, so it has a point $c$ nearest to $p$. Put $f(x)=\langle p-c,x\rangle$. For $d\in D$ and
+$0<s\le1$ the point $c+s(d-c)$ lies in the hull, so it is no nearer to $p$ than $c$:
+\[
+ |p-c|^2\le|p-c-s(d-c)|^2=|p-c|^2-2s\langle p-c,d-c\rangle+s^2|d-c|^2 .
+\]
+Divide by $s$ and let $s\to0$. This gives $\langle p-c,d-c\rangle\le0$, that is, $f(d)\le
+f(c)<f(c)+|p-c|^2=f(p)$.
+\end{review}
+
+\begin{bookobject}[Step 5: sums of edges: arranged for this book]
+\objectidentity{lem:edge-sums}{ATG.Geometry.PlanarPrice.edge_sum_mem_hull}
+\draftgap{Correspondence review pending}{48}
+Let $v_0,\dots,v_{n-1}$ be a convex circuit with $n\ge3$, put $v_n=v_0$, and let $e_i=v_{i+1}-v_i$.
+For every subset $P\subseteq\{0,\dots,n-1\}$, the sum $\sum_{i\in P}e_i$ lies in the convex hull of
+the differences $v_i-v_j$.
+\end{bookobject}
+
+\begin{proof}
+Let $D$ be the set of differences, and suppose $p=\sum_{i\in P}e_i$ lies outside its hull. By the
+review there is a linear $f$ with $f(p)>f(v_i-v_j)$ for all $i,j$, that is,
+$f(p)>\max_if(v_i)-\min_if(v_i)$. On the other hand $f(p)=\sum_{i\in P}\bigl(f(v_{i+1})-f(v_i)\bigr)$.
+This is at most the sum of the positive increments $f(v_{i+1})-f(v_i)$ around the circuit. Around a
+closed circuit the increments add up to $0$, so the positive ones add up to half the sum of all
+$|f(v_{i+1})-f(v_i)|$. By Object~\ref{lem:up-and-down} that is $\max_if(v_i)-\min_if(v_i)$. This is a
+contradiction.
+\end{proof}
+
+Exercise~\ref{ex:crossing-tour} shows that the order of the corners matters.
+
+\begin{bookobject}[Step 6: geometry forces the price: arranged for this book]
+\objectidentity{thm:forced-polygon}{ATG.Geometry.PlanarPrice.price_eq_half_perimeter}
+\draftgap{Correspondence review pending}{48}
+Let $\delta$ satisfy rules 1 to 5, and let $v_0,\dots,v_{n-1}$ be a convex circuit with $n\ge3$. Then
+\[
+ \delta(\{v_0,\dots,v_{n-1}\})=\frac12\sum_{i=0}^{n-1}|v_i-v_{i+1}| ,
+\]
+where $v_n=v_0$. In words, the corners of a convex polygon cost exactly half its perimeter.
+\end{bookobject}
+
+\begin{proof}
+Let $K=\{v_0,\dots,v_{n-1}\}$ and let $p$ be the perimeter. By step~2, $\delta(K)\le\frac p2$. The
+mirror image $-K$ has a tour $-v_0,\dots,-v_{n-1}$ of the same length, so also $\delta(-K)\le\frac p2$.
+
+\emph{The middle.} Let $M$ be the set of the points $\frac12(v_i-v_j)$. Index moving points by the
+pairs $(i,j)$, and move the point $(i,j)$ from $v_i$ to $-v_j$. At the start the set is $K$, at the
+end it is $-K$, and halfway it is $M$. Rule~4 with $t=\frac12$ gives
+\[
+ \delta(M)\le\tfrac12\delta(K)+\tfrac12\delta(-K)\le\tfrac12\delta(K)+\tfrac p4 .
+\]
+
+\emph{A lower bound for the middle.} Apply Object~\ref{cor:segment-sums} to the half edges
+$\frac12e_0,\dots,\frac12e_{n-1}$, whose lengths add up to $\frac p2$. By step~5 every sum of some of
+them lies in half the hull of the differences, which is the hull of $M$. By step~1, $\frac
+p2\le\delta(M)$.
+
+Together, $\frac p2\le\frac12\delta(K)+\frac p4$, so $\delta(K)\ge\frac p2$. With step~2 this gives
+equality.
+\end{proof}
+
+Equality holds throughout the proof. In particular $\delta(-K)=\delta(K)$, and the middle set $M$ also
+costs $\frac p2$.
+
+\subsection*{Every finite set}
+
+To reach every finite set we need its corners.
+
+\begin{bookobject}[The corners of the hull: classical]
+\objectidentity{lem:hull-corners}{ATG.Geometry.ForcedPrice.exists_hull_circuit}
+\draftgap{Lean proof and correspondence review pending}{48}
+Let $V$ be a finite set of at least two points. There are points $c_0,\dots,c_{n-1}$ of $V$ with
+$n\ge2$ that form a convex circuit and whose convex hull contains $V$. If the points of $V$ do not all
+lie on a line, then $n\ge3$.
+\end{bookobject}
+
+\begin{proof}
+Choose a subset $C\subseteq V$ of least size whose hull contains $V$. By this choice no point of $C$
+lies in the hull of the others. If $V$ lies on a line, $C$ consists of the two extreme points, and two
+points always form a convex circuit. Otherwise $C$ has at least three points.
+
+Let $c_0$ be the lowest point of $C$, the leftmost one if there is a tie. Every other point $c$ of $C$
+lies above $c_0$ or to its right on the same height, so the direction of $c-c_0$ has an angle in
+$[0,\pi)$. Two points cannot have the same angle, because then the nearer one would lie on the
+segment from $c_0$ to the other. Number the others $c_1,\dots,c_{n-1}$ by increasing angle.
+
+We check $[c_i,c_j,c_k]>0$ for $i<j<k$. For $i=0$ this holds because the angle of $c_k-c_0$ is larger
+than that of $c_j-c_0$ and both lie in $[0,\pi)$. For $0<i<j<k$, suppose $[c_i,c_j,c_k]\le0$. The
+angle of $c_j-c_0$ lies strictly between those of $c_i-c_0$ and $c_k-c_0$, which differ by less than
+$\pi$. So $c_j-c_0$ lies in the angle spanned by the other two vectors, and we can write
+$c_j-c_0=\alpha(c_i-c_0)+\beta(c_k-c_0)$ with $\alpha,\beta\ge0$. Then
+$c_j-c_i=(1-\alpha-\beta)(c_0-c_i)+\beta(c_k-c_i)$. The bracket $[c_i,c_j,c_k]$ is the determinant of
+$c_j-c_i$ and $c_k-c_i$, and swapping two points changes its sign, so
+\[
+ [c_i,c_j,c_k]=(1-\alpha-\beta)[c_i,c_0,c_k]=-(1-\alpha-\beta)[c_0,c_i,c_k].
+\]
+Since $[c_0,c_i,c_k]>0$, the assumption gives $\alpha+\beta\le1$. Then
+$c_j=(1-\alpha-\beta)c_0+\alpha c_i+\beta c_k$ lies in the hull of three other points of $C$, against
+the choice of $C$.
+\end{proof}
+
+\begin{bookobject}[Geometry forces the price: recent]
+\objectidentity{thm:forced-price}{ATG.Geometry.ForcedPrice.price_eq_meanWidth}
+\draftgap{Lean proof and correspondence review pending}{48}
+Let $\delta$ satisfy rules 1 to 5. Then $\delta(V)=W(V)$ for every finite nonempty set $V$ of points.
+In particular, under Object~\ref{assume:planar-flat}, a label with $q$ values shared at $V$ costs
+\[
+ H(G_V(q))=W(V)\log q .
+\]
+For the corners of a convex polygon this is half the perimeter per bit.
+\end{bookobject}
+
+\begin{proof}
+For a single point both sides are $0$. Otherwise take the circuit $c_0,\dots,c_{n-1}$ of
+Object~\ref{lem:hull-corners} and let $C$ be its set of points. Every point of $V$ lies in the hull of
+$C$ and $C\subseteq V$. So $\delta(V)=\delta(C)$ by step~1 and rule~1, and $W(V)=W(C)$ by
+Object~\ref{claim:mean-width-hull}, used in both directions. If $n=2$, then $\delta(C)=W(C)$ is the
+distance of the two points, by rule~2 and Object~\ref{claim:mean-width-segment}. If $n\ge3$, step~6
+and Object~\ref{thm:half-perimeter} both give half the perimeter. The second statement follows from
+Objects~\ref{thm:rules-from-flat} and~\ref{prop:flat-label-price}.
+\end{proof}
+
+Neither scaling nor moving were assumed, but both now follow: $\delta(tV)=t\,\delta(V)$ for $t\ge0$,
+and $\delta$ is unchanged by every rotation and translation, because mean width is. Rules 3 and 5
+cannot be dropped (Exercises~\ref{ex:diameter-rules} and~\ref{ex:cos-price}).
+
+\paragraph{Which rule is used where.} Rule~1 is used everywhere. Rule~2 enters through the lower
+bounds in steps 2 and 4. Rule~3 drives steps 2 and 4. Rule~4 gives steps 1 and 3 and the middle of
+step~6. Rule~5 gives step~2, and so it is the only source of the upper bound $\frac p2$. Steps 2 and
+4 together are the two sides of the answer: step~2 says that a label is cheap, and step~4 that it is
+expensive. Step~6 compares them through the middle set.
+
+\subsection*{One spectral point for every subset}
+
+Chapter~9 needs more than the price of one label. It needs one spectral point that prices the labels
+on all subsets of a fixed set at once.
+
+\begin{bookobject}[One spectral point for each finite planar set: recent]
+\objectidentity{thm:planar-spectral-point}{ATG.Geometry.ForcedPrice.exists_planar_point}
+\draftgap{Depends on Object~\ref{assume:planar-flat}. Lean proof and correspondence review pending}{48}
+Assume Object~\ref{assume:planar-flat}. Let $S$ be a finite set of at least two points in the plane,
+used as sites. There is a spectral point on $S$ whose weights are
+\[
+ w(P)=\frac{W(P)}{W(S)}\qquad(\varnothing\ne P\subseteq S).
+\]
+\end{bookobject}
+
+\begin{proof}
+Take the spectral point $F_S$ of the assumption. By Object~\ref{prop:flat-label-price},
+$\delta(P)=c_S\,w(P)$ for its weights, and $c_S=\delta(S)$. By Object~\ref{thm:forced-price},
+$\delta(P)=W(P)$ and $\delta(S)=W(S)$. Here $W(S)\ge|a-b|>0$ for any two points $a\ne b$ of $S$, so
+we may divide.
+\end{proof}
+
+\subsection*{Sums of networks on the triangle}
+
+Now we can answer the question of the chapter. Chapter~5 reduced it to the existence of a spectral
+point with lengths $\frac23$ (Objects~\ref{thm:sum-price} and~\ref{cor:three-halves-sum}). The
+assumption of this chapter provides one.
+
+\begin{bookobject}[A sum of few networks cannot beat three halves: recent]
+\objectidentity{cor:forced-sums}{ATG.Geometry.ForcedPrice.sum_cost_ge_three_halves}
+\draftgap{Depends on Object~\ref{assume:planar-flat}. Lean proof and correspondence review pending}{48}
+Assume Object~\ref{assume:planar-flat}. Suppose a sum of $m$ networks on the triangle with sides of
+length one realizes $\Delta_3(q)$, with $q\ge1$. Then its largest cost is at least
+$\frac32(\log q-\log m)$. In particular, if $m_q$ networks realize $\Delta_3(q)$ for each $q$ and
+$\log m_q/\log q\to0$, then the largest cost divided by $\log q$ has every limit point at least
+$\frac32$.
+\end{bookobject}
+
+\begin{proof}
+Let $S$ be the three corners. The spectral point $F_S$ of the assumption is a spectral point in the
+sense of Object~\ref{def:spectral-point}. Its length for a side $e$ is $\lambda_e=\log
+F_S(W_e(2))=|e|/c_S$, and $c_S=W(S)=\frac32$ by Objects~\ref{thm:forced-price}
+and~\ref{example:unit-triangle-width}. So all three lengths are $\frac23$, and
+Object~\ref{thm:sum-price} gives $\log q-\log m\le\frac23\max_r\mathrm{cost}_r$. The last statement
+follows by dividing by $\log q$.
+\end{proof}
+
+Here $\log m$ cannot be dropped: a sum of $q$ networks without cables realizes $\Delta_3(q)$
+(Object~\ref{prop:cable-free-sum}). The corollary says that sums help only when there are
+exponentially many summands. It is the same conclusion as Object~\ref{cor:three-halves-sum}, but
+with a different assumption. There we assumed a spectral point with the right lengths on one
+triangle. Here we assumed only wire lengths and convexity in the whole plane, and the lengths
+$\frac23$ were forced.
+
+\paragraph{Sources.} Steps 1 to 4 and the theorem for all finite sets are from the proof of
+Theorem~5.3, ``Mean width of a shared label'', in Section~5.2 of~\cite{OpenAI2026Euclidean}, where
+they are stated in every dimension. Object~\ref{thm:planar-spectral-point} is the planar case of
+part~2 of Theorem~1.1 there. The paper uses the mirror image only for triangles, and reaches other
+convex sets by approximating them with sums of triangles. That approximation uses signed measures
+and the Hahn--Banach theorem. Steps 5 and 6 apply the mirror image to the polygon itself, which avoids
+the approximation in the plane. This route was arranged for this book, and its six steps are proved
+in Lean as \texttt{ATG.Geometry.PlanarPrice.price\_eq\_half\_perimeter}, starting from the five
+rules. Object~\ref{lem:hull-corners} is classical; see~\cite{Schneider2013} for convex polytopes.
+We do not claim that any of the arrangement is new.
+
+\paragraph{Recap.} Any function obeying the five rules equals the mean width. A label is cheap by
+step~2, which adds corners one at a time with the triangle rule. It is expensive by step~4, which
+uses copying to show that a segment costs its length. Step~6 compares the polygon with its mirror
+image through the set of half differences, which contains all sums of half edges because the polygon
+is convex. Under the assumption, prices of shared labels are mean widths. So one spectral point prices
+all subsets of a planar set, and a sum of fewer than exponentially many networks on the unit triangle
+cannot beat $\frac32$ per bit.
+
+\begin{sectionexercises}
+In these exercises $\delta$ satisfies rules 1 to 5, unless the exercise says otherwise.
+
+\begin{exercise}
+\objectidentity{ex:square-hexagon}{ATG.Exercises.ForcedPrice.square_hexagon}
+\draftgap{Lean solution pending}{48}
+(Difficulty 1.) Find $\delta$ for the corners of the unit square and for the corners of a regular
+hexagon with sides of length $s$. Under Object~\ref{assume:planar-flat}, what does a label with
+$2^{10}$ values cost at the corners of the unit square?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:extra-points}{ATG.Exercises.ForcedPrice.extra_points}
+\draftgap{Lean solution pending}{48}
+(Difficulty 1.) Let $K$ be the corners $(0,0)$, $(1,0)$, $(\frac12,\frac{\sqrt3}2)$ of the unit
+triangle. Find $\delta$ of $K$ together with its centroid, and of $K$ together with the point $(2,0)$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:collinear-set}{ATG.Exercises.ForcedPrice.collinear_set}
+\draftgap{Lean solution pending}{48}
+(Difficulty 2.) Let $V$ be a finite set of points on a line, with extreme points $a$ and $b$. Show
+directly from step~1 and rules 1 and 2 that $\delta(V)=|a-b|$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:bounded-convex}{ATG.Exercises.ForcedPrice.bounded_convex}
+\draftgap{Lean solution pending}{48}
+(Difficulty 2.) Let $f$ be a convex function on $\mathbb R$ with $f(s)\le C$ for all $s$. Show that
+$f$ is constant.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:edge-sums-triangle}{ATG.Exercises.ForcedPrice.edge_sums_triangle}
+\draftgap{Lean solution pending}{48}
+(Difficulty 2.) For a triangle $v_0,v_1,v_2$ with edges $e_i=v_{i+1}-v_i$ and $v_3=v_0$, list the
+eight sums of some of the edges. Check that each is a difference $v_i-v_j$, so that step~5 holds
+without taking hulls.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:triangle-middle}{ATG.Exercises.ForcedPrice.triangle_middle}
+\draftgap{Lean solution pending}{48}
+(Difficulty 2.) For the corners $K$ of the unit triangle, describe the set $M$ of the points
+$\frac12(v_i-v_j)$ and its convex hull. Compute $W(M)$ and compare with the proof of step~6.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:scaling}{ATG.Exercises.ForcedPrice.scaling}
+\draftgap{Lean solution pending}{48}
+(Difficulty 2.) Show that $\delta(tV)=t\,\delta(V)$ for $t\ge0$, and that $\delta(V)=\delta(V')$
+whenever a rotation followed by a translation takes $V$ to $V'$. Which of these did
+Object~\ref{assume:planar-flat} assume?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:crossing-tour}{ATG.Exercises.ForcedPrice.crossing_tour}
+\draftgap{Lean solution pending}{48}
+(Difficulty 3.) Visit the corners of the unit square in the order $(0,0),(1,1),(1,0),(0,1)$ and back.
+Find a sum of edges of this tour that lies outside the hull of the differences of corners. What would
+the argument of step~6 claim for this tour, and why would that be false?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:weights-right-triangle}{ATG.Exercises.ForcedPrice.weights_right_triangle}
+\draftgap{Lean solution pending}{48}
+(Difficulty 3.) Let $S=\{(0,0),(1,0),(0,1)\}$. Find all weights $w(P)$ of the spectral point of
+Object~\ref{thm:planar-spectral-point}. Check that $w(P\cup P')+w(P\cap P')\le w(P)+w(P')$ for any two
+sets with a common point.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:sum-numbers}{ATG.Exercises.ForcedPrice.sum_numbers}
+\draftgap{Lean solution pending}{48}
+(Difficulty 3.) Under Object~\ref{assume:planar-flat}, a sum of $m=2^{n/10}$ networks on the unit
+triangle realizes $\Delta_3(2^n)$. What does Object~\ref{cor:forced-sums} say about its largest cost?
+What does it say if $m=2^n$, and why can it not say more?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:diameter-rules}{ATG.Exercises.ForcedPrice.diameter_rules}
+\draftgap{Lean solution pending}{48}
+(Difficulty 3.) Let $\delta(V)$ be the largest distance between two points of $V$. Show that it
+satisfies rules 1, 2, 4 and 5 but not rule~3. \emph{Hint.} Use two equilateral triangles with a common
+side. Conclude that rule~3 cannot be dropped from Object~\ref{thm:forced-price}.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:copying-cases}{ATG.Exercises.ForcedPrice.copying_cases}
+\draftgap{Lean solution pending}{48}
+(Difficulty 3.) Find sets $V$ and $V'$ with a common point for which rule~3 is an equality, and sets
+for which it is strict.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:cos-price}{ATG.Exercises.ForcedPrice.cos_price}
+\draftgap{Lean solution pending}{48}
+(Difficulty 5.) For a finite nonempty $V$ and an angle $\theta$, let $h_V(\theta)$ be the largest value
+of $\langle u_\theta,x\rangle$ for $x\in V$, where $u_\theta=(\cos\theta,\sin\theta)$. Put
+\[
+ \delta(V)=\frac12\int_0^{2\pi}h_V(\theta)\,(1+\cos3\theta)\,d\theta .
+\]
+\begin{exercisepart}
+\objectidentity{ex:cos-price-rules}{ATG.Exercises.ForcedPrice.cos_price_rules}
+\draftgap{Lean solution pending}{48}
+Show that $\delta$ satisfies rules 1, 3 and 4, and that $\delta(V+w)=\delta(V)$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:cos-price-pairs}{ATG.Exercises.ForcedPrice.cos_price_pairs}
+\draftgap{Lean solution pending}{48}
+Show that $\delta$ satisfies rule~2. You may use $\int_0^{2\pi}\max(\cos\psi,0)\cos3\psi\,d\psi=0$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:cos-price-triangle}{ATG.Exercises.ForcedPrice.cos_price_triangle}
+\draftgap{Lean solution pending}{48}
+Let $V$ be the corners of the equilateral triangle at the angles $0$, $\frac{2\pi}3$ and $\frac{4\pi}3$
+on the unit circle. Show that $\delta(V)=\frac{3\sqrt3}2+\frac{3\sqrt3}{16}\approx2.92$ and
+$\delta(-V)=\frac{3\sqrt3}2-\frac{3\sqrt3}{16}\approx2.27$, while half the perimeter is
+$\frac{3\sqrt3}2\approx2.60$. Conclude that rule~5 cannot be dropped.
+\end{exercisepart}
+\end{exercise}
+\end{sectionexercises}
+
+\section{Optional application: sums of networks at many sites}
+\label{sec:sums-many-sites}
+
+%%SEC3%%

@@ -145,4 +145,185 @@ Since $\delta(A\cup\{z\})\le\delta(S)$, this already follows from rule~1 and is 
 powers make the factor grow only like $mD+1$ while the main terms grow like $m$.
 \end{solution}
 
-%%SOL2%%
+\begin{solution}[Exercise~\ref{ex:square-hexagon}]
+\objectidentity{sol:square-hexagon}{ATG.Exercises.ForcedPrice.square_hexagon}
+\solutionfor{ex:square-hexagon}
+\draftgap{Lean solution and correspondence review pending}{48}
+By Object~\ref{thm:forced-polygon} the square costs $\frac12\cdot4=2$ and the hexagon
+$\frac12\cdot6s=3s$. Under the assumption, the label costs $2\log2^{10}=20$ by
+Object~\ref{thm:forced-price}.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:extra-points}]
+\objectidentity{sol:extra-points}{ATG.Exercises.ForcedPrice.extra_points}
+\solutionfor{ex:extra-points}
+\draftgap{Lean solution and correspondence review pending}{48}
+The centroid lies in the hull of $K$, so by step~1 and rule~1 the price stays $\frac32$. With $(2,0)$
+the corners of the hull are $(0,0)$, $(2,0)$ and $(\frac12,\frac{\sqrt3}2)$, and $(1,0)$ lies on an
+edge. The sides have lengths $2$, $\sqrt{\frac94+\frac34}=\sqrt3$ and $1$, so the price is
+$\frac12(3+\sqrt3)\approx2.37$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:collinear-set}]
+\objectidentity{sol:collinear-set}{ATG.Exercises.ForcedPrice.collinear_set}
+\solutionfor{ex:collinear-set}
+\draftgap{Lean solution and correspondence review pending}{48}
+Every point of $V$ lies on the segment from $a$ to $b$, which is the hull of $\{a,b\}$. Step~1 gives
+$\delta(V)\le\delta(\{a,b\})=|a-b|$, and rule~1 gives $\delta(V)\ge\delta(\{a,b\})$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:bounded-convex}]
+\objectidentity{sol:bounded-convex}{ATG.Exercises.ForcedPrice.bounded_convex}
+\solutionfor{ex:bounded-convex}
+\draftgap{Lean solution and correspondence review pending}{48}
+Suppose $s<s'$ and $f(s')>f(s)$. For $r>s'$ write $s'=(1-\lambda)s+\lambda r$ with
+$\lambda=\frac{s'-s}{r-s}$. Convexity gives $f(s')\le(1-\lambda)f(s)+\lambda f(r)$, so
+\[
+ f(r)\ge f(s)+\frac{f(s')-f(s)}\lambda=f(s)+\bigl(f(s')-f(s)\bigr)\frac{r-s}{s'-s},
+\]
+which exceeds $C$ for large $r$. If $f(s')<f(s)$, the same argument with $r<s$ works to the left. So
+$f(s)=f(s')$ for all $s$ and $s'$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:edge-sums-triangle}]
+\objectidentity{sol:edge-sums-triangle}{ATG.Exercises.ForcedPrice.edge_sums_triangle}
+\solutionfor{ex:edge-sums-triangle}
+\draftgap{Lean solution and correspondence review pending}{48}
+The empty sum and $e_0+e_1+e_2$ are $0=v_0-v_0$. The single edges are $v_1-v_0$, $v_2-v_1$ and
+$v_0-v_2$. The pairs are $e_0+e_1=v_2-v_0$, $e_1+e_2=v_0-v_1$ and $e_0+e_2=v_1-v_2$. So the eight sums
+are exactly $0$ and the six differences of distinct corners. This is the observation that the paper
+uses for triangles.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:triangle-middle}]
+\objectidentity{sol:triangle-middle}{ATG.Exercises.ForcedPrice.triangle_middle}
+\solutionfor{ex:triangle-middle}
+\draftgap{Lean solution and correspondence review pending}{48}
+The differences of distinct corners are the six vectors $\pm e_i$ of length $1$, at angles $60^\circ$
+apart. So $M$ consists of the centre $0$ and the six corners of a regular hexagon at distance
+$\frac12$ from it. The hull is that hexagon, with sides $\frac12$ and perimeter $3$, so $W(M)=\frac32$.
+This matches the proof of step~6, where equality holds throughout and $\delta(M)=\frac p2=\frac32$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:scaling}]
+\objectidentity{sol:scaling}{ATG.Exercises.ForcedPrice.scaling}
+\solutionfor{ex:scaling}
+\draftgap{Lean solution and correspondence review pending}{48}
+By Object~\ref{thm:forced-price}, $\delta=W$. Mean width scales with $t$ and is unchanged by
+rotations and translations (Exercises~\ref{ex:mean-width-scale}, \ref{ex:mean-width-rotate}
+and~\ref{ex:mean-width-translate}). The assumption gave neither. Property~2 fixes the price of a
+wire, which depends only on its length, but it says nothing about labels at three or more points.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:crossing-tour}]
+\objectidentity{sol:crossing-tour}{ATG.Exercises.ForcedPrice.crossing_tour}
+\solutionfor{ex:crossing-tour}
+\draftgap{Lean solution and correspondence review pending}{48}
+The edges are $e_0=(1,1)$, $e_1=(0,-1)$, $e_2=(-1,1)$ and $e_3=(0,-1)$. Then $e_0+e_2=(0,2)$. Every
+difference of corners lies in the square $[-1,1]^2$, and so does its hull, but $(0,2)$ does not. So
+step~5 fails. The tour has length $2+2\sqrt2$. If step~6 applied, it would give
+$\delta=1+\sqrt2\approx2.41$, but the true value is $2$ by Exercise~\ref{ex:square-hexagon}. The
+upper bound of step~2 for this tour, $1+\sqrt2$, is true but weaker.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:weights-right-triangle}]
+\objectidentity{sol:weights-right-triangle}{ATG.Exercises.ForcedPrice.weights_right_triangle}
+\solutionfor{ex:weights-right-triangle}
+\draftgap{Lean solution and correspondence review pending}{48}
+Here $W(S)=\frac12(2+\sqrt2)=1+\frac{\sqrt2}2$. The singletons have weight $0$ and $S$ has weight
+$1$. The two short sides have weight $1/(1+\frac{\sqrt2}2)=2-\sqrt2\approx0.586$, and the long side
+$\sqrt2(2-\sqrt2)=2\sqrt2-2\approx0.828$. If one set contains the other, the inequality is an
+equality. Otherwise the two sets are sides with a common corner, their union is $S$ and their
+intersection is a point. The inequality says $1\le$ the sum of the two weights, which is
+$2(2-\sqrt2)\approx1.17$ or $(2-\sqrt2)+(2\sqrt2-2)=\sqrt2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:sum-numbers}]
+\objectidentity{sol:sum-numbers}{ATG.Exercises.ForcedPrice.sum_numbers}
+\solutionfor{ex:sum-numbers}
+\draftgap{Lean solution and correspondence review pending}{48}
+Here $\log q=n$ and $\log m=\frac n{10}$, so the largest cost is at least $\frac32\cdot\frac{9n}{10}
+=1.35\,n$. For $m=2^n$ the bound is $0$. It can say no more, because the cable-free sum of
+Object~\ref{prop:cable-free-sum} has $2^n$ summands and largest cost $0$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:diameter-rules}]
+\objectidentity{sol:diameter-rules}{ATG.Exercises.ForcedPrice.diameter_rules}
+\solutionfor{ex:diameter-rules}
+\draftgap{Lean solution and correspondence review pending}{48}
+Rules 1 and 2 are clear. For rule~4, the distance between two moving points at time $t$ is
+$|(1-t)(x_i-x_j)+t(y_i-y_j)|\le(1-t)|x_i-x_j|+t|y_i-y_j|$, which is at most $(1-t)$ times the
+starting diameter plus $t$ times the final one. For rule~5, the longest side of a triangle is at most
+the sum of the other two, so twice it is at most the perimeter.
+
+Let $a,b,c$ and $a,b,d$ be equilateral triangles with sides $1$, with $c$ and $d$ on opposite sides of
+$ab$. Then $|c-d|=\sqrt3$. For $V=\{a,b,c\}$ and $V'=\{a,b,d\}$, the left side of rule~3 is
+$\sqrt3+1\approx2.73$ and the right side is $1+1=2$. The diameter of the unit triangle is $1$, not
+$W=\frac32$. So without rule~3 the conclusion of Object~\ref{thm:forced-price} fails.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:copying-cases}]
+\objectidentity{sol:copying-cases}{ATG.Exercises.ForcedPrice.copying_cases}
+\solutionfor{ex:copying-cases}
+\draftgap{Lean solution and correspondence review pending}{48}
+Use $\delta=W$. If $a,b,c$ lie on a line in this order, $V=\{a,b\}$ and $V'=\{b,c\}$ give
+$|a-c|+0=|a-b|+|b-c|$, an equality. For the unit triangle with corners $a,b,c$, the same sets give
+$\frac32+0<1+1$, a strict inequality.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:cos-price}]
+\objectidentity{sol:cos-price}{ATG.Exercises.ForcedPrice.cos_price}
+\solutionfor{ex:cos-price}
+\draftgap{Lean solution and correspondence review pending}{48}
+Together, the parts give a function that obeys rules 1 to 4 but is not the mean width.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:cos-price-rules}]
+\objectidentity{sol:cos-price-rules}{ATG.Exercises.ForcedPrice.cos_price_rules}
+\solutionfor{ex:cos-price-rules}
+\draftgap{Lean solution and correspondence review pending}{48}
+The weight $1+\cos3\theta$ is at least $0$, so inequalities between the functions $h$ that hold for
+every $\theta$ survive the integral. If $V\subseteq V'$, then $h_V\le h_{V'}$, which gives rule~1. If
+$V$ and $V'$ have a common point, $h_{V\cup V'}$ is the larger of $h_V$ and $h_{V'}$ and $h_{V\cap V'}$
+is at most the smaller, so $h_{V\cup V'}+h_{V\cap V'}\le h_V+h_{V'}$, which gives rule~3. For rule~4,
+$\langle u_\theta,(1-t)x_i+ty_i\rangle\le(1-t)h_X(\theta)+t\,h_Y(\theta)$ for every $i$. Finally
+$h_{V+w}(\theta)=h_V(\theta)+\langle u_\theta,w\rangle$, and
+$\int_0^{2\pi}\langle u_\theta,w\rangle(1+\cos3\theta)\,d\theta=0$, because $\cos\theta$ and
+$\sin\theta$ integrate to $0$ over a full turn, both alone and multiplied by $\cos3\theta$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:cos-price-pairs}]
+\objectidentity{sol:cos-price-pairs}{ATG.Exercises.ForcedPrice.cos_price_pairs}
+\solutionfor{ex:cos-price-pairs}
+\draftgap{Lean solution and correspondence review pending}{48}
+By translation we may take $a=0$, and write $b=|b|u_\varphi$. Then
+$h(\theta)=|b|\max(\cos(\theta-\varphi),0)$. Put $\psi=\theta-\varphi$. Since
+$\cos3\theta=\cos3\psi\cos3\varphi-\sin3\psi\sin3\varphi$,
+\[
+ \int_0^{2\pi}\max(\cos\psi,0)\cos3\theta\,d\theta
+ =\cos3\varphi\cdot0-\sin3\varphi\int_0^{2\pi}\max(\cos\psi,0)\sin3\psi\,d\psi=0,
+\]
+where the last integral vanishes because its integrand is odd in $\psi$. Also
+$\int_0^{2\pi}\max(\cos\psi,0)\,d\psi=2$. So $\delta(\{a,b\})=\frac12|b|\cdot2=|b|$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:cos-price-triangle}]
+\objectidentity{sol:cos-price-triangle}{ATG.Exercises.ForcedPrice.cos_price_triangle}
+\solutionfor{ex:cos-price-triangle}
+\draftgap{Lean solution and correspondence review pending}{48}
+For $|\theta|\le\frac\pi3$ the nearest corner is the one at angle $0$, so $h_V(\theta)=\cos\theta$,
+and $h_V$ repeats with period $\frac{2\pi}3$, as does $\cos3\theta$. Hence
+\[
+ \int_0^{2\pi}h_V\,d\theta=3\int_{-\pi/3}^{\pi/3}\cos\theta\,d\theta=3\sqrt3,\qquad
+ \int_0^{2\pi}h_V\cos3\theta\,d\theta=\frac32\int_{-\pi/3}^{\pi/3}(\cos2\theta+\cos4\theta)\,d\theta
+ =\frac{3\sqrt3}8 .
+\]
+So $\delta(V)=\frac{3\sqrt3}2+\frac{3\sqrt3}{16}$. For $-V$, $h_{-V}(\theta)=h_V(\theta+\pi)$ and
+$\cos3\theta=-\cos3(\theta+\pi)$, so the second term changes sign. The sides have length $\sqrt3$,
+so half the perimeter is $\frac{3\sqrt3}2$. By parts (a) and (b), $\delta$ satisfies rules 1 to 4,
+but $\delta(V)$ exceeds half the perimeter, so it breaks rule~5. Without rule~5 the conclusion of
+Object~\ref{thm:forced-price} fails. The one-sided function $h_V$ matters here. With the width
+$h_V(\theta)+h_V(\theta+\pi)$ in its place the extra term would cancel.
+\end{solution}
+
+%%SOL3%%
