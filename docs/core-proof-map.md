@@ -52,7 +52,8 @@ Work over a field with integer q ≥ 1. Put Δ₃(q) = Σᵢ eᵢ⊗eᵢ⊗eᵢ 
 
 Let K be a field and q ≥ 1 an integer. Join three sites in pairs by edges of
 positive integer dimensions d₁₂, d₂₃ and d₁₃, and give each site a linear map
-from its two incident edge spaces to K^q. Suppose the contracted network equals
+to K^q from the **tensor product** of its two incident edge spaces. For example,
+the map at site 1 has domain K^d₁₂ ⊗ K^d₁₃, of dimension d₁₂d₁₃. Suppose the contracted network equals
 Δ₃(q). Then q ≤ d₁₂d₁₃, q ≤ d₁₂d₂₃ and q ≤ d₁₃d₂₃, and therefore
 
 > log₂ d₁₂ + log₂ d₂₃ + log₂ d₁₃ ≥ (3/2) log₂ q.
