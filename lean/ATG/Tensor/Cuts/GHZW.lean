@@ -112,6 +112,91 @@ theorem IsSumOfSimple.cutRank_le {T : ⨂[K] v, H v} {r : ℕ} (h : IsSumOfSimpl
   rw [cutRank, factor]
   exact (Matrix.rank_mul_le_left _ _).trans (by simpa using column.rank_le_card_width)
 
+/-- A matrix of rank `r` is a product of a matrix with `r` columns and one with `r` rows.
+The columns of the first are a basis of the column space. -/
+theorem exists_factorization {m n : Type*} [Finite m] [Fintype n] (M : Matrix m n K) :
+    ∃ (C : Matrix m (Fin M.rank) K) (R : Matrix (Fin M.rank) n K), M = C * R := by
+  classical
+  let c := Module.finBasis K (LinearMap.range M.mulVecLin)
+  have column : ∀ j, M.col j ∈ LinearMap.range M.mulVecLin := fun j =>
+    ⟨Pi.single j 1, by rw [Matrix.mulVecLin_apply, Matrix.mulVec_single_one]⟩
+  refine ⟨Matrix.of fun i s => (c s : m → K) i,
+    Matrix.of fun s j => c.repr ⟨_, column j⟩ s, ?_⟩
+  ext i j
+  have expand := congrArg (fun x : LinearMap.range M.mulVecLin => (x : m → K) i)
+    (c.sum_repr ⟨_, column j⟩)
+  simp only [Submodule.coe_sum, Submodule.coe_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
+    Matrix.col_apply] at expand
+  rw [Matrix.mul_apply, ← expand]
+  exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
+
+section TwoSites
+
+variable {H₂ : Fin 2 → Type*} [∀ v, AddCommGroup (H₂ v)] [∀ v, Module K (H₂ v)]
+  {O₂ : Fin 2 → Type*} [∀ v, Fintype (O₂ v)]
+
+/-- The label `i` at the first of two sites and `j` at the second. -/
+def pair {L : Fin 2 → Type*} (i : L 0) (j : L 1) : ∀ v, L v
+  | 0 => i
+  | 1 => j
+
+/-- The matrix of a tensor on two sites. -/
+noncomputable def pairMatrix (b : ∀ v, Module.Basis (O₂ v) K (H₂ v)) (T : ⨂[K] v, H₂ v) :
+    Matrix (O₂ 0) (O₂ 1) K :=
+  fun i j => coefficients b T (pair i j)
+
+/-- The flattening at the first site is this matrix, so its rank is the cut rank there. -/
+theorem cutRank_eq_pairMatrix (b : ∀ v, Module.Basis (O₂ v) K (H₂ v)) (T : ⨂[K] v, H₂ v) :
+    cutRank {0} (coefficients b T) = (pairMatrix b T).rank := by
+  have join : ∀ r c, joinLabels (O := O₂) {0} r c = pair (r ⟨0, by decide⟩) (c ⟨1, by decide⟩) := by
+    intro r c
+    funext v
+    match v with
+    | 0 => exact joinLabels_mem (O := O₂) {0} r c ⟨0, by decide⟩
+    | 1 => exact joinLabels_notMem (O := O₂) {0} r c ⟨1, by decide⟩
+  apply le_antisymm
+  · have same : flattening {0} (coefficients b T) = (pairMatrix b T).submatrix
+        (fun r => r ⟨0, by decide⟩) (fun c => c ⟨1, by decide⟩) := by
+      ext r c
+      exact congrArg _ (join r c)
+    rw [cutRank, same]
+    exact Matrix.rank_submatrix_le _ _ _
+  · let row : O₂ 0 → ∀ v : {v : Fin 2 // v ∈ ({0} : Finset (Fin 2))}, O₂ v :=
+      fun i v => (Finset.mem_singleton.mp v.2).symm ▸ i
+    let column : O₂ 1 → ∀ v : {v : Fin 2 // v ∉ ({0} : Finset (Fin 2))}, O₂ v :=
+      fun j v => (show v.1 = 1 by have := v.2; simp at this; omega).symm ▸ j
+    have same : pairMatrix b T = (flattening {0} (coefficients b T)).submatrix row column := by
+      ext i j
+      exact (congrArg _ (join (row i) (column j))).symm
+    rw [same]
+    exact Matrix.rank_submatrix_le _ _ _
+
+/-- **For two sites, tensor rank is matrix rank.** A factorization through `r` values writes
+the tensor as a sum of `r` simple tensors, and conversely. -/
+theorem tensorRank_two_sites (b : ∀ v, Module.Basis (O₂ v) K (H₂ v)) (T : ⨂[K] v, H₂ v) :
+    tensorRank T = (pairMatrix b T).rank := by
+  apply le_antisymm
+  · obtain ⟨C, R, factor⟩ := exists_factorization (pairMatrix b T)
+    refine tensorRank_le ⟨fun s => pair (∑ i, C i s • b 0 i) (∑ j, R s j • b 1 j), ?_⟩
+    refine (Basis.piTensorProduct b).repr.injective (Finsupp.ext fun l => ?_)
+    have vector : l = pair (l 0) (l 1) := by
+      funext v
+      match v with
+      | 0 => rfl
+      | 1 => rfl
+    have entry := congrFun (congrFun factor (l 0)) (l 1)
+    rw [pairMatrix, ← vector, Matrix.mul_apply] at entry
+    refine entry.trans ?_
+    rw [map_sum, Finsupp.coe_finsetSum, Finset.sum_apply]
+    refine Finset.sum_congr rfl fun s _ => ?_
+    rw [Basis.piTensorProduct_repr_tprod_apply, Fin.prod_univ_two]
+    exact congrArg₂ (· * ·) (congrFun ((b 0).repr_sum_self fun i => C i s) (l 0)).symm
+      (congrFun ((b 1).repr_sum_self fun j => R s j) (l 1)).symm
+  · rw [← cutRank_eq_pairMatrix]
+    exact (isSumOfSimple_tensorRank T).cutRank_le _ _
+
+end TwoSites
+
 end TensorRank
 
 /-! ## The two tensors -/

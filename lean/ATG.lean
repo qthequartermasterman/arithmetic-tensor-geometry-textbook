@@ -1,3 +1,10 @@
+import ATG.Exercises.ChapterThree
+import ATG.Exercises.ChapterThree.Constructions
+import ATG.Exercises.ChapterThree.GHZW
+import ATG.Exercises.ChapterThree.Limits
+import ATG.Exercises.ChapterThree.ManySites
+import ATG.Exercises.ChapterThree.Slices
+import ATG.Exercises.ChapterThree.TwoSites
 import ATG.Exercises.ChapterTwo.Strassen
 import ATG.Fixture
 import ATG.Geometry.GaussianWidth

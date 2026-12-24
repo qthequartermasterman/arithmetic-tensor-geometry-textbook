@@ -444,8 +444,7 @@ new version was reviewed on
 `ATG.Tensor.Cuts` and its two submodules formalize the definitions, examples and
 results in the text of chapter 3
 ([#49](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/issues/49)),
-over an arbitrary field. The chapter's exercises are not formalized yet. All names below
-are in the namespace `ATG.Tensor.Cuts`.
+over an arbitrary field. All names below are in the namespace `ATG.Tensor.Cuts`.
 
 | Stable ID and step | Declarations |
 | --- | --- |
@@ -460,6 +459,7 @@ are in the namespace `ATG.Tensor.Cuts`.
 | `def:ch3-shared-label`, `cor:ch3-shared-label-cuts` | `sharedLabel`, `flattening_sharedLabel_submatrix`, `le_cutRank_sharedLabel`, `sharedLabel_le_crossing_product` |
 | `thm:ch3-restriction-rank`: `M' = A_S M A_{V∖S}ᵀ`, then the inverse maps | `coefficients_map`, `flattening_localMatrices`, `rank_map_le`, `exists_inverse_maps`, `rank_restriction_le` |
 | `example:ch3-ghz-w` | `ghz`, `w`, `coefficients_ghz`, `coefficients_w`, `ghz_w` |
+| `claim:ch3-two-site-rank`: factor the matrix through its rank | `exists_factorization`, `cutRank_eq_pairMatrix`, `tensorRank_two_sites` |
 | `def:ch3-tensor-rank`; it cannot rise under local maps | `IsSumOfSimple`, `tensorRank`, `tensorRank_zero`, `tensorRank_map_le` |
 | `thm:ch3-ghz-w-rank`: the slices, the determinant, the contradiction | `IsSumOfSimple.cutRank_le`, `sliceW`, `det_slices`, `not_isSumOfSimple_w`, `tensorRank_ghz_w` |
 | `thm:ch3-ghz-w-restriction` | `bijective_of_cutRank`, `ghz_w_incomparable` |
@@ -469,6 +469,37 @@ values, a case the text excludes. The manuscript states the last section over `�
 The definitions and results in the table had an independent correspondence review on
 [#61](https://github.com/qthequartermasterman/arithmetic-tensor-geometry-textbook/pull/61#issuecomment-8045004518).
 The proof of `thm:ch3-ghz-w-rank` was then reworded to match Lean.
+The claim `claim:ch3-two-site-rank` was proved later and has not been reviewed.
+
+### Chapter 3 exercises
+
+`ATG.Exercises.ChapterThree` and the modules below it solve all exercises of the chapter,
+parts included. Each theorem has the name registered in the manuscript, and its proof
+follows the written solution.
+
+| Module | Exercises |
+| --- | --- |
+| `ChapterThree` | Direct uses of the cut bound, the worked example, sums of networks, uncrossing |
+| `Constructions` | Connected graphs, trees, attaining the bound, cycles, complete graphs |
+| `GHZW` | Slices and local maps of `G` and `W`, a path network for `W`, tensor rank as a restriction |
+| `TwoSites` | Equal cut rank on two sites, and why the argument fails on three |
+| `Slices` | The slice test |
+| `Limits` | `W` as a limit, and cut rank in a limit |
+| `ManySites` | The cut ranks and the tensor rank of `W_n` |
+
+The solutions hold over every field, with these exceptions:
+
+- The worked example has rational entries, and its exercises stay over `ℚ`. So does
+  `rank_equals_error`.
+- `even_tensor` and the example in `slice_test` assume `2 ≠ 0`.
+- `exercise20` is about characteristic two.
+- The exercises on limits need a normed field, such as `ℂ`.
+
+A tree is a connected graph in which no wire has a second route between its ends. The number
+of its wires comes from Mathlib's theorem on trees. `rank_le_iff_minors` proves the fact about
+minors that `ex:ch3-cut-limit` lets the reader use. No upstream code is copied.
+
+No independent correspondence review of the exercises has taken place.
 
 ## Price systems
 
