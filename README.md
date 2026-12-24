@@ -14,8 +14,8 @@ The initial target is a one-semester course. Applications will follow the
 tools they depend on.
 
 **Project status — foundations.** The initial survey and semester plan are
-under review. The LaTeX and Lean builds currently exercise infrastructure
-fixtures. The first manuscript section will follow the source review.
+under review. One pilot section, on how much wire a shared label needs, is
+drafted with checked solutions to test the format.
 
 ## For readers
 
@@ -60,7 +60,7 @@ bash scripts/build-book.sh
 lean/check-axioms.sh book/build/lean-names.txt
 ```
 
-The PDF is written to `book/build/scaffold.pdf`. GitHub Actions runs both
+The PDF is written to `book/build/main.pdf`. GitHub Actions runs both
 builds on pull requests and pushes to `main`. A third check resolves the
 exact names printed in the PDF and audits their Lean axioms. The PDF artifact
 is available on successful workflow runs.

@@ -1,8 +1,9 @@
-# Book build fixture
+# Building the book
 
-The first build target is `fixtures/scaffold.tex`. Its two injectivity objects
-correspond to `lean/ATG/Fixture.lean`. The remaining sample declarations carry
-visible pending notices.
+The manuscript is `main.tex`, which includes the files in `chapters/`. The build
+also compiles `fixtures/scaffold.tex`, a small document that tests the shared
+environments. Its two injectivity objects correspond to `lean/ATG/Fixture.lean`.
+Its other sample declarations carry visible pending notices.
 
 Install Tectonic 0.17.0 and run from the repository root:
 
@@ -11,8 +12,8 @@ Install Tectonic 0.17.0 and run from the repository root:
 ```
 
 Tectonic runs LaTeX, BibTeX and the necessary reference passes. Output is
-`book/build/scaffold.pdf`, with `.log` and `.blg` diagnostics in the same
-ignored directory. The script clears prior outputs first and rejects unresolved
+`book/build/main.pdf` and `book/build/scaffold.pdf`, with `.log` and `.blg`
+diagnostics in the same ignored directory. The script clears prior outputs first and rejects unresolved
 references and citations and multiply defined labels. Draft builds report gaps in the log. Every gap blocks publication.
 
 This build uses Tectonic's default v33 TeX bundle and its Latin Modern fonts.
@@ -36,7 +37,8 @@ fixture names and pending notices only with verified manuscript material.
 
 The final LaTeX pass records the printed number, stable ID, Lean declaration,
 draft issue, exercise link and source line for each tracked object. The build
-checks ID uniqueness and solution links and writes `book/build/lean-names.txt`.
+checks ID uniqueness and solution links in each document and writes the names from
+both to `book/build/lean-names.txt`.
 To check those exact names and their axioms locally, run this after the LaTeX
 build.
 
@@ -83,7 +85,7 @@ The composition of injective functions is injective.
 
 The registry check starts each error and pending notice with `file:line`, the
 kind, the stable ID and the printed number. Paths are relative to the
-directory of the main TeX file (`fixtures/` for the fixture) and work for
+directory of the main TeX file (`book/` for the manuscript, `fixtures/` for the fixture) and work for
 `\include` and `\input` files. The line is that of the `\objectidentity`, or
 of the `\draftgap` for a gap. When a whole object is read
 as the argument of another command, TeX reports the line where that argument

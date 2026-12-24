@@ -109,6 +109,8 @@
   \ifx\atg@kind\atg@part\else\par\fi
   \begingroup\normalfont\raggedright\noindent
   \textbf{ID:} \nolinkurl{#1}\quad\textbf{Lean:} \nolinkurl{#2}\par\endgroup
+  % Keep the identity with the statement that follows it.
+  \nobreak
 }
 \newcommand{\solutionfor}[1]{%
   \def\atg@expected{solution}%

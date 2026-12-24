@@ -401,9 +401,10 @@ class BuildScriptTests(unittest.TestCase):
             # Stand in for Tectonic: what matters is what the script does next.
             fake = root / "bin/tectonic"
             fake.write_text(
-                "#!/bin/sh\n"
-                "echo 'LaTeX Warning: There were multiply-defined labels.' > build/scaffold.log\n"
-                f"printf '%s\\n' '{OBJECT}' '{OBJECT}' > build/scaffold.aux\n"
+                "#!/usr/bin/env bash\n"
+                'name=$(basename "${@: -1}" .tex)\n'
+                "echo 'LaTeX Warning: There were multiply-defined labels.' > \"build/$name.log\"\n"
+                f"printf '%s\\n' '{OBJECT}' '{OBJECT}' > \"build/$name.aux\"\n"
             )
             fake.chmod(0o755)
             result = run(
