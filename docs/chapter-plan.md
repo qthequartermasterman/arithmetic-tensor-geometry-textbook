@@ -49,7 +49,7 @@ Applications marked ★ are the ones to write first.
 | 10 | Testing equality cheaply | ★ **Sunflower theorem for a fixed number of petals** | The chapter is itself an application |
 | 11 | Two kinds of error | **Rank bound with a small error and a divisible error** (Theorem 2.1 of the arithmetic paper) | Certifying a lower bound on rank from rounded data |
 | 12–14 | Prices that tolerate errors | **Two-error bound for sums of subexponentially many networks** | One worked approximation, improved in each chapter |
-| 15 | Number fields and traces | Limits on simultaneous approximation | Why algebraic numbers resist good rational approximation |
+| 15 | Number fields and traces | **Transfer of rank between places** (the rank case, Theorem 16.5, of the arithmetic paper's Theorem 16.4); the planar version is an extension, pending | Why algebraic numbers resist good rational approximation (optional section) |
 | 16+ | Independent topics | One per chapter | Matrix multiplication exponent, circuit lower bounds, why price systems exist, the road to the Riemann hypothesis |
 
 The section already in the book covers chapter 1 and introduces parts of 2 and 3
@@ -86,7 +86,8 @@ flowchart TD
   C3 --> C11[11 Two kinds of error]
   C7 --> C12[12-14 Error-tolerant prices]
   C11 -.-> C12
-  C12 --> C15[15 Number fields]
+  C11 --> C15[15 Number fields]
+  C12 -.->|planar extension only| C15
 ```
 
 The same information in words:
@@ -94,14 +95,17 @@ The same information in words:
 - Chapters 1 to 7 each need the one before.
 - Chapters 8 and 9 each need chapter 7, and chapter 10 needs chapter 9.
 - Chapter 11 needs chapter 3.
-- Chapters 12–14 need chapter 7, and chapter 15 needs them. Chapter 11 motivates
-  chapter 12 but is not required.
+- Chapters 12–14 need chapter 7. Chapter 11 motivates chapter 12 but is not
+  required.
+- Chapter 15 needs chapter 11. Chapters 12–14 are needed only for the planar
+  extension at the end of chapter 15, which is pending.
 - The independent topics from chapter 16 on will state their own needs.
 
 Two consequences help with pacing. Chapter 11 can be taught any time after
 chapter 3. Chapter 8 can be skipped on the way to sunflowers, whose proof for a
-fixed number of petals uses only the plane. The needs of chapters 12–15 are
-provisional.
+fixed number of petals uses only the plane. Chapter 15's main theorem can
+follow chapter 11 directly. The needs of chapters 12–14, and of the planar
+extension in chapter 15, are provisional.
 
 ## Pacing for instructors
 
@@ -120,7 +124,7 @@ can already use it.
 | If students need review in... | Review before... | Refresh... |
 | --- | --- | --- |
 | Proof writing and linear algebra | Chapters 1–3 | Reading definitions and quantifiers; direct proof, induction and contradiction; finite-dimensional vector spaces, bases, linear maps, kernels, images and rank. |
-| Algebra | Chapter 2; the cap-set application in 5; chapter 15 | Groups, rings and fields for the algebraic examples; finite-field arithmetic for cap sets. For chapter 15, number fields, embeddings, completions, normalized absolute values, traces and the product formula (see the [source survey](source-survey.md#editions-and-evidence)). Review Galois theory before relying on it, as required by the [project specification](project-specification.md#readers-and-prerequisites). |
+| Algebra | Chapter 2; the cap-set application in 5; chapter 15 | Groups, rings and fields for the algebraic examples; finite-field arithmetic for cap sets. For chapter 15, number fields, embeddings, traces, norms, rings of integers and discriminants, which the chapter reviews and cites from Milne's notes; completions, normalized absolute values and the product formula are needed only for transfer at finite places, which the chapter leaves to further reading (see the [source survey](source-survey.md#editions-and-evidence)). Review Galois theory before relying on it, as required by the [project specification](project-specification.md#readers-and-prerequisites). |
 | Analysis and Euclidean geometry | Chapter 4; chapters 6–8 | Convergence and asymptotic estimates; Euclidean distance, convex hulls, perimeter and convexity. |
 | Discrete mathematics and algorithms | The applications in chapters 2 and 4; selected topics in 16+ | Asymptotic notation, basic complexity classes and the cost of matrix multiplication. |
 
@@ -189,9 +193,11 @@ This route assumes the chapter 7 spectral flat and, separately, the existence
 of a **modular spectral flat** in chapters 12–14. The latter is not a
 consequence of chapter 7; see the [chapter notes](#notes-for-particular-chapters)
 for the source statements. Chapter 11 can be treated as a self-contained
-stopping result on rank with small and divisible errors. Chapters 15 and 16+
-are left out: chapter 15 applies the arithmetic results to number fields and
-traces, and later chapters are independent topics.
+stopping result on rank with small and divisible errors. Chapter 15 is
+optional here: its main theorem, transfer of rank between places, needs only
+chapter 11 and the number-field background reviewed in the chapter, while its
+planar extension needs chapters 12–14. Chapters 16+ are independent topics and
+are left out.
 
 ### Three semesters
 
@@ -205,11 +211,11 @@ the class.
 
 At the start of semester three, review the chosen endpoint and distinguish the
 exact price system of chapter 7 from the modular price system still to be
-assumed. Then take chapters 12–15, ending with limits on simultaneous
-approximation. Chapters 12–14 assume the existence of a modular spectral flat
-and derive bounds from it. Chapter 15 also needs the number-field and
-local/adelic background listed above. If the class does not review or cite that
-background, stop at chapter 14 rather than treating chapter 15 as covered. The
+assumed. Then take chapters 12–15. Chapters 12–14 assume the existence of a
+modular spectral flat and derive bounds from it. Chapter 15's main theorem
+needs only chapter 11 and the number-field background reviewed in the chapter,
+so it can also be taught right after chapter 11; chapters 12–14 are needed only
+for its planar extension, which is still pending. The
 route through these later chapters is especially provisional. Independent
 topics in chapter 16 onward are optional additions only when their stated
 prerequisites and proofs are ready; the Riemann-hypothesis material is an
@@ -322,7 +328,7 @@ saving appears only for very large n, and the book should say so.
 | 7–8 | Recent | `OpenAI2026Euclidean`, Theorem 5.3 |
 | 9–10 | Problem from 1960, recent proof | `ErdosRado1960`, `NaslundSawin2017`, `OpenAI2026Sunflower` |
 | 11–14 | Recent | `OpenAI2026Arithmetic`, Theorems 2.1, 8.1 and 1.1 |
-| 15 | Classical background, recent application | `OpenAI2026Arithmetic`, §1.3 |
+| 15 | Classical background, recent application | `OpenAI2026Arithmetic`, §16 (Lemmas 16.2 and 16.3, Theorems 16.4 and 16.5); `MilneANT`; `Liouville1851`, `Thue1909`, `Siegel1921`, `Roth1955`, `Schmidt1980` (not yet opened) |
 | 16+ | Mostly recent | See the [source survey](source-survey.md) |
 
 The matrix multiplication exponent shows why credit needs care. Its introduction
@@ -340,7 +346,8 @@ The recent results are preprints. No peer-reviewed version is known to us.
 | Chapter 7 | The paper's proof, in full. The planar argument is proved in Lean from five rules. | Deriving the copying and triangle rules from tensors, and review by a person |
 | Chapters 9–10 | The fixed-petal proof, once | Independent review. Upstream [states the theorem in Lean](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/ComparatorChallenges/Sunflower.lean) and reports a proof, which has not been compared with the written one. |
 | Chapter 11 | The proof, in full | Only the small-error rank step is in Lean |
-| Chapters 12–15 | Statements and outlines only | Everything else. No matching Lean proof was found for the two-error bound. |
+| Chapters 12–14 | Statements and outlines only | Everything else. No matching Lean proof was found for the two-error bound. |
+| Chapter 15 | The rank transfer theorem, in full, with explicit constants | The general covering lemma, which is cited; the planar extension; all Lean; review by a person |
 | Applications | That the cited works exist | Exact theorem locators and the written arguments |
 
 Every application needs a Lean proof or a visible pending notice, like the rest
@@ -375,6 +382,13 @@ of the book. The cap set theorem has a published Lean formalization,
 
   This matches chapter 7: assume that the system exists and prove what it forces.
   Read the full proofs before fixing the number of chapters.
+- **Chapter 15.** The main theorem is the rank case of the archimedean transfer
+  theorem (Theorem 16.5, specializing Theorem 16.4), with explicit constants.
+  For rank, Theorem 2.1 may be used with as many digits after the point as bits
+  of divisibility, so the source's condition that their ratio tends to zero is
+  not needed. The covering lemma (Lemma 16.3) is cited and proved for the square
+  roots of 2 and 5. The planar extension needs Theorem 1.1, the sum rule with
+  coefficient Δ(S) and polynomial certificates; it is pending against #90.
 - **Chapters 16+.** The Riemann hypothesis should be a map of the argument that
   shows where tensor geometry enters, not a proof.
 

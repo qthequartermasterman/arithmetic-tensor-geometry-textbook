@@ -1,0 +1,685 @@
+\chapter{Solutions: number fields and traces}
+\label{ch:number-fields-solutions}
+
+These solutions are for the exercises of Sections~\ref{sec:fields-trace}, \ref{sec:multiplier},
+\ref{sec:rounding}, \ref{sec:transfer} and~\ref{sec:rational-approximation}.
+
+\begin{solution}[Exercise~\ref{ex:embeddings-sqrt2}]
+\objectidentity{sol:embeddings-sqrt2}{ATG.Exercises.NumberFields.embeddings_sqrt2}
+\solutionfor{ex:embeddings-sqrt2}
+\draftgap{Lean solution and correspondence review pending}{91}
+Since $\iota(\sqrt2)=\sqrt2$ and $\sigma(\sqrt2)=-\sqrt2$, we get $\iota(3-2\sqrt2)=3-2\sqrt2\approx0.17157$ and
+$\sigma(3-2\sqrt2)=3+2\sqrt2\approx5.82843$. By the formulas for $\mathbb Q(\sqrt2)$,
+$\operatorname{Tr}(x)=2\cdot\frac36=1$ and $N(x)=\frac{9-8}{36}=\frac1{36}$. Finally
+$\iota(x)+\sigma(x)=\operatorname{Tr}(x)=1$, which matches $0.97140+0.02860=1$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:trace-norm-quadratic}]
+\objectidentity{sol:trace-norm-quadratic}{ATG.Exercises.NumberFields.trace_norm_quadratic}
+\solutionfor{ex:trace-norm-quadratic}
+\draftgap{Lean solution and correspondence review pending}{91}
+An embedding sends $\sqrt m$ to a root of $x^2-m$, so to $\sqrt m$ or $-\sqrt m$, and both occur because there are
+two embeddings. Hence $\operatorname{Tr}(a+b\sqrt m)=(a+b\sqrt m)+(a-b\sqrt m)=2a$ and
+$N(a+b\sqrt m)=(a+b\sqrt m)(a-b\sqrt m)=a^2-mb^2$. Both are integers when $a,b$ are.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:cube-root-places}]
+\objectidentity{sol:cube-root-places}{ATG.Exercises.NumberFields.cube_root_places}
+\solutionfor{ex:cube-root-places}
+\draftgap{Lean solution and correspondence review pending}{91}
+Let $\alpha=\sqrt[3]2$ and $\omega=e^{2\pi i/3}$. The roots of $x^3-2$ are $\alpha$, $\alpha\omega$ and $\alpha\omega^2$,
+so the embeddings send $\alpha$ to these three numbers. The first is real. The other two are complex conjugates of
+each other. So $K$ has one real place, of weight $\frac13$, and one complex place, of weight $\frac23$. Finally
+$\operatorname{Tr}(\alpha)=\alpha(1+\omega+\omega^2)=0$, which is also minus the coefficient of $x^2$ in $x^3-2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:gaussian-place}]
+\objectidentity{sol:gaussian-place}{ATG.Exercises.NumberFields.gaussian_place}
+\solutionfor{ex:gaussian-place}
+\draftgap{Lean solution and correspondence review pending}{91}
+The two embeddings are complex conjugates of each other, so there is one place, of weight $\frac22=1$, and
+$\operatorname{Tr}(a+bi)=2a$. In general $\operatorname{Tr}(\xi)=\iota(\xi)+\overline{\iota(\xi)}=2\operatorname{Re}\iota(\xi)$, so
+$\operatorname{Tr}(\xi)\approx1$ says that $\operatorname{Re}\iota(\xi)\approx\frac12$. When we apply the trace to $\xi A$ with
+$\iota(A)\approx X$ real, we get $2\operatorname{Re}(\iota(\xi)\iota(A))\approx2\operatorname{Re}(\iota(\xi))X-2\operatorname{Im}(\iota(\xi))\operatorname{Im}\iota(A)$.
+To make this close to $X$ without knowing $\operatorname{Im}\iota(A)$ exactly, we want $\iota(\xi)$ close to the real number
+$\frac12$ (compare Exercise~\ref{ex:complex-pair}).
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:weights-sum}]
+\objectidentity{sol:weights-sum}{ATG.Exercises.NumberFields.weights_sum}
+\solutionfor{ex:weights-sum}
+\draftgap{Lean solution and correspondence review pending}{91}
+If $\tau$ is an embedding, so is $\bar\tau$, since complex conjugation is a field automorphism of $\mathbb C$. The map
+$\tau\mapsto\bar\tau$ is an involution on the set of embeddings whose fixed points are exactly the real embeddings.
+So the remaining $d-r_1$ embeddings fall into orbits of size two, say $r_2$ of them, and $r_1+2r_2=d$. The places
+are the $r_1$ real embeddings and the $r_2$ pairs, with total weight $r_1\cdot\frac1d+r_2\cdot\frac2d=1$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:miniature-bound}]
+\objectidentity{sol:miniature-bound}{ATG.Exercises.NumberFields.miniature_bound}
+\solutionfor{ex:miniature-bound}
+\draftgap{Lean solution and correspondence review pending}{91}
+Write $x=(a+b\sqrt2)/D$ with integers $a,b$, not both $0$. Then $\iota(x)\sigma(x)=(a^2-2b^2)/D^2$. The integer
+$a^2-2b^2$ is not $0$: otherwise $b\ne0$ and $\sqrt2=|a/b|$ would be rational. So $|a^2-2b^2|\ge1$ and
+$|\iota(x)\sigma(x)|\ge D^{-2}$. If $|\iota(x)|\le2$, then $|\sigma(x)|\ge D^{-2}/|\iota(x)|\ge\frac1{2D^2}$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:pell-family}]
+\objectidentity{sol:pell-family}{ATG.Exercises.NumberFields.pell_family}
+\solutionfor{ex:pell-family}
+\draftgap{Lean solution and correspondence review pending}{91}
+The two parts compute the family that attains the bound of Object~\ref{prop:conjugates-product}.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:pell-family-norm}]
+\objectidentity{sol:pell-family-norm}{ATG.Exercises.NumberFields.pell_family_norm}
+\solutionfor{ex:pell-family-norm}
+\draftgap{Lean solution and correspondence review pending}{91}
+Since $\sigma$ is a ring homomorphism, $\sigma\bigl((3+2\sqrt2)^k\bigr)=(3-2\sqrt2)^k=P_k-Q_k\sqrt2$. Multiplying,
+$P_k^2-2Q_k^2=\bigl((3+2\sqrt2)(3-2\sqrt2)\bigr)^k=1$. Then $\operatorname{Tr}(x_k)=\frac{2P_k}{2P_k}=1$ and
+$\iota(x_k)\sigma(x_k)=\frac{P_k^2-2Q_k^2}{(2P_k)^2}=\frac1{(2P_k)^2}$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:pell-family-two}]
+\objectidentity{sol:pell-family-two}{ATG.Exercises.NumberFields.pell_family_two}
+\solutionfor{ex:pell-family-two}
+\draftgap{Lean solution and correspondence review pending}{91}
+$(3+2\sqrt2)^2=17+12\sqrt2$, so $P_2=17$ and $x_2=\frac{17+12\sqrt2}{34}$. Then $\iota(x_2)\approx\frac{33.97056}{34}
+\approx0.99913$ and $\sigma(x_2)\approx\frac{0.02944}{34}\approx0.00087$. Their product is $\frac1{34^2}=\frac1{1156}$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:all-small-zero}]
+\objectidentity{sol:all-small-zero}{ATG.Exercises.NumberFields.all_small_zero}
+\solutionfor{ex:all-small-zero}
+\draftgap{Lean solution and correspondence review pending}{91}
+$N(\beta)$ is an integer by Object~\ref{thm:algebraic-integers}, and $|N(\beta)|=\prod_\tau|\tau(\beta)|<1$, so
+$N(\beta)=0$. Some factor $\tau(\beta)$ is then $0$, and $\beta=0$ because $\tau$ is injective. The element
+$\beta=(\sqrt2-1)^8=577-408\sqrt2$ has $\iota(\beta)\approx0.00087<10^{-3}$. It does not contradict the claim, because
+$\sigma(\beta)=577+408\sqrt2\approx1154$ is large: the product is $N(\beta)=1$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:entrywise-trace}]
+\objectidentity{sol:entrywise-trace}{ATG.Exercises.NumberFields.entrywise_trace}
+\solutionfor{ex:entrywise-trace}
+\draftgap{Lean solution and correspondence review pending}{91}
+Write $\xi=6\eta$ with $\eta=-96+68\sqrt2$. Then $\xi\cdot1=\xi\in\mathbb Z[\sqrt2]$, and
+\[
+ \xi x=\eta(3+2\sqrt2)=-288-192\sqrt2+204\sqrt2+272=-16+12\sqrt2\in\mathbb Z[\sqrt2].
+\]
+The off-diagonal entries of $\xi T$ are $0$. So $\operatorname{Tr}(\xi T)=\operatorname{diag}(-1152,-32)=16\operatorname{diag}(-72,-2)$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:complex-pair}]
+\objectidentity{sol:complex-pair}{ATG.Exercises.NumberFields.complex_pair}
+\solutionfor{ex:complex-pair}
+\draftgap{Lean solution and correspondence review pending}{91}
+Entrywise, $\bar\iota(\xi)\bar\iota(A)=\overline{\iota(\xi)\iota(A)}$, and $z+\bar z=2\operatorname{Re}z$. For the bound, write
+\[
+ 2\operatorname{Re}\bigl(\iota(\xi)\iota(A)\bigr)-X=2\operatorname{Re}\bigl((\iota(\xi)-\tfrac12)\iota(A)\bigr)+\operatorname{Re}\bigl(\iota(A)-X\bigr),
+\]
+using that $X$ is real. Taking real parts does not increase the absolute value of any entry, so it does not increase
+the Frobenius norm. The triangle inequality and $\|cB\|_F=|c|\,\|B\|_F$ give the bound.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:golden-integers}]
+\objectidentity{sol:golden-integers}{ATG.Exercises.NumberFields.golden_integers}
+\solutionfor{ex:golden-integers}
+\draftgap{Lean solution and correspondence review pending}{91}
+The parts check the facts about $\mathbb Q(\sqrt5)$ used in Section~\ref{sec:multiplier}.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:golden-integers-ring}]
+\objectidentity{sol:golden-integers-ring}{ATG.Exercises.NumberFields.golden_integers_ring}
+\solutionfor{ex:golden-integers-ring}
+\draftgap{Lean solution and correspondence review pending}{91}
+$\varphi^2=\frac{6+2\sqrt5}4=\frac{3+\sqrt5}2=\varphi+1$. Hence
+$(a+b\varphi)(c+d\varphi)=(ac+bd)+(ad+bc+bd)\varphi$, which lies in $\mathbb Z[\varphi]$. The conjugate of $\varphi$ is
+$\varphi'=\frac{1-\sqrt5}2=1-\varphi$, so $\varphi+\varphi'=1$ and $\varphi\varphi'=-1$. Therefore
+$\operatorname{Tr}(a+b\varphi)=2a+b$ and $N(a+b\varphi)=a^2+ab(\varphi+\varphi')+b^2\varphi\varphi'=a^2+ab-b^2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:golden-integers-disc}]
+\objectidentity{sol:golden-integers-disc}{ATG.Exercises.NumberFields.golden_integers_disc}
+\solutionfor{ex:golden-integers-disc}
+\draftgap{Lean solution and correspondence review pending}{91}
+$\operatorname{Tr}(1)=2$, $\operatorname{Tr}(\varphi)=1$ and $\operatorname{Tr}(\varphi^2)=\operatorname{Tr}(\varphi+1)=3$. So the determinant is
+$2\cdot3-1\cdot1=5$, in agreement with $\Delta=5$ for $m=5\equiv1\pmod4$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:multiplier-rational}]
+\objectidentity{sol:multiplier-rational}{ATG.Exercises.NumberFields.multiplier_rational}
+\solutionfor{ex:multiplier-rational}
+\draftgap{Lean solution and correspondence review pending}{91}
+If $|\xi-1|<1$, then $0<\xi<2$, and there is no multiple of $4$ strictly between $0$ and $2$. The interval
+$[c-2,c+2]$ has length $4$, so it contains $4\lceil(c-2)/4\rceil$. Object~\ref{thm:covering} for $\mathbb Q$ asks for
+$\rho\ge m=4$; radius $2$ is enough, so the lemma loses a factor of two here.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:discriminant-constants}]
+\objectidentity{sol:discriminant-constants}{ATG.Exercises.NumberFields.discriminant_constants}
+\solutionfor{ex:discriminant-constants}
+\draftgap{Lean solution and correspondence review pending}{91}
+$\beta=\log(2\sqrt8)=2.5$ for $\mathbb Q(\sqrt2)$, $\log(2\sqrt5)\approx2.161$ for $\mathbb Q(\sqrt5)$, $\log(2\cdot2)=2$ for
+$\mathbb Q(i)$, and $\log(3\cdot108^{1/3})\approx\log14.29\approx3.837$ for $\mathbb Q(\sqrt[3]2)$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:integral-power}]
+\objectidentity{sol:integral-power}{ATG.Exercises.NumberFields.integral_power}
+\solutionfor{ex:integral-power}
+\draftgap{Lean solution and correspondence review pending}{91}
+Take $T=(\frac12)$. Then $2T=(1)$ but $2T^{\otimes2}=(\frac12)$. In general an entry of $T^{\otimes t}$ is a product
+$y_1\cdots y_t$ of entries of $T$, and $D^ty_1\cdots y_t=(Dy_1)\cdots(Dy_t)$ is a product of elements of
+$\mathcal O_K$, hence in $\mathcal O_K$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:trace-sixteen}]
+\objectidentity{sol:trace-sixteen}{ATG.Exercises.NumberFields.trace_sixteen}
+\solutionfor{ex:trace-sixteen}
+\draftgap{Lean solution and correspondence review pending}{91}
+$\xi T$ has entries $\xi$, $\xi\sqrt2$, $0$ and $\xi$. Here $\operatorname{Tr}(\xi)=16\cdot2\cdot(-2414)=-77248$, and
+$\xi\sqrt2=16(3414-2414\sqrt2)$ has trace $16\cdot2\cdot3414=109248$. So
+\[
+ \operatorname{Tr}(\xi T)=\begin{pmatrix}-77248&109248\\0&-77248\end{pmatrix}=16\begin{pmatrix}-4828&6828\\0&-4828\end{pmatrix}.
+\]
+This is Object~\ref{lem:trace-divisible} with $D=1$, $t=1$ and $q=4$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:sqrt2-box}]
+\objectidentity{sol:sqrt2-box}{ATG.Exercises.NumberFields.sqrt2_box}
+\solutionfor{ex:sqrt2-box}
+\draftgap{Lean solution and correspondence review pending}{91}
+Solve $(10.3,-4.7)=s(1,1)+t(\sqrt2,-\sqrt2)$: $s=\frac{10.3-4.7}2=2.8$ and $t=\frac{10.3+4.7}{2\sqrt2}\approx5.303$. Rounding
+down gives $\ell=2u+5v$, that is $\eta=2+5\sqrt2$ with $\iota(\eta)\approx9.071$ and $\sigma(\eta)\approx-5.071$. The
+distances are $1.229$ and $0.371$, both at most $\lambda\approx2.414$. (Other answers, such as $3+5\sqrt2$, also work.)
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:unit-rebalance}]
+\objectidentity{sol:unit-rebalance}{ATG.Exercises.NumberFields.unit_rebalance}
+\solutionfor{ex:unit-rebalance}
+\draftgap{Lean solution and correspondence review pending}{91}
+We need $1000\lambda^{-k}\in[\lambda,\lambda^2)\approx[2.414,5.828)$. Since $\lambda^6\approx197.99$, $k=6$ gives
+$1000\lambda^{-6}\approx5.051$, and the second half-width becomes $\frac1{10}\lambda^6\approx19.80$. Both exceed $\lambda$.
+If $w_1w_2<\lambda^3$, the second rebalanced half-width $w_1w_2/(\lambda^{-k}w_1)$ may be less than $\lambda$, so the
+second step no longer applies. That does not mean the box is empty: a box centered at a lattice point always contains
+one. The step only guarantees a point for every center.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:precision-cost}]
+\objectidentity{sol:precision-cost}{ATG.Exercises.NumberFields.precision_cost}
+\solutionfor{ex:precision-cost}
+\draftgap{Lean solution and correspondence review pending}{91}
+If $1=m(a+b\sqrt2)$ with integers $a,b$, then $ma=1$, which is impossible for $m\ge2$. So $\xi-1$ is a nonzero
+element of $\mathbb Z[\sqrt2]$ and $|N(\xi-1)|=|\iota(\xi)-1|\,|\sigma(\xi)-1|\ge1$. Hence
+$|\sigma(\xi)-1|\ge\varepsilon^{-1}$ and $|\sigma(\xi)|\ge\varepsilon^{-1}-1$. With $\varepsilon=2^{-10}$ this gives
+$|\sigma(\xi)|\ge1023$; the example has $|\sigma(\xi)|\approx77249$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:no-second-place}]
+\objectidentity{sol:no-second-place}{ATG.Exercises.NumberFields.no_second_place}
+\solutionfor{ex:no-second-place}
+\draftgap{Lean solution and correspondence review pending}{91}
+Suppose $\xi$ exists. Then $|\iota(\xi)|\ge1/e_\iota-\frac14>0$, so $\xi\ne0$, and $\xi/m$ is a nonzero element of
+$\mathcal O_K$. Hence $|N(\xi)|=m^d|N(\xi/m)|\ge1$. On the other hand, if $\iota$ is real, then
+$|N(\xi)|\le\frac54\cdot(\frac14)^{d-1}\le\frac5{16}$, and if $\iota$ is complex, then
+$|N(\xi)|\le(\frac34)^2(\frac14)^{d-2}\le\frac9{16}$. Both are less than $1$. For these boxes $\sum_vd_v\log\rho_v=\log\frac14=-2$,
+while $\log m+\beta_K\ge\log d\ge1$, so the hypothesis of the covering lemma fails, as it must.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:conjugate-closed}]
+\objectidentity{sol:conjugate-closed}{ATG.Exercises.NumberFields.conjugate_closed}
+\solutionfor{ex:conjugate-closed}
+\draftgap{Lean solution and correspondence review pending}{91}
+Since $|\bar\tau(\xi)|=|\tau(\xi)|$, conjugate embeddings lie over the same place and get the same box. If
+$\sigma\in\Sigma$ but $\bar\sigma\notin\Sigma$, the place of $\sigma$ is asked for radius $2^a$ through $\sigma$ and
+radius $2^{-c}$ through $\bar\sigma$. Only the small radius can be granted, so $\sigma$ contributes nothing to the
+budget and the count $\rho=|\Sigma|/d$ is too large. If $\bar\iota\in\Sigma$, the place of $\iota$ is asked for a large
+box and a small box at once; the small one wins, and again $\rho$ overstates the budget. (The transfer theorem also
+uses closure under conjugation to make the sum over $\Sigma$ real.)
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:multiplier-budget}]
+\objectidentity{sol:multiplier-budget}{ATG.Exercises.NumberFields.multiplier_budget}
+\solutionfor{ex:multiplier-budget}
+\draftgap{Lean solution and correspondence review pending}{91}
+With $\rho=\frac12$: $a\ge2(30+20+2.5)=105$. With $\rho=\frac4{10}$ and $\beta_K=12$: $a\ge(30+20+12)/0.4=155$. A
+smaller share of selected embeddings makes each of them pay more.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:golden-covering}]
+\objectidentity{sol:golden-covering}{ATG.Exercises.NumberFields.golden_covering}
+\solutionfor{ex:golden-covering}
+\draftgap{Lean solution and correspondence review pending}{91}
+The parts repeat the proof of Object~\ref{prop:covering-sqrt2} with $\varphi$ in place of $\lambda$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:golden-covering-box}]
+\objectidentity{sol:golden-covering-box}{ATG.Exercises.NumberFields.golden_covering_box}
+\solutionfor{ex:golden-covering-box}
+\draftgap{Lean solution and correspondence review pending}{91}
+Let $\varphi'=1-\varphi\approx-0.618$. The pairs for $\eta=s+t\varphi$ are integer combinations of $u=(1,1)$ and
+$v=(\varphi,\varphi')$, which are independent since $\varphi'-\varphi=-\sqrt5\ne0$. Write $c=su+tv$ and
+$\ell=\lfloor s\rfloor u+\lfloor t\rfloor v$. Then $c-\ell=s'u+t'v$ with $s',t'\in[0,1)$, so
+$0\le c_1-\ell_1=s'+t'\varphi<1+\varphi=\varphi^2$ and $\varphi'<c_2-\ell_2=s'+t'\varphi'<1$, so $|c_2-\ell_2|<1$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:golden-covering-unit}]
+\objectidentity{sol:golden-covering-unit}{ATG.Exercises.NumberFields.golden_covering_unit}
+\solutionfor{ex:golden-covering-unit}
+\draftgap{Lean solution and correspondence review pending}{91}
+As before, reduce to $m=1$. The unit $\varphi$ has $N(\varphi)=-1$, $\iota(\varphi)=\varphi$ and
+$\sigma(\varphi)=\varphi'=-1/\varphi$, and multiplication by $\varphi^k$ maps $\mathbb Z[\varphi]$ onto itself. Choose $k$
+with $\varphi^{-k}w_1\in[\varphi^2,\varphi^3)$. Then $\varphi^kw_2=w_1w_2/(\varphi^{-k}w_1)>\varphi^3/\varphi^3=1$. By the first
+part there is $\eta'$ with $|\iota(\eta')-\varphi^{-k}c_1|\le\varphi^{-k}w_1$ and $|\sigma(\eta')-(-\varphi)^kc_2|\le\varphi^kw_2$,
+and $\eta=\varphi^k\eta'$ works. For $\mathbb Q(\sqrt5)$, $\mathcal O_K=\mathbb Z[\varphi]$ and $\beta=\log(2\sqrt5)$, so the
+hypothesis of the covering lemma says $w_1w_2\ge20m^2$, which exceeds $\varphi^3m^2\approx4.236m^2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:covering-necessary}]
+\objectidentity{sol:covering-necessary}{ATG.Exercises.NumberFields.covering_necessary}
+\solutionfor{ex:covering-necessary}
+\draftgap{Lean solution and correspondence review pending}{91}
+Let $B=[-w_1,w_1]\times[-w_2,w_2]$ and let $P$ be a fundamental parallelogram, so the translates $P-\ell$ for
+$\ell\in L$ tile the plane. Then
+\begin{align*}
+ \int_P\#\bigl(L\cap(c+B)\bigr)\,dc&=\sum_{\ell\in L}\operatorname{area}\bigl(P\cap(\ell-B)\bigr)\\
+ &=\sum_{\ell\in L}\operatorname{area}\bigl((P-\ell)\cap(-B)\bigr)=\operatorname{area}(B)=4w_1w_2 .
+\end{align*}
+If $4w_1w_2<2\sqrt2m^2=\operatorname{area}(P)$, the average number of lattice points in $c+B$ over $c\in P$ is less than
+$1$. The number is a nonnegative integer, so it is $0$ for some $c$. Thus $w_1w_2\ge m^2/\sqrt2$ is necessary for
+every box to contain a point, while $w_1w_2\ge\lambda^3m^2$ is sufficient; the two differ by a factor of about $20$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:finer-naive}]
+\objectidentity{sol:finer-naive}{ATG.Exercises.NumberFields.finer_naive}
+\solutionfor{ex:finer-naive}
+\draftgap{Lean solution and correspondence review pending}{91}
+The multiples of $\frac18$ nearest to $\sqrt2\approx1.4142$ are $\frac{11}8=1.375$ and $\frac{12}8=1.5$, and the first
+is nearer. The result $\begin{pmatrix}1&11/8\\11/8&2\end{pmatrix}$ has determinant $2-\frac{121}{64}=\frac7{64}\ne0$, so its
+rank is $2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:truncation-error}]
+\objectidentity{sol:truncation-error}{ATG.Exercises.NumberFields.truncation_error}
+\solutionfor{ex:truncation-error}
+\draftgap{Lean solution and correspondence review pending}{91}
+By definition $x'=\operatorname{sign}(x)\lfloor2^s|x|\rfloor2^{-s}$, so $x'\in2^{-s}\mathbb Z$ and
+$0\le|x|-|x'|<2^{-s}$, with $x'$ and $x$ of the same sign; this gives both claims. Next,
+$0.8125=\frac{13}{16}=2^{-1}+2^{-2}+2^{-4}$, with digits $1,1,0,1$, and
+$-0.6875=-\frac{11}{16}=-(2^{-1}+2^{-3}+2^{-4})$, with digits $-1,0,-1,-1$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:real-part-rank}]
+\objectidentity{sol:real-part-rank}{ATG.Exercises.NumberFields.real_part_rank}
+\solutionfor{ex:real-part-rank}
+\draftgap{Lean solution and correspondence review pending}{91}
+$\operatorname{Re}A=\frac12(A+\bar A)$ and $\operatorname{rank}\bar A=\operatorname{rank}A$, and rank is subadditive. The matrix
+$A=\begin{pmatrix}1\\i\end{pmatrix}\begin{pmatrix}1&i\end{pmatrix}$ has rank $1$, and $\operatorname{Re}A=\operatorname{diag}(1,-1)$ has
+rank $2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:rounding-numbers}]
+\objectidentity{sol:rounding-numbers}{ATG.Exercises.NumberFields.rounding_numbers}
+\solutionfor{ex:rounding-numbers}
+\draftgap{Lean solution and correspondence review pending}{91}
+The rank is at most $(30+40+1)\cdot5=355$ and the error at most $33\cdot5\cdot1000\cdot2^{-20}\approx0.157$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:orthonormal-factor}]
+\objectidentity{sol:orthonormal-factor}{ATG.Exercises.NumberFields.orthonormal_factor}
+\solutionfor{ex:orthonormal-factor}
+\draftgap{Lean solution and correspondence review pending}{91}
+The column space is spanned by $(1,\sqrt2)^{\mathsf T}$, so $A=\frac1{\sqrt3}(1,\sqrt2)^{\mathsf T}$ and
+$B=A^{\mathsf T}Z=\frac1{\sqrt3}(3,3\sqrt2)=\sqrt3(1,\sqrt2)$. Then $AB=Z$ and $\|B\|_F^2=3\cdot3=9=1+2+2+4=\|Z\|_F^2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:middle-coefficient}]
+\objectidentity{sol:middle-coefficient}{ATG.Exercises.NumberFields.middle_coefficient}
+\solutionfor{ex:middle-coefficient}
+\draftgap{Lean solution and correspondence review pending}{91}
+$C_1=\frac12\bigl(-5P(1)+8P(2)-3P(3)\bigr)$: the coefficients of $C_0$, $C_1$ and $C_2$ on the right are
+$\frac12(-5+8-3)=0$, $\frac12(-5+16-9)=1$ and $\frac12(-5+32-27)=0$. Rank is subadditive and unchanged by nonzero
+scalars, so $\operatorname{rank}C_1\le3R$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:no-half-grid}]
+\objectidentity{sol:no-half-grid}{ATG.Exercises.NumberFields.no_half_grid}
+\solutionfor{ex:no-half-grid}
+\draftgap{Lean solution and correspondence review pending}{91}
+Within $\frac1{10}$ in the Frobenius norm, every entry is within $\frac1{10}$. The only multiple of $\frac12$ within
+$\frac1{10}$ of $1$ is $1$, of $2$ is $2$, and of $\sqrt2$ is $\frac32$. So the only candidate is
+$\begin{pmatrix}1&1.5\\1.5&2\end{pmatrix}$, which has rank $2$ (and is at distance about $0.121$ anyway). For the lemma,
+$\|Z\|_F=3\le2^2$, so $K=2$, $R=1$ and $b=1$ give rank at most $9$ and error at most $6\cdot2\cdot\frac12=6$. The lemma is
+useless for a $2\times2$ matrix; it is designed for huge matrices of comparatively small rank.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:digit-product}]
+\objectidentity{sol:digit-product}{ATG.Exercises.NumberFields.digit_product}
+\solutionfor{ex:digit-product}
+\draftgap{Lean solution and correspondence review pending}{91}
+$A(y)=y^{-1}+y^{-3}$ and $B(y)=y+1+y^{-2}$, so
+$A(y)B(y)=1+y^{-1}+y^{-2}+2y^{-3}+y^{-5}$. At $y=2$ this is $\frac{65}{32}=\frac58\cdot\frac{13}4$. With $b=2$ we keep
+$1+\frac12+\frac14=\frac74$, while $A'B'$ rounded to two digits is $2$. The two differ because the coefficient $2$ of
+$y^{-3}$ would carry into a higher digit. The method does not produce the nearest grid point; it produces a grid point
+within the error bound, here $|\frac{65}{32}-\frac74|\approx0.28\le(s+1)R2^{-b}=1$ with $s=3$, whose rank is controlled.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:why-nonzero-nodes}]
+\objectidentity{sol:why-nonzero-nodes}{ATG.Exercises.NumberFields.why_nonzero_nodes}
+\solutionfor{ex:why-nonzero-nodes}
+\draftgap{Lean solution and correspondence review pending}{91}
+$A(y)B(y)$ has negative powers of $y$, so it is not a polynomial and interpolation does not apply to it directly.
+Multiplying by $y^{2s}$ gives a polynomial of degree at most $K+2s$ with the same coefficients, shifted. Moreover
+$y^{2s}A(y)B(y)=\bigl(y^sA(y)\bigr)\bigl(y^sB(y)\bigr)$ is a product of polynomial matrices with $R$ columns and $R$ rows, so
+its value at every $y$, including $y=0$, has rank at most $R$. So $0$ may be one of the nodes.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:general-factors}]
+\objectidentity{sol:general-factors}{ATG.Exercises.NumberFields.general_factors}
+\solutionfor{ex:general-factors}
+\draftgap{Lean solution and correspondence review pending}{91}
+Truncate to $s$ digits. Then $A'=\sum_{i=-s}^{K_A}2^i\alpha_i$ and $B'=\sum_{j=-s}^{K_B}2^j\beta_j$, and $A(y)B(y)$ runs from
+$y^{-2s}$ to $y^{K_A+K_B}$. Interpolation gives rank at most $(K_A+K_B+2s+1)R$. The factor error is
+\[
+ \|A-A'\|_F\|B\|_F+\|A'\|_F\|B-B'\|_F\le2^{-s}R\sqrt{nn'}\,(2^{K_A}+2^{K_B}),
+\]
+so we need $s\ge b+\max(K_A,K_B)+1$ to make it at most $R\sqrt{nn'}2^{-b}$, and the tail adds at most
+$(s+K_{\min}+1)R\sqrt{nn'}2^{-b}$ with $K_{\min}=\min(K_A,K_B)$. The rank bound is then about
+$(K_A+K_B+2\max(K_A,K_B)+2b+3)R$. Nothing ties $K_A+K_B$ to $\|Z\|_F$: replacing $A,B$ by $2^{100}A,2^{-100}B$ does not
+change $Z$ but adds $100$ to $K_A$. The orthonormal choice has $K_A=0$ and $K_B=K$, the least possible.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:rank-two-rounding}]
+\objectidentity{sol:rank-two-rounding}{ATG.Exercises.NumberFields.rank_two_rounding}
+\solutionfor{ex:rank-two-rounding}
+\draftgap{Lean solution and correspondence review pending}{91}
+The parts apply the lemma to a matrix of rank two.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:rank-two-rounding-rank}]
+\objectidentity{sol:rank-two-rounding-rank}{ATG.Exercises.NumberFields.rank_two_rounding_rank}
+\solutionfor{ex:rank-two-rounding-rank}
+\draftgap{Lean solution and correspondence review pending}{91}
+$\cos(i-j)=\cos i\cos j+\sin i\sin j$, so $Z=cc^{\mathsf T}+ss^{\mathsf T}$ with $c=(\cos i)_i$ and $s=(\sin i)_i$, and
+$\operatorname{rank}Z\le2$. Every entry has absolute value at most $1$, so $\|Z\|_F\le\sqrt{n^2}=n$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:rank-two-rounding-bound}]
+\objectidentity{sol:rank-two-rounding-bound}{ATG.Exercises.NumberFields.rank_two_rounding_bound}
+\solutionfor{ex:rank-two-rounding-bound}
+\draftgap{Lean solution and correspondence review pending}{91}
+Take $K=10$, $R=2$ and $\sqrt{nn'}=2^{10}$. The error bound is $(b+13)\cdot2^{11}\cdot2^{-b}$, which is at most $1$ when
+$2^b\ge(b+13)2^{11}$. For $b=15$ the left side is $32768$ and the right side $57344$; for $b=16$ they are $65536$ and
+$59392$. So $b=16$, and the rank is at most $(30+32+1)\cdot2=126$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:complex-rounding}]
+\objectidentity{sol:complex-rounding}{ATG.Exercises.NumberFields.complex_rounding}
+\solutionfor{ex:complex-rounding}
+\draftgap{Lean solution and correspondence review pending}{91}
+Use an $n\times R$ matrix $A$ with orthonormal columns in $\mathbb C^n$ and $B=A^*Z$, so $Z=AB$, the entries of $A$
+have modulus at most $1$ and $\|B\|_F\le2^K$. Truncate real and imaginary parts separately to $s=K+b$ digits; each
+entry moves by less than $\sqrt2\,2^{-s}$ and does not grow, so $\|Z-A'B'\|_F\le2\sqrt2\,R\sqrt{nn'}2^{-b}$ as before.
+The digit matrices now have entries in $\{0,\pm1,\pm i,\pm1\pm i\}$, of modulus at most $\sqrt2$, so every entry of $c_l$
+is a Gaussian integer of modulus at most $2(s+1)R$ and the tail is at most $2(s+1)R\sqrt{nn'}2^{-b}$. The rank argument
+is unchanged. The total error is at most $(2s+2+2\sqrt2)R\sqrt{nn'}2^{-b}\le2(K+b+3)R\sqrt{nn'}2^{-b}$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:kronecker-check}]
+\objectidentity{sol:kronecker-check}{ATG.Exercises.NumberFields.kronecker_check}
+\solutionfor{ex:kronecker-check}
+\draftgap{Lean solution and correspondence review pending}{91}
+\[
+ A\otimes B=\begin{pmatrix}1&0&2&0\\0&3&0&6\\2&0&4&0\\0&6&0&12\end{pmatrix}.
+\]
+$\|A\|_F^2=25$, $\|B\|_F^2=10$ and $\|A\otimes B\|_F^2=1+9+4+36+4+36+16+144=250$. The third and fourth rows are twice
+the first two, which are independent, so $\operatorname{rank}(A\otimes B)=2=1\cdot2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:label-power}]
+\objectidentity{sol:label-power}{ATG.Exercises.NumberFields.label_power}
+\solutionfor{ex:label-power}
+\draftgap{Lean solution and correspondence review pending}{91}
+$Y^{\otimes2}$ has two labels $(\nu,1)$ and $(\nu,2)$, each with $2$ values and shared by both sites. An output at a
+site is a pair of values, so there are $4$ outputs, and the coefficient is $1$ exactly when both sites choose the same
+pair. The flattening is therefore $I_4=I_2\otimes I_2$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:binomial-sum}]
+\objectidentity{sol:binomial-sum}{ATG.Exercises.NumberFields.binomial_sum}
+\solutionfor{ex:binomial-sum}
+\draftgap{Lean solution and correspondence review pending}{91}
+Since $k/t\le1$, $(k/t)^k\le(k/t)^j$ for $j\le k$. So
+\[
+ \Bigl(\frac kt\Bigr)^k\sum_{j=0}^k\binom tj\le\sum_{j=0}^t\binom tj\Bigl(\frac kt\Bigr)^j=\Bigl(1+\frac kt\Bigr)^t\le e^k,
+\]
+and dividing by $(k/t)^k$ gives the claim.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:truncated-small}]
+\objectidentity{sol:truncated-small}{ATG.Exercises.NumberFields.truncated_small}
+\solutionfor{ex:truncated-small}
+\draftgap{Lean solution and correspondence review pending}{91}
+$Z=V\otimes V\otimes V+E\otimes V\otimes V+V\otimes E\otimes V+V\otimes V\otimes E$. Its rank is at most
+$(2^{-g}r)^3+3\cdot3r(2^{-g}r)^2\le2^{-3g}r^3(1+3\cdot6)=19\cdot2^{-3g}r^3$, the bound of the lemma. The full power
+$(V+E)^{\otimes3}$ also contains the terms with two or three factors $E$, and its rank can be as large as
+$(\operatorname{rank}(V+E))^3$, up to $(4r)^3$ under these hypotheses; it carries no factor $2^{-3g}$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:determinant-threshold}]
+\objectidentity{sol:determinant-threshold}{ATG.Exercises.NumberFields.determinant_threshold}
+\solutionfor{ex:determinant-threshold}
+\draftgap{Lean solution and correspondence review pending}{91}
+With $\rho=\frac12$ the condition is $Q>2\bigl(r(h+2+\log6)+\log r\bigr)$. For $r=4$ and $h=3$ this is
+$2(4\cdot7.585+2)\approx64.7$. For $r=2^{20}$ and $h=11$ it is $2(2^{20}\cdot15.585+20)\approx3.27\times10^7$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:transfer-numbers}]
+\objectidentity{sol:transfer-numbers}{ATG.Exercises.NumberFields.transfer_numbers}
+\solutionfor{ex:transfer-numbers}
+\draftgap{Lean solution and correspondence review pending}{91}
+$\Lambda=22+40+\log6+2.5+10\approx77.08$. Then $\beta_K+\log(192\Lambda/(\rho g))=2.5+\log59201\approx18.35$, so
+$t=\lceil8\cdot18.35\rceil=147$, and $128\Lambda/(\rho g^2)=1024\Lambda\approx78935$. For $g=\frac1{10}$:
+$2.5+\log296006\approx20.68$, so $t=\lceil40\cdot20.68\rceil=828$, the precision at $\iota$ is $2^{-66240}$, and the
+threshold is $128\Lambda/0.005\approx1.97\times10^6$. The threshold scales like $1/g^2$ and $t$ like $1/g$ up to logarithms.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:pell-check}]
+\objectidentity{sol:pell-check}{ATG.Exercises.NumberFields.pell_check}
+\solutionfor{ex:pell-check}
+\draftgap{Lean solution and correspondence review pending}{91}
+$P_2=17$, so $D=34$; $\|\iota(T_2)-I_2\|_F=\sigma(x_2)\approx0.000866\approx2^{-10.17}$, and (d) holds exactly for
+$Q\le10.17$. All hypotheses of Object~\ref{prop:determinant-transfer} on $T$ hold, with $h=\frac12$. What fails is the
+condition on $Q$: it would need $\frac12Q>2(\frac12+2+\log34)+1\approx16.17$, that is, $Q>32.3$. As the proposition
+predicts, $Q$ stays below it.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:hypotheses-needed}]
+\objectidentity{sol:hypotheses-needed}{ATG.Exercises.NumberFields.hypotheses_needed}
+\solutionfor{ex:hypotheses-needed}
+\draftgap{Lean solution and correspondence review pending}{91}
+In both parts take $T=X$, a matrix with entries in $\{0,1\}$, with $D=1$ and $h=\ell/2$, so that (a), (b) and (c)
+hold.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:hypotheses-needed-gap}]
+\objectidentity{sol:hypotheses-needed-gap}{ATG.Exercises.NumberFields.hypotheses_needed_gap}
+\solutionfor{ex:hypotheses-needed-gap}
+\draftgap{Lean solution and correspondence review pending}{91}
+With $g=0$, condition (d) allows rank $2^0r=r$, and $V_\sigma=X=\sigma(T)$ satisfies it with error $0$ for every $Q$.
+So $T=X$ passes all four tests.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:hypotheses-needed-sigma}]
+\objectidentity{sol:hypotheses-needed-sigma}{ATG.Exercises.NumberFields.hypotheses_needed_sigma}
+\solutionfor{ex:hypotheses-needed-sigma}
+\draftgap{Lean solution and correspondence review pending}{91}
+If $\Sigma$ is empty, (b) and (d) say nothing, so $T=X$ passes all four tests. The theorem is about the cost that
+accuracy at $\iota$ imposes elsewhere, and there must be somewhere else.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:conjugate-pairs-real}]
+\objectidentity{sol:conjugate-pairs-real}{ATG.Exercises.NumberFields.conjugate_pairs_real}
+\solutionfor{ex:conjugate-pairs-real}
+\draftgap{Lean solution and correspondence review pending}{91}
+Since $\bar\sigma=\overline{\phantom{x}}\circ\sigma$, we have $\bar\sigma(T)=\overline{\sigma(T)}$, and $\overline{V_\sigma}$ has the
+same rank and the same distance to it. With this choice $E_{\bar\sigma}=\overline{E_\sigma}$, $Z_{\bar\sigma}=\overline{Z_\sigma}$
+and $\bar\sigma(\xi)=\overline{\sigma(\xi)}$. Pairing $\sigma$ with $\bar\sigma$ shows that $\sum_{\sigma\in\Sigma}\sigma(\xi)Z_\sigma$
+equals its own complex conjugate, so it is real, and its rank is at most $\sum_\sigma\operatorname{rank}Z_\sigma\le|\Sigma|2^{-gt/2}r^t$.
+No real part is needed, and the factor $2$ disappears. For a real $\sigma$ the matrix $V_\sigma$ need not be real, which is
+why the proof takes real parts instead.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:hadamard-step}]
+\objectidentity{sol:hadamard-step}{ATG.Exercises.NumberFields.hadamard_step}
+\solutionfor{ex:hadamard-step}
+\draftgap{Lean solution and correspondence review pending}{91}
+$\det M=0$. By multilinearity in the columns, $\det(M+E)=\sum_S\det M_S$, where $M_S$ has the columns of $E$ in the set
+$S$ and those of $M$ elsewhere, and the term $S=\varnothing$ is $\det M=0$. By Hadamard's inequality,
+$|\det M_S|\le\|E\|_F^{|S|}\mu^{r-|S|}$, since every column of $E$ has norm at most $\|E\|_F$. Summing over $S\ne\varnothing$
+gives $(\mu+\|E\|_F)^r-\mu^r$. By the mean value theorem, $(\mu+e)^r-\mu^r=re\,\theta^{r-1}$ for some
+$\theta\in[\mu,\mu+e]$, which is at most $re(\mu+e)^{r-1}$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:other-rank-bound}]
+\objectidentity{sol:other-rank-bound}{ATG.Exercises.NumberFields.other_rank_bound}
+\solutionfor{ex:other-rank-bound}
+\draftgap{Lean solution and correspondence review pending}{91}
+Hypothesis (b) is used only in Step~2, to get $\operatorname{rank}E_\sigma\le3r$. With $\operatorname{rank}\sigma(T)\le cr$ we get
+$\operatorname{rank}E_\sigma\le(c+1)r$, and a term with $j$ factors $E$ has rank at most $2^{-gt}r^t(2(c+1))^j$. As in (P4) the
+sum is at most $(2(c+1)et/k)^k$, and with $k\le g^2t/\kappa$,
+\[
+ k\log\frac{2(c+1)et}k\le\frac{gt}\kappa\Bigl(\log\bigl(2(c+1)e\kappa\bigr)+1.1\Bigr).
+\]
+This is at most $gt/2$ when $\kappa\ge2\log(2(c+1)e\kappa)+2.2$, which holds for $\kappa=64+4\log(c+1)$. Take
+$k=\lfloor g^2t/\kappa\rfloor$. Then (P2) needs $\rho g^2Q\ge2\kappa\Lambda$ in place of $128\Lambda$; nothing else changes.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:one-place-version}]
+\objectidentity{sol:one-place-version}{ATG.Exercises.NumberFields.one_place_version}
+\solutionfor{ex:one-place-version}
+\draftgap{Lean solution and correspondence review pending}{91}
+Write $r=2^j$, so $\ell=2j$ and $h=\frac j2+1$. The determinant argument rules out $T$ when
+$Q>2\bigl(2^j(\frac j2+3+\log6)+j\bigr)$, using only $\|\iota(T)-I_r\|_F<1$ and a rank drop of one. The transfer theorem
+rules out $T$ when $Q\ge1024\Lambda$ with $\Lambda=3j+2+\log6+12.5$, but it needs precision $2^{-4jt}$ at $\iota$ and rank at
+most $r/\sqrt2$ on $\Sigma$. Comparing the thresholds: for $j=11$ they are about $45426$ and $51287$, and for $j=12$ about
+$94928$ and $54359$. So $r=2^{12}$ is the least power of two for which the transfer threshold is smaller, and from then
+on the determinant threshold grows exponentially in $j$ while the other grows linearly.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:liouville-577}]
+\objectidentity{sol:liouville-577}{ATG.Exercises.NumberFields.liouville_577}
+\solutionfor{ex:liouville-577}
+\draftgap{Lean solution and correspondence review pending}{91}
+$577^2-2\cdot408^2=332929-332928=1$, so $|\sqrt2-577/408|=\frac1{408^2(577/408+\sqrt2)}\approx2.124\times10^{-6}$. The bound is
+$\frac1{(2\sqrt2+1)\cdot408^2}\approx1.569\times10^{-6}$, which is smaller, as it must be.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:liouville-cube-root}]
+\objectidentity{sol:liouville-cube-root}{ATG.Exercises.NumberFields.liouville_cube_root}
+\solutionfor{ex:liouville-cube-root}
+\draftgap{Lean solution and correspondence review pending}{91}
+Let $\gamma=\sqrt[3]2$. If $|\gamma-p/q|>1$ there is nothing to prove with $c\le1$. Otherwise $u=p/q\in[\gamma-1,\gamma+1]$, and
+$|p^3-2q^3|\ge1$ because $\gamma$ is irrational. Since $p^3-2q^3=q^3(u-\gamma)(u^2+\gamma u+\gamma^2)$ and
+$u^2+\gamma u+\gamma^2\le(\gamma+1)^2+\gamma(\gamma+1)+\gamma^2\approx9.542$ on that interval, we get
+$|\gamma-p/q|\ge1/(9.55q^3)$. So $c=\frac1{10}$ works. For $p/q=\frac54$: $|\gamma-1.25|\approx0.00992$, while
+$\frac1{10\cdot64}\approx0.00156$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:liouville-golden}]
+\objectidentity{sol:liouville-golden}{ATG.Exercises.NumberFields.liouville_golden}
+\solutionfor{ex:liouville-golden}
+\draftgap{Lean solution and correspondence review pending}{91}
+$N(p-q\varphi)=(p-q\varphi)(p-q\varphi')=p^2-pq-q^2$, a nonzero integer since $\varphi$ is irrational. If $|\varphi-p/q|\le1$, then
+$|p-q\varphi'|=q|p/q-\varphi'|\le q(1+\varphi-\varphi')=q(1+\sqrt5)$, so $|p-q\varphi|\ge1/(q(1+\sqrt5))$ and
+$|\varphi-p/q|\ge1/((1+\sqrt5)q^2)$. For $8/5$: $0.01803\ge0.01236$. For $13/8$: $0.00697\ge0.00483$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:one-by-one-transfer}]
+\objectidentity{sol:one-by-one-transfer}{ATG.Exercises.NumberFields.one_by_one_transfer}
+\solutionfor{ex:one-by-one-transfer}
+\draftgap{Lean solution and correspondence review pending}{91}
+By Object~\ref{prop:conjugates-product}, $D^{-d}\le\prod_\tau|\tau(x)|\le2^{-Q|\Sigma|}2^{h(d-|\Sigma|)}$. Taking logarithms and dividing
+by $d$, $-\log D\le-\rho Q+(1-\rho)h\le-\rho Q+h$, so $\rho Q\le h+\log D$. For $x=\frac{3+2\sqrt2}6$ we may take $D=6$, $h=0$,
+$\Sigma=\{\sigma\}$ and $\rho=\frac12$, so $Q\le2\log6\approx5.17$; in fact $|\sigma(x)|\approx0.0286=2^{-5.13}$, so the bound is
+nearly attained.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:mathlib-form}]
+\objectidentity{sol:mathlib-form}{ATG.Exercises.NumberFields.mathlib_form}
+\solutionfor{ex:mathlib-form}
+\draftgap{Lean solution and correspondence review pending}{91}
+Given $p$ and $q\ge1$, take $a=p$ and $b=q-1$. Then $1\le q^{\deg f}|\alpha-p/q|A$, that is, $|\alpha-p/q|\ge A^{-1}q^{-\deg f}$.
+With $f$ the minimal polynomial this is Object~\ref{thm:liouville} with $c=1/A$. For a general $f$ the exponent $\deg f$ may
+exceed $n$, so the statement is weaker, but it is easier to apply: one needs some integer polynomial vanishing at $\alpha$,
+not the minimal one. The proof uses the mean value theorem for $f$ near $\alpha$, where $f$ has no other root, together
+with $|f(p/q)|\ge q^{-\deg f}$ when $f(p/q)\ne0$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:dirichlet}]
+\objectidentity{sol:dirichlet}{ATG.Exercises.NumberFields.dirichlet}
+\solutionfor{ex:dirichlet}
+\draftgap{Lean solution and correspondence review pending}{91}
+Divide $[0,1)$ into $Q$ intervals of length $\frac1Q$. Two of the $Q+1$ fractional parts $\{j\alpha\}$, $0\le j\le Q$, lie in one
+interval, say for $j<j'$. Then $q=j'-j\in[1,Q]$ and $p=\lfloor j'\alpha\rfloor-\lfloor j\alpha\rfloor$ give $|q\alpha-p|<\frac1Q$, so
+$|\alpha-p/q|<\frac1{qQ}\le\frac1{q^2}$. If only finitely many $p/q$ satisfied this, then $\min|q\alpha-p|$ over them would be
+positive, since $\alpha$ is irrational; choosing $Q$ larger than its reciprocal gives a new fraction, a contradiction.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:liouville-constant}]
+\objectidentity{sol:liouville-constant}{ATG.Exercises.NumberFields.liouville_constant}
+\solutionfor{ex:liouville-constant}
+\draftgap{Lean solution and correspondence review pending}{91}
+The parts give the classical example of a Liouville number.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:liouville-constant-close}]
+\objectidentity{sol:liouville-constant-close}{ATG.Exercises.NumberFields.liouville_constant_close}
+\solutionfor{ex:liouville-constant-close}
+\draftgap{Lean solution and correspondence review pending}{91}
+Since $(k+1)!-k!\ge1$,
+\[
+ 0<L-\frac pq=\sum_{k>N}10^{-k!}\le10^{-(N+1)!}\sum_{i\ge0}10^{-i}<2\cdot10^{-(N+1)!}.
+\] And $10^{-(N+1)!}=(10^{N!})^{-(N+1)}=q^{-(N+1)}$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:liouville-constant-transcendental}]
+\objectidentity{sol:liouville-constant-transcendental}{ATG.Exercises.NumberFields.liouville_constant_transcendental}
+\solutionfor{ex:liouville-constant-transcendental}
+\draftgap{Lean solution and correspondence review pending}{91}
+If $L$ were algebraic of degree $n\ge2$, Object~\ref{thm:liouville} would give $c/q^n\le L-p/q<2/q^{N+1}$ for every $N$, so
+$c<2q^{n-N-1}$, which tends to $0$ as $N\to\infty$. If $L=u/v$ were rational, then $L\ne p/q$ by the first part, so
+$|L-p/q|\ge\frac1{vq}$, contradicting $L-p/q<2q^{-(N+1)}$ for large $N$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:exponent-compare}]
+\objectidentity{sol:exponent-compare}{ATG.Exercises.NumberFields.exponent_compare}
+\solutionfor{ex:exponent-compare}
+\draftgap{Lean solution and correspondence review pending}{91}
+$\frac n2+1<n$ exactly when $n>2$. For $n=2$ both exponents are $2$, and by Exercise~\ref{ex:dirichlet} no exponent below $2$
+is possible, so Liouville's theorem is already optimal for quadratic irrationals.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:effective-search}]
+\objectidentity{sol:effective-search}{ATG.Exercises.NumberFields.effective_search}
+\solutionfor{ex:effective-search}
+\draftgap{Lean solution and correspondence review pending}{91}
+Let $\gamma=\sqrt[3]2$. Then $p^3-2q^3=(p-\gamma q)(p^2+\gamma pq+\gamma^2q^2)$ and
+$p^2+\gamma pq+\gamma^2q^2=(p+\gamma q/2)^2+\frac34\gamma^2q^2\ge\frac34\gamma^2q^2\approx1.19q^2$. So $|p-\gamma q|\le5/(1.19q^2)$ and
+$|\gamma-p/q|\le4.2/q^3$. Liouville gives $|\gamma-p/q|\ge0.1/q^3$, which is compatible with this for every $q$, so it bounds
+nothing. A bound $|\gamma-p/q|\ge c''/q^\mu$ with $\mu<3$ would give $q^{3-\mu}\le4.2/c''$, an explicit bound on $q$ if $c''$ is
+explicit, after which a finite search finds all solutions. If $c''$ exists but cannot be computed, we still learn that
+$q$ is bounded, so there are finitely many solutions, but not how far to search.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:liouville-from-norms}]
+\objectidentity{sol:liouville-from-norms}{ATG.Exercises.NumberFields.liouville_from_norms}
+\solutionfor{ex:liouville-from-norms}
+\draftgap{Lean solution and correspondence review pending}{91}
+If $f=\sum_ia_ix^i$ with $a_n=a$, then $a\alpha$ is a root of $a^{n-1}f(y/a)=y^n+a_{n-1}y^{n-1}+a_{n-2}ay^{n-2}+\dots$, a monic
+integer polynomial, so $a\alpha\in\mathcal O_K$. Hence $D x=aq\alpha-ap\in\mathcal O_K$ with $D=aq$, and $x\ne0$ since $\alpha$ is
+irrational. We may assume $|\alpha-p/q|\le1$; then $|\tau(x)|\le|\tau(\alpha)|+|\alpha|+1\le2^h$ for a constant $h$ depending only on
+$\alpha$. With $\Sigma$ the one real embedding, $\rho=\frac1n$, and $2^{-Q}=|\alpha-p/q|$, the exercise gives
+$Q\le n(h+\log a+\log q)$, that is, $|\alpha-p/q|\ge(2^ha)^{-n}q^{-n}$. Exercise~\ref{ex:one-by-one-transfer} did not use $\iota$
+at all: the nonvanishing of $x$ was assumed directly. The assumption $\iota\notin\Sigma$ matters only in the transfer theorem,
+where $\iota$ is the place at which $T$ is close to $X$.
+\end{solution}

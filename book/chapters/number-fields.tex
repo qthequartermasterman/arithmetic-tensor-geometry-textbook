@@ -1,0 +1,1443 @@
+\chapter{Number fields and traces}
+\label{ch:number-fields}
+
+\paragraph{Question.} The number $x=\frac{3+2\sqrt2}6$ is about $0.9714$. Replace $\sqrt2$ by $-\sqrt2$ and
+it becomes $\frac{3-2\sqrt2}6\approx0.0286$. So one number is close to $1$ when we read $\sqrt2$ one way and close
+to $0$ when we read it the other way. How close can the second reading get to $0$ while the first stays near $1$?
+And what if $x$ is replaced by a large matrix, the target $1$ by the identity, and ``close to $0$'' by ``close to a
+matrix of smaller rank''? This chapter shows that the two readings constrain each other: accuracy at one reading
+must be paid for by large entries or large denominators.
+
+\paragraph{Learning objectives.} After this chapter you should be able to compute the embeddings, traces and norms
+of elements of a number field, and explain why the trace of an algebraic integer is an integer. You should be able to
+choose a multiplier that is divisible by a power of two, close to $1$ at one embedding and small at others, and say
+what the covering lemma guarantees. You should be able to round a matrix of low rank to one with few binary digits
+without raising its rank much. Finally, you should be able to state the transfer theorem for ranks with its
+quantifiers, follow its proof from a trace to Chapter~11, and compare it with Liouville's theorem on rational
+approximation.
+
+\paragraph{What we use.} From Chapter~11 we need products of shared labels (Object~\ref{def:label-product}), their
+identity blocks (Object~\ref{lem:identity-blocks}), the Frobenius norm (Object~\ref{def:frobenius-norm}) and the rank
+bound with a small and a divisible error (Object~\ref{thm:two-errors}). We use finite field extensions, the minimal
+polynomial and the complex numbers, and we review what is needed about number fields in
+Section~\ref{sec:fields-trace}. We also use Lagrange interpolation. The planar extension at the end of
+Section~\ref{sec:transfer} would use Chapters~12--14, which are not yet written, and it is marked pending. The optional
+Section~\ref{sec:rational-approximation} uses only Section~\ref{sec:fields-trace}.
+
+\paragraph{Notation.} Logarithms are to base two. A number field is written $K$, its degree $d$, and its embeddings
+into $\mathbb C$ are $\tau,\sigma,\iota,\dots$. Matrices are complex unless we say otherwise, and $\|A\|_F$ is the
+Frobenius norm. For matrices $A$ and $B$, $A\otimes B$ is the Kronecker product and $A^{\otimes t}$ the $t$th
+Kronecker power.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[box/.style={draw,rounded corners,align=center,font=\small,minimum height=9mm},>=stealth]
+\node[box] (nf) at (0,0) {Number fields\\and the trace\\(Section~\ref{sec:fields-trace})};
+\node[box] (mult) at (4,1) {Choosing a\\multiplier\\(Section~\ref{sec:multiplier})};
+\node[box] (round) at (4,-1) {Rounding a matrix\\of low rank\\(Section~\ref{sec:rounding})};
+\node[box] (ch11) at (4,2.6) {Two kinds of\\error (Ch.~11)};
+\node[box] (trans) at (8,0) {Transfer between\\places\\(Section~\ref{sec:transfer})};
+\node[box,dashed] (app) at (0,-2.4) {Optional: rational\\approximation};
+\node[box,dotted] (plan) at (8,-2.4) {Planar extension\\(needs Ch.~12--14)};
+\draw[->] (nf) -- (mult);
+\draw[->] (nf) -- (round);
+\draw[->] (mult) -- (trans);
+\draw[->] (round) -- (trans);
+\draw[->] (ch11) -- (trans);
+\draw[->,dashed] (nf) -- (app);
+\draw[->,dotted] (trans) -- (plan);
+\end{tikzpicture}
+\caption{How the ideas of this chapter depend on each other. Nothing later needs the dashed box. The dotted box is an
+extension that depends on chapters still to be written.}
+\label{fig:number-fields-dependencies}
+\end{figure}
+
+\section{Number fields, embeddings and the trace}
+\label{sec:fields-trace}
+
+The opening question is about one number read in two ways. To make ``reading'' precise we need the embeddings of a
+number field, and to compare the readings we need the trace and the norm.
+
+\begin{review}{field extensions}
+A field $K\supseteq\mathbb Q$ is a \emph{finite extension} of degree $d=[K:\mathbb Q]$ if it is a $d$-dimensional
+vector space over $\mathbb Q$. Every $\alpha\in K$ is then the root of a unique monic polynomial $f\in\mathbb Q[x]$ of
+least degree, its \emph{minimal polynomial}, which is irreducible. For example $\mathbb Q(\sqrt2)=\{a+b\sqrt2:
+a,b\in\mathbb Q\}$ has degree $2$, and the minimal polynomial of $\sqrt2$ is $x^2-2$. A \emph{field homomorphism}
+$\tau:K\to\mathbb C$ is automatically injective and fixes $\mathbb Q$, so it is determined by where it sends a set of
+generators.
+\end{review}
+
+\begin{bookobject}[Number field and its embeddings: classical]
+\objectidentity{def:number-field}{ATG.NumberTheory.Transfer.NumberField}
+\draftgap{Lean definition and correspondence review pending}{91}
+A \emph{number field} is a finite extension $K$ of $\mathbb Q$. An \emph{embedding} of $K$ is a field homomorphism
+$\tau:K\to\mathbb C$. A number field of degree $d$ has exactly $d$ embeddings. An embedding is \emph{real} if
+$\tau(K)\subseteq\mathbb R$; otherwise it is \emph{complex}, and then its complex conjugate $\bar\tau$ is a different
+embedding.
+\end{bookobject}
+
+The count of embeddings is classical: by the primitive element theorem $K=\mathbb Q(\alpha)$ for some $\alpha$, the
+minimal polynomial of $\alpha$ has $d$ distinct complex roots, and each embedding sends $\alpha$ to one of them; see
+the discussion of~\cite[Corollary~2.20]{MilneANT}. For $\mathbb Q(\sqrt2)$ the two embeddings are both real:
+$\iota(\sqrt2)=1.41421\ldots$ and $\sigma(\sqrt2)=-1.41421\ldots$. For $\mathbb Q(i)$ the two embeddings
+$i\mapsto i$ and $i\mapsto-i$ are complex and conjugate to each other.
+
+\begin{bookobject}[Places and their weights: classical]
+\objectidentity{def:places}{ATG.NumberTheory.Transfer.place_weight}
+\draftgap{Lean definition and correspondence review pending}{91}
+An \emph{archimedean place} of $K$ is either a real embedding or a pair $\{\tau,\bar\tau\}$ of complex conjugate
+embeddings. The \emph{weight} of a place $v$ is $d_v=1/d$ if it is real and $d_v=2/d$ if it is complex, so the
+weight of a place is the fraction of the $d$ embeddings that lie over it. The weight of a set of places is the sum of
+their weights. A set $\Sigma$ of embeddings that is closed under complex conjugation is a union of places, and its
+weight is $|\Sigma|/d$.
+\end{bookobject}
+
+The weights of all places add up to $1$ (Exercise~\ref{ex:weights-sum}). We write $e_v=1$ for a real place and
+$e_v=2$ for a complex place; this is the number of embeddings over $v$.
+
+\subsection*{The trace and the norm}
+
+\begin{bookobject}[Trace and norm: classical]
+\objectidentity{def:trace-norm}{ATG.NumberTheory.Transfer.trace_eq_sum_embeddings}
+\draftgap{Lean definition and correspondence review pending}{91}
+For $\alpha\in K$ put
+\[
+ \operatorname{Tr}(\alpha)=\sum_\tau\tau(\alpha),\qquad N(\alpha)=\prod_\tau\tau(\alpha),
+\]
+the sum and the product over all $d$ embeddings. For a matrix $A$ with entries in $K$, $\tau(A)$ applies $\tau$ to
+every entry, and $\operatorname{Tr}(A)$ is the matrix of the traces of the entries.
+\end{bookobject}
+
+These agree with the trace and the determinant of the $\mathbb Q$-linear map $y\mapsto\alpha y$ on
+$K$~\cite[Corollary~2.20]{MilneANT}. In particular they are rational numbers. The trace is additive and
+$\mathbb Q$-linear, and the norm is multiplicative. For $\mathbb Q(\sqrt2)$,
+\[
+ \operatorname{Tr}(a+b\sqrt2)=2a,\qquad N(a+b\sqrt2)=(a+b\sqrt2)(a-b\sqrt2)=a^2-2b^2 .
+\]
+
+The integers of $K$ play the role that $\mathbb Z$ plays in $\mathbb Q$.
+
+\begin{bookobject}[Algebraic integers: classical]
+\objectidentity{thm:algebraic-integers}{ATG.NumberTheory.Transfer.trace_mem_int}
+\draftgap{Cited from Milne's notes; Lean correspondence with Mathlib's ring of integers pending}{91}
+An element of $K$ is an \emph{algebraic integer} if its minimal polynomial has integer coefficients. The algebraic
+integers of $K$ form a subring $\mathcal O_K$, the \emph{ring of integers}. It has a basis
+$\omega_1,\dots,\omega_d$ over $\mathbb Z$, called an \emph{integral basis}, so that $\mathcal O_K=\mathbb Z\omega_1
+\oplus\dots\oplus\mathbb Z\omega_d$. If $\alpha\in\mathcal O_K$, then $\operatorname{Tr}(\alpha)$ and $N(\alpha)$ lie in
+$\mathbb Z$. The \emph{discriminant} of $K$ is the nonzero integer $\Delta_K=\det\bigl(\operatorname{Tr}(\omega_i\omega_j)\bigr)$,
+which does not depend on the integral basis.
+\end{bookobject}
+
+These facts are~\cite[Theorem~2.1, Corollary~2.21, Proposition~2.29 and Definition~2.32]{MilneANT}, and the
+discriminant is discussed around~\cite[Remark~2.33]{MilneANT}. We prove what we need for $\mathbb Q(\sqrt2)$ and
+$\mathbb Q(\sqrt5)$ directly (Exercises~\ref{ex:trace-norm-quadratic} and~\ref{ex:golden-integers}). For a squarefree
+integer $m\equiv2,3\pmod 4$, the ring of integers of $\mathbb Q(\sqrt m)$ is $\mathbb Z[\sqrt m]$ and $\Delta=4m$; for
+$m\equiv1\pmod4$ it is $\mathbb Z[\frac{1+\sqrt m}2]$ and $\Delta=m$~\cite[Example~2.41]{MilneANT}. So
+$\mathcal O=\mathbb Z[\sqrt2]$ and $\Delta=8$ for $\mathbb Q(\sqrt2)$.
+
+\subsection*{Close at one embedding, far at another}
+
+Here is the simplest form of the constraint between embeddings. It is the engine of this chapter.
+
+\begin{bookobject}[Conjugates cannot all be small: classical]
+\objectidentity{prop:conjugates-product}{ATG.NumberTheory.Transfer.prod_conjugates_ge}
+\draftgap{Lean proof and correspondence review pending}{91}
+Let $D\ge1$ be an integer and let $x\ne0$ be an element of $K$ with $Dx\in\mathcal O_K$. Then
+\[
+ \prod_\tau|\tau(x)|\ \ge\ D^{-d}.
+\]
+\end{bookobject}
+
+\begin{proof}
+$N(Dx)=D^dN(x)$ is an integer by Object~\ref{thm:algebraic-integers}, and it is not $0$ because every $\tau$ is
+injective and $x\ne0$. So $D^d\prod_\tau|\tau(x)|=|N(Dx)|\ge1$.
+\end{proof}
+
+\begin{bookobject}[Worked example: one number, two readings]
+\objectidentity{example:core-quadratic}{ATG.NumberTheory.Transfer.core_example}
+\draftgap{Lean check pending}{91}
+Let $K=\mathbb Q(\sqrt2)$ and $x=\frac{3+2\sqrt2}6$. Then $6x=3+2\sqrt2$ has norm $9-8=1$, so it is a unit of
+$\mathcal O_K$, and
+\begin{gather*}
+ \iota(x)=\frac{3+2\sqrt2}6\approx0.97140,\qquad \sigma(x)=\frac{3-2\sqrt2}6\approx0.02860,\\
+ \iota(x)\,\sigma(x)=\frac1{36}.
+\end{gather*}
+Object~\ref{prop:conjugates-product} with $D=6$ says $\iota(x)\sigma(x)\ge\frac1{36}$, so here it holds with
+equality. If we insisted that $x$ be within $\frac1{100}$ of $0$ at $\sigma$ and within $\frac1{10}$ of $1$ at
+$\iota$, every such $x$ with $Dx\in\mathcal O_K$ would need $D^2\ge\frac1{1.1\cdot0.01}$, so $D\ge10$.
+\end{bookobject}
+
+The same family continues: if $(3+2\sqrt2)^k=P_k+Q_k\sqrt2$, then $x_k=(3+2\sqrt2)^k/(2P_k)$ satisfies
+$\iota(x_k)\sigma(x_k)=1/(2P_k)^2$, so the bound is attained infinitely often (Exercise~\ref{ex:pell-family}).
+Accuracy near $0$ at one embedding costs denominators.
+
+Section~\ref{sec:transfer} replaces the number $x$ by a matrix $T$, the target $1$ by a product of shared labels
+$X$, and ``close to $0$'' by ``close to a matrix of smaller rank''. A norm is no longer available, because a matrix of
+smaller rank is not small. We shall use the trace instead, which is additive, and Chapter~11 in place of the integrality
+of the norm. The trace needs a multiplier, which is the subject of the next section.
+
+\paragraph{Recap.} A number field of degree $d$ has $d$ embeddings into $\mathbb C$, grouped into real and complex
+places with weights $1/d$ and $2/d$. The trace and the norm are the sum and the product over the embeddings, and they
+are integers on algebraic integers. Hence a nonzero element with denominator $D$ has conjugates whose product is at
+least $D^{-d}$: it cannot be close to $0$ everywhere, and accuracy near $0$ at one embedding costs largeness or
+denominators elsewhere.
+
+\begin{sectionexercises}
+Difficulty runs from 1 (direct practice) to 5 (extended challenge). Solutions are in
+Appendix~\ref{ch:number-fields-solutions}.
+
+\begin{exercise}
+\objectidentity{ex:embeddings-sqrt2}{ATG.Exercises.NumberFields.embeddings_sqrt2}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) Let $x=\frac{3+2\sqrt2}6\in\mathbb Q(\sqrt2)$. Compute $\iota(3-2\sqrt2)$, $\sigma(3-2\sqrt2)$,
+$\operatorname{Tr}(x)$ and $N(x)$, and check that $\iota(x)+\sigma(x)=1$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:trace-norm-quadratic}{ATG.Exercises.NumberFields.trace_norm_quadratic}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) Let $m$ be a squarefree integer other than $1$ and $K=\mathbb Q(\sqrt m)$. Show that
+$\operatorname{Tr}(a+b\sqrt m)=2a$ and $N(a+b\sqrt m)=a^2-mb^2$, and deduce that both are integers when $a,b\in\mathbb Z$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:cube-root-places}{ATG.Exercises.NumberFields.cube_root_places}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Let $K=\mathbb Q(\sqrt[3]2)$. List its three embeddings, its places and their weights, and compute
+$\operatorname{Tr}(\sqrt[3]2)$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:gaussian-place}{ATG.Exercises.NumberFields.gaussian_place}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) Let $K=\mathbb Q(i)$. How many places does $K$ have, and what are their weights? Compute
+$\operatorname{Tr}(a+bi)$, and explain why a multiplier $\xi$ with $\operatorname{Tr}(\xi)\approx1$ should have
+$\iota(\xi)\approx\frac12$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:weights-sum}{ATG.Exercises.NumberFields.weights_sum}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Let $K$ have $r_1$ real embeddings. Show that the complex embeddings come in $r_2$ conjugate pairs with
+$r_1+2r_2=d$, and deduce that the weights of all places add up to $1$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:miniature-bound}{ATG.Exercises.NumberFields.miniature_bound}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Let $x\ne0$ lie in $\frac1D\mathbb Z[\sqrt2]$. Prove directly, without
+Object~\ref{thm:algebraic-integers}, that $|\iota(x)\sigma(x)|\ge D^{-2}$. Deduce that if $|\iota(x)|\le2$, then
+$|\sigma(x)|\ge\frac1{2D^2}$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:pell-family}{ATG.Exercises.NumberFields.pell_family}
+\draftgap{Lean solution pending}{91}
+(Difficulty 3.) Write $(3+2\sqrt2)^k=P_k+Q_k\sqrt2$ with $P_k,Q_k$ positive integers, and put
+$x_k=(3+2\sqrt2)^k/(2P_k)$.
+\begin{exercisepart}
+\objectidentity{ex:pell-family-norm}{ATG.Exercises.NumberFields.pell_family_norm}
+\draftgap{Lean solution pending}{91}
+Show that $P_k^2-2Q_k^2=1$, that $\operatorname{Tr}(x_k)=1$ and that $\iota(x_k)\sigma(x_k)=1/(2P_k)^2$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:pell-family-two}{ATG.Exercises.NumberFields.pell_family_two}
+\draftgap{Lean solution pending}{91}
+Compute $x_2$, $\iota(x_2)$ and $\sigma(x_2)$ to five decimal places.
+\end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:all-small-zero}{ATG.Exercises.NumberFields.all_small_zero}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Let $\beta\in\mathcal O_K$ satisfy $|\tau(\beta)|<1$ for every embedding $\tau$. Show that $\beta=0$. Give
+an element of $\mathbb Z[\sqrt2]$ with $|\iota(\beta)|<10^{-3}$, and explain why it does not contradict this.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:entrywise-trace}{ATG.Exercises.NumberFields.entrywise_trace}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Let $\xi=-576+408\sqrt2$ and $T=\operatorname{diag}(1,x)$ with $x$ as in
+Object~\ref{example:core-quadratic}. Show that $\xi T$ has entries in $\mathbb Z[\sqrt2]$ and that $\operatorname{Tr}(\xi T)$
+is a diagonal matrix with entries in $16\mathbb Z$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:complex-pair}{ATG.Exercises.NumberFields.complex_pair}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Let $\iota$ be a complex embedding, $\xi\in K$ and $A$ a matrix over $K$. Show that
+$\iota(\xi)\iota(A)+\bar\iota(\xi)\bar\iota(A)=2\operatorname{Re}\bigl(\iota(\xi)\iota(A)\bigr)$, and that if $X$ is a real
+matrix, then $\|2\operatorname{Re}(\iota(\xi)\iota(A))-X\|_F\le2|\iota(\xi)-\frac12|\,\|\iota(A)\|_F+\|\iota(A)-X\|_F$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:golden-integers}{ATG.Exercises.NumberFields.golden_integers}
+\draftgap{Lean solution pending}{91}
+(Difficulty 3.) Let $\varphi=\frac{1+\sqrt5}2$ in $K=\mathbb Q(\sqrt5)$.
+\begin{exercisepart}
+\objectidentity{ex:golden-integers-ring}{ATG.Exercises.NumberFields.golden_integers_ring}
+\draftgap{Lean solution pending}{91}
+Show that $\varphi^2=\varphi+1$, that $\mathbb Z[\varphi]=\{a+b\varphi:a,b\in\mathbb Z\}$ is closed under multiplication,
+and that $\operatorname{Tr}(a+b\varphi)=2a+b$ and $N(a+b\varphi)=a^2+ab-b^2$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:golden-integers-disc}{ATG.Exercises.NumberFields.golden_integers_disc}
+\draftgap{Lean solution pending}{91}
+Compute $\det\bigl(\operatorname{Tr}(\omega_i\omega_j)\bigr)$ for $\omega_1=1$, $\omega_2=\varphi$.
+\end{exercisepart}
+\end{exercise}
+\end{sectionexercises}
+
+\section{Choosing a multiplier}
+\label{sec:multiplier}
+
+In Section~\ref{sec:transfer} we shall take a matrix $U$ over $K$, multiply it by a well-chosen $\xi\in K$, and add up
+the conjugates:
+\[
+ \operatorname{Tr}(\xi U)=\sum_\tau\tau(\xi)\,\tau(U).
+\]
+We want four things from $\xi$. The sum should be an integer matrix divisible by a power of two, so that Chapter~11
+applies to it. The term at $\iota$ should be close to $\iota(U)$, so $\iota(\xi)$ should be close to $1$. The terms at
+the embeddings we know nothing about should be negligible, so $\tau(\xi)$ should be tiny there. At the remaining
+embeddings, the set $\Sigma$ where we do know something about $\tau(U)$, the multiplier may be large, but we must
+control how large.
+
+Over $\mathbb Q$ this is hopeless. There is one embedding, and if $\xi$ is an integer multiple of $m\ge2$, then
+$\xi\ne1$, so $|\xi-1|\ge1$. Divisibility and closeness to $1$ fight each other. A second place gives the fight
+somewhere to go: the element $\xi$ of Section~\ref{sec:fields-trace} with $\operatorname{Tr}(\xi T)\in16\mathbb Z$ had
+$\iota(\xi)\approx0.99913$ and paid with $\sigma(\xi)\approx-1153$.
+
+\subsection*{Divisibility of the trace}
+
+\begin{bookobject}[Traces of multiples: recent]
+\objectidentity{lem:trace-divisible}{ATG.NumberTheory.Transfer.trace_mul_kronecker_pow_mem}
+\draftgap{Lean proof and correspondence review pending}{91}
+Let $T$ be a matrix over $K$ with $DT$ having entries in $\mathcal O_K$, where $D\ge1$ is an integer. Let $t\ge1$ and
+$q\ge0$ be integers, and let $\xi\in2^qD^t\mathcal O_K$. Then $\operatorname{Tr}(\xi\,T^{\otimes t})$ has entries in
+$2^q\mathbb Z$.
+\end{bookobject}
+
+\begin{proof}
+An entry of $T^{\otimes t}$ is a product $y_1\cdots y_t$ of entries of $T$, so $D^ty_1\cdots y_t=(Dy_1)\cdots(Dy_t)$
+lies in $\mathcal O_K$. Write $\xi=2^qD^t\beta$ with $\beta\in\mathcal O_K$. Then $\xi y_1\cdots y_t=2^q\beta(Dy_1)\cdots(Dy_t)$
+is $2^q$ times an element of $\mathcal O_K$, and its trace is $2^q$ times an integer by Object~\ref{thm:algebraic-integers}.
+\end{proof}
+
+The power $D^t$ matters: the denominators of $T^{\otimes t}$ grow with $t$ (Exercise~\ref{ex:integral-power}). This is
+why the transfer theorem will compare $\log D$ with the other parameters.
+
+\subsection*{The covering lemma}
+
+The question of whether $\xi$ exists is a question about a lattice. The map $\xi\mapsto(\tau(\xi))_\tau$ sends
+$m\mathcal O_K$ to a lattice in a $d$-dimensional real space, and we ask whether this lattice meets a box with a
+prescribed center and prescribed side lengths. A lattice meets every translate of a box if the box is large compared
+with the lattice. The following lemma makes ``large'' precise. It measures the box by the weighted sum of the logarithms
+of its radii, which is the logarithm of its volume, normalized.
+
+\begin{bookobject}[Covering lemma: recent]
+\objectidentity{thm:covering}{ATG.NumberTheory.Transfer.exists_mem_mul_ringOfIntegers_near}
+\draftgap{Cited from the arithmetic preprint; Banaszczyk's transference theorem not yet opened; Lean statement and proof pending}{91}
+Let $K$ have degree $d$ and discriminant $\Delta_K$, and put $\beta_K=\log\bigl(d|\Delta_K|^{1/d}\bigr)$. Let $m\ge1$ be
+an integer. For every archimedean place $v$ choose an embedding $\tau_v$ over $v$, a center $c_v\in\mathbb C$, real if
+$v$ is real, and a radius $\rho_v>0$. If
+\[
+ \sum_vd_v\log\rho_v\ \ge\ \log m+\beta_K,
+\]
+then there is $\xi\in m\mathcal O_K$ with $|\tau_v(\xi)-c_v|\le\rho_v$ for every archimedean place $v$.
+\end{bookobject}
+
+This is~\cite[Lemma~16.3]{OpenAI2026Arithmetic}, applied with the ball $m\mathcal O_{K_p}$ at every finite place $p$;
+those balls contribute $-\log m$ to the sum there, which we have moved to the right-hand side. Its proof embeds a
+fractional ideal in Minkowski space, bounds the shortest vector of the dual lattice from below by the integrality of
+norms, and then applies Banaszczyk's transference theorem~\cite[(2.2), p.~632]{Banaszczyk1993} to bound the covering
+radius. We have not checked Banaszczyk's paper for this draft, so the lemma is a black box here. We prove the two cases
+we use in examples.
+
+Over $\mathbb Q$ there is one place, of weight $1$, and $\beta_{\mathbb Q}=0$. The hypothesis says $\rho\ge m$, and
+indeed every closed interval of length $m$ contains a multiple of $m$; half the radius would do.
+
+\begin{bookobject}[The covering lemma for the square root of two: recent]
+\objectidentity{prop:covering-sqrt2}{ATG.NumberTheory.Transfer.covering_sqrt_two}
+\draftgap{Lean proof and correspondence review pending}{91}
+Let $\lambda=1+\sqrt2$. Let $c_1,c_2$ be real and $w_1,w_2>0$ with $w_1w_2\ge\lambda^3m^2$. Then there is
+$\xi\in m\mathbb Z[\sqrt2]$ with $|\iota(\xi)-c_1|\le w_1$ and $|\sigma(\xi)-c_2|\le w_2$. In particular
+Object~\ref{thm:covering} holds for $\mathbb Q(\sqrt2)$, where the hypothesis is $w_1w_2\ge32m^2$.
+\end{bookobject}
+
+\begin{proof}
+\emph{Strategy.} A parallelogram of the lattice fits in a fixed box, so boxes of a fixed shape always contain lattice
+points. A unit stretches one coordinate and shrinks the other, so it turns a long thin box into one of that shape.
+
+\emph{Reduction to $m=1$.} If $\eta\in\mathbb Z[\sqrt2]$ satisfies the conditions with $c_i/m$ and $w_i/m$, then
+$\xi=m\eta$ satisfies them with $c_i$ and $w_i$. So assume $m=1$.
+
+\emph{Boxes with half-widths $\lambda$.} The pairs $(\iota(\eta),\sigma(\eta))$ for $\eta=s+t\sqrt2\in\mathbb Z[\sqrt2]$
+are the integer combinations of $u=(1,1)$ and $v=(\sqrt2,-\sqrt2)$. Any point $c=(c_1,c_2)$ of the plane is
+$su+tv$ for real $s,t$. Let $\ell=\lfloor s\rfloor u+\lfloor t\rfloor v$, a lattice point. Then
+$c-\ell=s'u+t'v$ with $s',t'\in[0,1)$, so
+\[
+ 0\le c_1-\ell_1=s'+t'\sqrt2<1+\sqrt2,\qquad |c_2-\ell_2|=|s'-t'\sqrt2|<\sqrt2.
+\]
+So every box with center $c$ and half-widths at least $\lambda$ contains a lattice point.
+
+\emph{Rebalancing.} The unit $\varepsilon=1+\sqrt2$ has $\iota(\varepsilon)=\lambda$ and $\sigma(\varepsilon)=1-\sqrt2=-1/\lambda$,
+and multiplication by $\varepsilon^k$ maps $\mathbb Z[\sqrt2]$ onto itself for every integer $k$. Choose $k$ with
+$\lambda^{-k}w_1\in[\lambda,\lambda^2)$. Then $\lambda^kw_2=w_1w_2/(\lambda^{-k}w_1)>\lambda^3/\lambda^2=\lambda$. By the previous
+step there is $\eta'\in\mathbb Z[\sqrt2]$ with
+\[
+ |\iota(\eta')-\lambda^{-k}c_1|\le\lambda^{-k}w_1,\qquad |\sigma(\eta')-(-\lambda)^kc_2|\le\lambda^kw_2 .
+\]
+Put $\eta=\varepsilon^k\eta'$. Then $|\iota(\eta)-c_1|=\lambda^k|\iota(\eta')-\lambda^{-k}c_1|\le w_1$ and
+$|\sigma(\eta)-c_2|=\lambda^{-k}|\sigma(\eta')-(-\lambda)^kc_2|\le w_2$.
+
+\emph{The hypothesis of the lemma.} Here $d=2$, $\Delta=8$ and $\beta=\log(2\sqrt8)=\frac52$. The hypothesis
+$\frac12\log w_1+\frac12\log w_2\ge\log m+\frac52$ says $w_1w_2\ge32m^2$, and $32>\lambda^3\approx14.07$.
+\end{proof}
+
+Exercise~\ref{ex:golden-covering} does the same for $\mathbb Q(\sqrt5)$. For a general field the units still
+rebalance boxes, but there are several independent ones and the lattice is not as easy to see. That is why we cite the
+general lemma rather than prove it.
+
+\subsection*{The multiplier}
+
+Now we choose the boxes. The embedding $\iota$ gets a small box around $1/e_\iota$, where $e_\iota$ is $1$ or $2$
+according to whether $\iota$ is real or complex. The embeddings outside $\Sigma$ get small boxes around $0$. The
+embeddings in $\Sigma$ get large boxes around $0$, and they pay for everything.
+
+\begin{bookobject}[Multiplier: recent]
+\objectidentity{cor:multiplier}{ATG.NumberTheory.Transfer.exists_multiplier}
+\draftgap{Rests on the cited covering lemma; Lean proof pending}{91}
+Let $\iota$ be an embedding of $K$ and let $\Sigma$ be a set of embeddings, closed under complex conjugation, that
+contains neither $\iota$ nor $\bar\iota$. Put $\rho=|\Sigma|/d$. Let $m\ge1$ be an integer and $c,a$ real numbers with
+$c\ge0$ and
+\[
+ \rho a\ \ge\ c+\log m+\beta_K .
+\]
+Then there is $\xi\in m\mathcal O_K$ with
+\begin{gather*}
+ |\iota(\xi)-1/e_\iota|\le2^{-c},\qquad |\tau(\xi)|\le2^{-c}\ (\tau\notin\Sigma,\ \tau\ne\iota,\bar\iota),\\
+ |\sigma(\xi)|\le2^a\ (\sigma\in\Sigma).
+\end{gather*}
+\end{bookobject}
+
+\begin{proof}
+Apply Object~\ref{thm:covering} with radius $2^a$ at the places in $\Sigma$, radius $2^{-c}$ at the other places,
+center $1/e_\iota$ at the place of $\iota$ with $\tau_v=\iota$, and center $0$ elsewhere. The places in $\Sigma$ have total
+weight $\rho$ and the others $1-\rho$, so $\sum_vd_v\log\rho_v=\rho a-(1-\rho)c\ge\rho a-c\ge\log m+\beta_K$. The
+conditions at the other embedding over each complex place follow by complex conjugation, because the centers are
+real.
+\end{proof}
+
+\begin{bookobject}[Worked example: a multiplier for sixteen]
+\objectidentity{example:multiplier-sixteen}{ATG.NumberTheory.Transfer.multiplier_sixteen}
+\draftgap{Lean check pending}{91}
+Take $K=\mathbb Q(\sqrt2)$, $\Sigma=\{\sigma\}$, $m=16$ and $c=10$. Then $\rho=\frac12$, and
+Object~\ref{cor:multiplier} asks for $\frac a2\ge10+4+\frac52$, so it promises some $\xi\in16\mathbb Z[\sqrt2]$ with
+$|\iota(\xi)-1|\le2^{-10}$ and $|\sigma(\xi)|\le2^{33}$. A search finds a much smaller one:
+\begin{gather*}
+ \xi=16(-2414+1707\sqrt2),\\
+ \iota(\xi)\approx1.000816,\qquad \sigma(\xi)\approx-77249.0008\approx-2^{16.24}.
+\end{gather*}
+Its trace is $\iota(\xi)+\sigma(\xi)=-77248=16\cdot(-4828)$. The lemma is generous here; the price of precision is
+nonetheless real, since every $\xi\in16\mathbb Z[\sqrt2]$ with $|\iota(\xi)-1|\le2^{-10}$ has $|\sigma(\xi)|\ge1023$
+(Exercise~\ref{ex:precision-cost}).
+\end{bookobject}
+
+Two hypotheses deserve a comment. If $\Sigma$ is empty, then $\rho=0$ and no $a$ works. This is not a weakness of the
+lemma: a nonzero element of $m\mathcal O_K$ cannot be near $1/e_\iota$ at $\iota$ and tiny everywhere else, because its
+norm is a nonzero multiple of $m^d$ (Exercise~\ref{ex:no-second-place}). And $\bar\iota$ cannot be in $\Sigma$, since
+$|\bar\iota(\xi)|=|\iota(\xi)|$ is near $1/2$ and cannot be large (Exercise~\ref{ex:conjugate-closed}).
+
+\paragraph{Recap.} If $DT$ is integral and $\xi$ is a multiple of $2^qD^t$, then the trace of $\xi T^{\otimes t}$ is an
+integer matrix divisible by $2^q$. The covering lemma finds an element of $m\mathcal O_K$ in any box whose weighted
+log-volume exceeds $\log m+\beta_K$. Choosing a small box at $\iota$ and the unselected embeddings and a large box on
+$\Sigma$ gives a multiplier that is close to $1/e_\iota$ at $\iota$, tiny where we know nothing, and at most $2^a$ on
+$\Sigma$, where $\rho a\ge c+\log m+\beta_K$.
+
+\begin{sectionexercises}
+Difficulty runs from 1 (direct practice) to 5 (extended challenge). Solutions are in
+Appendix~\ref{ch:number-fields-solutions}.
+
+\begin{exercise}
+\objectidentity{ex:multiplier-rational}{ATG.Exercises.NumberFields.multiplier_rational}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) Show that no $\xi\in4\mathbb Z$ satisfies $|\xi-1|<1$, and that every closed interval $[c-2,c+2]$
+contains an element of $4\mathbb Z$. Compare with Object~\ref{thm:covering} for $K=\mathbb Q$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:discriminant-constants}{ATG.Exercises.NumberFields.discriminant_constants}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) Compute $\beta_K$ for $\mathbb Q(\sqrt2)$, $\mathbb Q(\sqrt5)$, $\mathbb Q(i)$ and $\mathbb Q(\sqrt[3]2)$, given
+that their discriminants are $8$, $5$, $-4$ and $-108$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:integral-power}{ATG.Exercises.NumberFields.integral_power}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) Give a $1\times1$ matrix $T$ over $\mathbb Q$ with $2T$ integral but $2T^{\otimes2}$ not integral. Then
+show that $D^tT^{\otimes t}$ is integral whenever $DT$ is.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:trace-sixteen}{ATG.Exercises.NumberFields.trace_sixteen}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) For $\xi$ as in Object~\ref{example:multiplier-sixteen} and $T=\begin{pmatrix}1&\sqrt2\\0&1\end{pmatrix}$,
+compute $\operatorname{Tr}(\xi T)$ and check that it lies in $16\mathbb Z$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:sqrt2-box}{ATG.Exercises.NumberFields.sqrt2_box}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Use the second step of the proof of Object~\ref{prop:covering-sqrt2} to find
+$\eta\in\mathbb Z[\sqrt2]$ with $|\iota(\eta)-10.3|\le\lambda$ and $|\sigma(\eta)+4.7|\le\lambda$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:unit-rebalance}{ATG.Exercises.NumberFields.unit_rebalance}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Let $w_1=1000$ and $w_2=\frac1{10}$. Find the integer $k$ chosen in the rebalancing step of
+Object~\ref{prop:covering-sqrt2} and the half-widths of the rebalanced box. Why does the step fail if
+$w_1w_2<\lambda^3$, and does that mean no lattice point exists?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:precision-cost}{ATG.Exercises.NumberFields.precision_cost}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Let $m\ge2$, $0<\varepsilon<1$ and $\xi\in m\mathbb Z[\sqrt2]$ with $|\iota(\xi)-1|\le\varepsilon$. Show
+that $|\sigma(\xi)|\ge\varepsilon^{-1}-1$. What does this give in Object~\ref{example:multiplier-sixteen}?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:no-second-place}{ATG.Exercises.NumberFields.no_second_place}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Let $K$ have degree $d\ge2$ and let $m\ge1$. Show that no $\xi\in m\mathcal O_K$ has $|\iota(\xi)-1/e_\iota|\le\frac14$ and
+$|\tau(\xi)|\le\frac14$ for all $\tau\ne\iota,\bar\iota$. Check that the hypothesis of Object~\ref{thm:covering} fails for
+these boxes.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:conjugate-closed}{ATG.Exercises.NumberFields.conjugate_closed}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) The proof of Object~\ref{cor:multiplier} gives each place one box. Explain what goes wrong if
+$\Sigma$ contains an embedding $\sigma$ but not $\bar\sigma$, and what goes wrong if $\iota$ is complex and
+$\bar\iota\in\Sigma$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:multiplier-budget}{ATG.Exercises.NumberFields.multiplier_budget}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) In $\mathbb Q(\sqrt2)$ with $\Sigma=\{\sigma\}$, find the least $a$ allowed by
+Object~\ref{cor:multiplier} for $m=2^{20}$ and $c=30$. How does it change if $K$ has degree $10$, $\beta_K=12$ and
+$\Sigma$ consists of $4$ of the $10$ embeddings?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:golden-covering}{ATG.Exercises.NumberFields.golden_covering}
+\draftgap{Lean solution pending}{91}
+(Difficulty 3.) Let $K=\mathbb Q(\sqrt5)$ and $\varphi=\frac{1+\sqrt5}2$, and use Exercise~\ref{ex:golden-integers}.
+\begin{exercisepart}
+\objectidentity{ex:golden-covering-box}{ATG.Exercises.NumberFields.golden_covering_box}
+\draftgap{Lean solution pending}{91}
+Show that every box with center $(c_1,c_2)$ and half-widths $\varphi^2$ and $1$ contains $(\iota(\eta),\sigma(\eta))$ for
+some $\eta\in\mathbb Z[\varphi]$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:golden-covering-unit}{ATG.Exercises.NumberFields.golden_covering_unit}
+\draftgap{Lean solution pending}{91}
+Using the unit $\varphi$, show that every box with half-widths $w_1,w_2$ and $w_1w_2\ge\varphi^3m^2$ contains a point of
+$m\mathbb Z[\varphi]$, and deduce Object~\ref{thm:covering} for $\mathbb Q(\sqrt5)$.
+\end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:covering-necessary}{ATG.Exercises.NumberFields.covering_necessary}
+\draftgap{Lean solution pending}{91}
+(Difficulty 4.) The lattice $L$ of pairs $(\iota(\xi),\sigma(\xi))$ with $\xi\in m\mathbb Z[\sqrt2]$ has a fundamental
+parallelogram of area $2\sqrt2m^2$. Show that if $4w_1w_2<2\sqrt2m^2$, then some box with half-widths $w_1,w_2$
+contains no point of $L$. (Hint: average the number of lattice points in the box $c+B$ over $c$ in a fundamental
+parallelogram.) Conclude that the condition of Object~\ref{prop:covering-sqrt2} is sharp up to a constant factor.
+\end{exercise}
+\end{sectionexercises}
+
+\section{Rounding a matrix of low rank}
+\label{sec:rounding}
+
+Chapter~11 needs one of its three summands to have entries in $2^{-b}\mathbb Z$ for a modest $b$. In
+Section~\ref{sec:transfer} the low-rank summand will be a real matrix $Z$ built from approximations at the
+embeddings in $\Sigma$, and its entries can be any real numbers. So we must round $Z$ to the grid $2^{-b}\mathbb Z$
+without raising its rank much and without moving it far.
+
+The obvious method fails.
+
+\begin{bookobject}[Nonexample: entrywise rounding raises the rank]
+\objectidentity{example:naive-rounding}{ATG.NumberTheory.Transfer.naive_rounding}
+\draftgap{Lean check pending}{91}
+The matrix $Z=\begin{pmatrix}1&\sqrt2\\\sqrt2&2\end{pmatrix}=\begin{pmatrix}1\\\sqrt2\end{pmatrix}\begin{pmatrix}1&\sqrt2\end{pmatrix}$ has
+rank $1$. Rounding every entry to the nearest multiple of $\frac12$ gives $\begin{pmatrix}1&1.5\\1.5&2\end{pmatrix}$, whose
+determinant is $2-2.25=-0.25$. The rounded matrix has rank $2$. In fact no matrix of rank $1$ with entries in
+$\frac12\mathbb Z$ lies within $\frac1{10}$ of $Z$ (Exercise~\ref{ex:no-half-grid}).
+\end{bookobject}
+
+A large $n\times n$ matrix of rank $1$ rounded entrywise will typically have full rank $n$. The rank lives in a
+factorization $Z=AB$, not in the entries, so we round the factors. Rounding the factors alone is not enough either: the
+product of two matrices with entries in $2^{-s}\mathbb Z$ has entries in $2^{-2s}\mathbb Z$, and dropping the extra
+digits of the product is again entrywise rounding. The trick is to write each factor in binary with a variable $y$
+in place of $2$, so that the digits of the product become coefficients of a polynomial, and the coefficients of a
+polynomial can be recovered from a few of its values.
+
+\begin{review}{Lagrange interpolation}
+Let $P(y)=C_0+C_1y+\dots+C_ny^n$, where the $C_j$ are matrices of one size, and let $y_0,\dots,y_n$ be distinct real
+numbers. The Vandermonde matrix $(y_k^j)_{k,j}$ is invertible, so there are real numbers $\gamma_{jk}$ with
+$C_j=\sum_{k=0}^n\gamma_{jk}P(y_k)$ for every $j$. In words, every coefficient of $P$ is a fixed linear combination of
+$n+1$ values of $P$.
+\end{review}
+
+\begin{bookobject}[Rounding a low-rank matrix: arranged for this book]
+\objectidentity{lem:low-rank-rounding}{ATG.NumberTheory.Transfer.exists_dyadic_low_rank_near}
+\draftgap{Lean proof and correspondence review pending}{91}
+Let $Z$ be a real $n\times n'$ matrix of rank at most $R\ge1$ with $\|Z\|_F\le2^K$, where $K\ge0$ and $b\ge0$ are
+integers. Then there is a matrix $Z_0$ with entries in $2^{-b}\mathbb Z$ such that
+\[
+ \operatorname{rank}Z_0\le(3K+2b+1)R,\qquad \|Z-Z_0\|_F\le(K+b+3)\,R\sqrt{nn'}\;2^{-b}.
+\]
+\end{bookobject}
+
+This is the rank case of the modular obstruction~\cite[Lemma~16.2]{OpenAI2026Arithmetic}. The source rounds the
+parameters of polynomial certificates, puts their signed binary expansions into a common variable, truncates the
+resulting Laurent polynomial and recovers the truncation by interpolation. Here the certificate is the factorization
+$Z=AB$, the parameters are the entries of $A$ and $B$, and the quantity to control is the rank.
+
+\begin{proof}
+\emph{Strategy.} Factor $Z=AB$ with small entries, write the entries in binary with digits $\pm1,0$, replace $2$ by
+a variable $y$, keep the coefficients of $A(y)B(y)$ with at most $b$ digits after the point, and recover them by
+interpolation from values $A(y_k)B(y_k)$ of rank at most $R$.
+
+\emph{A factorization with small entries.} We may assume $\operatorname{rank}Z=R$, since both bounds grow with $R$.
+Let $A$ be an $n\times R$ matrix whose columns are an orthonormal basis of the column space of $Z$, and put
+$B=A^{\mathsf T}Z$. Then $AA^{\mathsf T}$ is the orthogonal projection onto the column space, so $AB=Z$, and
+$\|B\|_F=\|Z\|_F\le2^K$. Every entry of $A$ has absolute value at most $1$, because its columns are unit vectors, and
+every entry of $B$ has absolute value at most $2^K$.
+
+\emph{Rounding the factors.} Let $s=K+b$. Let $A'$ and $B'$ be obtained by truncating every entry toward zero to
+$s$ binary digits after the point. Then the entries of $A'$ and $B'$ lie in $2^{-s}\mathbb Z$, they differ from those of
+$A$ and $B$ by less than $2^{-s}$, and they are no larger in absolute value. Expanding each entry in binary and keeping
+its sign,
+\[
+ A'=\sum_{i=-s}^{0}2^i\alpha_i,\qquad B'=\sum_{j=-s}^{K}2^j\beta_j,
+\]
+where the $\alpha_i$ and $\beta_j$ are matrices with entries in $\{-1,0,1\}$.
+
+\emph{Digits as coefficients.} Put $A(y)=\sum_{i=-s}^0y^i\alpha_i$ and $B(y)=\sum_{j=-s}^Ky^j\beta_j$, so that
+$A(2)=A'$ and $B(2)=B'$. Then
+\[
+ A(y)B(y)=\sum_{l=-2s}^{K}y^l c_l,\qquad c_l=\sum_{i+j=l}\alpha_i\beta_j .
+\]
+Each $c_l$ is an integer matrix. An entry of $\alpha_i\beta_j$ is a sum of $R$ products of numbers in $\{-1,0,1\}$, and
+at most $s+1$ pairs $(i,j)$ have $i+j=l$, so every entry of $c_l$ has absolute value at most $(s+1)R$. Define
+\[
+ Z_0=\sum_{l=-b}^{K}2^lc_l .
+\]
+Its entries lie in $2^{-b}\mathbb Z$.
+
+\emph{The rank.} The matrix polynomial $P(y)=y^{2s}A(y)B(y)$ has degree at most $K+2s$ in $y$. Choose $K+2s+1$
+distinct nonzero real numbers $y_k$. By interpolation, every $c_l$ is a linear combination of the matrices
+$P(y_k)=y_k^{2s}A(y_k)B(y_k)$, and so is $Z_0$. Each $A(y_k)$ has $R$ columns, so each $P(y_k)$ has rank at most
+$R$. Hence $\operatorname{rank}Z_0\le(K+2s+1)R=(3K+2b+1)R$.
+
+\emph{The error.} First, by the triangle inequality and $\|CD\|_F\le\|C\|_F\|D\|_F$,
+\begin{align*}
+ \|Z-A'B'\|_F&\le\|A-A'\|_F\|B\|_F+\|A'\|_F\|B-B'\|_F\\
+ &\le2^{-s}\sqrt{nR}\,2^K+\sqrt R\cdot2^{-s}\sqrt{Rn'}\le2R\sqrt{nn'}\,2^{-b},
+\end{align*}
+using $\|A'\|_F\le\|A\|_F=\sqrt R$ and $s=K+b$. Second, $A'B'-Z_0=\sum_{l=-2s}^{-b-1}2^lc_l$, and each $c_l$ has
+Frobenius norm at most $(s+1)R\sqrt{nn'}$, so
+\[
+ \|A'B'-Z_0\|_F\le(s+1)R\sqrt{nn'}\sum_{l\le-b-1}2^l=(s+1)R\sqrt{nn'}\,2^{-b}.
+\]
+Adding the two bounds gives $(s+3)R\sqrt{nn'}\,2^{-b}=(K+b+3)R\sqrt{nn'}\,2^{-b}$.
+\end{proof}
+
+\begin{bookobject}[Worked example: rounding by digits]
+\objectidentity{example:digit-rounding}{ATG.NumberTheory.Transfer.digit_rounding_example}
+\draftgap{Lean check pending}{91}
+Take the $1\times1$ factors $A'=0.11_2=\frac34$ and $B'=10.1_2=\frac52$. Then $A(y)=y^{-1}+y^{-2}$ and
+$B(y)=y+y^{-1}$, and
+\[
+ A(y)B(y)=1+y^{-1}+y^{-2}+y^{-3}.
+\]
+At $y=2$ this is $1+\frac12+\frac14+\frac18=\frac{15}8=A'B'$. With $b=1$ we keep $c_0+\frac12c_{-1}=\frac32$. For a
+$1\times1$ matrix the rank bound says nothing, but the same bookkeeping applied to the entries of $n\times R$ and
+$R\times n'$ factors keeps every summand of rank at most $R$.
+\end{bookobject}
+
+The price of the method is the factor $3K+2b+1$ in the rank. In Section~\ref{sec:transfer} the rank of the low-rank
+summand will be smaller than the rank of the target by a factor exponential in the number $t$ of tensor factors,
+while $K$ and $b$ grow only linearly in $t$. So the price is affordable.
+
+\paragraph{Recap.} Entrywise rounding destroys low rank. To round a matrix of rank $R$, factor it as $AB$ with an
+orthonormal $A$, write the entries of the factors in signed binary with a variable $y$ in place of $2$, and keep the
+coefficients of $A(y)B(y)$ with at most $b$ digits after the point. Interpolation writes the result as a combination
+of $3K+2b+1$ matrices of rank at most $R$, and the error is at most $(K+b+3)R\sqrt{nn'}\,2^{-b}$.
+
+\begin{sectionexercises}
+Difficulty runs from 1 (direct practice) to 5 (extended challenge). Solutions are in
+Appendix~\ref{ch:number-fields-solutions}.
+
+\begin{exercise}
+\objectidentity{ex:finer-naive}{ATG.Exercises.NumberFields.finer_naive}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) Round the matrix $Z$ of Object~\ref{example:naive-rounding} entrywise to the nearest multiple of
+$\frac18$. What is the rank of the result?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:truncation-error}{ATG.Exercises.NumberFields.truncation_error}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) Let $x$ be real and let $x'$ be $x$ truncated toward zero to $s$ binary digits after the point. Show
+that $x'\in2^{-s}\mathbb Z$, $|x'|\le|x|$ and $|x-x'|<2^{-s}$. Write $0.8125$ and $-0.6875$ in signed binary with
+$s=4$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:real-part-rank}{ATG.Exercises.NumberFields.real_part_rank}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) Show that $\operatorname{rank}\operatorname{Re}A\le2\operatorname{rank}A$ for a complex matrix $A$, and that
+equality holds for $A=\begin{pmatrix}1&i\\i&-1\end{pmatrix}$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:rounding-numbers}{ATG.Exercises.NumberFields.rounding_numbers}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) Evaluate the two bounds of Object~\ref{lem:low-rank-rounding} for $n=n'=1000$, $R=5$, $K=10$ and
+$b=20$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:orthonormal-factor}{ATG.Exercises.NumberFields.orthonormal_factor}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Find the factorization $Z=AB$ of the proof for the matrix $Z$ of Object~\ref{example:naive-rounding},
+and check that $\|B\|_F=\|Z\|_F$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:middle-coefficient}{ATG.Exercises.NumberFields.middle_coefficient}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Let $P(y)=C_0+C_1y+C_2y^2$. Express $C_1$ as a combination of $P(1)$, $P(2)$ and $P(3)$. Deduce that if
+each $P(y)$ has rank at most $R$, then $C_1$ has rank at most $3R$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:no-half-grid}{ATG.Exercises.NumberFields.no_half_grid}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Show that no matrix of rank at most $1$ with entries in $\frac12\mathbb Z$ lies within $\frac1{10}$ of the
+matrix $Z$ of Object~\ref{example:naive-rounding} in the Frobenius norm. What does Object~\ref{lem:low-rank-rounding}
+give for this $Z$ with $b=1$?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:digit-product}{ATG.Exercises.NumberFields.digit_product}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Repeat Object~\ref{example:digit-rounding} for $A'=0.101_2$ and $B'=11.01_2$ with $b=2$. Compare the
+result with $A'B'$ rounded to two binary digits.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:why-nonzero-nodes}{ATG.Exercises.NumberFields.why_nonzero_nodes}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) In the proof of Object~\ref{lem:low-rank-rounding}, why do we interpolate $y^{2s}A(y)B(y)$ rather than
+$A(y)B(y)$? Show that the node $y=0$ may also be used.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:general-factors}{ATG.Exercises.NumberFields.general_factors}
+\draftgap{Lean solution pending}{91}
+(Difficulty 3.) Suppose that $Z=AB$, where $A$ is $n\times R$ with entries at most $2^{K_A}$ and $B$ is $R\times n'$
+with entries at most $2^{K_B}$, but $A$ need not be orthonormal. Adapt the proof of
+Object~\ref{lem:low-rank-rounding} and state the rank and error bounds you obtain. Why is the orthonormal choice
+better?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:rank-two-rounding}{ATG.Exercises.NumberFields.rank_two_rounding}
+\draftgap{Lean solution pending}{91}
+(Difficulty 3.) Let $Z$ be the $n\times n$ matrix with entries $\cos(i-j)$ for $1\le i,j\le n$.
+\begin{exercisepart}
+\objectidentity{ex:rank-two-rounding-rank}{ATG.Exercises.NumberFields.rank_two_rounding_rank}
+\draftgap{Lean solution pending}{91}
+Show that $\operatorname{rank}Z\le2$ and $\|Z\|_F\le n$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:rank-two-rounding-bound}{ATG.Exercises.NumberFields.rank_two_rounding_bound}
+\draftgap{Lean solution pending}{91}
+For $n=2^{10}$, find the least $b$ for which Object~\ref{lem:low-rank-rounding} gives a $Z_0$ with entries in
+$2^{-b}\mathbb Z$ within $1$ of $Z$, and bound its rank.
+\end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:complex-rounding}{ATG.Exercises.NumberFields.complex_rounding}
+\draftgap{Lean solution pending}{91}
+(Difficulty 3.) Let $Z$ be a complex $n\times n'$ matrix of rank at most $R$ with $\|Z\|_F\le2^K$. Adapt the proof of
+Object~\ref{lem:low-rank-rounding} to find $Z_0$ with entries in $2^{-b}(\mathbb Z+i\mathbb Z)$, rank at most
+$(3K+2b+1)R$ and $\|Z-Z_0\|_F\le2(K+b+3)R\sqrt{nn'}\,2^{-b}$.
+\end{exercise}
+\end{sectionexercises}
+
+\section{Transfer between places}
+\label{sec:transfer}
+
+We return to the opening question with matrices. Throughout this section $Y$ is a product of shared labels
+(Object~\ref{def:label-product}) with a fixed cut, and $X$ is its flattening, a real $n_1\times n_2$ matrix of rank
+$r\ge2$. We write $\ell=\log(n_1n_2)$; since $n_1,n_2\ge r\ge2$, we have $\ell\ge2$. The field $K$, the embedding $\iota$
+and the set $\Sigma$ are as in Object~\ref{cor:multiplier}, with $\rho=|\Sigma|/d>0$.
+
+Suppose a matrix $T$ over $K$ is very close to $X$ at $\iota$, while at every $\sigma\in\Sigma$ the matrix $\sigma(T)$
+is close to a matrix of smaller rank. Can that happen? The trace of Section~\ref{sec:multiplier} will combine the
+embeddings into one integer matrix, and Chapter~11 will say that the combination still has large rank. But first
+we see how far the norm of Section~\ref{sec:fields-trace} goes.
+
+\subsection*{The determinant argument}
+
+\begin{bookobject}[Transfer by determinants: arranged for this book]
+\objectidentity{prop:determinant-transfer}{ATG.NumberTheory.Transfer.determinant_transfer}
+\draftgap{Lean proof and correspondence review pending}{91}
+Let $D\ge1$ be an integer and $h\ge0$, $Q>0$ real numbers with
+\[
+ \rho Q\ >\ r(h+2+\log D)+\log r .
+\]
+There is no $n_1\times n_2$ matrix $T$ over $K$ such that $DT$ has entries in $\mathcal O_K$,
+$\|\tau(T)\|_F\le2^h$ for every embedding $\tau$, $\|\iota(T)-X\|_F<1$, and for every $\sigma\in\Sigma$ there is a
+complex matrix $V_\sigma$ of rank less than $r$ with $\|\sigma(T)-V_\sigma\|_F\le2^{-Q}$.
+\end{bookobject}
+
+\begin{proof}
+Suppose $T$ exists. By Object~\ref{lem:identity-blocks}, $X$ has a submatrix $I_r$. Let $T_b$ be the $r\times r$
+submatrix of $T$ in the same position and $\beta=\det T_b\in K$.
+
+\emph{$\beta$ is not zero.} $\iota(T_b)=I_r+F$ with $\|F\|_F<1$. Every eigenvalue $\mu$ of $F$ has
+$|\mu|\le\|F\|_F<1$, so $I_r+F$ is invertible and $\iota(\beta)\ne0$.
+
+\emph{Integrality.} The determinant is a polynomial with integer coefficients of degree $r$ in the entries, so
+$D^r\beta=\det(DT_b)\in\mathcal O_K$. By Object~\ref{prop:conjugates-product}, $\prod_\tau|\tau(\beta)|\ge D^{-rd}$.
+
+\emph{Upper bounds.} Hadamard's inequality bounds the absolute value of a determinant by the product of the norms of
+its columns. Every column of $\tau(T_b)$ has norm at most $\|\tau(T)\|_F\le2^h$, so $|\tau(\beta)|\le2^{hr}$ for every
+$\tau$. Now let $\sigma\in\Sigma$, and let $V_b$ and $E_b$ be the submatrices of $V_\sigma$ and
+$\sigma(T)-V_\sigma$ in the position of $T_b$. Then $\det V_b=0$, since $V_b$ has rank less than $r$. The
+determinant is linear in each column, so $\det(V_b+E_b)$ is the sum, over the nonempty sets $S$ of columns, of the
+determinant of the matrix with the columns of $E_b$ in $S$ and those of $V_b$ elsewhere. Columns of $E_b$ have norm at
+most $2^{-Q}$ and columns of $V_b$ at most $2^h+2^{-Q}\le2^{h+1}$. By Hadamard's inequality,
+\[
+ |\sigma(\beta)|\le(2^{h+1}+2^{-Q})^r-2^{(h+1)r}\le r\,2^{-Q}(2^{h+1}+1)^{r-1}\le r\,2^{-Q+(h+2)r},
+\]
+where the middle step is the mean value theorem.
+
+\emph{Comparison.} Multiplying the bounds over all $d$ embeddings,
+$D^{-rd}\le\bigl(r2^{-Q+(h+2)r}\bigr)^{|\Sigma|}2^{hr(d-|\Sigma|)}$. Taking logarithms and dividing by $d$,
+$-r\log D\le\rho(\log r-Q+(h+2)r)+(1-\rho)hr\le\log r-\rho Q+(h+2)r$, contrary to the hypothesis.
+\end{proof}
+
+This is Liouville's argument (Section~\ref{sec:rational-approximation}) applied to one minor. It needs only a rank
+drop of one at $\Sigma$, but its threshold for $Q$ is proportional to $r$. For the products of shared labels that
+interest us, $r$ is huge and $\ell$ is only about $2\log r$, so we want a threshold that depends on $\log r$. The
+determinant of an $r\times r$ block multiplies $r$ errors together, while Chapter~11 sees only the ratio of two ranks.
+Tensor powers make that ratio exponentially small while the sizes grow only linearly.
+
+\subsection*{Tensor powers}
+
+\begin{bookobject}[Kronecker products: classical]
+\objectidentity{lem:kronecker-facts}{ATG.NumberTheory.Transfer.kronecker_facts}
+\draftgap{Lean proof and correspondence review pending}{91}
+For complex matrices $A$, $B$, $C$ and $D$:
+\begin{enumerate}
+\item $\|A\otimes B\|_F=\|A\|_F\|B\|_F$, and $\operatorname{rank}(A\otimes B)=\operatorname{rank}A\cdot\operatorname{rank}B$;
+\item if $\|A-C\|_F\le\delta$, then $\|A^{\otimes t}-C^{\otimes t}\|_F\le t\delta(\|C\|_F+\delta)^{t-1}$;
+\item if $Y$ is a product of shared labels with flattening $X$, then $Y^{\otimes t}$ is a product of shared labels on
+the same sites, and its flattening at the same cut is $X^{\otimes t}$ after a reordering of rows and of columns.
+\end{enumerate}
+\end{bookobject}
+
+\begin{proof}
+(1) The entries of $A\otimes B$ are the products $a_{ij}b_{kl}$, so the sum of their squared moduli factors. If
+$A=A_1A_2$ and $B=B_1B_2$ are factorizations through $\operatorname{rank}A$ and $\operatorname{rank}B$ dimensions, then
+$A\otimes B=(A_1\otimes B_1)(A_2\otimes B_2)$, which bounds the rank above. If $A'$ and $B'$ are invertible square
+submatrices of $A$ and $B$ of sizes $\operatorname{rank}A$ and $\operatorname{rank}B$, then $A'\otimes B'$ is a submatrix of
+$A\otimes B$ with inverse $A'^{-1}\otimes B'^{-1}$, which bounds the rank below.
+
+(2) $A^{\otimes t}-C^{\otimes t}=\sum_{i=1}^tA^{\otimes(i-1)}\otimes(A-C)\otimes C^{\otimes(t-i)}$. By (1) the $i$th term has norm at
+most $\|A\|_F^{i-1}\delta\|C\|_F^{t-i}\le\delta(\|C\|_F+\delta)^{t-1}$.
+
+(3) Give $Y^{\otimes t}$ the labels $(\nu,i)$ for $1\le i\le t$, with $(\nu,i)$ belonging to $I_\nu$. A coefficient of
+$Y^{\otimes t}$ is a product of $t$ coefficients of $Y$, so it is $1$ exactly when every copy agrees on every label. A
+row of the flattening is a choice of outputs at the sites in $S$ in each of the $t$ copies, that is, a $t$-tuple of
+rows of $X$, and similarly for columns.
+\end{proof}
+
+At the embeddings in $\Sigma$, the power $\sigma(T)^{\otimes t}$ is close to $V_\sigma^{\otimes t}$, whose rank is at most
+$2^{-gt}r^t$. A plain telescoping estimate bounds the error by about $t\,2^{(h+1)t}2^{-Q}$, so it would need $Q$ to
+grow in proportion to $t$. If we keep the terms with at most $k$ factors of the error, every omitted term has at least
+$k+1$ factors of size $2^{-Q}$, and only $Q(k+1)$ must grow in proportion to $t$. With $k$ about $g^2t/64$, this is
+what makes the threshold for $Q$ in the theorem independent of $t$.
+
+\begin{bookobject}[Truncated power: recent]
+\objectidentity{lem:truncated-power}{ATG.NumberTheory.Transfer.truncated_kronecker_pow}
+\draftgap{Lean proof and correspondence review pending}{91}
+Let $S=V+E$ be complex matrices with $\operatorname{rank}V\le2^{-g}r$, $\operatorname{rank}E\le3r$, $\|V\|_F\le2A$ and
+$\|E\|_F\le2^{-Q}$, where $0<g\le1$, $A\ge1$ and $Q>0$. Let $0\le k\le t$, and let $Z$ be the sum, over the sets
+$J\subseteq\{1,\dots,t\}$ with $|J|\le k$, of the Kronecker product of $t$ factors with $E$ in the positions of $J$ and
+$V$ elsewhere. Then
+\begin{gather*}
+ \operatorname{rank}Z\le2^{-gt}r^t\sum_{j=0}^k\binom tj6^j,\\
+ \|Z\|_F\le(3A)^t,\qquad \|S^{\otimes t}-Z\|_F\le(4A)^t2^{-Q(k+1)}.
+\end{gather*}
+\end{bookobject}
+
+\begin{proof}
+Expanding $(V+E)^{\otimes t}$ by multilinearity gives the sum over all $J$. By Object~\ref{lem:kronecker-facts}, a term
+with $|J|=j$ has rank at most $(3r)^j(2^{-g}r)^{t-j}=2^{-gt}r^t(3\cdot2^g)^j\le2^{-gt}r^t6^j$ and norm at most
+$2^{-Qj}(2A)^{t-j}$. There are $\binom tj$ such terms. Hence $\|Z\|_F\le(2A+2^{-Q})^t\le(3A)^t$, and the omitted terms
+have total norm at most $\sum_{j>k}\binom tj2^{-Qj}(2A)^{t-j}\le2^{-Q(k+1)}(2A)^t2^t$.
+\end{proof}
+
+\subsection*{The theorem}
+
+\begin{bookobject}[Transfer of rank between places: arranged for this book]
+\objectidentity{thm:rank-transfer}{ATG.NumberTheory.Transfer.rank_transfer}
+\draftgap{Rests on the cited covering lemma and on the pending Lean proof of Chapter~11's theorem; Lean statement and proof pending}{91}
+Let $0<g\le1$, let $D\ge1$ be an integer, and let $h\ge0$ and $Q>0$ be real. Put
+\[
+ \Lambda=2h+\ell+\log D+\beta_K+10,\qquad t=\Bigl\lceil\frac4g\Bigl(\beta_K+\log\frac{192\Lambda}{\rho g}\Bigr)\Bigr\rceil .
+\]
+If $\rho g^2Q\ge128\Lambda$, then there is no $n_1\times n_2$ matrix $T$ over $K$ with all of the following properties.
+\begin{enumerate}
+\renewcommand{\labelenumi}{(\alph{enumi})}
+\item $DT$ has entries in $\mathcal O_K$, and $\|\tau(T)\|_F\le2^h$ for every embedding $\tau$.
+\item $\operatorname{rank}\sigma(T)\le2r$ for every $\sigma\in\Sigma$.
+\item $\|\iota(T)-X\|_F\le2^{-2\ell t}$.
+\item For every $\sigma\in\Sigma$ there is a complex matrix $V_\sigma$ with $\operatorname{rank}V_\sigma\le2^{-g}r$ and
+$\|\sigma(T)-V_\sigma\|_F\le2^{-Q}$.
+\end{enumerate}
+\end{bookobject}
+
+Read the quantifiers in order. The data $K$, $\iota$, $\Sigma$, $Y$, the cut, $g$, $D$, $h$ and $Q$ come first, and
+they determine $\Lambda$, $t$ and the precision $2^{-2\ell t}$ required at $\iota$. Only then is $T$ quantified, and
+the theorem says no $T$ passes all four tests. In words: an approximation of $X$ at $\iota$ to about $\ell t$ bits, by
+a matrix whose conjugates have size $2^h$ and denominator $D$, forbids approximating all its conjugates on $\Sigma$
+to $Q$ bits by matrices whose rank is smaller by the factor $2^{-g}$. The threshold $128\Lambda/(\rho g^2)$ is linear in
+$h$, $\ell$, $\log D$ and $\beta_K$; it depends on $r$ only through $\ell\ge2\log r$.
+
+This is the rank case~\cite[Theorem~16.5]{OpenAI2026Arithmetic} of the archimedean transfer
+theorem~\cite[Theorem~16.4]{OpenAI2026Arithmetic}, with explicit constants. The comparison is at the end of the
+section.
+
+\emph{Strategy of the proof.} Raise $T$ to the $t$th Kronecker power $U$ and multiply by the multiplier $\xi$ of
+Object~\ref{cor:multiplier} for $m=2^qD^t$. The trace $\operatorname{Tr}(\xi U)$ is an integer matrix divisible by $2^q$.
+At $\iota$ the term $\iota(\xi)\iota(U)$ is close to $X^{\otimes t}$, the terms at the unselected embeddings are tiny,
+and the terms on $\Sigma$ are close to matrices of rank about $2^{-gt}r^t$. Rounding those to $2^{-q}\mathbb Z$ and
+applying Chapter~11 to $Y^{\otimes t}$ gives a lower bound of about $r^t$ for a rank that is at most about
+$2^{-gt/2}r^t$ times a factor linear in $t$, which is impossible.
+
+We first collect the parameters and their inequalities, so that the proof itself can quote them.
+
+\begin{bookobject}[Parameters for the transfer: arranged for this book]
+\objectidentity{lem:transfer-parameters}{ATG.NumberTheory.Transfer.transfer_parameters}
+\draftgap{Lean proof pending}{91}
+In the setting of Object~\ref{thm:rank-transfer}, let $1\le A\le2^h$ and put $L_0=t\Lambda/\rho$ and
+\begin{gather*}
+ k=\lfloor g^2t/64\rfloor,\quad c_1=th+\lceil\log(10(d+2))\rceil,\quad e=\lceil\log(40L_0)\rceil,\quad q=t\ell+e,\\
+ a=\Bigl\lceil\frac{c_1+q+t\log D+\beta_K}\rho\Bigr\rceil,\qquad K=\bigl\lceil\log d+a+t\log(3A)\bigr\rceil .
+\end{gather*}
+Then
+\begin{enumerate}
+\renewcommand{\labelenumi}{(P\arabic{enumi})}
+\item $a\le L_0$, $q\le t\Lambda$ and $K\le2L_0$;
+\item $Q(k+1)\ge a+t(h+2)+\log(10d)$;
+\item $(K+q+3)2^{-e}\le\frac1{10}$, and $t2^{-2t}\le\frac1{10}$;
+\item $\sum_{j=0}^k\binom tj6^j\le2^{gt/2}$;
+\item $2^{gt/2}>\frac{32}3d(3K+2q+1)$.
+\end{enumerate}
+\end{bookobject}
+
+\begin{proof}
+Since $\rho>0$, some embedding besides $\iota$ exists, so $d\ge2$ and $\beta_K\ge\log d\ge1$. Put
+$C_0=\beta_K+\log(192\Lambda/(\rho g))$. As $\Lambda\ge10$ and $\rho,g\le1$, $C_0>10$, so $t\ge4C_0>40$; also
+$t\ge4\log(\Lambda/\rho)+30$, so $\log(\Lambda/\rho)\le t/4$, and $\log(40L_0)\le6+\log t+t/4\le6+\frac54t$.
+
+(P1) Using $\lceil x\rceil\le x+1$ and $\rho\le1$,
+$\rho a\le t(h+\ell+\log D)+\log(10(d+2))+\log(40L_0)+\beta_K+3$. Here $\log(10(d+2))\le\log(30d)\le5+\beta_K$, so
+$\rho a\le t(h+\ell+\log D)+2\beta_K+14+\frac54t\le t(h+\ell+\log D+\beta_K+10)\le t\Lambda$, because $2\beta_K\le t\beta_K$ and
+$14+\frac54t\le10t$. So $a\le L_0$. Next $q\le t\ell+7+\frac54t\le t\Lambda$. Finally, since $\log3<2$,
+$K\le\log d+1+a+t(h+2)\le a+t(\beta_K+h+3)\le L_0+t\Lambda\le2L_0$.
+
+(P2) $k+1>g^2t/64$, so $Q(k+1)>tQg^2/64\ge2t\Lambda/\rho=2L_0$ by the hypothesis $\rho g^2Q\ge128\Lambda$. On the other
+side, $a+t(h+2)+\log(10d)\le L_0+t(h+6+\beta_K)\le L_0+t\Lambda\le2L_0$.
+
+(P3) By (P1), $K+q+3\le2L_0+t\Lambda+3\le4L_0$, since $t\Lambda\le L_0$ and $3\le L_0$; and $2^e\ge40L_0$. The second claim
+holds because $t\ge3$ and $3\cdot2^{-6}<\frac1{10}$, and $t2^{-2t}$ decreases.
+
+(P4) If $k=0$ the sum is $1$. Otherwise $6^j\le6^k$ and the standard estimate
+$\sum_{j\le k}\binom tj\le(et/k)^k$ (Exercise~\ref{ex:binomial-sum}) give a sum at most $(6et/k)^k$. The function
+$x\mapsto x\log(6e/x)$ increases for $0<x\le6$, and $k/t\le g^2/64$, so
+\begin{align*}
+ k\log\frac{6et}k&\le t\,\frac{g^2}{64}\log\frac{6e\cdot64}{g^2}=\frac{gt}{64}\Bigl(g\log(384e)+2g\log\frac1g\Bigr)\\
+ &\le\frac{gt}{64}(10.1+1.1)\le\frac{gt}2,
+\end{align*}
+using $g\le1$ and $g\log(1/g)\le1/(e\ln2)<0.54$.
+
+(P5) By (P1), $3K+2q+1\le6L_0+2L_0+1\le9L_0$, so $\frac{32}3d(3K+2q+1)\le96d\,t\Lambda/\rho$. Put $x=gt/2$, so $x\ge2C_0$
+and $96d\,t\Lambda/\rho=192d\Lambda x/(\rho g)\le2^{C_0}x$, using $d\le2^{\beta_K}$. It remains to show $2^x>2^{C_0}x$, that is,
+$x-\log x>C_0$. The function $x-\log x$ increases for $x\ge2$, and at $x=2C_0$ it equals $2C_0-\log(2C_0)$, which
+exceeds $C_0$ because $2^{C_0}>2C_0$ for $C_0>10$.
+\end{proof}
+
+\begin{proof}[Proof of Object~\ref{thm:rank-transfer}]
+Suppose that $T$ has properties (a)--(d). Let $A$ be the largest of $1$ and the norms $\|\tau(T)\|_F$, so that
+$1\le A\le2^h$, and take the parameters of Object~\ref{lem:transfer-parameters}. Note $q\ge t\ell\ge2$. Let $U=T^{\otimes t}$.
+
+\emph{Step 1: the multiplier.} Let $m=2^qD^t$, so $\log m=q+t\log D$ and $\rho a\ge c_1+\log m+\beta_K$. By
+Object~\ref{cor:multiplier} there is $\xi\in m\mathcal O_K$ with $|\iota(\xi)-1/e_\iota|\le2^{-c_1}$, with
+$|\tau(\xi)|\le2^{-c_1}$ for $\tau\notin\Sigma\cup\{\iota,\bar\iota\}$, and with $|\sigma(\xi)|\le2^a$ for $\sigma\in\Sigma$. By
+Object~\ref{lem:trace-divisible}, $G=\operatorname{Tr}(\xi U)$ has entries in $2^q\mathbb Z$.
+
+\emph{Step 2: the low-rank parts.} For $\sigma\in\Sigma$ write $\sigma(T)=V_\sigma+E_\sigma$ with $V_\sigma$ from (d). Then
+$\|E_\sigma\|_F\le2^{-Q}$, $\|V_\sigma\|_F\le A+1\le2A$, and $\operatorname{rank}E_\sigma\le2r+r=3r$ by (b). Let $Z_\sigma$ be the
+matrix of Object~\ref{lem:truncated-power} for $S=\sigma(T)$, so $S^{\otimes t}=\sigma(U)$. By (P4),
+$\operatorname{rank}Z_\sigma\le2^{-gt/2}r^t$.
+
+\emph{Step 3: the decomposition.} Since $G=\sum_\tau\tau(\xi)\tau(U)$, we have
+\begin{gather*}
+ X^{\otimes t}=G-\sum_{\sigma\in\Sigma}\sigma(\xi)Z_\sigma+M,\quad\text{where}\\
+ M=X^{\otimes t}-\sum_{\tau\notin\Sigma}\tau(\xi)\tau(U)-\sum_{\sigma\in\Sigma}\sigma(\xi)\bigl(\sigma(U)-Z_\sigma\bigr).
+\end{gather*}
+$X^{\otimes t}$ and $G$ are real, so taking real parts gives $X^{\otimes t}=G+Z+L$ with
+$Z=-\operatorname{Re}\sum_{\sigma\in\Sigma}\sigma(\xi)Z_\sigma$ and $L=\operatorname{Re}M$.
+
+\emph{Step 4: $L$ is small.} We bound $\|M\|_F$ in three groups.
+At the place of $\iota$: if $\iota$ is real, $\|X^{\otimes t}-\iota(\xi)\iota(U)\|_F\le|1-\iota(\xi)|A^t+\|X^{\otimes t}-\iota(T)^{\otimes t}\|_F$;
+if $\iota$ is complex, Exercise~\ref{ex:complex-pair} gives the same bound with $2|\iota(\xi)-\frac12|$ in place of
+$|1-\iota(\xi)|$. Either way the first term is at most $2\cdot2^{-c_1}A^t$. By (c) and
+Object~\ref{lem:kronecker-facts}, with $\delta=2^{-2\ell t}$ and $\|X\|_F+\delta\le2^{\ell/2}+1\le2^{1+\ell/2}$,
+\[
+ \|\iota(T)^{\otimes t}-X^{\otimes t}\|_F\le t2^{-2\ell t}2^{(1+\ell/2)t}=t2^{t(1-3\ell/2)}\le t2^{-2t}\le\tfrac1{10}
+\]
+by (P3), since $\ell\ge2$. The remaining embeddings outside $\Sigma$ number at most $d$ and contribute at most
+$d2^{-c_1}A^t$. Together with the first term this is $(d+2)2^{-c_1}A^t\le(d+2)2^{-c_1}2^{th}\le\frac1{10}$ by the choice
+of $c_1$. Finally, by Object~\ref{lem:truncated-power} and (P2), the terms on $\Sigma$ contribute at most
+$d\,2^a(4A)^t2^{-Q(k+1)}\le2^{\log d+a+t(h+2)-Q(k+1)}\le\frac1{10}$. So $\|L\|_F\le\|M\|_F\le\frac3{10}$.
+
+\emph{Step 5: rounding.} $Z$ is real, $\|Z\|_F\le\sum_{\sigma\in\Sigma}2^a(3A)^t\le2^K$, and by Exercise~\ref{ex:real-part-rank},
+$\operatorname{rank}Z\le2|\Sigma|2^{-gt/2}r^t\le2d\,2^{-gt/2}r^t$. Also $\operatorname{rank}Z\le\min(n_1^t,n_2^t)\le2^{\ell t/2}$. Apply
+Object~\ref{lem:low-rank-rounding} with $b=q$ (if $Z=0$, take $Z_0=0$). It gives $Z_0$ with entries in $2^{-q}\mathbb Z$,
+\begin{gather*}
+ \operatorname{rank}Z_0\le(3K+2q+1)\,2d\,2^{-gt/2}r^t,\\
+ \|Z-Z_0\|_F\le(K+q+3)2^{\ell t/2}2^{\ell t/2}2^{-q}=(K+q+3)2^{-e}\le\tfrac1{10}
+\end{gather*}
+by (P3).
+
+\emph{Step 6: Chapter~11.} Now $X^{\otimes t}=Z_0+G+E$ with $E=(Z-Z_0)+L$ and $\|E\|_F\le\frac25$. By
+Object~\ref{lem:kronecker-facts}, after reordering rows and columns these are the flattenings of tensors in the format
+of $Y^{\otimes t}$, a product of shared labels whose flattening has rank $r^t$ and Frobenius norm at least $1$. So
+Object~\ref{thm:two-errors} applies with $b=q$ and $\varepsilon=\frac25$. Here $1-\varepsilon^2=\frac{21}{25}\ge\frac34$ and
+$\lambda=\log\bigl(1+\varepsilon/\sqrt{1-\varepsilon^2}\bigr)<\log(1+\frac1{\sqrt3})<1$, so
+\[
+ \operatorname{rank}Z_0\ge\frac34\,r^t\,\frac{q-1}{2q}\ge\frac3{16}\,r^t,
+\]
+using $q\ge2$.
+
+\emph{Step 7: the contradiction.} Combining Steps 5 and 6, $\frac3{16}\le(3K+2q+1)\,2d\,2^{-gt/2}$, that is,
+$2^{gt/2}\le\frac{32}3d(3K+2q+1)$. This contradicts (P5).
+\end{proof}
+
+Step~6 used $b=q$. The source takes $b$ much smaller than $q$, because its planar lower bound loses a term
+proportional to $b/(b+q)$ times the logarithm of the dimension, which grows with $t$. For rank, Chapter~11 loses only
+the factor $\frac q{q+b}=\frac12$, a constant, which the exponential factor $2^{gt/2}$ absorbs.
+
+\begin{bookobject}[Worked example: the size of the parameters]
+\objectidentity{example:transfer-parameters}{ATG.NumberTheory.Transfer.transfer_parameters_example}
+\draftgap{Lean check pending}{91}
+Take $K=\mathbb Q(\sqrt2)$, $\Sigma=\{\sigma\}$ and $\rho=\frac12$, with $D=6$ and $g=\frac12$, so rank at most $r/\sqrt2$ is
+forbidden on $\Sigma$.
+\begin{itemize}
+\item For $X=I_4$ ($r=4$, $\ell=4$) and $h=3$: $\Lambda\approx25.08$, $t=134$, the precision at $\iota$ is $2^{-1072}$, and
+the threshold is $Q\ge25687$. The determinant argument needs only $Q>64.7$.
+\item For a flattening with $n_1=n_2=r=2^{20}$ ($\ell=40$) and $h=11$: $\Lambda\approx77.08$, $t=147$, the precision at $\iota$
+is $2^{-11760}$, and the threshold is $Q\ge78935$. The determinant argument needs $Q>3.27\times10^7$.
+\end{itemize}
+The constants of Object~\ref{thm:rank-transfer} are far from optimal. What matters is the shape: the threshold grows with
+$\log r$, not with $r$.
+\end{bookobject}
+
+\begin{bookobject}[Example: the dependence on denominators is necessary]
+\objectidentity{example:pell-matrices}{ATG.NumberTheory.Transfer.pell_matrices}
+\draftgap{Lean check pending}{91}
+Let $K=\mathbb Q(\sqrt2)$, $\Sigma=\{\sigma\}$, $X=I_2$, and let $x_k$ be as in Exercise~\ref{ex:pell-family}. The matrices
+$T_k=\operatorname{diag}(1,x_k)$ have denominator $D_k=2P_k$ and $\|\tau(T_k)\|_F\le\sqrt2$. At $\iota$,
+$\|\iota(T_k)-I_2\|_F=1-\iota(x_k)=\sigma(x_k)$, and at $\sigma$ the matrix $\sigma(T_k)$ is within $\sigma(x_k)$ of
+$\operatorname{diag}(1,0)$, of rank $1=2^{-1}r$. Since $\sigma(x_k)=1/(4P_k^2\iota(x_k))$, both errors are about $D_k^{-2}$:
+for $k=1,2,3,4$ they are $2^{-5.13}$, $2^{-10.17}$, $2^{-15.26}$ and $2^{-20.34}$. So for every precision at $\iota$ there
+are matrices that pass (a)--(d) with $Q\approx2\log D$. A threshold for $Q$ that did not grow with $\log D$ would be
+false.
+\end{bookobject}
+
+\subsection*{Comparison with the source}
+
+Object~\ref{thm:rank-transfer} follows the proof of~\cite[Theorem~16.4]{OpenAI2026Arithmetic} as specialized
+in~\cite[Theorem~16.5]{OpenAI2026Arithmetic}, with the following differences, all arranged for this book.
+\begin{itemize}
+\item The source is asymptotic: a parameter $J$ tends to infinity, sizes are polynomial in $J$, and the precision at
+$\iota$ is $2^{-P^{1/5}}$ for a superpolynomial $P$. We give explicit constants for a single matrix.
+\item The source assumes a certificate with bound $w+1$ at every embedding. For rank this says
+$\operatorname{rank}\tau(T)\le2r$; we need it only on $\Sigma$, which is hypothesis~(b).
+\item The source chooses $t=J^B$ and keeps at most $\lfloor g^2t\rfloor$ corrections, also at $\iota$. We compare
+$\iota(T)^{\otimes t}$ with $X^{\otimes t}$ by telescoping, which is why hypothesis~(c) asks for precision $2^{-2\ell t}$, and we
+keep $\lfloor g^2t/64\rfloor$ corrections on $\Sigma$.
+\item The source takes $b=\lfloor P^{1/20}\rfloor$ and $q=\lfloor P^{1/10}\rfloor$, so $b/q\to0$. We take $b=q$.
+\item The source also treats an integral target congruent to $X$ modulo $2^q$ in place of hypothesis~(c), and finite
+places~\cite[Theorem~16.7]{OpenAI2026Arithmetic}. We do not.
+\item We take denominators to be integers $D$ and the multiplier in $2^qD^t\mathcal O_K$; the source works with
+fractional ideals through the covering lemma.
+\end{itemize}
+
+\subsection*{The planar extension}
+
+The source states the transfer theorem for the planar functional $\mathcal P$ rather than for rank, and the source
+uses the planar version in its applications. We record it here, but its proof needs Chapters~12--14,
+which are not yet written, and it rests on the result of Chapter~7 that is pending against issue~48.
+
+\begin{bookobject}[Planar transfer: recent]
+\objectidentity{thm:planar-transfer}{ATG.NumberTheory.Transfer.planar_transfer}
+\draftgap{Needs the planar spectral functional of Chapters 12 to 14 and the pending result of Chapter 7 (issue 48); statement to be fixed when those chapters exist}{90}
+In the setting of~\cite[Theorem~16.4]{OpenAI2026Arithmetic}, let $X$ be a product of shared labels at points of the
+plane with $1\le\Delta(S)\le3$, value $w$ and $\log$ of its number of entries at most polynomial in $J$, and let
+$1/\mathrm{poly}\le g=o(1)$ and $P\le H\le2^{\mathrm{poly}}$. There is no sequence of tensors $T$ over $K$ of size at most
+$H$ such that every conjugate of $T$ has a polynomial certificate with bound $w+1$, $\|\iota(T)-X\|_F\le2^{-P^{1/5}}$,
+and at places of total weight $\rho>0$ other than that of $\iota$ the tensor $T$ is approximable to $Q$ bits by tensors
+with certificates of bound $w-g$, where $Q\le2^{\mathrm{poly}}$ and $\rho Q\ge H/g^4$.
+\end{bookobject}
+
+The proof of Object~\ref{thm:rank-transfer} carries over step by step, with three inputs changed.
+\begin{enumerate}
+\item \emph{The lower bound.} Chapter~11's theorem is replaced by the planar two-error
+bound~\cite[Theorem~1.1]{OpenAI2026Arithmetic}. Its loss term is $b/(b+q)$ times $\operatorname{diam}(S)$ times the
+logarithm of the number of entries of $Y^{\otimes t}$, which grows linearly in $t$; so $b/q$ must tend to $0$, and $b=q$
+no longer works.
+\item \emph{The sum rule.} Rank is subadditive. For the planar functional, $\varphi_S=2^{\mathcal P/\Delta(S)}$ is
+subadditive instead, so the number of summands in Step~5 enters the logarithmic bound multiplied by $\Delta(S)$.
+\item \emph{Rounding.} Object~\ref{lem:low-rank-rounding} controls rank through the factorization $AB$, which bounds
+the rank at every value of the parameters. For $\mathcal P$ one needs a polynomial
+certificate~\cite[Definition~16.1]{OpenAI2026Arithmetic}, whose value bound holds at every complex assignment of the
+parameters, because rounding moves the parameters~\cite[Lemma~16.2]{OpenAI2026Arithmetic}.
+\end{enumerate}
+
+\paragraph{Recap.} The determinant of one block proves transfer with a threshold proportional to $r$. Tensor powers
+do better. Multiply $T^{\otimes t}$ by a multiplier divisible by $2^qD^t$, close to $1$ at $\iota$ and tiny where we know
+nothing; its trace is an integer matrix divisible by $2^q$. Truncated expansions on $\Sigma$ give a summand of rank at
+most about $2^{-gt/2}r^t$, which rounds to $2^{-q}\mathbb Z$ at the cost of a factor linear in $t$. Chapter~11 forces rank
+at least $\frac3{16}r^t$, a contradiction once $t$ is a large multiple of $1/g$ and $\rho g^2Q\ge128\Lambda$. The planar
+version needs three changed inputs and is pending.
+
+\begin{sectionexercises}
+Difficulty runs from 1 (direct practice) to 5 (extended challenge). Solutions are in
+Appendix~\ref{ch:number-fields-solutions}.
+
+\begin{exercise}
+\objectidentity{ex:kronecker-check}{ATG.Exercises.NumberFields.kronecker_check}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) For $A=\begin{pmatrix}1&2\\2&4\end{pmatrix}$ and $B=\operatorname{diag}(1,3)$, write out $A\otimes B$ and check the
+norm and rank formulas of Object~\ref{lem:kronecker-facts}.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:label-power}{ATG.Exercises.NumberFields.label_power}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) Let $Y$ be one label with $2$ values shared by two sites, so its flattening is $I_2$. Describe the
+labels of $Y^{\otimes2}$ and show that its flattening is $I_4$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:binomial-sum}{ATG.Exercises.NumberFields.binomial_sum}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Show that $\sum_{j=0}^k\binom tj\le(et/k)^k$ for $1\le k\le t$. (Hint: multiply the left side by $(k/t)^k$
+and compare with $(1+k/t)^t$.)
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:truncated-small}{ATG.Exercises.NumberFields.truncated_small}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Write out the matrix $Z$ of Object~\ref{lem:truncated-power} for $t=3$ and $k=1$, and compare its rank
+bound with that of $(V+E)^{\otimes3}$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:determinant-threshold}{ATG.Exercises.NumberFields.determinant_threshold}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Verify the two thresholds of the determinant argument quoted in
+Object~\ref{example:transfer-parameters}.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:transfer-numbers}{ATG.Exercises.NumberFields.transfer_numbers}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Verify $\Lambda$, $t$ and the threshold for $Q$ in the second case of
+Object~\ref{example:transfer-parameters}. How do they change if $g=\frac1{10}$?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:pell-check}{ATG.Exercises.NumberFields.pell_check}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) For $k=2$ in Object~\ref{example:pell-matrices}, compute $D$, $\|\iota(T_2)-I_2\|_F$ and the largest $Q$
+for which (d) holds with $V_\sigma=\operatorname{diag}(1,0)$. Which hypotheses of Object~\ref{prop:determinant-transfer} fail?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:hypotheses-needed}{ATG.Exercises.NumberFields.hypotheses_needed}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Show that the conclusion of Object~\ref{thm:rank-transfer} fails in each case.
+\begin{exercisepart}
+\objectidentity{ex:hypotheses-needed-gap}{ATG.Exercises.NumberFields.hypotheses_needed_gap}
+\draftgap{Lean solution pending}{91}
+If the condition $g>0$ were dropped, whatever value $t$ is given.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:hypotheses-needed-sigma}{ATG.Exercises.NumberFields.hypotheses_needed_sigma}
+\draftgap{Lean solution pending}{91}
+If $\Sigma$ were allowed to be empty, ignoring the condition on $Q$.
+\end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:conjugate-pairs-real}{ATG.Exercises.NumberFields.conjugate_pairs_real}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Suppose every embedding in $\Sigma$ is complex. Show that one may choose $V_{\bar\sigma}=\overline{V_\sigma}$,
+that then $\sum_{\sigma\in\Sigma}\sigma(\xi)Z_\sigma$ is already real, and that the factor $2$ in Step~5 can be dropped.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:hadamard-step}{ATG.Exercises.NumberFields.hadamard_step}
+\draftgap{Lean solution pending}{91}
+(Difficulty 3.) Let $M$ be an $r\times r$ complex matrix of rank less than $r$ and $E$ an $r\times r$ matrix. Using only
+Hadamard's inequality and multilinearity, show that $|\det(M+E)|\le(\mu+\|E\|_F)^r-\mu^r$, where $\mu$ is the largest
+column norm of $M$. Deduce that $|\det(M+E)|\le r\|E\|_F(\mu+\|E\|_F)^{r-1}$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:other-rank-bound}{ATG.Exercises.NumberFields.other_rank_bound}
+\draftgap{Lean solution pending}{91}
+(Difficulty 3.) Where is hypothesis (b) used in the proof of Object~\ref{thm:rank-transfer}? Show that it may be
+replaced by $\operatorname{rank}\sigma(T)\le cr$ for a constant $c\ge1$, if $6$ is replaced by $2(c+1)$ in
+Object~\ref{lem:truncated-power} and $k$ is made smaller. How small must $k$ be?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:one-place-version}{ATG.Exercises.NumberFields.one_place_version}
+\draftgap{Lean solution pending}{91}
+(Difficulty 4.) Let $K=\mathbb Q(\sqrt2)$, $\Sigma=\{\sigma\}$ and $X=I_r$. Combine Objects~\ref{prop:determinant-transfer}
+and~\ref{thm:rank-transfer} into one statement: for which pairs $(r,Q)$ does each apply, with $D=6$, $g=\frac12$ and
+$h=\frac12\log r+1$? Find the least $r$, a power of two, for which the threshold of Object~\ref{thm:rank-transfer} is
+smaller.
+\end{exercise}
+\end{sectionexercises}
+
+\section{Optional: rational approximation}
+\label{sec:rational-approximation}
+
+\noindent\textit{This section is optional. Nothing later depends on it. It needs only Section~\ref{sec:fields-trace}.}
+
+The norm argument of Object~\ref{prop:conjugates-product} is a century and a half older than tensors. It is how
+Liouville proved that algebraic numbers cannot be approximated too well by rationals, and how he produced the first
+explicit transcendental numbers~\cite{Liouville1851}. We have not opened Liouville's papers for this draft, so the
+historical attributions in this section are pending.
+
+\begin{bookobject}[Liouville's theorem: classical]
+\objectidentity{thm:liouville}{Liouville.exists_pos_real_of_irrational_root}
+\draftgap{Mathlib statement differs in form; correspondence review pending; historical source not yet opened}{91}
+Let $\alpha$ be a real algebraic number of degree $n\ge2$. There is $c>0$ such that $|\alpha-p/q|\ge c/q^n$ for all
+integers $p$ and $q\ge1$.
+\end{bookobject}
+
+\begin{proof}
+Let $f=a\prod_\tau(x-\tau(\alpha))\in\mathbb Z[x]$ be the minimal polynomial of $\alpha$ with integer coefficients and leading
+coefficient $a\ge1$, and let $K=\mathbb Q(\alpha)$ with the embedding $\iota$ that sends $\alpha$ to the real number $\alpha$. If
+$|\alpha-p/q|>1$, the claim holds with $c=1$. Otherwise $|p/q|\le|\alpha|+1$. Consider $qx-p$ for $x=\alpha$:
+\[
+ \prod_\tau|q\tau(\alpha)-p|=q^n\prod_\tau|\tau(\alpha)-p/q|=\frac{|q^nf(p/q)|}a\ge\frac1a,
+\]
+because $q^nf(p/q)$ is an integer and is not $0$, since $f$ is irreducible of degree at least $2$ and has no rational
+root. Each factor with $\tau\ne\iota$ is at most $q(|\tau(\alpha)|+|\alpha|+1)$. So
+$q|\alpha-p/q|=|q\alpha-p|\ge1/(aq^{n-1}M)$ with $M=\prod_{\tau\ne\iota}(|\tau(\alpha)|+|\alpha|+1)$, and $c=\min(1,1/(aM))$ works.
+\end{proof}
+
+The proof is the product formula of Object~\ref{prop:conjugates-product} in disguise: $q\alpha-p$ is close to $0$ at
+$\iota$, so it must be far from $0$ at the other embeddings, and it cannot be far, because $p/q$ is close to $\alpha$.
+
+\begin{bookobject}[Worked example: the square root of two]
+\objectidentity{example:liouville-sqrt2}{ATG.NumberTheory.Transfer.liouville_sqrt_two}
+\draftgap{Lean check pending}{91}
+For $\alpha=\sqrt2$, $|p^2-2q^2|\ge1$ gives $|\sqrt2-p/q|\ge1/\bigl(q^2(\sqrt2+p/q)\bigr)\ge1/\bigl((2\sqrt2+1)q^2\bigr)$ whenever
+$p/q\le\sqrt2+1$. For $p/q=99/70$, where $99^2-2\cdot70^2=1$, the distance is $\frac1{4900(99/70+\sqrt2)}\approx7.215\times10^{-5}$,
+and the bound is $\frac1{(2\sqrt2+1)\cdot4900}\approx5.33\times10^{-5}$.
+\end{bookobject}
+
+Mathlib proves Liouville's theorem at the revision \texttt{d13f23b} pinned by the companion, in the file
+\begin{center}
+\texttt{Mathlib/NumberTheory/Transcendental/Liouville/Basic.lean},
+\end{center}
+under the name \texttt{Liouville.exists\_pos\_real\_of\_irrational\_root}. Its form is different: for an irrational root $\alpha$ of a nonzero $f\in\mathbb Z[x]$ there is $A>0$ with
+$1\le(b+1)^{\deg f}\,|\alpha-a/(b+1)|\,A$ for all $a\in\mathbb Z$ and $b\in\mathbb N$. Its proof uses the mean value theorem for $f$
+rather than norms. The same file proves \texttt{Liouville.transcendental}: a Liouville number, one with
+$|x-a/b|<b^{-n}$ for some $a/b\ne x$ with $b>1$ for every $n$, is transcendental.
+
+\subsection*{Better exponents}
+
+Liouville's exponent $n$ was improved many times. We state the improvements for orientation only. Their sources
+have not been opened for this draft, so their statements and attributions are pending.
+
+\begin{bookobject}[Improvements of Liouville's exponent: classical]
+\objectidentity{rem:better-exponents}{ATG.NumberTheory.Transfer.better_exponents_remark}
+\draftgap{Stated for orientation; sources not yet opened; no Lean counterpart planned}{91}
+Let $\alpha$ be real algebraic of degree $n\ge3$ and $\varepsilon>0$. Then $|\alpha-p/q|\ge c/q^\mu$ for all $p/q$, with a
+constant $c=c(\alpha,\varepsilon)>0$, where $\mu=\frac n2+1+\varepsilon$ (Thue~\cite{Thue1909}), $\mu$ about $2\sqrt n$ for large $n$
+(Siegel~\cite{Siegel1921}), and $\mu=2+\varepsilon$ (Roth~\cite{Roth1955}). Schmidt's subspace theorem extends Roth's
+theorem to simultaneous approximation~\cite{Schmidt1980}.
+\end{bookobject}
+
+The exponent $2$ cannot be lowered: every irrational $\alpha$ has infinitely many $p/q$ with $|\alpha-p/q|<1/q^2$
+(Exercise~\ref{ex:dirichlet}). Unlike Liouville's, the constants in Thue's, Siegel's and Roth's theorems are not
+computable from their proofs.
+
+\paragraph{What the transfer theorem does not do.} Object~\ref{thm:rank-transfer} is not a theorem in Diophantine
+approximation. It does not improve Liouville's exponent, and nothing in it is ineffective: every constant is
+explicit. Its point is different. The determinant argument of Object~\ref{prop:determinant-transfer} is Liouville's
+argument for one minor, with a threshold proportional to $r$, and the tensor power argument replaces $r$ by $\log r$.
+There is a loose analogy with the auxiliary constructions of Thue and his successors, which also gain by passing to
+higher powers, but we make no claim beyond the analogy.
+
+\paragraph{Recap.} Liouville's theorem is the norm argument of Section~\ref{sec:fields-trace}: $q\alpha-p$ cannot be
+small at one embedding without being large at another. It gives the exponent $n$ with an explicit constant. Thue,
+Siegel and Roth lowered the exponent to $2+\varepsilon$ at the cost of effectivity. The transfer theorem of this chapter
+is effective and concerns rank, not exponents.
+
+\begin{sectionexercises}
+Difficulty runs from 1 (direct practice) to 5 (extended challenge). Solutions are in
+Appendix~\ref{ch:number-fields-solutions}.
+
+\begin{exercise}
+\objectidentity{ex:liouville-577}{ATG.Exercises.NumberFields.liouville_577}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) Check the bound of Object~\ref{example:liouville-sqrt2} for $p/q=577/408$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:liouville-cube-root}{ATG.Exercises.NumberFields.liouville_cube_root}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Find an explicit $c>0$ with $|\sqrt[3]2-p/q|\ge c/q^3$ for all $p/q$, and test it on $p/q=5/4$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:liouville-golden}{ATG.Exercises.NumberFields.liouville_golden}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Let $\varphi=\frac{1+\sqrt5}2$. Using $N(p-q\varphi)=p^2-pq-q^2$, show that $|\varphi-p/q|\ge1/\bigl((\sqrt5+1)q^2\bigr)$
+whenever $|\varphi-p/q|\le1$, and test it on the ratios of consecutive Fibonacci numbers $8/5$ and $13/8$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:one-by-one-transfer}{ATG.Exercises.NumberFields.one_by_one_transfer}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Let $\Sigma$ be any nonempty set of embeddings, $\rho=|\Sigma|/d$, and let $x\ne0$ in $K$ with
+$Dx\in\mathcal O_K$, $|\tau(x)|\le2^h$ for every $\tau$, and $|\sigma(x)|\le2^{-Q}$ for every $\sigma\in\Sigma$. Show that $\rho Q\le h+\log D$. Check the bound against Object~\ref{example:core-quadratic}.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:mathlib-form}{ATG.Exercises.NumberFields.mathlib_form}
+\draftgap{Lean solution pending}{91}
+(Difficulty 2.) Show that the Mathlib form of Liouville's theorem implies the form of Object~\ref{thm:liouville}, and
+explain why the Mathlib form allows any nonzero $f$ with root $\alpha$ rather than the minimal polynomial.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:dirichlet}{ATG.Exercises.NumberFields.dirichlet}
+\draftgap{Lean solution pending}{91}
+(Difficulty 3.) Let $\alpha$ be irrational and $Q\ge1$ an integer. By the pigeonhole principle applied to the fractional
+parts of $0,\alpha,\dots,Q\alpha$, show that there are integers $p$ and $1\le q\le Q$ with $|q\alpha-p|<\frac1Q$. Deduce that
+$|\alpha-p/q|<1/q^2$ for infinitely many $p/q$.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:liouville-constant}{ATG.Exercises.NumberFields.liouville_constant}
+\draftgap{Lean solution pending}{91}
+(Difficulty 3.) Let $L=\sum_{k\ge1}10^{-k!}$.
+\begin{exercisepart}
+\objectidentity{ex:liouville-constant-close}{ATG.Exercises.NumberFields.liouville_constant_close}
+\draftgap{Lean solution pending}{91}
+Let $p/q$ be the $N$th partial sum, with $q=10^{N!}$. Show that $0<L-p/q<2q^{-(N+1)}$.
+\end{exercisepart}
+\begin{exercisepart}
+\objectidentity{ex:liouville-constant-transcendental}{ATG.Exercises.NumberFields.liouville_constant_transcendental}
+\draftgap{Lean solution pending}{91}
+Deduce from Object~\ref{thm:liouville} that $L$ is not algebraic of any degree $n\ge2$, and show directly that it is not
+rational.
+\end{exercisepart}
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:exponent-compare}{ATG.Exercises.NumberFields.exponent_compare}
+\draftgap{Lean solution pending}{91}
+(Difficulty 1.) For which degrees $n$ is Thue's exponent $\frac n2+1$ smaller than Liouville's exponent $n$? What do the
+two exponents give for $n=2$, and why is the case $n=2$ already settled by Liouville?
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:effective-search}{ATG.Exercises.NumberFields.effective_search}
+\draftgap{Lean solution pending}{91}
+(Difficulty 3.) Show that every solution of $|p^3-2q^3|\le5$ in integers with $q\ge1$ satisfies
+$|\sqrt[3]2-p/q|\le c'/q^3$ for an explicit constant $c'$. Explain why Liouville's exponent $3$ gives no bound on $q$, why
+an exponent $\mu<3$ with an explicit constant would bound $q$ and reduce the problem to a finite search, and why an
+exponent $\mu<3$ with a constant that is not computable shows only that there are finitely many solutions.
+\end{exercise}
+
+\begin{exercise}
+\objectidentity{ex:liouville-from-norms}{ATG.Exercises.NumberFields.liouville_from_norms}
+\draftgap{Lean solution pending}{91}
+(Difficulty 3.) Let $\alpha$ be real algebraic of degree $n\ge2$ with minimal polynomial of leading coefficient $a$, and
+let $K=\mathbb Q(\alpha)$. Apply Exercise~\ref{ex:one-by-one-transfer} to $x=\alpha-p/q$, with $\Sigma$ the real embedding
+sending $\alpha$ to $\alpha$ and $D=aq$, to prove Liouville's theorem again. (You will need that $a\alpha$ is an algebraic
+integer.) Why does this application not satisfy the standing assumption $\iota\notin\Sigma$, and why is that harmless?
+\end{exercise}
+\end{sectionexercises}
+
+\section*{Looking back}
+\addcontentsline{toc}{section}{Looking back}
+
+\paragraph{Chapter summary.} A number field has several embeddings, and the trace adds them up. A nonzero element
+with bounded denominator cannot be small at every embedding, so accuracy at one embedding costs largeness elsewhere.
+For matrices, the covering lemma supplies a multiplier that is divisible by $2^qD^t$, close to $1$ at $\iota$ and tiny
+where we know nothing; the trace of the multiplier times $T^{\otimes t}$ is an integer matrix divisible by $2^q$. Rounding
+by digits keeps the low-rank part of low rank, and Chapter~11 then forbids it. The result, Object~\ref{thm:rank-transfer},
+says that a very good approximation of a product of shared labels at one embedding forbids approximations of smaller
+rank on a set of embeddings of positive weight, with a threshold that depends on $\log r$ rather than on $r$. Its planar
+version is pending.
+
+\paragraph{History.} Liouville's theorem dates from the 1840s~\cite{Liouville1851}, and the exponent was lowered by
+Thue~\cite{Thue1909}, Siegel~\cite{Siegel1921} and Roth~\cite{Roth1955}; these attributions are pending until the
+sources are checked. Minkowski's geometry of numbers, which underlies the covering lemma, dates from
+1896~\cite[Remark~4.20]{MilneANT}. Banaszczyk's transference theorem~\cite{Banaszczyk1993} gives the sharp covering
+estimate used in the general covering lemma. The combination with tensor powers and the two-error rank bound is
+from~\cite[Section~16]{OpenAI2026Arithmetic}.
+
+\paragraph{Further reading.} Milne's notes~\cite[Chapters~2 and~4]{MilneANT} cover rings of integers, traces,
+discriminants and Minkowski's lattice embedding. The source~\cite[Section~16]{OpenAI2026Arithmetic} treats the planar
+functional, the congruence variant of the transfer theorem, and transfer at finite places
+\cite[Theorem~16.7, Corollaries~16.8 and~16.9]{OpenAI2026Arithmetic}. For Diophantine approximation, see Schmidt's
+lecture notes~\cite{Schmidt1980}.
+
+\paragraph{An open question.} The threshold of Object~\ref{thm:rank-transfer} is $128\Lambda/(\rho g^2)$, and the
+source's is of the form $H/g^4$. We do not know the best possible dependence on $g$, and we know of no source that
+settles it. Object~\ref{example:pell-matrices} shows only that the threshold must grow with $\log D$.
+
+\paragraph{Project.} Write a program that, for $K=\mathbb Q(\sqrt2)$, finds the multiplier of Object~\ref{cor:multiplier}
+by the proof of Object~\ref{prop:covering-sqrt2}: reduce the center modulo the lattice, then rebalance with powers of
+$1+\sqrt2$. Compare $|\sigma(\xi)|$ with the bound $2^a$ for many $m$ and $c$, and with the lower bound of
+Exercise~\ref{ex:precision-cost}. Then implement the rounding of Object~\ref{lem:low-rank-rounding} for random real
+matrices of rank $R$, and measure the rank of the output for several $K$ and $b$. Report how far the two bounds are
+from the observed values.
