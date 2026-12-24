@@ -85,6 +85,12 @@ For the original price, joint convexity and $\delta(\{0\})=0$ make $\delta(tC)/t
 \end{proof}
 
 \paragraph{Recap.} Homogeneity turns joint convexity into subadditivity for Minkowski sums. Segment increments and the triangle bound determine triangle increments; the cited density lemma determines every polytope. The endpoint argument returns to the original price.
+
+The upstream declarations \texttt{OAI.LinearAlgebra.SpectralBooks.meanWidth\_triangle} and
+\texttt{OAI.LinearAlgebra.SpectralBooks.SpectralPlacementPrices.flatDiagonalLaw\_chart} are recorded in
+the source survey. The latter uses a convex chart, an isometric map into a CAT(0) space and jointly
+convex diagonal prices. Comparing its assumptions and proof with the homogeneous and endpoint
+steps above remains pending under issue~85.
 \begin{sectionexercises}
 \begin{exercise}
 \objectidentity{ex:high-singleton}{ATG.Exercises.HigherDimensions.singleton}
@@ -151,7 +157,8 @@ Let $C$ be a three-dimensional convex polyhedron. For each edge $e$, let $\alpha
 \]
 \end{bookobject}
 
-The ordinary average of the projected width over directions on the unit sphere is $\frac1{4\pi}\sum_e |e|\alpha_e$. Our normalization is twice that average: a uniform direction on the sphere has first coordinate uniformly distributed on $[-1,1]$, so a unit segment has average projected width $\mathbb E|U_1|=1/2$, whereas $W$ assigns it width $1$. The formula and the exact locator in \cite{Schneider2013} remain to be checked.
+The ordinary average of the projected width over directions on the unit sphere is $\frac1{4\pi}\sum_e |e|\alpha_e$. Our normalization is twice that average. Indeed, a spherical band between heights $t$ and $t+dt$ has area $2\pi\,dt$, so the first coordinate of a uniform direction is uniform on $[-1,1]$. A unit segment therefore has average projected width
+$\mathbb E|U_1|=\frac12\int_{-1}^1|t|\,dt=1/2$, whereas $W$ assigns it width $1$. The formula and the exact locator in \cite{Schneider2013} remain to be checked.
 
 \begin{bookobject}[A unit regular tetrahedron]
 \objectidentity{ex:high-tetrahedron}{ATG.Geometry.HigherDimensions.regularTetrahedron}
