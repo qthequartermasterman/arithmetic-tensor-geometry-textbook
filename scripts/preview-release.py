@@ -165,6 +165,25 @@ def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def tex_bundle_metadata(build_script):
+    values = {}
+    for name, value in re.findall(
+            r'(?m)^(bundle_url|bundle_redirect_target)=(\S+)$', build_script.read_text()):
+        if name in values:
+            raise ValueError(f'{build_script} must define {name} exactly once')
+        value = value.strip('"\'')
+        if not value.startswith('https://'):
+            raise ValueError(f'{build_script} {name} must be an HTTPS URL')
+        values[name] = value
+    missing = {'bundle_url', 'bundle_redirect_target'} - values.keys()
+    if missing:
+        raise ValueError(f'{build_script} is missing: {", ".join(sorted(missing))}')
+    return {
+        'tex_bundle_url': values['bundle_url'],
+        'tex_bundle_redirect_target': values['bundle_redirect_target'],
+    }
+
+
 def build(root, commit, version, requested_ref, tmp):
     """Build all artifacts under tmp and return the directory that holds them."""
     publishable = is_publishable(version)
@@ -218,7 +237,7 @@ def build(root, commit, version, requested_ref, tmp):
         'lake_manifest': lake_manifest,
         'tectonic_version': run(['tectonic', '--version'], stage),
         'lean_version': run(['lake', 'env', 'lean', '--version'], stage / 'lean'),
-        'tex_bundle': 'Tectonic default bundle; content digest not pinned or recorded',
+        **tex_bundle_metadata(stage / 'scripts/build-book.sh'),
         'source_archive_sha256': sha256(archive),
         'files_sha256': {path.name: sha256(path) for path in sorted(result.iterdir())},
         'checks': checks,

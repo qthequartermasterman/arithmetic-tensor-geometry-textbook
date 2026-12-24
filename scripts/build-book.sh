@@ -3,6 +3,8 @@
 set -euo pipefail
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 bundle_url=https://relay.fullyjustified.net/default_bundle_v33.tar
+# Recorded alongside the bundle URL in the release manifest.
+bundle_redirect_target=https://data1.fullyjustified.net/tlextras-2022.0r0.tar
 cd "$root/book"
 mkdir -p build
 # A clean output directory prevents stale auxiliary files masking errors.

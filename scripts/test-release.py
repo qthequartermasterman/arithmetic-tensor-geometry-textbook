@@ -17,6 +17,8 @@ OBJECT = r'\atgentry{def:wire}{ATG.Wire}{object}{1.2.3}{}{a.tex:3}'
 GAP = r'\atggap{def:wire}{6}{a.tex:4}'
 NOTICE = 'DRAFT PENDING: Missing proof (tracking issue: 6)'
 BUILD = r'''set -eu
+bundle_url=https://relay.fullyjustified.net/default_bundle_v33.tar
+bundle_redirect_target=https://data1.fullyjustified.net/tlextras-2022.0r0.tar
 mkdir -p book/build
 cp book/main.aux book/main.log book/build/
 echo PDF > book/build/main.pdf
@@ -240,7 +242,9 @@ class PublishTests(ReleaseCase):
         self.assertEqual([Path(item).name for item in sent[3:7]],
                          ['atg-0.1.0.pdf', 'atg-0.1.0-source.tar', 'PENDING.txt', 'manifest.json'])
         text = (self.tmp / 'gh.notes').read_text()
-        for expected in ('This is a draft', NOTICE, 'review-mathematics: no review recorded', 'abc123'):
+        for expected in ('This is a draft', NOTICE, 'review-mathematics: no review recorded',
+                         'abc123', 'https://relay.fullyjustified.net/default_bundle_v33.tar',
+                         'https://data1.fullyjustified.net/tlextras-2022.0r0.tar'):
             self.assertIn(expected, text)
 
     def test_complete_edition_is_a_full_release(self):

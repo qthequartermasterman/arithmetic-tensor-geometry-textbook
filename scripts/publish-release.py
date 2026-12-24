@@ -63,7 +63,8 @@ def notes(manifest, draft):
         '## Dependencies\n\n' + bullets([
             f"Lean toolchain: `{manifest['lean_toolchain']}`",
             f"Tectonic: `{manifest['tectonic_version']}`",
-            f"TeX bundle: {manifest['tex_bundle']}", *packages]),
+            f"TeX bundle: {manifest['tex_bundle_url']} "
+            f"(redirect target: {manifest['tex_bundle_redirect_target']})", *packages]),
     ]) + '\n'
 
 

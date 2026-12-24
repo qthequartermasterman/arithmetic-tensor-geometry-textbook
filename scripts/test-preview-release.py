@@ -165,5 +165,34 @@ class MathlibTests(unittest.TestCase):
                 self.assertFalse(preview.uses_mathlib(manifest))
 
 
+class BundleTests(unittest.TestCase):
+    def test_metadata_reads_bundle_url_from_build_script(self):
+        with TemporaryDirectory() as directory:
+            build_script = Path(directory) / "build-book.sh"
+            build_script.write_text(
+                'bundle_url=https://example.invalid/v33.tar\n'
+                'bundle_redirect_target=https://example.invalid/v33-resolved.tar\n')
+            self.assertEqual(
+                preview.tex_bundle_metadata(build_script),
+                {
+                    'tex_bundle_url': 'https://example.invalid/v33.tar',
+                    'tex_bundle_redirect_target': 'https://example.invalid/v33-resolved.tar',
+                })
+
+    def test_bundle_metadata_rejects_missing_or_duplicate_assignment(self):
+        with TemporaryDirectory() as directory:
+            build_script = Path(directory) / "build-book.sh"
+            for content in (
+                    '',
+                    'bundle_url=https://example.invalid/one.tar\n',
+                    'bundle_url=https://example.invalid/one.tar\n'
+                    'bundle_redirect_target=https://example.invalid/target.tar\n'
+                    'bundle_url=https://example.invalid/two.tar\n'):
+                with self.subTest(content=content):
+                    build_script.write_text(content)
+                    with self.assertRaises(ValueError):
+                        preview.tex_bundle_metadata(build_script)
+
+
 if __name__ == "__main__":
     unittest.main()
