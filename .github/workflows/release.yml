@@ -1,0 +1,106 @@
+name: Release
+
+# Pull requests, pushes to main and manual runs only build the release files.
+# A release is published only when someone pushes a v* tag.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to try, without the v. Nothing is published.
+        required: true
+        default: 0.0.0
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - docs/release-reviews.json
+      # Files that the release build runs.
+      - lean/*
+      - scripts/build-book.sh
+      - scripts/check-correspondence.py
+      - scripts/check-lean-scope.py
+      - scripts/preview-release.py
+      - scripts/publish-release.py
+      - scripts/test-preview-release.py
+      - scripts/test-release.py
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build release files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check that the Lean audit covers every file
+        run: python3 scripts/check-lean-scope.py
+      - name: Test the release rules
+        run: |
+          python3 scripts/test-preview-release.py
+          python3 scripts/test-release.py
+      - name: Install Tectonic 0.17.0
+        shell: bash
+        run: |
+          archive="$RUNNER_TEMP/tectonic.tar.gz"
+          curl --fail --show-error --silent --location --retry 3 \
+            'https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.17.0/tectonic-0.17.0-x86_64-unknown-linux-musl.tar.gz' \
+            --output "$archive"
+          printf '%s  %s\n' 8533d07f9ccbd7a65824b9e0459041bca34af1eb33daba48f59215593753a3b7 "$archive" \
+            | sha256sum --check
+          install -d "$RUNNER_TEMP/tectonic-bin"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/tectonic-bin" tectonic
+          printf '%s\n' "$RUNNER_TEMP/tectonic-bin" >> "$GITHUB_PATH"
+      - name: Install pinned Lean toolchain
+        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1.8.0
+        with:
+          lake-package-directory: lean
+          auto-config: false
+          build: false
+          use-github-cache: false
+          # preview-release.py fetches Mathlib for its own copy of the sources.
+          use-mathlib-cache: false
+      - name: Build the release files
+        shell: bash
+        env:
+          # Pull requests and pushes to main have no version of their own.
+          VERSION: ${{ inputs.version || startsWith(github.ref, 'refs/tags/v') && github.ref_name || '0.0.0' }}
+        run: |
+          python3 scripts/preview-release.py "${VERSION#v}" "$RUNNER_TEMP/release" --release
+          python3 scripts/publish-release.py notes "$RUNNER_TEMP/release" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload the release files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-files
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+
+  publish:
+    name: Publish release
+    needs: build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Checking that the tag is on main needs the history of main.
+          fetch-depth: 0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-files
+          path: ${{ runner.temp }}/release
+      - name: Check the tag and publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: python3 scripts/publish-release.py publish "$RUNNER_TEMP/release" "$TAG"
