@@ -51,9 +51,9 @@ If `lean/lake-manifest.json` lists a package named `mathlib`, the command runs `
 - `atg-VERSION.pdf`: the manuscript PDF.
 - `PENDING.txt`: the draft notices recovered from the LaTeX log, and the incomplete reviews.
 - `book-build.log`, `latex.log`, `lean-audit.log`, `mathlib-cache.log` when Mathlib is used, and `correspondence.log` for 1.0.0 and later. They are not attached to a release. Logs can contain local paths, so read them before sharing.
-- `manifest.json`: commit, version, Lean toolchain, Lake dependency manifest, Tectonic bundle URL and redirect target, tool versions, checksums, the checks that ran, pending items and incomplete reviews.
+- `manifest.json`: commit, version, Lean toolchain, Lake dependency manifest, TeX bundle address and content digest, tool versions, checksums, the checks that ran, pending items and incomplete reviews.
 
-The LaTeX and Lean sources are distributed as one archive. The book build, the Lean audit and the correspondence check refer to each other's files, so one archive from one commit keeps them matching and can be built as extracted. Separate archives would not build on their own. External dependencies are not included; the manifest records the Lean toolchain and Lake dependency revisions. The manuscript pins Tectonic's v33 bundle at `https://relay.fullyjustified.net/default_bundle_v33.tar`, which redirects to `https://data1.fullyjustified.net/tlextras-2022.0r0.tar`. The manifest reads both URLs from `scripts/build-book.sh`. It does not calculate a separate bundle digest. The archive's checksum may differ between Git versions.
+The LaTeX and Lean sources are distributed as one archive. The book build, the Lean audit and the correspondence check refer to each other's files, so one archive from one commit keeps them matching and can be built as extracted. Separate archives would not build on their own. External dependencies are not included; the manifest records the Lean toolchain and Lake dependency revisions. The TeX bundle's address and content digest come from `scripts/tex-bundle.json`, and the build fails if Tectonic used a bundle with another digest. [The book's README](../book/README.md) explains what this check covers. The archive's checksum may differ between Git versions.
 
 ## Release checklist
 

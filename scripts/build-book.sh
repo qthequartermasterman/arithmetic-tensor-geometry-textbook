@@ -2,9 +2,6 @@
 # Build the manuscript and the infrastructure fixture, then check both.
 set -euo pipefail
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-bundle_url=https://relay.fullyjustified.net/default_bundle_v33.tar
-# Recorded alongside the bundle URL in the release manifest.
-bundle_redirect_target=https://data1.fullyjustified.net/tlextras-2022.0r0.tar
 cd "$root/book"
 mkdir -p build
 # A clean output directory prevents stale auxiliary files masking errors.
@@ -18,7 +15,7 @@ rm -rf build/chapters
 build() {
   local source=$1 name extension status=0
   name=$(basename "$source" .tex)
-  tectonic --bundle "$bundle_url" -Z search-path=. \
+  python3 "$root/scripts/tectonic.py" -Z search-path=. \
     --keep-intermediates --keep-logs --outdir build "$source"
   # Draft notices come first so that the reasons for a failure end the output.
   echo "Draft gaps reported in $name.log:"

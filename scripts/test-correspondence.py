@@ -9,9 +9,11 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
+import tectonic
+
 
 CHECK = Path(__file__).with_name("check-correspondence.py")
-BUNDLE_URL = "https://relay.fullyjustified.net/default_bundle_v33.tar"
+TECTONIC = [sys.executable, str(Path(__file__).resolve().with_name("tectonic.py"))]
 OBJECT = r"\atgentry{def:wire}{ATG.Wire}{object}{1.2.3}{}{a.tex:3}"
 EXERCISE = r"\atgentry{ex:wire}{ATG.wire}{exercise}{1.2.1}{}{a.tex:9}"
 SOLUTION = r"\atgentry{sol:wire}{ATG.wire}{solution}{2.1.1}{ex:wire}{s.tex:2}"
@@ -141,10 +143,7 @@ class DraftNoticeTests(unittest.TestCase):
             if chapter is not None:
                 (root / "chapter.tex").write_text(chapter, encoding="utf-8")
             latex = run(
-                [
-                    "tectonic", "--bundle", BUNDLE_URL,
-                    "--keep-intermediates", "book.tex",
-                ],
+                [*TECTONIC, "--keep-intermediates", "book.tex"],
                 cwd=root, capture_output=True, text=True, check=False,
             )
             self.assertEqual(latex.returncode, 0, latex.stderr)
@@ -299,10 +298,7 @@ class PartsAndClaimsTests(unittest.TestCase):
         for name, text in {"book": source, **files}.items():
             (root / f"{name}.tex").write_text(text, encoding="utf-8")
         latex = run(
-            [
-                "tectonic", "--bundle", BUNDLE_URL, "--keep-intermediates",
-                "--keep-logs", "book.tex",
-            ],
+            [*TECTONIC, "--keep-intermediates", "--keep-logs", "book.tex"],
             cwd=root, capture_output=True, text=True, check=False,
         )
         self.assertEqual(latex.returncode, 0, latex.stderr)
@@ -403,12 +399,16 @@ class BuildScriptTests(unittest.TestCase):
             (root / "scripts").mkdir()
             (root / "book").mkdir()
             (root / "bin").mkdir()
-            for name in ("build-book.sh", "check-correspondence.py"):
+            for name in ("build-book.sh", "check-correspondence.py", "tectonic.py", "tex-bundle.json"):
                 copyfile(CHECK.with_name(name), root / "scripts" / name)
+            record = tectonic.digest_record(root / "cache", tectonic.BUNDLE["url"])
+            record.parent.mkdir(parents=True)
+            record.write_text(tectonic.BUNDLE["content_digest"] + "\n")
             # Stand in for Tectonic: what matters is what the script does next.
             fake = root / "bin/tectonic"
             fake.write_text(
                 "#!/usr/bin/env bash\n"
+                f"if [[ $* == *user-cache-dir ]]; then echo '{root / 'cache'}'; exit; fi\n"
                 'name=$(basename "${@: -1}" .tex)\n'
                 "echo 'LaTeX Warning: There were multiply-defined labels.' > \"build/$name.log\"\n"
                 f"printf '%s\\n' '{OBJECT}' '{OBJECT}' > \"build/$name.aux\"\n"

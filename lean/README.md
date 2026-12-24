@@ -135,13 +135,10 @@ tracks an inventory that could automate these checks.
 The [openai/math repository](https://github.com/openai/math) was inspected at
 commit [`25d68c071b4859f800ddbe07a3d51f37830104d2`](https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2).
 Its [license](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/LICENSE)
-is Apache 2.0; a copy is included at
-[`licenses/openai-math-LICENSE`](licenses/openai-math-LICENSE). The only
-licensing NOTICE in that revision is scoped to
-[`lean/ComparatorChallenges/HodgeConjectureCMAbelianVarieties/NOTICE`](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/ComparatorChallenges/HodgeConjectureCMAbelianVarieties/NOTICE)
-and describes third-party adaptations in that subtree. It does not apply to
-the OAI proofs discussed here; retain its applicable attributions if adapting
-that subtree. No OpenAI source files have been adapted into this companion yet.
+is Apache 2.0, with a copy in `lean/licenses/openai-math-LICENSE`. The companion does
+not import the package. Where it adapts upstream code, the module header names the
+source files, the revision and the changes. The upstream NOTICE at this revision covers
+only the `HodgeConjectureCMAbelianVarieties` subtree.
 
 The upstream [Lake configuration](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/lakefile.lean)
 sets a fixed Lean 4.34.1 toolchain and declares dependencies for its whole
@@ -202,13 +199,9 @@ axiom evidence for those declarations under the tested pins. The [core proof
 map](../docs/core-proof-map.md) gives their actual hypotheses and identifies
 which arithmetic statements still need formal counterparts.
 
-The author has decided to adapt relevant proofs from openai/math into the
-companion with attribution, without depending on the OpenAI package. Every
-adapted file must name its upstream source path and revision, and describe the
-changes, in its header. The focused probe is local, outside the normal CI build,
-and did not validate the whole upstream package. Before adapting or
-redistributing upstream material, retain applicable source-level notices and
-check the licenses of its dependencies.
+The focused probe is local, outside the normal CI build, and did not validate
+the whole upstream package. Before adapting upstream material, check for
+source-level notices and for the licenses of its dependencies.
 
 ## Exact triangle-network pilot
 
