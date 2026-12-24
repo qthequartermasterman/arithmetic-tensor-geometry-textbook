@@ -21,6 +21,8 @@ import tempfile
 DRAFT_VERSION = re.compile(r'0\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)')
 PUBLISHABLE_VERSION = re.compile(r'[1-9][0-9]*\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)')
 NOTICE = 'DRAFT PENDING:'
+# The first directory is the prefix that the source archive adds.
+SKILL_LINK = re.compile(r'[^/]+/\.claude/skills/[^/]+')
 REVIEWS = 'docs/release-reviews.json'
 REVIEW_PASSES = ('review-exercises', 'review-lean-correspondence', 'review-mathematics',
                  'review-typesetting', 'review-undergraduate-accessibility')
@@ -129,11 +131,13 @@ def create_archive(root, commit, prefix, archive):
 def extract_archive(archive, stage):
     """Extract regular files and directories only, all inside stage.
 
-    Symbolic links stay in the archive but are not extracted: the links to the
-    review skills are for coding agents, and the build does not follow links.
+    The links to the review skills are for coding agents, so they stay in the
+    archive but are not extracted. Any other link is refused: leaving out a linked
+    Lean module, for example, would skip its audit without an error.
     """
     with tarfile.open(archive) as tar:
-        members = [member for member in tar.getmembers() if not member.issym()]
+        members = [member for member in tar.getmembers()
+                   if not (member.issym() and SKILL_LINK.fullmatch(member.name))]
         for member in members:
             path = PurePosixPath(member.name)
             if path.is_absolute() or '..' in path.parts or not (member.isfile() or member.isdir()):

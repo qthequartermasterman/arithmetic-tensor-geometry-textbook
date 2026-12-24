@@ -1,7 +1,7 @@
 name: Release
 
-# Pull requests and manual runs only build the release files. A release is
-# published only when someone pushes a v* tag.
+# Pull requests, pushes to main and manual runs only build the release files.
+# A release is published only when someone pushes a v* tag.
 on:
   workflow_dispatch:
     inputs:
@@ -13,11 +13,16 @@ on:
     paths:
       - .github/workflows/release.yml
       - docs/release-reviews.json
+      # Files that the release build runs.
+      - lean/*
+      - scripts/build-book.sh
+      - scripts/check-correspondence.py
       - scripts/preview-release.py
       - scripts/publish-release.py
       - scripts/test-preview-release.py
       - scripts/test-release.py
   push:
+    branches: [main]
     tags: ['v*']
 
 permissions:
@@ -60,8 +65,8 @@ jobs:
       - name: Build the release files
         shell: bash
         env:
-          # A pull request has no version of its own.
-          VERSION: ${{ github.event_name == 'push' && github.ref_name || inputs.version || '0.0.0' }}
+          # Pull requests and pushes to main have no version of their own.
+          VERSION: ${{ inputs.version || startsWith(github.ref, 'refs/tags/v') && github.ref_name || '0.0.0' }}
         run: |
           python3 scripts/preview-release.py "${VERSION#v}" "$RUNNER_TEMP/release" --release
           python3 scripts/publish-release.py notes "$RUNNER_TEMP/release" | tee -a "$GITHUB_STEP_SUMMARY"

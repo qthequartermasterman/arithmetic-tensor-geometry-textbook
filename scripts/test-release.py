@@ -40,7 +40,8 @@ class ReleaseCase(unittest.TestCase):
         for name in ('preview-release.py', 'publish-release.py', 'check-correspondence.py'):
             shutil.copyfile(ROOT / 'scripts' / name, self.root / 'scripts' / name)
         # The repository links to its review skills in the same way.
-        (self.root / 'link').symlink_to('scripts')
+        (self.root / '.claude/skills').mkdir(parents=True)
+        (self.root / '.claude/skills/review').symlink_to('../../scripts')
         (self.tmp / 'bin').mkdir()
         for name in ('tectonic', 'lake', 'gh'):
             tool = self.tmp / 'bin' / name
@@ -156,6 +157,16 @@ class BuildTests(ReleaseCase):
                 self.write('docs/release-reviews.json', text)
                 self.commit()
                 self.assert_refused('1.0.0', 'docs/release-reviews.json')
+
+    def test_linked_lean_module_is_refused(self):
+        self.write('hidden.txt', 'theorem hidden : False := sorry\n')
+        (self.root / 'lean/ATG').mkdir()
+        (self.root / 'lean/ATG/Hidden.lean').symlink_to('../../hidden.txt')
+        self.commit()
+        self.record_reviews()
+        for version in ('0.1.0', '1.0.0'):
+            with self.subTest(version=version):
+                self.assert_refused(version, 'lean/ATG/Hidden.lean')
 
     def test_failed_audit_or_book_build_is_refused(self):
         for script in ('lean/check-axioms.sh', 'scripts/build-book.sh'):
@@ -301,7 +312,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn('    needs: build\n', self.publish)
         self.assertIn("    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')\n",
                       self.publish)
-        self.assertRegex(self.top, r"\n  push:\n    tags: \['v\*'\]\n")
+        self.assertRegex(self.top, r"\n  push:\n    branches: \[main\]\n    tags: \['v\*'\]\n")
         self.assertNotIn('pull_request_target', self.top)
 
 
