@@ -200,8 +200,9 @@ theorem contraction_basis_independent (e : Module.Basis ι K V) (f : Module.Basi
     basisContraction e X = contraction X ∧ basisContraction e X = basisContraction f X :=
   ⟨basisContraction_eq e X, (basisContraction_eq e X).trans (basisContraction_eq f X).symm⟩
 
-/-- The dual basis in dimension two. For `v = 2e₁ + e₂` and `φ = 3e¹ - e²`, both
-evaluation and the coordinate sum give `5` in `K`. -/
+/-- The dual basis in dimension two. For `v = 2e₁ + e₂` and `φ = 3e¹ - e²`, evaluation
+gives `5` in `K`. The coordinates of `v` are `2, 1` and those of `φ` are `3, -1`, so the
+coordinate sum is `2 · 3 + 1 · (-1) = 5`. -/
 theorem dual_basis_example (e : Module.Basis (Fin 2) K V) :
     (∀ i j, e.dualBasis i (e j) = if i = j then 1 else 0) ∧
       ((3 : K) • e.dualBasis 0 - e.dualBasis 1) ((2 : K) • e 0 + e 1) = 5 ∧
@@ -213,7 +214,21 @@ theorem dual_basis_example (e : Module.Basis (Fin 2) K V) :
   have value : ((3 : K) • e.dualBasis 0 - e.dualBasis 1) ((2 : K) • e 0 + e 1) = 5 := by
     simp only [LinearMap.sub_apply, LinearMap.smul_apply, map_add, map_smul, dual, smul_eq_mul]
     norm_num
-  exact ⟨dual, value, (dual_basis_sum e _ _).trans value⟩
+  have v₀ : e.dualBasis 0 ((2 : K) • e 0 + e 1) = 2 := by
+    simp only [map_add, map_smul, dual, smul_eq_mul]
+    norm_num
+  have v₁ : e.dualBasis 1 ((2 : K) • e 0 + e 1) = 1 := by
+    simp only [map_add, map_smul, dual, smul_eq_mul]
+    norm_num
+  have φ₀ : ((3 : K) • e.dualBasis 0 - e.dualBasis 1) (e 0) = 3 := by
+    simp only [LinearMap.sub_apply, LinearMap.smul_apply, dual, smul_eq_mul]
+    norm_num
+  have φ₁ : ((3 : K) • e.dualBasis 0 - e.dualBasis 1) (e 1) = -1 := by
+    simp only [LinearMap.sub_apply, LinearMap.smul_apply, dual, smul_eq_mul]
+    norm_num
+  refine ⟨dual, value, ?_⟩
+  rw [Fin.sum_univ_two, v₀, v₁, φ₀, φ₁]
+  norm_num
 
 end Contraction
 
