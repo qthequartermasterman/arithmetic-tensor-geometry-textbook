@@ -1,0 +1,98 @@
+\chapter{Solutions: equality tests}
+\label{ch:equality-tests-solutions}
+
+These solutions are for the exercises of Sections~\ref{sec:copy-hull}, \ref{sec:broadcast},
+\ref{sec:filter} and~\ref{sec:fixed-petals}.
+
+\begin{solution}[Exercise~\ref{ex:root-sum-three}]
+\objectidentity{sol:root-sum-three}{ATG.Exercises.EqualityTests.root_sum_three}
+\solutionfor{ex:root-sum-three}
+\draftgap{Lean solution and correspondence review pending}{71}
+Here $\zeta^2=-\frac12-\frac{\sqrt3}2i=\bar\zeta$ and $\zeta^3=1$. For $m=1$ the sum is
+$1+\zeta+\zeta^2=1-\frac12-\frac12=0$. For $m=2$ it is $1+\zeta^2+\zeta^4=1+\zeta^2+\zeta=0$. For $m=3$ every
+term is $1$ and the sum is $3$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:copy-second-symbol}]
+\objectidentity{sol:copy-second-symbol}{ATG.Exercises.EqualityTests.copy_second_symbol}
+\solutionfor{ex:copy-second-symbol}
+\draftgap{Lean solution and correspondence review pending}{71}
+The sources keep $t_1$, and $a$ multiplies by $\frac12(-1)^{t_2}$. For fixed $t_1$, summing over $t_2$ gives
+$\frac12\sum_{t_2}(-1)^{t_2}\bigl((-1)^{t_1}e_1+(-1)^{t_2}e_2\bigr)=\frac12(-1)^{t_1}e_1\sum_{t_2}(-1)^{t_2}
++\frac12\sum_{t_2}e_2=e_2$. The output is $\sum_{t_1}e_{t_1}\otimes e_{t_1}\otimes e_2=G_P(2)\boxtimes E_{\{z\}}(2)$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:copy-one-symbol}]
+\objectidentity{sol:copy-one-symbol}{ATG.Exercises.EqualityTests.copy_one_symbol}
+\solutionfor{ex:copy-one-symbol}
+\draftgap{Lean solution and correspondence review pending}{71}
+The input is $G_{P\cup Z}(L)$ with labels $t_1\in\mathbb Z/L$. The sources delete $t_1$ and keep a scalar,
+one of them multiplying by $L^{-1}\zeta^{-ct_1}$, and each target sends $e_{t_1}$ to $\zeta^{t_1}e_1$. The
+coefficient is $L^{-1}\sum_{t_1}\zeta^{-ct_1}\zeta^{ct_1}=1$, so the output is $\mathbf 1_S$ with $e_1$ at the
+targets, which is $G_P(1)\boxtimes E_Z(1)$. The net cost is $w(P)\log_2L$, although a one-letter alphabet
+needs no test at all.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:copy-two-targets}]
+\objectidentity{sol:copy-two-targets}{ATG.Exercises.EqualityTests.copy_two_targets}
+\solutionfor{ex:copy-two-targets}
+\draftgap{Lean solution and correspondence review pending}{71}
+For $m=2$ the exponent is $0$ and the factor is $\frac13\cdot3=1$. For $m=0$ and $m=1$ the exponents $-2s$ and
+$-s$ are multiples of $3$ only for $s=0$; by Object~\ref{lem:root-sum} the sums vanish. So only the terms in
+which both targets chose $i$ survive.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:copy-small-modulus}]
+\objectidentity{sol:copy-small-modulus}{ATG.Exercises.EqualityTests.copy_small_modulus}
+\solutionfor{ex:copy-small-modulus}
+\draftgap{Lean solution and correspondence review pending}{71}
+With $L=c$, the sum $\frac1L\sum_s\zeta^{(m-c)s}$ is $1$ whenever $c$ divides $m-c$, that is for $m=0$ as well as
+$m=c$. The terms in which no target chose $i$ survive, with coefficients $\prod_z\zeta^{t_{j_z}}$, so the targets
+receive a mixture of wrong symbols as well as the right one. For $c=1$ we get $L=1$ and nothing cancels at all.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:copy-outside-hull}]
+\objectidentity{sol:copy-outside-hull}{ATG.Exercises.EqualityTests.copy_outside_hull}
+\solutionfor{ex:copy-outside-hull}
+\draftgap{Lean solution and correspondence review pending}{71}
+The computation of the output never used the weights, so the output is still
+$G_P(L^{N-1})\boxtimes E_Z(i)$. The net cost is
+$w(P\cup Z)N\log_2L-w(P)(N-1)\log_2L=w(P)\log_2L+(w(P\cup Z)-w(P))N\log_2L$. It grows linearly in the number $N$
+of symbols, which is far worse than the naive test, whose cost grows like $\log_2N$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:copy-lower-bound}]
+\objectidentity{sol:copy-lower-bound}{ATG.Exercises.EqualityTests.copy_lower_bound}
+\solutionfor{ex:copy-lower-bound}
+\draftgap{Lean solution and correspondence review pending}{71}
+Apply the maps to $G_P(N)\boxtimes R$, each site of $P$ reading the label $i$ of its factor of $G_P(N)$ and keeping
+it (Object~\ref{lem:controlled-map}). The summand with label $i$ becomes $E_P(i)\boxtimes Q\boxtimes E_Z(i)$, so the
+result is $G_{P\cup Z}(N)\boxtimes Q\le G_P(N)\boxtimes R$. Taking prices,
+$w(P\cup Z)\log_2N+h(Q)\le w(P)\log_2N+h(R)$.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:copy-collinear}]
+\objectidentity{sol:copy-collinear}{ATG.Exercises.EqualityTests.copy_collinear}
+\solutionfor{ex:copy-collinear}
+\draftgap{Lean solution and correspondence review pending}{71}
+The weights are proportional to mean widths. If $z$ is on the segment, the three points lie in the hull of
+$\{a,b\}$ and $W(\{a,b,z\})=W(\{a,b\})$. If $z$ is on the line through $a$ and $b$ but outside the segment, the
+hull is a longer segment, so $W$ grows. If $z$ is off the line, the hull is a triangle with
+$W=\frac12(|a-b|+|b-z|+|z-a|)>|a-b|$, by the strict triangle inequality.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:copy-many-targets}]
+\objectidentity{sol:copy-many-targets}{ATG.Exercises.EqualityTests.copy_many_targets}
+\solutionfor{ex:copy-many-targets}
+\draftgap{Lean solution and correspondence review pending}{71}
+At once, the net cost is $w(P)\log_2(c+1)$. One at a time, each copy has $c=1$ and costs $w(P)\log_22=w(P)$, in all
+$c\,w(P)$; this needs $w(P\cup\{z\})=w(P)$ for each target, which follows from $w(P\cup Z)=w(P)$ by monotonicity.
+Since $\log_2(c+1)\le c$, with equality only for $c=1$, copying at once is cheaper.
+\end{solution}
+
+\begin{solution}[Exercise~\ref{ex:copy-test-three}]
+\objectidentity{sol:copy-test-three}{ATG.Exercises.EqualityTests.copy_test_three}
+\solutionfor{ex:copy-test-three}
+\draftgap{Lean solution and correspondence review pending}{71}
+$\frac{1+\eta}{2+\eta}=\frac{65/64}{129/64}=\frac{65}{129}\approx0.504$.
+\end{solution}
